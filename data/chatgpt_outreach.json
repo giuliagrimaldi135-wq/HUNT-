@@ -1,46 +1,5 @@
 [
   {
-    "key": "armarium",
-    "brand": "ARMARIUM",
-    "score": 92,
-    "area": "Retail Merchandising / Product / Retail Planning",
-    "recommended_cv": "Merchandising & Buying",
-    "why_now": "La collezione SS27 Control/Release è stata presentata a fine settembre 2026; una fonte di settore segnala il progetto del primo flagship milanese per l'autunno 2026 (apertura effettiva da confermare).",
-    "reasons": [
-      "Nuova collezione SS27",
-      "Primo flagship milanese annunciato, non ancora verificato come aperto",
-      "Profilo LinkedIn conferma brand indipendente fondato nel 2022, 2–10 addetti"
-    ],
-    "contact": "marketingcommunication@armariumbrand.com",
-    "contact_kind": "Email pubblica marketing/generale, NON recruiting",
-    "contact_source_url": "https://www.armariumbrand.com/pages/contact-us",
-    "email_subject": "Candidatura spontanea – Retail Merchandising | Giulia Grimaldi",
-    "email_draft": "Buongiorno,\nho seguito la presentazione della collezione Control/Release SS27 e il progetto di apertura del primo flagship ARMARIUM a Milano. Ho concluso Fashion Management a Istituto Marangoni e ho lavorato su progetti di merchandising e retail buying, con attenzione ad assortimenti e analisi commerciale. Mi piacerebbe candidarmi per un eventuale supporto junior alle attività merchandising, prodotto o pianificazione retail legate a questa fase di sviluppo. Allego il mio CV; se non siete il riferimento corretto, potreste indicarmi il team a cui inoltrarlo?\nGrazie, Giulia Grimaldi",
-    "source_url": "https://modelempire.net/armarium-unveils-spring-2027-control-release-collection-redefining-modern-femininity-and-luxury-tailoring-with-strategic-milan-expansion/",
-    "signals": [
-      {
-        "date": "2026-09-29",
-        "type": "retail_expansion_announcement",
-        "description": "Primo flagship a Milano annunciato per autunno 2026; apertura da verificare.",
-        "url": "https://modelempire.net/armarium-unveils-spring-2027-control-release-collection-redefining-modern-femininity-and-luxury-tailoring-with-strategic-milan-expansion/"
-      }
-    ],
-    "priority": "alta",
-    "news": [
-      {
-        "date": "2026-09-29",
-        "type": "retail_expansion_announcement",
-        "description": "Primo flagship a Milano annunciato per autunno 2026; apertura da verificare.",
-        "url": "https://modelempire.net/armarium-unveils-spring-2027-control-release-collection-redefining-modern-femininity-and-luxury-tailoring-with-strategic-milan-expansion/"
-      }
-    ],
-    "updated_at": "2026-11-23T08:23:29+01:00",
-    "status": "da_preparare",
-    "action": "Candidatura spontanea – revisione manuale",
-    "open_roles": 0,
-    "verification_note": "Revisione 23/11/2026: ricerca pubblica per vacancy coerenti e career strutturate, senza risultati positivi affidabili per i nove brand; verifica non esaustiva. Segnali storici mantenuti con data originale. Nessuna email inviata."
-  },
-  {
     "key": "blaze-milano",
     "brand": "BLAZÉ Milano",
     "score": 91,
@@ -74,11 +33,11 @@
         "url": "https://www.harpersbazaar.de/fashion/blaze-milano-lodenfrey-trachtenjacke-oktoberfest-2026"
       }
     ],
-    "updated_at": "2026-11-23T08:23:29+01:00",
+    "updated_at": "2026-11-30T10:13:15+01:00",
     "status": "da_preparare",
     "action": "Candidatura spontanea – revisione manuale",
     "open_roles": 0,
-    "verification_note": "Revisione 23/11/2026: ricerca pubblica per vacancy coerenti e career strutturate, senza risultati positivi affidabili per i nove brand; verifica non esaustiva. Segnali storici mantenuti con data originale. Nessuna email inviata."
+    "verification_note": "Revisione 30/11/2026: ricerca pubblica aggiornata per vacancy coerenti e career strutturate; nessuna vacancy junior coerente individuata nelle fonti indicizzate consultate. Verifica non esaustiva: possono esistere selezioni non indicizzate o informali. Nessuna candidatura inviata."
   },
   {
     "key": "plan-c",
@@ -115,11 +74,11 @@
         "url": "https://www.vanityfair.it/article/plan-c-framework-si-apre-al-mondo-della-bellezza"
       }
     ],
-    "updated_at": "2026-11-23T08:23:29+01:00",
+    "updated_at": "2026-11-30T10:13:15+01:00",
     "status": "da_preparare",
     "action": "Candidatura spontanea – revisione manuale",
     "open_roles": 0,
-    "verification_note": "Revisione 23/11/2026: ricerca pubblica per vacancy coerenti e career strutturate, senza risultati positivi affidabili per i nove brand; verifica non esaustiva. Segnali storici mantenuti con data originale. Nessuna email inviata."
+    "verification_note": "Revisione 30/11/2026: ricerca pubblica aggiornata per vacancy coerenti e career strutturate; nessuna vacancy junior coerente individuata nelle fonti indicizzate consultate. Verifica non esaustiva: possono esistere selezioni non indicizzate o informali. Nessuna candidatura inviata."
   },
   {
     "key": "fivefourfive",
@@ -183,11 +142,11 @@
         "url": "https://it.linkedin.com/company/fivefourfive"
       }
     ],
-    "updated_at": "2026-11-23T08:23:29+01:00",
+    "updated_at": "2026-11-30T10:13:15+01:00",
     "status": "da_preparare",
     "action": "Candidatura spontanea – revisione manuale",
     "open_roles": 0,
-    "verification_note": "Revisione 23/11/2026: ricerca pubblica per vacancy coerenti e career strutturate, senza risultati positivi affidabili per i nove brand; verifica non esaustiva. Segnali storici mantenuti con data originale. Nessuna email inviata."
+    "verification_note": "Revisione 30/11/2026: ricerca pubblica aggiornata per vacancy coerenti e career strutturate; nessuna vacancy junior coerente individuata nelle fonti indicizzate consultate. Verifica non esaustiva: possono esistere selezioni non indicizzate o informali. Nessuna candidatura inviata."
   },
   {
     "key": "durazzi-milano",
@@ -224,11 +183,11 @@
         "url": "https://www.nssmag.com/en/fashion/46960/for-ilenia-durazzi-fashion-needs-time"
       }
     ],
-    "updated_at": "2026-11-23T08:23:29+01:00",
+    "updated_at": "2026-11-30T10:13:15+01:00",
     "status": "da_preparare",
     "action": "Candidatura spontanea – revisione manuale",
     "open_roles": 0,
-    "verification_note": "Revisione 23/11/2026: ricerca pubblica per vacancy coerenti e career strutturate, senza risultati positivi affidabili per i nove brand; verifica non esaustiva. Segnali storici mantenuti con data originale. Nessuna email inviata."
+    "verification_note": "Revisione 30/11/2026: ricerca pubblica aggiornata per vacancy coerenti e career strutturate; nessuna vacancy junior coerente individuata nelle fonti indicizzate consultate. Verifica non esaustiva: possono esistere selezioni non indicizzate o informali. Nessuna candidatura inviata."
   },
   {
     "key": "giuseppe-di-morabito",
@@ -266,11 +225,11 @@
         "url": "https://milled.com/divacattiva/pitti-immagine-uomo-110-kicks-off-spotlight-on-rg-showroom-and-marziano-bello-xQihstJpJ7lIaEGp"
       }
     ],
-    "updated_at": "2026-11-23T08:23:29+01:00",
+    "updated_at": "2026-11-30T10:13:15+01:00",
     "status": "da_preparare",
     "action": "Candidatura spontanea – revisione manuale",
     "open_roles": 0,
-    "verification_note": "Revisione 23/11/2026: ricerca pubblica per vacancy coerenti e career strutturate, senza risultati positivi affidabili per i nove brand; verifica non esaustiva. Segnali storici mantenuti con data originale. Nessuna email inviata."
+    "verification_note": "Revisione 30/11/2026: ricerca pubblica aggiornata per vacancy coerenti e career strutturate; nessuna vacancy junior coerente individuata nelle fonti indicizzate consultate. Verifica non esaustiva: possono esistere selezioni non indicizzate o informali. Nessuna candidatura inviata."
   },
   {
     "key": "francesco-russo",
@@ -307,11 +266,11 @@
         "url": "https://www.pambianconews.com/2026/04/15/poker-di-aperture-nel-quadrilatero-agnona-rimowa-moynat-e-francesco-russo-480621/"
       }
     ],
-    "updated_at": "2026-11-23T08:23:29+01:00",
+    "updated_at": "2026-11-30T10:13:15+01:00",
     "status": "da_preparare",
     "action": "Candidatura spontanea – revisione manuale",
     "open_roles": 0,
-    "verification_note": "Revisione 23/11/2026: ricerca pubblica per vacancy coerenti e career strutturate, senza risultati positivi affidabili per i nove brand; verifica non esaustiva. Segnali storici mantenuti con data originale. Nessuna email inviata."
+    "verification_note": "Revisione 30/11/2026: ricerca pubblica aggiornata per vacancy coerenti e career strutturate; nessuna vacancy junior coerente individuata nelle fonti indicizzate consultate. Verifica non esaustiva: possono esistere selezioni non indicizzate o informali. Nessuna candidatura inviata."
   },
   {
     "key": "marco-rambaldi",
@@ -348,11 +307,11 @@
         "url": "https://www.mtt.it/en/collaborazione/marco-rambaldi-and-mtt-collaborate-again-for-the-fall-winter-2026-collection/"
       }
     ],
-    "updated_at": "2026-11-23T08:23:29+01:00",
+    "updated_at": "2026-11-30T10:13:15+01:00",
     "status": "da_preparare",
     "action": "Candidatura spontanea – revisione manuale",
     "open_roles": 0,
-    "verification_note": "Revisione 23/11/2026: ricerca pubblica per vacancy coerenti e career strutturate, senza risultati positivi affidabili per i nove brand; verifica non esaustiva. Segnali storici mantenuti con data originale. Nessuna email inviata."
+    "verification_note": "Revisione 30/11/2026: ricerca pubblica aggiornata per vacancy coerenti e career strutturate; nessuna vacancy junior coerente individuata nelle fonti indicizzate consultate. Verifica non esaustiva: possono esistere selezioni non indicizzate o informali. Nessuna candidatura inviata."
   },
   {
     "key": "aliita",
@@ -403,10 +362,162 @@
         "url": "https://aliita.com/pages/store"
       }
     ],
-    "updated_at": "2026-11-23T08:23:29+01:00",
+    "updated_at": "2026-11-30T10:13:15+01:00",
     "status": "da_preparare",
     "action": "Candidatura spontanea – revisione manuale",
     "open_roles": 0,
-    "verification_note": "Revisione 23/11/2026: ricerca pubblica per vacancy coerenti e career strutturate, senza risultati positivi affidabili per i nove brand; verifica non esaustiva. Segnali storici mantenuti con data originale. Nessuna email inviata."
+    "verification_note": "Revisione 30/11/2026: ricerca pubblica aggiornata per vacancy coerenti e career strutturate; nessuna vacancy junior coerente individuata nelle fonti indicizzate consultate. Verifica non esaustiva: possono esistere selezioni non indicizzate o informali. Nessuna candidatura inviata."
+  },
+  {
+    "key": "lacca",
+    "brand": "LACCA",
+    "score": 91,
+    "priority": "alta",
+    "area": "Wholesale / Product / Brand-Business",
+    "recommended_cv": "Merchandising | Fashion Management",
+    "why_now": "Nuovo brand high-end lanciato a Milano durante la Fashion Week il 22 settembre 2026. Ha un investitore privato internazionale, partnership produttiva italiana e un hub milanese che riunisce showroom, design e uffici; strategia dichiarata di crescita wholesale selettiva in Europa e USA e lancio e-commerce previsto entro fine 2026.",
+    "reasons": [
+      "Lancio del brand a Milano il 22 settembre 2026",
+      "Investitore privato internazionale e partnership industriale italiana",
+      "Wholesale gestito dalla sede milanese di via Vincenzo Monti 21",
+      "Sviluppo distributivo selettivo in Europa e Stati Uniti"
+    ],
+    "contact": "Cercare su LinkedIn Claudio Ligato (Founder/Creative Director) oppure Wholesale Director / Commercial Manager LACCA; non è stata verificata un'email recruiting pubblica.",
+    "contact_kind": "LinkedIn – founder o responsabile wholesale/commerciale; nessuna email HR verificata",
+    "contact_source_url": "https://www.corriere.it/moda/26_settembre_23/milano-fashion-week-donna-claudio-ligato-lancia-il-brand-lacca-tra-radici-italiane-e-visione-internazionale-39bd41c4-e86e-49ed-aabd-8befdfbe5xlk.shtml",
+    "email_subject": "Candidatura spontanea – Wholesale & Product | Giulia Grimaldi",
+    "email_draft": "Buongiorno,\\nho seguito il lancio di LACCA durante la Milano Fashion Week e il progetto di sviluppo wholesale internazionale coordinato dalla sede di via Vincenzo Monti. Ho concluso Fashion Management presso Istituto Marangoni e ho sviluppato progetti di merchandising, buying e analisi commerciale. Mi piacerebbe sottoporvi il mio profilo per un eventuale supporto junior nelle attività wholesale, prodotto o coordinamento commerciale delle collezioni, in questa fase di avvio e sviluppo del brand.\\nCordiali saluti,\\nGiulia Grimaldi",
+    "source_url": "https://www.corriere.it/moda/26_settembre_23/milano-fashion-week-donna-claudio-ligato-lancia-il-brand-lacca-tra-radici-italiane-e-visione-internazionale-39bd41c4-e86e-49ed-aabd-8befdfbe5xlk.shtml",
+    "signals": [
+      {
+        "date": "2026-09-23",
+        "type": "brand_launch_and_investment",
+        "description": "LACCA lanciato a Milano il 22 settembre; investitore internazionale, partner produttivo italiano, sede/showroom in via Vincenzo Monti e piano wholesale Europa/USA.",
+        "url": "https://www.corriere.it/moda/26_settembre_23/milano-fashion-week-donna-claudio-ligato-lancia-il-brand-lacca-tra-radici-italiane-e-visione-internazionale-39bd41c4-e86e-49ed-aabd-8befdfbe5xlk.shtml"
+      }
+    ],
+    "open_roles": 0,
+    "status": "da_preparare",
+    "action": "Candidatura spontanea – revisione manuale"
+  },
+  {
+    "key": "cascinelli",
+    "brand": "CASCINELLI",
+    "score": 90,
+    "priority": "alta",
+    "area": "Product Merchandising / Wholesale / Buying",
+    "recommended_cv": "Merchandising & Buying",
+    "why_now": "Brand milanese fondato nel 2024: ha presentato SS27 il 20 giugno 2026 e sta ampliando la linea oltre l'outerwear verso capi per uomo e donna. Il modello made-to-order e la distribuzione ancora selettiva rendono plausibile un supporto trasversale a prodotto, assortimenti e vendite wholesale.",
+    "reasons": [
+      "Fondato a Milano nel 2024",
+      "Collezione SS27 presentata il 20 giugno 2026",
+      "Espansione della linea outerwear verso proposta uomo e donna",
+      "Produzione made-to-order e lavorazioni Made in Italy"
+    ],
+    "contact": "sales@cascinelli.com per richieste wholesale/buying; info@cascinelli.com per richieste generali. Nessuno dei due è dichiarato HR.",
+    "contact_kind": "Email ufficiale wholesale/buying (non recruiting)",
+    "contact_source_url": "https://www.cascinelli.com/pages/contact",
+    "email_subject": "Candidatura spontanea – Product Merchandising & Wholesale | Giulia Grimaldi",
+    "email_draft": "Buongiorno,\\nho seguito la presentazione della collezione SS27 di Cascinelli e l'ampliamento della proposta oltre l'outerwear. Ho concluso Fashion Management a Istituto Marangoni, con progetti di merchandising, retail buying e analisi commerciale. Mi interesserebbe contribuire alle attività junior di coordinamento prodotto, gestione degli assortimenti o supporto wholesale, in una fase in cui la collezione si sta ampliando. Allego il CV e vi ringrazio se potrete inoltrarlo alla persona di riferimento.\\nCordiali saluti,\\nGiulia Grimaldi",
+    "source_url": "https://www.ansa.it/amp/sito/notizie/cultura/moda/2026/06/20/la-sensibilita-romantica-di-cascinelli-tra-infanzia-e-sperimentazione_0b36453a-7776-4f83-a3d9-f22d6b3d18f6.html",
+    "signals": [
+      {
+        "date": "2026-06-20",
+        "type": "collection_and_category_expansion",
+        "description": "Presentazione SS27 a Milano; il brand nato con capispalla sta ampliando la linea per uomo e donna.",
+        "url": "https://www.ansa.it/amp/sito/notizie/cultura/moda/2026/06/20/la-sensibilita-romantica-di-cascinelli-tra-infanzia-e-sperimentazione_0b36453a-7776-4f83-a3d9-f22d6b3d18f6.html"
+      },
+      {
+        "date": "2026-11-30",
+        "type": "brand_profile_and_contact_verification",
+        "description": "Sito ufficiale conferma fondazione a Milano nel 2024, produzione italiana e contatti separati per wholesale e richieste generali.",
+        "url": "https://www.cascinelli.com/pages/about"
+      }
+    ],
+    "open_roles": 0,
+    "status": "da_preparare",
+    "action": "Candidatura spontanea – revisione manuale"
+  },
+  {
+    "key": "florania",
+    "brand": "Florania",
+    "score": 89,
+    "priority": "alta",
+    "area": "Product / Merchandising / Wholesale",
+    "recommended_cv": "Merchandising | Fashion Management",
+    "why_now": "Brand indipendente fondato nel 2021 tra Milano e Mantova, presentato nel calendario ufficiale della Milano Fashion Week con SS27 a settembre 2026. Il modello circolare, le micro-produzioni da 5–20 pezzi e le collaborazioni industriali/artigianali rendono interessante una candidatura su coordinamento prodotto, assortimenti e buying.",
+    "reasons": [
+      "Collezione SS27 presentata durante Milano Fashion Week il 24 settembre 2026",
+      "Micro-produzioni da 5–20 pezzi e modello circolare",
+      "Studio a Milano e produzione a Mantova",
+      "Collaborazioni con Max&Co., Kering Material Innovation Lab, Napapijri, Vibram e altri partner"
+    ],
+    "contact": "design@florania.org per Wholesale & Buying (contatto ufficiale indicato dal brand; non HR). Per ruoli corporate cercare Flora Rabitti / Founder & Creative Director su LinkedIn.",
+    "contact_kind": "Email ufficiale Wholesale & Buying (non recruiting)",
+    "contact_source_url": "https://www.florania.org/pages/contact",
+    "email_subject": "Candidatura spontanea – Product & Wholesale | Giulia Grimaldi",
+    "email_draft": "Buongiorno Flora,\\nho seguito la presentazione SS27 di Florania e mi ha interessato in particolare il vostro modello di micro-produzione e il lavoro tra studio milanese e manifattura locale. Ho concluso Fashion Management presso Istituto Marangoni e ho sviluppato progetti di merchandising, buying e analisi commerciale. Vorrei sottoporvi il mio profilo per un eventuale supporto junior alle attività di prodotto, coordinamento delle collezioni o wholesale & buying.\\nGrazie per l'attenzione,\\nGiulia Grimaldi",
+    "source_url": "https://www.florania.org/pages/about",
+    "signals": [
+      {
+        "date": "2026-09-24",
+        "type": "fashion_week_collection",
+        "description": "Florania presenta la collezione SS27 durante la Milano Fashion Week.",
+        "url": "https://wordrobeshop.com/florania-intervista-flora-rabitti/"
+      },
+      {
+        "date": "2026-10-15",
+        "type": "industry_profile",
+        "description": "Intervista di settore descrive crescita dell'attenzione internazionale e percorso autonomo del brand fondato nel 2021.",
+        "url": "https://d.repubblica.it/fashion/moda/2026/10/15/news/florania_intervista_flora_rabitti-425647839/"
+      },
+      {
+        "date": "2026-11-30",
+        "type": "wholesale_contact_verification",
+        "description": "Il sito ufficiale indica design@florania.org specificamente per Wholesale & Buying e studio a Milano, produzione a Mantova.",
+        "url": "https://www.florania.org/pages/contact"
+      }
+    ],
+    "open_roles": 0,
+    "status": "da_preparare",
+    "action": "Candidatura spontanea – revisione manuale"
+  },
+  {
+    "key": "ara-motta",
+    "brand": "ARA MOTTA",
+    "score": 87,
+    "priority": "medio-alta",
+    "area": "Product / Buying / Wholesale / Brand-Business",
+    "recommended_cv": "Merchandising & Buying",
+    "why_now": "Nuovo marchio di pelletteria Made in Italy, con accessori dipinti a mano in edizioni limitate, presentato nello spazio Emerging Talents / Spazio Spiga inaugurato in via della Spiga 7 il 2 novembre 2026. La presenza in uno showroom orientato a buyer e distribuzione B2B crea un'occasione concreta per un contatto commerciale diretto.",
+    "reasons": [
+      "Nuovo progetto di pelletteria Made in Italy con collezioni tematiche Roma, Milano, Como e Verona",
+      "Presenza a Spazio Spiga, showroom aperto a buyer e retailer dal 2 novembre 2026",
+      "Contatto ufficiale per collaborazioni pubblicato sul sito",
+      "Possibile esigenza di supporto a prodotto, assortimenti e sviluppo distributivo"
+    ],
+    "contact": "info@aramotta.com per informazioni e collaborazioni (contatto generale ufficiale, non HR). In alternativa cercare Founder / Brand Manager ARA MOTTA su LinkedIn.",
+    "contact_kind": "Email ufficiale generale/collaborazioni (non recruiting)",
+    "contact_source_url": "https://aramotta.com/pages/contatti?view=contatti-en",
+    "email_subject": "Candidatura spontanea – Product & Buying | Giulia Grimaldi",
+    "email_draft": "Buongiorno,\\nho scoperto ARA MOTTA attraverso il nuovo spazio Emerging Talents / Spazio Spiga e ho approfondito le collezioni di pelletteria dipinta a mano, in particolare la linea Milano. Ho concluso Fashion Management presso Istituto Marangoni e sono interessata al coordinamento prodotto, al buying e allo sviluppo commerciale di brand indipendenti. Vorrei sottoporvi il mio CV per un eventuale supporto junior nelle attività di prodotto, assortimento o sviluppo wholesale.\\nCordiali saluti,\\nGiulia Grimaldi",
+    "source_url": "https://courierpr.com/release/spazio-spiga-and-emerging-talents-milan-open-new-fashion-space-in-mila-b05fd8",
+    "signals": [
+      {
+        "date": "2026-11-02",
+        "type": "new_showroom_and_b2b_platform",
+        "description": "ARA MOTTA tra i marchi presentati all'apertura di Spazio Spiga / Emerging Talents Milan, nuovo spazio in via della Spiga 7 dedicato anche a buyer, retailer e sviluppo B2B.",
+        "url": "https://courierpr.com/release/spazio-spiga-and-emerging-talents-milan-open-new-fashion-space-in-mila-b05fd8"
+      },
+      {
+        "date": "2026-11-30",
+        "type": "brand_contact_and_collection_verification",
+        "description": "Sito ufficiale conferma pelletteria dipinta a mano in Italia, linee tematiche e contatto per collaborazioni.",
+        "url": "https://aramotta.com/pages/contatti?view=contatti-en"
+      }
+    ],
+    "open_roles": 0,
+    "status": "da_preparare",
+    "action": "Candidatura spontanea – revisione manuale"
   }
 ]
