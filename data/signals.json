@@ -1,5 +1,18 @@
 [
   {
+    "key": "e1db4ff29d49b4c61633",
+    "brand": "Giorgio Armani",
+    "headline": "'Giorgio Armani Privé 2005-2025' chiuderà il 20 dicembre - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-11-30T20:33:00.012710+00:00",
+    "published_at": "2026-11-30T18:54:05+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPUTJaeC1TYnktRm5hWEtTSGktU3VJSGJKZlI5T3NyRlBncTBQWUdtMjVSZWZndE85SHA1M0ZsY3g3MVhzS2pZR0Z1cjF3NjZzZzlNX0g3RDlQc1dMQ3lkWWI2VWVNWlNwYzQ5WnZCNTI3ZFhOYVRZT21JVnp2anppS2Zhdml2aU16R1RjMDNoc2lCd3BoUnNTOVFpTUxuWXRFRVVfdFRR?oc=5"
+  },
+  {
     "key": "d3927758d58e90300720",
     "brand": "Louis Vuitton",
     "headline": "Louis Vuitton: Damien Bertrand nuovo CEO - FashionNetwork Italia",
