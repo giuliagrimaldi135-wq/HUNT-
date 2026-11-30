@@ -398,7 +398,8 @@
     ],
     "open_roles": 0,
     "status": "da_preparare",
-    "action": "Candidatura spontanea – revisione manuale"
+    "action": "Candidatura spontanea – revisione manuale",
+    "updated_at": "2026-11-30T10:13:15+01:00"
   },
   {
     "key": "cascinelli",
@@ -436,7 +437,8 @@
     ],
     "open_roles": 0,
     "status": "da_preparare",
-    "action": "Candidatura spontanea – revisione manuale"
+    "action": "Candidatura spontanea – revisione manuale",
+    "updated_at": "2026-11-30T10:13:15+01:00"
   },
   {
     "key": "florania",
@@ -480,7 +482,8 @@
     ],
     "open_roles": 0,
     "status": "da_preparare",
-    "action": "Candidatura spontanea – revisione manuale"
+    "action": "Candidatura spontanea – revisione manuale",
+    "updated_at": "2026-11-30T10:13:15+01:00"
   },
   {
     "key": "ara-motta",
@@ -518,6 +521,7 @@
     ],
     "open_roles": 0,
     "status": "da_preparare",
-    "action": "Candidatura spontanea – revisione manuale"
+    "action": "Candidatura spontanea – revisione manuale",
+    "updated_at": "2026-11-30T10:13:15+01:00"
   }
 ]
