@@ -23,6 +23,31 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-11-20T15:42:26.185510+00:00",
-    "last_seen_at": "2026-12-01T17:37:45.523275+00:00"
+    "last_seen_at": "2026-12-01T19:29:24.438047+00:00"
+  },
+  {
+    "key": "76649778d2922198a062",
+    "brand": "Kering",
+    "title": "KERING EYEWEAR Trade Marketing Specialist",
+    "location": "Milano",
+    "score": 70,
+    "reasons": [
+      "Ruolo coerente dal titolo",
+      "Località target coerente",
+      "Competenze: excel",
+      "Priorità Milano"
+    ],
+    "role_family": "Brand/Business",
+    "decision": "review",
+    "fit_explanation": "Da valutare: funzione coerente, ma la seniority non è chiaramente junior.",
+    "recommended_cv": "fashion_mgmt",
+    "url": "https://www.kering.com/it/talenti/offerte-di-lavoro/europe/kering-eyewear-trade-marketing-specialist/",
+    "source_name": "Kering careers",
+    "provider": "career_page",
+    "published_at": "2026-12-01T00:00:00+00:00",
+    "years_required": null,
+    "junior_fit": false,
+    "first_seen_at": "2026-12-01T19:29:24.438047+00:00",
+    "last_seen_at": "2026-12-01T19:29:24.438047+00:00"
   }
 ]
