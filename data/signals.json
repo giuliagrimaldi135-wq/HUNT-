@@ -1,5 +1,18 @@
 [
   {
+    "key": "bcbff81d008a68a7a2f3",
+    "brand": "Moncler",
+    "headline": "Moncler Grenoble e Augustinus Bader: la crema solare da sci griffata e tascabile - Fashion Times",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-02T15:45:57.400734+00:00",
+    "published_at": "2026-12-02T11:41:56+00:00",
+    "source": "Fashion Times",
+    "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOenU3NzNSNWhhQVJ0ZW9XMWVEZ09aX0JIcldnZEtXNWIwLW5ITmlselE4QVRtX0pJRWxMQnZkUS00STdZajBpSzdSUDV5VHh4SmpDTjVHbWJUblRYeDRJejM0T19NM3RGMTl4c1ZUR3I2aXhTZF93aEVFck9FYUROaVptMVBQb3hRbWVIc0g4dFk?oc=5"
+  },
+  {
     "key": "b800e2de3adfc5357c4e",
     "brand": "Moschino",
     "headline": "Moschino e Rossignol portano il trompe-l'œil sulle piste da sci - FashionNetwork Italia",
@@ -7,7 +20,7 @@
     "score": 68,
     "confidence": "public-signal correlation",
     "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-12-01T19:30:23.365854+00:00",
+    "detected_at": "2026-12-02T15:45:57.400734+00:00",
     "published_at": "2026-12-01T18:01:12+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNNzVINWUtMG1EeVRkRDRCWE1XTV9nYmc2S0s1TmJuNVVRZ0psXzhjQm5vWS1uMWFDMUFNaFJhMDZJTnZENEs5cXpOdm9VdkZHcFRqNVdFZ1N2VTVTRFc4LXZMaHI1aGZIX2U4a3VXZTA1NnRrSWNIT2w2a2tVdUFEU0U1Qi1lV0gwTmR2V0pTNHFFZ1lHN1B2enNMUFF2ek1INFVEWVI0dDFpLTRyYTk2ZE1B?oc=5"
@@ -624,6 +637,19 @@
     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOS2FaQlFqdXlJLXVoZ2prQ1pvdXZFN1pBSW5IZFVuVDV4QTh4WGRSb2JvUEQwbEtDc0h1RHF3YXZLcHVYM09JbVhYekJoYmtic3E4RU1BRzlsNFZNUjYyTDdPTUFBLWJmenR0MTZCUmJGMm5vejhndmFKZ1hPQnFyY0pnTjU3SXFmeHZXdk1wdXBKcFg0TG4wcjBiUUo1aEJfLUZHS2hsV2lFSkI4?oc=5"
   },
   {
+    "key": "0aeea178642f7cb3e445",
+    "brand": "Kering",
+    "headline": "Kering assume un direttore del pricing proveniente da Nike - FashionNetwork Italia",
+    "signal_type": "hiring_velocity",
+    "score": 80,
+    "confidence": "public-signal correlation",
+    "reason": "Ci sono segnali di rafforzamento del team. Per te significa che può essere utile candidarti anche prima che venga pubblicata la vacancy perfetta.",
+    "detected_at": "2026-12-02T15:45:57.400734+00:00",
+    "published_at": "2026-11-18T08:00:00+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNRjZhaHVfRTdCSERTRGFLNVFVY1ZWM3ZRVE04VE1YaFpBMjJRZkliM1pUencxeVJYZzVNdW5zcUVjN1ZfZGFzc3BPMVpIX1JxSEtWekpRcWVHMDdfT01XQ1YtMU5rNURYd1BKWmV1MFlaeEYtNGRjanNLX3B2VHRVQXlqVDliZ2tEQjhOYjBtbUt5T2ZNNVl6WklhWXNwUXNzVDAza2ZFSWx0dw?oc=5"
+  },
+  {
     "key": "05416bac3ad1f7e9b20a",
     "brand": "Dolce & Gabbana",
     "headline": "Dolce & Gabbana Beauty inaugura il suo primo punto vendita a Gurugram, in India - FashionNetwork Italia",
@@ -1207,6 +1233,19 @@
     "published_at": "2026-11-09T08:00:00+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNNk90a0Q0bjlUWF8yNW5RYVljTVg0QzEzRzF1SGFMajZLa1d4SmoxUUc3anU3cjlWLXlpUFhwM284YW9MS2ozS0RZM0RLSm81dV9fTV9KWGxvblQzMUp3OVRfZmxtN1ZuOWdsMWpDY0EwX3FLMUM2TGlnQnc3LVJEVXZHbFA5TlEtZjFWT3JnZmxKNmVmYV9qTWFqeWhQa1M0Y3FfMkhYMVkxeEc1azQ5V0JWX09naGJrUWs0a2FCQU9hOC1EV2FBcXZVOHRCcDB4Z19fSjlGV0dWOE43eHh3RXB2MDdHbG1yb2xjTVhvMA?oc=5"
+  },
+  {
+    "key": "fa4bd92a91e1c428076a",
+    "brand": "Kering",
+    "headline": "Kering al CIIE 2026: confronto tra eredità artigianale e reinterpretazione contemporanea nel lusso - Alpi Fashion Magazine",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-02T15:45:57.400734+00:00",
+    "published_at": "2026-11-09T08:00:00+00:00",
+    "source": "Alpi Fashion Magazine",
+    "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNZWk0ZTlpM1c2Szh0YWlDQll5aTdjVXdraUtDb3IwOWcwZ0QwTEF1b2ZZdXN3QzlwdjhZdDdkV0RjbUh3OGdBbmcwZ3Z3a0duQ015Ty16cjNGLXRnREg5QkZUai1aUzBBalBjRlBHb05kNnRpMDhHU2U1R0RjbGo3bjlBLU9SOEJUMmhYWmF2eEk?oc=5"
   },
   {
     "key": "c7c992517deaa237524b",
@@ -2559,57 +2598,5 @@
     "published_at": "2026-10-19T07:00:00+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQbEZTQTZ6dU5WeFU0bEdmT2NaeEVndGdBMXgtVEFaYmhjYXYteXQ4Tjk1NTVJN1FFenRsd2JWaHVtRzJSNUExeWhlX3FubVlQcDM4SjZhYWNERGsxdFhta0ppRkd1b05YUGRuWGdHZkhORlFQQzdXMjREMGxIc1NpYk8tTWl2cmNUTWtUbUp4alk3VnRGX2M5Tm1CXzMyeWN6X3JMYg?oc=5"
-  },
-  {
-    "key": "7b197fb639e33bafaa3e",
-    "brand": "Givenchy",
-    "headline": "Givenchy trasforma una cipria compatta in un iconico accessorio di moda - Tatler Asia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-01T21:52:01.624663+00:00",
-    "published_at": "2026-10-18T07:00:00+00:00",
-    "source": "Tatler Asia",
-    "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQbVBtUnRXcHhHaFhmX09ac3BCOElVeDR6REw3Z29SblQ2dWgzNWEwSTRuMklvS3RCaEozY2RDcXhkRHhVcTJ5c0pJYXIzLTlGQjc4WEVFeEZ3QnFoelZtajZQOWd3LUV4V2JYaklkTjZmLXZ1Y0Jtc0IwcG95Vkd6eVNxVjJTbmV2?oc=5"
-  },
-  {
-    "key": "7e97d135257a6b1e3cf4",
-    "brand": "Kering",
-    "headline": "Kering: l’uscita di McGirr da McQueen, una nuova tappa nel riassetto del gruppo - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-05T03:33:27.705471+00:00",
-    "published_at": "2026-10-18T07:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOUGkxcDQydWRSQ1JIb09LbWVidzk0M2g0WkJEeGdVVVMtQmM4Vmt6NWFtdWo0S1lHc3lzWDh1akhmSEhDbE1zNGgyLTdFR095ZENmaDdTenVJaWlKV0tVbWwwTm5zSTFQQVhfRG5kRTEyeW1kel9xRGlEQi04TXJBNHRYNmEwd1l6bUFuWURXVmJ2Z1JIaG5fNm1sQjhCakF2MldzUndEM3ZCcWJZcF8wN3Y1bXhpbzluVTJtME5EZS1ndFE?oc=5"
-  },
-  {
-    "key": "7b0dd2fbf9b4daaa9b12",
-    "brand": "Max Mara",
-    "headline": "Weekend Max Mara porta la montagna in città con la nuova collezione Into the Forest - ELLE",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-20T12:41:42.259288+00:00",
-    "published_at": "2026-10-18T07:00:00+00:00",
-    "source": "ELLE",
-    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQSmNTX0NFRTYyWHNwWXc2SHNSYWdaR0JDVDF5RDV3ODYtR1kwU1Z1a0NjRmNpZEk3b2lobkdnMWsxVk5NMGx2c2ZNWHBXX1pZUThQekhKMmpYbHIzbzYxWXltMU5IbWNnSm5iVmRMSUFSbXhNRmE5Z3RHM0I1NzVIc0FuLV9CbW1sOW5Ea1FoUWNlU0hMR280ckVMNGZVVGkwbUpEUHZuZzVOQkk?oc=5"
-  },
-  {
-    "key": "9131ee4138fd978e6093",
-    "brand": "Valentino",
-    "headline": "Aura, l'archivio Valentino tra bellezze nascoste e rivelate - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-21T22:58:54.666686+00:00",
-    "published_at": "2026-10-18T07:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQUlU3ZVpDSVBtX3psMTBOQklWaHY1SzBkMTJLRFlVZmhkNHJ1QWIwcDFucjJZWTBhM1o0bTRIRGlPYXU4VmVRYnc1ekhSNVJEWEFNQm10WDNxWEFXMlV5SmhrSFBYdEduQUlJZEdjdWRGQXRZc0xGZGNLamdjVWdkYnpUamJiOTFyWl9ZWVhzd2dJMVltbGdQSzZDckpIMC1xWEhoNkpHRml3UQ?oc=5"
   }
 ]
