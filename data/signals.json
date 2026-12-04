@@ -2520,57 +2520,5 @@
     "published_at": "2026-10-21T07:00:00+00:00",
     "source": "Milano Finanza",
     "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxONk5iU3lIbldHWEpuNkJqQVZEMXdnTlVORlRvcFhRYWNXWmx5N3ZyWnI4dl91UEtGMUZ5dnc0em5wTXZJU01nZmhYQjhLdWVPSlJUcXhUSncweEdTT25tRGhrWTZyRWQwaTlZcmdaSDNNVnp1RWVSMWJiRjZDRHhyQ1gwSW4yOVlPWE9vVmVRYmRWSFAzcDFGak42Nkg2OUJ4N3ZqQmRsamtxVzlwZUtLaTVZZ2ZHMVozQjhTZzJqVmVCYU1fNncxU2E5NUNvVEdVV2pObndGUGlDRmk2MkJZemVPUzVRVjA2NmFtU1ByZw?oc=5"
-  },
-  {
-    "key": "eec69ef5c5e606526e76",
-    "brand": "Ferragamo",
-    "headline": "Ferragamo: nei 9 mesi DTC +4%, il Wholesale frena i ricavi a 675 milioni di euro - FashionNetwork Italia",
-    "signal_type": "financial_momentum",
-    "score": 75,
-    "confidence": "public-signal correlation",
-    "reason": "Il brand sta comunicando risultati, ricavi o investimenti. Per te conta perché performance e budget possono incidere su aperture, assortimenti, retail e hiring.",
-    "detected_at": "2026-11-01T21:43:16.398768+00:00",
-    "published_at": "2026-10-20T07:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOOFdiX1VydDFBeWtBai05SUJYU0N2bFMzZ0hHUFMwZG5jQldTLThVUjRmaTFlT29EaEVoRTlpMl9ySnczRmt3bVF5Q3hlbW1VSFdyS2tiT2hQRUZOTjRuRng3TmZ6c3BPbFVqbEZ1T2xPcE5nX1AxRmQwUEJ2SVpTRHpfNk85UXY1XzZhOEZGUmtCZHNTSkxlNW1xZG4tdC1meFFMWEx4dXhRdnhnam5vZWwxcGZNY3VReC0taEhWTkE4QQ?oc=5"
-  },
-  {
-    "key": "846b233a7b043f54824f",
-    "brand": "Zegna",
-    "headline": "Fashion Pact: Bruno Pavlovsky nominato Co-Chair, Gildo Zegna e Pier Paolo Righi nella governance - FashionNetwork Italia",
-    "signal_type": "management_change",
-    "score": 80,
-    "confidence": "public-signal correlation",
-    "reason": "È cambiata una figura di leadership. Per te conta perché nuova leadership spesso porta nuove priorità, categorie, progetti e talvolta nuove assunzioni.",
-    "detected_at": "2026-11-01T21:43:16.398768+00:00",
-    "published_at": "2026-10-20T07:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQcUU1SVFLOWZ0MlB1Zzg4cXA3aW15V2x3MjlTU2w2OGJkaXE0NW9weFd3emJKcVR6SGhLWjNnZldXRlZ0NXVEMmlvVzg3SktHXzdDWGtYekhsenhCekJxUTRNOUtrMXJzaS1RQ24xYkdzTlRzakhEaVdrU0psT2NON1JtRTh4YmRJZzl2UEhhbk9WYkxqTFJCSjBaRGRXSDJvWFdHUWkySmdHM1d0RElGd1drdjJxSm1iay1QbE9KYVJpeklQVDUyQUZuWkNYcGNMQ1ZPaDViXzlhUQ?oc=5"
-  },
-  {
-    "key": "f2d59821c20fde730708",
-    "brand": "Maison Margiela",
-    "headline": "Maison Margiela festeggia vent’anni dello store di Tokyo - Milano Finanza",
-    "signal_type": "industry_news",
-    "score": 78,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-01T21:52:01.624663+00:00",
-    "published_at": "2026-10-20T07:00:00+00:00",
-    "source": "Milano Finanza",
-    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQV1I1WDllZ2p2LWl2YUV1LU9sSUNqdlg4VDhkRzRfdDFKQ01pZU1Va295TUhiejFMWmZia3BpZVg1Z1JhenNfdDd3WjZRcEFNUnQzMVo4VVU4aDdEeFh1eW5XTmlKaVNrVWsxV2tVZ0stXzVWQ05ZdjJKOE1vYWV1Vm9qT1ZlREY5TGNneWhpZGY1eWJNenJfbUh2MEVMeTFLdkdUeGlaMC1lTVdWSlpXZEh3?oc=5"
-  },
-  {
-    "key": "58db9218661d69a7acaf",
-    "brand": "Kering",
-    "headline": "Carta Kering/LVMH per la tutela delle modelle e dei modelli: un passo avanti, ma restano alcuni interrogativi - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-02T06:15:19.101971+00:00",
-    "published_at": "2026-10-20T07:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOS29xbDFGSjNUN0ZHS09EU2s5Zk9NcnlfR2lHM1N1ZlBqSGJLZ1NFMXpISXpuR3pBZVU5aUlSeVdqaEMyQnVLRm1rTFZHVHN3Zy1nV0x3ejBCdi04LUdQZVN5VkFUMURmWlFzQkRwWjEzT1dMRUhKVG8wcDVLQkNaOGgwOVJ2XzFrTWhsX3hIZEZDdXZRYXZrR01iSEljdXVhM2w2bmZaSEZZVHlMUEdlcUlRX3Y5bG5XdkJwb1U2ZV9PbW5ocnlYT1hKQUlfSjdIRWtpWi1nVkVnMTBCRDVoeVg3TkZ3Y3BwV1U4?oc=5"
   }
 ]
