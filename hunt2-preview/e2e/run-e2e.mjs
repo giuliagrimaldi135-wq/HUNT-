@@ -123,7 +123,7 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
  if(!await page.$(".shell")){await context.close();return}
  await step(page,"Opportunità",async()=>{
   await page.waitForSelector(".opportunitiesPage",{timeout:30000});
-  await healthy(page,errors,"Opportunità",{allowStaleRadar:staleDb});
+  await healthy(page,errors,"Opportunità");
   const cards=await page.$$eval(".opportunityList .jobCard",x=>x.length);
   const radar=await page.$$eval(".accountRadar .jobCard",x=>x.length);
   if(expectJobs&&cards-radar<1)throw new Error("nessuna posizione dal database nel feed");
