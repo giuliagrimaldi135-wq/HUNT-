@@ -104,7 +104,7 @@ ROLE_SPECS = [
      r"ateliers?|raw materials?|materials? development|trim|product assurance|product traceability|stone sett\w*|jewell?er|piercer|"
      r"tailor|embroider\w*|cadran|constructeur|pattern development|orlatura|taglio|laboratorio|"
      r"(?:garment|product) technologist|knitwear machine|machine programmer|graveur|diamant\w*|trimmings|"
-     r"packaging (?:&|and) labelling|^mtm specialist|m[ée]canicien mod[èe]le|bureau technique|industriali[sz]\w*|"
+     r"packaging (?:&|and) labelling|^mtm specialist|fabric|m[ée]canicien mod[èe]le|bureau technique|industriali[sz]\w*|"
      r"montaggio|sarta|joaillier)\b",
      "Production & Sourcing"),
     (r"\b(?:product development|product developer|product manager|collection development|"
@@ -115,7 +115,7 @@ ROLE_SPECS = [
      r"customer experience|"
      r"client service|clientele|loyalty|relation visiteurs|private client|customer contact)\b", "CRM & Clienteling"),
     (r"\b(?:ehs|hse|environment,? health,? (?:&|and) safety|health,? (?:&|and)? ?safety\w*|"
-     r"safety officer|physical security|allestimenti)\b",
+     r"safety officer|physical security|allestimenti|workplace)\b",
      "Facilities & Store Development"),  # Before PR: "EHS Communication" is safety work.
     (r"\b(?:pr|communications?|comunicazione|public relations|events?|eventi|vip|"
      r"press|influencer|social media|content|community (?:project )?manager|press\w*|influence)\b", "PR, Communications & Events"),
@@ -131,7 +131,7 @@ ROLE_SPECS = [
      r"software|developer|engineer\w*|devops|cyber|security engineer\w*|it|ict|sap|cloud|"
      r"ux|ui|infrastructure|sistemi informativi|informatica|tech lead|technology|platform|"
      r"automation|idam|ai|sre|full ?stack|d[ée]veloppeu\w*|qa|product owner|enterprise applications|ia)\b", "Technology"),
-    (r"\b(?:design|designer|creative|graphic|textile|disegnat\w*|créat\w*|art direct\w*|studio|graphiste|video editor|copywriter)\b",
+    (r"\b(?:design|designer|creative|graphic|textile|disegnat\w*|créat\w*|art direct\w*|studio|graphiste|video editor|copywriter|retouch\w*)\b",
      "Design & Creative"),
     (r"\b(?:facility|facilities|maintenance|store development|store planning|construction|"
      r"architect\w*|real estate|manutenzione|ehs|arbeitssicherheit|health (?:&|and) safety)\b",
@@ -284,8 +284,19 @@ def rss_date(value):
     return parse_date(UTC_ISO(when))
 
 
+def _nested_place(item):
+    """Teamtailor-style feeds nest the place: <tt:locations><tt:location>
+    <tt:city>…</tt:city><tt:country>…</tt:country>. Returns (city, country)."""
+    for node in item.iter():
+        if _local(node.tag) == "location" and len(node):
+            city = _child_text(node, "city")
+            if city:
+                return city, _child_text(node, "country")
+    return "", ""
+
+
 def feed_entries(root):
-    """Yield (title, link, published, location) from an RSS or Atom document."""
+    """Yield (title, link, published, location, country) from an RSS or Atom document."""
     kind = _local(root.tag)
     if kind == "rss":
         channel = next((c for c in root if _local(c.tag) == "channel"), None)
@@ -296,9 +307,12 @@ def feed_entries(root):
                 guid = next((c for c in item if _local(c.tag) == "guid"), None)
                 if guid is not None and (guid.get("isPermaLink", "true").lower() != "false"):
                     link = (guid.text or "").strip()
+            place = _child_text(item, "location", "joblocation", "city")
+            country = ""
+            if not place:
+                place, country = _nested_place(item)
             yield (_child_text(item, "title"), link,
-                   rss_date(_child_text(item, "pubdate")),
-                   _child_text(item, "location", "joblocation", "city"))
+                   rss_date(_child_text(item, "pubdate")), place, country)
     elif kind == "feed":
         for entry in (e for e in root if _local(e.tag) == "entry"):
             link = ""
@@ -309,7 +323,7 @@ def feed_entries(root):
             # Atom <updated> is a modification time, NOT a publication date.
             yield (_child_text(entry, "title"), link,
                    parse_date(_child_text(entry, "published")),
-                   _child_text(entry, "location", "joblocation", "city"))
+                   _child_text(entry, "location", "joblocation", "city"), "")
     else:
         raise ValueError("Unexpected feed format (not RSS or Atom)")
 
@@ -317,7 +331,7 @@ def feed_entries(root):
 def parse_feed(board, content):
     hosts = {h.lower() for h in board.get("link_hosts") or []}
     output, seen = [], set()
-    for title, link, published, location in feed_entries(parse_feed_xml(content)):
+    for title, link, published, location, country in feed_entries(parse_feed_xml(content)):
         title = clean(title, 165)
         url = public_url(link)
         if not title or len(title) < 6 or not url or url in seen:
@@ -326,7 +340,7 @@ def parse_feed(board, content):
             continue  # Only links to the brand's own official careers site.
         seen.add(url)
         output.append({"title": title, "city": clean(location, 115), "url": url,
-                       "published_at": published, "country": ""})
+                       "published_at": published, "country": country_code(country)})
     return output
 
 

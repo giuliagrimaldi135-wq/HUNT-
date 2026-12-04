@@ -37,6 +37,24 @@ ATOM = b"""<?xml version="1.0" encoding="utf-8"?>
 </feed>"""
 
 
+TT = {"family": "feed_public", "brand": "Toteme", "feed_url": "https://toteme.teamtailor.com/jobs.rss",
+      "link_hosts": ["toteme.teamtailor.com"]}
+
+# Shape of the official Teamtailor jobs.rss (support.teamtailor.com, "RSS feed how-to").
+TEAMTAILOR = b"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations"><channel><title>Jobs</title>
+<item><title>Sales Advisor</title><description>&lt;p&gt;About TOTEME&lt;/p&gt;</description>
+  <pubDate>Fri, 13 Nov 2026 09:47:49 +0100</pubDate>
+  <link>https://toteme.teamtailor.com/jobs/8725062-sales-advisor</link><remoteStatus>none</remoteStatus>
+  <guid>ac9f6e2b-9022-4570-b4d5-0f22d32f486e</guid>
+  <tt:locations><tt:location><tt:name>Milan</tt:name><tt:address>Via Sant'Andrea, 18</tt:address>
+  <tt:zip>20121</tt:zip><tt:city>Milan</tt:city><tt:country>Italy</tt:country></tt:location></tt:locations></item>
+<item><title>Workplace Assistant</title><pubDate>Tue, 03 Nov 2026 13:03:52 +0100</pubDate>
+  <link>https://toteme.teamtailor.com/jobs/8658040-workplace-assistant</link>
+  <guid>f88f03dc-22aa-4b7c-a22d-b9225f6c0483</guid></item>
+</channel></rss>"""
+
+
 class FakeResponse(io.BytesIO):
     def __init__(self, body, status=200, headers=None):
         super().__init__(body)
@@ -51,6 +69,13 @@ class FakeResponse(io.BytesIO):
 
 
 class PublicFeedReader(unittest.TestCase):
+    def test_teamtailor_feed_reads_nested_city_and_country(self):
+        rows = refresh.parse_feed(TT, TEAMTAILOR)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual((rows[0]["city"], rows[0]["country"]), ("Milan", "IT"))
+        self.assertEqual(rows[0]["published_at"], "2026-11-13T08:47:49Z")
+        self.assertEqual((rows[1]["city"], rows[1]["country"]), ("", ""))  # unknown stays unknown
+
     def test_rss_items_are_parsed_and_filtered(self):
         rows = refresh.parse_feed(RL, RSS)
         self.assertEqual([r["title"] for r in rows],

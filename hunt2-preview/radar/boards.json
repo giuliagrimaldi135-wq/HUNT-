@@ -159,6 +159,24 @@
       "disabled_reason": "24/11/2026: il feed risponde con una sfida anti-bot (AWS WAF challenge, HTTP 202 vuoto). HUNT non la aggira: riattivare solo se il feed torna leggibile senza sfida o con un accesso ufficiale per partner."
     },
     {
+      "family": "feed_public",
+      "brand": "Toteme",
+      "feed_url": "https://toteme.teamtailor.com/jobs.rss",
+      "link_hosts": [
+        "toteme.teamtailor.com"
+      ],
+      "note": "Feed RSS ufficiale Teamtailor (support.teamtailor.com, RSS feed how-to); robots.txt consente /jobs."
+    },
+    {
+      "family": "feed_public",
+      "brand": "Filippa K",
+      "feed_url": "https://career.filippa-k.com/jobs.rss",
+      "link_hosts": [
+        "career.filippa-k.com"
+      ],
+      "note": "Feed RSS ufficiale Teamtailor sul dominio carriere del marchio; robots.txt consente /jobs."
+    },
+    {
       "family": "sitemap_jsonld",
       "brand": "PVH",
       "sitemap_urls": [
