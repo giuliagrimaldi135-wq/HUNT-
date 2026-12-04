@@ -1,0 +1,52 @@
+name: HUNT E2E live (read-only)
+# Manual check of the published HUNT with a real TEST account, after the
+# Supabase unlock. READ-ONLY: login, every section, one dossier, logout; it never
+# saves, applies, hides, uploads or deletes. Credentials come only from the
+# repository secrets HUNT_E2E_EMAIL and HUNT_E2E_PASSWORD (never in the code).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hunt-e2e-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the test account secrets exist
+        env:
+          HUNT_E2E_EMAIL: ${{ secrets.HUNT_E2E_EMAIL }}
+          HUNT_E2E_PASSWORD: ${{ secrets.HUNT_E2E_PASSWORD }}
+        run: |
+          if [ -z "$HUNT_E2E_EMAIL" ] || [ -z "$HUNT_E2E_PASSWORD" ]; then
+            echo "::error::Add the repository secrets HUNT_E2E_EMAIL and HUNT_E2E_PASSWORD (a test account) first."
+            exit 1
+          fi
+      - name: Install Playwright with Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run the read-only account journey on the published site
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          HUNT_E2E_EMAIL: ${{ secrets.HUNT_E2E_EMAIL }}
+          HUNT_E2E_PASSWORD: ${{ secrets.HUNT_E2E_PASSWORD }}
+        run: node hunt2-preview/e2e/run-e2e.mjs --mode=live --out="$RUNNER_TEMP/hunt-e2e"
+      # Artifacts of a public repository can be downloaded by others: keep only the
+      # screenshots of failed steps, for 3 days. The test account must hold no real
+      # personal data.
+      - name: Keep screenshots of failed steps
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hunt-e2e-live-report
+          path: ${{ runner.temp }}/hunt-e2e
+          retention-days: 3
