@@ -154,6 +154,16 @@
       "brand": "LVMH"
     },
     {
+      "family": "ats_smartrecruiters",
+      "board": "AudemarsPiguet",
+      "brand": "Audemars Piguet"
+    },
+    {
+      "family": "ats_smartrecruiters",
+      "board": "Sisley",
+      "brand": "Sisley Paris"
+    },
+    {
       "family": "feed_public",
       "brand": "Ralph Lauren",
       "feed_url": "https://careers.ralphlauren.com/en_US/CareersCorporate/SearchJobsCorporate/intern/feed",
