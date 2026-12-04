@@ -13,6 +13,19 @@
     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOenU3NzNSNWhhQVJ0ZW9XMWVEZ09aX0JIcldnZEtXNWIwLW5ITmlselE4QVRtX0pJRWxMQnZkUS00STdZajBpSzdSUDV5VHh4SmpDTjVHbWJUblRYeDRJejM0T19NM3RGMTl4c1ZUR3I2aXhTZF93aEVFck9FYUROaVptMVBQb3hRbWVIc0g4dFk?oc=5"
   },
   {
+    "key": "7a209d89d639759c5a1f",
+    "brand": "Dior",
+    "headline": "Dior nomina Sabrina Carpenter nuova ambassador globale - FashionNetwork Italia",
+    "signal_type": "management_change",
+    "score": 80,
+    "confidence": "public-signal correlation",
+    "reason": "È cambiata una figura di leadership. Per te conta perché nuova leadership spesso porta nuove priorità, categorie, progetti e talvolta nuove assunzioni.",
+    "detected_at": "2026-12-04T18:07:11.346809+00:00",
+    "published_at": "2026-12-01T18:14:03+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQYTV2a0RuTTJVczhYc3RRRk9tblRGX1Z5d2JKM3FMUUcwTmQ5ZkpuTWlIU1ItSE9HNkN4RmJ6Z1B6Rzg1LTFnd3VhNGM0ckdwbmxXZDMwdXhXa0JCdkNkMkRhUXNiNGZldm13RjVISjdRMExBZWJ6ck1PX1JqTFdPVVdiNFhVYUpsZUowa0M0NV9OTE13QVQ5TFpQaGFkLVJkR3VyVQ?oc=5"
+  },
+  {
     "key": "b800e2de3adfc5357c4e",
     "brand": "Moschino",
     "headline": "Moschino e Rossignol portano il trompe-l'œil sulle piste da sci - FashionNetwork Italia",
@@ -37,6 +50,19 @@
     "published_at": "2026-11-30T18:54:05+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPUTJaeC1TYnktRm5hWEtTSGktU3VJSGJKZlI5T3NyRlBncTBQWUdtMjVSZWZndE85SHA1M0ZsY3g3MVhzS2pZR0Z1cjF3NjZzZzlNX0g3RDlQc1dMQ3lkWWI2VWVNWlNwYzQ5WnZCNTI3ZFhOYVRZT21JVnp2anppS2Zhdml2aU16R1RjMDNoc2lCd3BoUnNTOVFpTUxuWXRFRVVfdFRR?oc=5"
+  },
+  {
+    "key": "6762ae0e7e23a202c661",
+    "brand": "Marco Rambaldi",
+    "headline": "Tutti gli opening del 2026 da non perdere, a partire dal primo temporary store di Marco Rambaldi a Bologna - Vogue",
+    "signal_type": "store_opening",
+    "score": 80,
+    "confidence": "public-signal correlation",
+    "reason": "Il brand sta aprendo, riaprendo o facendo debuttare uno spazio retail. Per te conta perché un'apertura richiede lavoro su assortimento, stock, merchandising, visual e operations e può creare bisogno di nuove persone.",
+    "detected_at": "2026-12-04T18:07:11.346809+00:00",
+    "published_at": "2026-11-30T17:58:29+00:00",
+    "source": "Vogue",
+    "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9BVURHYUx1dGJhVUNMNGxtOGttOGRMdkV6SEtpX3VBU0NnNVVaTG03WEhXOVBPUHBWcTBKeEV6b214M0tqNjI0OHNYTlBHTGtCeTNQdHdmZ2pRRHNBVGprODBzZjk5WmM3?oc=5"
   },
   {
     "key": "d3927758d58e90300720",
@@ -349,6 +375,19 @@
     "published_at": "2026-11-21T14:00:04+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNOENiSlRTdXBpWWtZYnhsRVIxQk1BbXIwbFViYy02MzZzM1QyZWROckhvbVdXZzdmVVRkQVlXYm81Zjl4UmFvOGJJSVFPNXo4NGp4eWhQbWQ1aHZRUkItUTVKYy1RSHo4MktoNFJJc2U2U0N1aGJrZW9Pa1ZJM1lwTnNMUTljeGlGT29v?oc=5"
+  },
+  {
+    "key": "740b8713fec4cd92c14c",
+    "brand": "Bulgari",
+    "headline": "Addio a Paolo Bulgari, l’uomo che ha trasformato il lusso italiano in un sogno mondiale: se ne va l’ultimo grande signore dei gioielli - Domanipress",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-04T18:07:11.346809+00:00",
+    "published_at": "2026-11-21T08:00:00+00:00",
+    "source": "Domanipress",
+    "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQOVFzZThleFhQNDlTWHJRaDZOTGxRQWc0X1pzd2h3QXFINlZfTFpndk1obFNOZzE3WWI3UlZ4MGROUWdLS2F2WmxNNnQtNHVKR1BvbTE4Y0RIeE1Ma1hHTkpHdUZNTnBPVFVtZjAxbGRVcWN4d3Jsb3ZlNmRPbFVQMGVyN19BSWhXMzdSRi1sbUFMMjJ0dkJQb0F5Z09leFpxWUJ3elJLVFVYRVZNbUd4MmZDeUpUQ0VoMTVHa1YteVdWMHpPa1ZxVkgyclJ3ZUdHcmFVbDJYM2JBaHhBektpclpLVmk3NnZOM0JfWDRVOA?oc=5"
   },
   {
     "key": "6739b716877151ec5ca6",
