@@ -25,12 +25,12 @@ const OUT=resolve(args.out||join(process.cwd(),"hunt-e2e-report"));
 if(!["fake","live"].includes(MODE)){console.error("Use --mode=fake or --mode=live");process.exit(2)}
 
 const DAY=86400000,iso=ms=>new Date(ms).toISOString(),now=Date.now();
-export function seedData(){
+export function seedData({staleDb=false}={}){
  const user="11111111-1111-4111-8111-111111111111";
  const company={id:"00000000-0000-4000-8000-0000000000c1",name:"Prada Group",careers_url:"https://jobs.pradagroup.com/"};
  const description="The Merchandising Intern supports the Eyewear merchandising team in Milan. Responsibilities: analyse sell-out and stock data, prepare assortment proposals for each collection, update line sheets and coordinate with product development. Requirements: university degree in economics or fashion management, advanced Excel, fluent English and Italian, strong attention to detail.";
  const job=(id,title,role,city,days)=>({id,company_id:"00000000-0000-4000-8000-0000000000c1",canonical_title:title,role_family:role,seniority:"internship",city,remote_mode:"onsite",
-  vacancy_confidence:0.95,confidence_label:"VERIFIED ACTIVE",last_verified_at:iso(now-3600000),published_at:iso(now-days*DAY),first_seen_at:iso(now-days*DAY),
+  vacancy_confidence:0.95,confidence_label:"VERIFIED ACTIVE",last_verified_at:iso(staleDb?now-16*DAY:now-3600000),published_at:iso(now-(staleDb?days+20:days)*DAY),first_seen_at:iso(now-(staleDb?days+20:days)*DAY),
   primary_apply_url:`https://jobs.pradagroup.com/job/Milano/${id}`,state:"active_verified",description,metadata:{public_ats:"ats_successfactors"},companies:company});
  const jobs=[job("00000000-0000-4000-8000-0000000000a1","Eyewear Collection Merchandising Intern","Merchandising","Milano",1),
   job("00000000-0000-4000-8000-0000000000a2","Buying Intern - Womenswear","Buying","Milano",3),job("00000000-0000-4000-8000-0000000000a3","Merchandising Planning Intern","Merchandising","Milano",6)];
@@ -48,6 +48,17 @@ export function seedData(){
   company_signals:[{id:"00000000-0000-4000-8000-0000000000e1",company_id:"00000000-0000-4000-8000-0000000000c1",signal_type:"news",title:"Prada Group pubblica i risultati del trimestre",summary:"Comunicato ufficiale.",source_name:"Prada Group",source_url:"https://www.pradagroup.com/",published_at:iso(now-2*DAY),detected_at:iso(now-2*DAY),relevance_score:0.8,companies:{name:"Prada Group"}}],
   world_news_items:[{id:"00000000-0000-4000-8000-0000000000d1",theme:"industry",title:"Il lusso in Europa a fine 2026",summary:"Analisi di mercato.",url:"https://example.org/news/1",published_at:iso(now-DAY),detected_at:iso(now-DAY),relevance_score:0.7,evidence:{},world_news_sources:{publisher:"Testata di prova",region:"europe",language:"it"}}]
  };
+}
+
+// Public radar file served in fake mode: two recent official offers for the seeded
+// member plus one copy of a database job (must not be shown twice).
+export function radarSeed(){
+ const job=(id,title,role,city,url)=>({id,brand:"Prada Group",title,role,level:"internship",city,country:"IT",
+  published_at:iso(now-DAY),first_seen_at:iso(now-DAY),last_verified_at:iso(now-3600000),url,ats:"sitemap_jsonld",origin:"official_jobposting"});
+ return {format:1,generated_at:iso(now-3600000),last_ats_scan_at:iso(now-3600000),sources_checked:40,sources_successful:40,sources_failed:[],jobs:[
+  job("r1","Retail Merchandising Intern","Merchandising","Milano","https://jobs.pradagroup.com/job/Milano/r1"),
+  job("r2","Buying Intern - Accessories","Buying","Paris","https://jobs.pradagroup.com/job/Paris/r2"),
+  job("r3","Eyewear Collection Merchandising Intern","Merchandising","Milano","https://jobs.pradagroup.com/job/Milano/00000000-0000-4000-8000-0000000000a1")]};
 }
 
 const MIME={".html":"text/html; charset=utf-8",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".webmanifest":"application/manifest+json"};
@@ -70,7 +81,7 @@ const results=[];
 let shot=0;
 async function step(page,name,fn){
  const started=Date.now();
- try{await fn();results.push({name,ok:true,ms:Date.now()-started});console.log("  ✓ "+name)}
+ try{const detail=await fn();results.push({name,ok:true,ms:Date.now()-started,...(detail?{detail}:{})});console.log("  ✓ "+name+(detail?" — "+detail:""))}
  catch(e){
   const file=join(OUT,`fail-${++shot}.png`);
   await page.screenshot({path:file,fullPage:true}).catch(()=>{});
@@ -78,9 +89,11 @@ async function step(page,name,fn){
   console.log("  ✗ "+name+" — "+String(e?.message||e).split("\n")[0]);
  }
 }
-async function healthy(page,errors,label){
+async function healthy(page,errors,label,{allowStaleRadar=false}={}){
  await page.waitForTimeout(400);
- const bad=await page.$$eval(".msg.bad, .folderError, .worldReadError:not([hidden])",els=>els.filter(e=>e.offsetParent!==null).map(e=>e.textContent.trim().slice(0,160)));
+ let bad=await page.$$eval(".msg.bad, .folderError, .worldReadError:not([hidden])",els=>els.filter(e=>e.offsetParent!==null).map(e=>e.textContent.trim().slice(0,160)));
+ // Right after the unlock the database is honestly flagged as stale: expected, not a bug.
+ if(allowStaleRadar)bad=bad.filter(t=>!t.startsWith("Ultima verifica del radar"));
  if(bad.length)throw new Error(label+": messaggio di errore visibile «"+bad[0]+"»");
  if(errors.length)throw new Error(label+": errore JavaScript «"+errors.splice(0).join(" | ").slice(0,200)+"»");
  const wide=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
@@ -94,7 +107,7 @@ async function openView(page,mobile,view){
  await page.waitForSelector(".main h1",{timeout:20000});
 }
 
-async function memberJourney(browser,base,{email,password,mobile,label,expectJobs}){
+async function memberJourney(browser,base,{email,password,mobile,label,expectJobs,expectRadar=false,staleDb=false}){
  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1366,height:900}});
  await prepare(context);
  const page=await context.newPage();
@@ -110,10 +123,14 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
  if(!await page.$(".shell")){await context.close();return}
  await step(page,"Opportunità",async()=>{
   await page.waitForSelector(".opportunitiesPage",{timeout:30000});
-  await healthy(page,errors,"Opportunità");
+  await healthy(page,errors,"Opportunità",{allowStaleRadar:staleDb});
   const cards=await page.$$eval(".opportunityList .jobCard",x=>x.length);
-  results.at(-1).detail=cards+" posizioni";
-  if(expectJobs&&!cards)throw new Error("nessuna posizione nel feed");
+  const radar=await page.$$eval(".accountRadar .jobCard",x=>x.length);
+  if(expectJobs&&cards-radar<1)throw new Error("nessuna posizione dal database nel feed");
+  if(expectRadar&&!radar)throw new Error("nessuna offerta del radar pubblico per le aree e città del profilo");
+  const urls=await page.$$eval(".opportunityList .jobCard a.btn.primary",x=>x.map(a=>a.href.split("?")[0]));
+  if(new Set(urls).size!==urls.length)throw new Error("la stessa offerta compare due volte");
+  return cards+" posizioni, di cui "+radar+" dal radar pubblico";
  });
  if(await page.$("[data-open-dossier]")){
   await step(page,"Dossier della prima posizione",async()=>{
@@ -158,9 +175,9 @@ async function newMemberJourney(browser,base){
  await step(page,"Feed senza CV",async()=>{
   await page.waitForSelector(".opportunitiesPage",{timeout:20000});await healthy(page,errors,"Feed senza CV");
   const cards=await page.$$eval(".opportunityList .jobCard",x=>x.length);
-  results.at(-1).detail=cards+" posizioni da esplorare";
   if(!cards)throw new Error("una nuova iscritta senza CV non vede posizioni reali della sua area");
   if(await page.$(".opportunityList .matchPill:text-matches('%')"))throw new Error("senza CV compare una percentuale di compatibilità");
+  return cards+" posizioni da esplorare";
  });
  await context.close();
 }
@@ -174,17 +191,22 @@ async function main(){
   if(MODE==="fake"){
    const served=await serveRepo();server=served.server;base=served.base;
    const fake=await readFile(join(HERE,"fake-supabase.mjs"),"utf8");
-   const seed=seedData();
-   prepare=async context=>{
+   const radar=JSON.stringify(radarSeed());
+   const fakeWith=seed=>async context=>{
     // One handler: the fake replaces supabase-js, every other outside request is refused.
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/,route=>
      route.request().url().startsWith("https://cdn.jsdelivr.net/npm/@supabase/")
       ?route.fulfill({contentType:"text/javascript",body:fake}):route.abort());
+    await context.route(/\/radar\/jobs\.json/,route=>route.fulfill({contentType:"application/json",body:radar}));
     await context.addInitScript(s=>{globalThis.__HUNT_FAKE_SEED__=s},seed);
    };
-   await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true});
+   prepare=fakeWith(seedData());
+   await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true,expectRadar:true});
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,label:"Iscritta con CV (telefono, dati finti)",expectJobs:true});
    await newMemberJourney(browser,base);
+   prepare=fakeWith(seedData({staleDb:true}));
+   await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,
+    label:"Giorno dello sblocco: offerte del database scadute (telefono, dati finti)",expectJobs:false});
   }else{
    const email=process.env.HUNT_E2E_EMAIL,password=process.env.HUNT_E2E_PASSWORD;
    if(!email||!password){console.error("Set HUNT_E2E_EMAIL and HUNT_E2E_PASSWORD (a test account).");process.exit(2)}

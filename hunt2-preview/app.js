@@ -528,7 +528,7 @@ async function getOpportunityFeed(limit=100){
     exploreOutside=suggested.filter(j=>!cityAllowed(j)).sort(rank).slice(0,4).map(j=>convert(j,true));
   }
  }
- return {data:rows,explore,exploreOutside,noCv,error:null};
+ return {data:rows,explore,exploreOutside,noCv,error:null,pref,seniority:profileRes.data?.seniority||null};
 }
 
 async function getOpportunityDetail(jobId){
@@ -716,6 +716,22 @@ function bindNav(){
 }
 
 let publicPayload=null;
+// Logged-in members also see public radar offers chosen ONLY by the areas and
+// cities in their saved preferences (no CV fit claimed), minus jobs already shown.
+const EARLY_SENIORITY=["internship","trainee","entry_level","assistant","junior"];
+function accountRadarRows(feed,payload,max=12){
+ if(!payload||!feed||feed.error)return [];
+ const pref=feed.pref||{};
+ const profile=profileFromForm({
+  roles:[...(pref.primary_role_families||[]),...(pref.secondary_role_families||[])],
+  cities:pref.preferred_locations||[],relocations:pref.relocation_locations||[],
+  level:EARLY_SENIORITY.includes(feed.seniority||"entry_level")?"early":"all"});
+ if(!publicReady(profile))return [];
+ const shown=new Set([...(feed.data||[]),...(feed.explore||[]),...(feed.exploreOutside||[])]
+  .map(x=>String(x.job?.primary_apply_url||"").split("?")[0]).filter(Boolean));
+ return publicRecommendations(payload,{profile})
+  .filter(r=>!shown.has(String(r.job.url||"").split("?")[0])).slice(0,max);
+}
 let publicMemoryPrefs=null; // Used when the browser blocks local storage.
 function storageOrNull(){try{return window.localStorage}catch{return null}}
 async function loadPublicPayload(){
@@ -812,13 +828,16 @@ async function renderPublicOpportunities(){
 async function renderOpportunities(){
  currentView="opportunities";
  selectedJobId=null;
- const [feed,latestCheck,recentCheck]=await Promise.all([
+ const [feed,latestCheck,recentCheck,radarPayload]=await Promise.all([
    getOpportunityFeed(100),
    supabase.from("jobs").select("last_verified_at").not("last_verified_at","is",null)
      .order("last_verified_at",{ascending:false}).limit(1),
    supabase.from("jobs").select("id",{count:"exact",head:true})
-     .gte("first_seen_at",new Date(Date.now()-86400000).toISOString())
+     .gte("first_seen_at",new Date(Date.now()-86400000).toISOString()),
+   // Static public radar (official sources, refreshed every 6 hours): no Supabase traffic.
+   loadPublicPayload().catch(()=>null)
  ]);
+ const radarRows=accountRadarRows(feed,radarPayload);
  const latestStatus=radarFreshness(latestCheck.data?.[0]?.last_verified_at);
  const stale=Boolean(latestCheck.error)||latestStatus.stale;
  const statusText=latestCheck.error?serviceErrorMessage(latestCheck.error):latestStatus.text;
@@ -844,7 +863,7 @@ async function renderOpportunities(){
      </select>
    </label>
  </div>
- <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(rows.length+explore.length?rows.concat(explore).map(x=>opportunityCard(x)).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle città selezionate.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}</div>`);
+ <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(rows.length+explore.length?rows.concat(explore).map(x=>opportunityCard(x)).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle città selezionate.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Non hanno ancora un dossier né una stima di compatibilità con il CV: apri l\'annuncio originale per candidarti.</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
  bindNav();bindOpportunityActions();
  const sort=document.getElementById("opportunitySort");
  if(sort)sort.onchange=()=>{opportunitySort=sort.value;renderOpportunities()};
