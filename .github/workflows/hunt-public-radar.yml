@@ -2,6 +2,10 @@ name: HUNT Public Radar (no Supabase)
 on:
   schedule:
     - cron: "17 */6 * * *"
+    # Backup attempts: from 1/12 GitHub skipped many scheduled runs (one run a day
+    # instead of four). These extra attempts only refresh when the published data
+    # is older than 5.5 hours (see the "freshness" job), so sources are not hit more often.
+    - cron: "47 */2 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -19,7 +23,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    outputs:
+      due: ${{ steps.age.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: hunt2-preview/radar/jobs.json
+          sparse-checkout-cone-mode: false
+      - name: Decide whether the published radar is old enough to refresh
+        id: age
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime as dt
+          due = True
+          if os.environ["EVENT"] == "schedule":
+              try:
+                  raw = json.load(open("hunt2-preview/radar/jobs.json"))["generated_at"]
+                  age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                  due = age > dt.timedelta(hours=5, minutes=30)
+                  print(f"Published radar is {age} old -> refresh: {due}")
+              except Exception as exc:
+                  print("Cannot read the published radar date, refreshing:", exc)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"due={'true' if due else 'false'}\n")
+          PY
+
   refresh-public-ats:
+    needs: freshness
+    if: needs.freshness.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
