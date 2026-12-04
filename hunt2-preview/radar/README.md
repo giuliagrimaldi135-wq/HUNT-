@@ -20,6 +20,8 @@ Oltre agli ATS, `refresh.py` sa leggere **feed pubblici ufficiali RSS 2.0 / Atom
 - se il sito risponde con una **sfida anti-bot** (AWS WAF, Cloudflare, HTTP 202 vuoto) la fonte viene segnata come bloccata e **non** viene aggirata né ritentata;
 - una fonte con `"enabled": false` non viene mai interrogata e deve avere `disabled_reason`.
 
+Fonti feed attive: **Toteme** e **Filippa K** tramite il feed RSS ufficiale Teamtailor (`/jobs.rss`, documentato da Teamtailor); città e paese si leggono da `<tt:locations>`. Ganni usa Teamtailor ma il suo robots.txt vieta tutto: escluso.
+
 Ralph Lauren è configurato ma **disattivato**: il 24/11 il feed rispondeva con una sfida AWS WAF.
 
 ## Sitemap ufficiali + pagine annuncio JSON-LD (dal 24/11/2026)
