@@ -839,8 +839,15 @@ async function renderOpportunities(){
  ]);
  const radarRows=accountRadarRows(feed,radarPayload);
  const latestStatus=radarFreshness(latestCheck.data?.[0]?.last_verified_at);
- const stale=Boolean(latestCheck.error)||latestStatus.stale;
- const statusText=latestCheck.error?serviceErrorMessage(latestCheck.error):latestStatus.text;
+ const dbStale=Boolean(latestCheck.error)||latestStatus.stale;
+ // When HUNT's own database is behind (e.g. right after the Supabase unlock) but the
+ // public radar shown below is fresh, say so instead of a misleading red warning.
+ const radarStatus=radarPayload?publicFreshness(radarPayload.last_ats_scan_at||radarPayload.generated_at):null;
+ const useRadarStatus=dbStale&&radarRows.length>0&&radarStatus&&!radarStatus.stale;
+ const stale=dbStale&&!useRadarStatus;
+ const statusText=useRadarStatus
+   ?radarStatus.text+" Le offerte del database di HUNT sono in riverifica: intanto trovi sotto quelle del radar."
+   :latestCheck.error?serviceErrorMessage(latestCheck.error):latestStatus.text;
  const rows=[...(feed.data||[])],explore=[...(feed.explore||[])],outside=[...(feed.exploreOutside||[])];
  if(opportunitySort==="recent"){
    rows.sort((a,b)=>new Date(b.job.published_at||b.job.first_seen_at||0)-new Date(a.job.published_at||a.job.first_seen_at||0));
