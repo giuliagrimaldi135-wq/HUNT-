@@ -118,6 +118,11 @@
       "brand": "On Running"
     },
     {
+      "family": "ats_greenhouse",
+      "board": "suitsupply",
+      "brand": "Suitsupply"
+    },
+    {
       "family": "ats_lever",
       "board": "farfetch",
       "brand": "Farfetch",
