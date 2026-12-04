@@ -87,9 +87,10 @@ ROLE_SPECS = [
      r"charg\S* de formation|donn[ée]es sociales)\b",
      "HR & Talent"),
     (r"\b(?:buying|buyer|purchasing|acquisti|acheteu\w*|einkauf\w*|compras?)\b", "Buying"),
-    (r"\b(?:(?<!store )planning|planner|allocation|allocator|forecast\w*|replenishment analyst|pianificazione)\b",
+    (r"\b(?:(?<!store )planning|planner|allocation|allocator|forecast\w*|replenishment analyst|pianificazione|planificat\w*)\b",
      "Planning & Allocation"),
-    (r"e-?commerce|e-?business|online store|digital merchandis|site merchandis|marketplace|omnichannel",
+    (r"e-?commerce|e-?business|online store|digital merchandis|site merchandis|marketplace|omnichannel|"
+     r"digital trading|digital asset|\bamazon\b",
      "E-commerce & Digital"),
     (r"merchandis", "Merchandising"),
     (r"\b(?:wholesale|commercial operations|key account|account manager|showroom|sales manager area|"
@@ -156,7 +157,7 @@ ROLE_SPECS = [
      r"returns associate|operations? associate|seasonal associate|concession leader|promotor de corner|"
      r"piso de venta|subgerente|temp sales|^sales\b|h[ôo]te\.?s*s*e? de caisse|verka[üu]f\w*|mini-jobber|elad[óo]|stockist|"
      r"responsable de plancher|(?:prada|miu miu|store|boutique) general manager|client & operations advisor|boh specialist|key ?holder|beauty sales|"
-     r"client services advisor|responsable de d[ée]partement|part ?-? ?timer|welcome host|client consultant|"
+     r"client services advisor|responsable de d[ée]partement|part ?-? ?timer|de loja|welcome host|client consultant|"
      r"boutique technical advisor|^technical advisor$|esth[ée]ticien\S*|beauty consultant", "Retail & Retail Operations"),
 ]
 
