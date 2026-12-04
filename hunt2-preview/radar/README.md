@@ -51,3 +51,6 @@ La modalità è READ-ONLY e non dispone della completa ricerca mondiale: soltant
 ## QA
 
 Eseguire `node --test hunt2-preview/radar/radar-policy.test.mjs` e `python -m unittest discover -s hunt2-preview/radar -p 'test_*.py'`. Entrambi sono inclusi nella CI principale e nella workflow di aggiornamento pubblico.
+
+## Offerte chiuse
+Ogni offerta ricorda da quale elenco ufficiale arriva (`source_key`). Quando un ATS o un feed risponde con l'elenco **completo** (ultima pagina non piena; per i feed meno di 90 voci) e un'offerta non c'è più, il radar la toglie subito invece di aspettare che scada (fino a 7 giorni). Se l'elenco può essere troncato, non toglie nulla. Le offerte delle sitemap restano gestite dal controllo delle singole pagine.

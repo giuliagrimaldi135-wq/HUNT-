@@ -840,9 +840,36 @@ def public_job(entry,board,existing,current):
         "last_verified_at":UTC_ISO(current),
         "url":url,
         "ats":board["family"],
+        "source_key":source_key(board),
         "origin":{FEED_FAMILY:"official_feed",SITEMAP_FAMILY:"official_jobposting"}.get(
             board["family"],"official_ats")
     }
+
+
+def source_key(board):
+    """Stable identifier of the official listing a job comes from."""
+    return f'{board["family"]}:{board.get("board") or board.get("feed_url") or board["brand"]}'
+
+
+def raw_count(data):
+    """Number of postings in one raw ATS page, before any filtering."""
+    if isinstance(data, list):
+        return len(data)
+    if isinstance(data, dict):
+        for key in ("content", "jobs", "results"):
+            if isinstance(data.get(key), list):
+                return len(data[key])
+    return 0
+
+
+def drop_closed(by_url, key, seen):
+    """A job that disappeared from a COMPLETE official listing has been closed:
+    remove it now instead of waiting for it to age out (up to 7 days)."""
+    closed = [url for url, job in by_url.items()
+              if isinstance(job, dict) and job.get("source_key") == key and url not in seen]
+    for url in closed:
+        by_url.pop(url, None)
+    return len(closed)
 
 
 def refresh():
@@ -870,21 +897,33 @@ def refresh():
                 for url in gone:
                     by_url.pop(url, None)  # Official page closed: remove at once.
                 print(f"{board['brand']}: {opened} official job pages opened, {len(gone)} closed")
+            # The listing is complete only when the last page fetched was not full:
+            # never infer "closed" from a listing that might have been cut short.
+            complete = False
             for num,url in enumerate(pages(board)):
                 if board["family"] == FEED_FAMILY:
                     entries = parse_feed(board, fetch(url, FEED_ACCEPT))
+                    raw = len(entries)
+                    complete = raw < 90  # Feeds may cap at 100 items (Teamtailor default).
                 else:
-                    entries = parse_jobs(board,get_json(url))
+                    data = get_json(url)
+                    entries = parse_jobs(board,data)
+                    raw = raw_count(data)
+                    complete = board["family"] not in ("ats_lever","ats_smartrecruiters") or raw < 100
                 all_entries.extend(entries)
                 succeeded = True
                 # Don't fetch later pages if a page is not full.
-                if board["family"] not in ("ats_lever","ats_smartrecruiters") or len(entries)<100:
+                if board["family"] not in ("ats_lever","ats_smartrecruiters") or raw<100:
                     break
             if board["family"] == SITEMAP_FAMILY:
                 succeeded = True
             if not succeeded:
                 continue
             successful += 1
+            if complete and board["family"] != SITEMAP_FAMILY:
+                closed = drop_closed(by_url, source_key(board), {e["url"] for e in all_entries})
+                if closed:
+                    print(f"{board['brand']}: {closed} listings closed at the source, removed")
             for entry in all_entries:
                 prior = by_url.get(entry["url"])
                 updated = public_job(entry,board,prior,current)
