@@ -210,7 +210,24 @@ def challenge_reason(status, headers):
 MAX_LISTING_BYTES = 45_000_000  # Upper bound a board may opt into for one big official listing.
 
 
+RETRY_DELAY_SECONDS = 5
+
+
 def fetch(url, accept, max_bytes=None):
+    """One retry after a short pause for network blips (DNS, reset, timeout).
+    HTTP answers (404, 403, bot challenges) are never retried."""
+    try:
+        return _fetch_once(url, accept, max_bytes)
+    except AntiBotChallenge:
+        raise
+    except urllib.error.HTTPError:
+        raise
+    except (urllib.error.URLError, TimeoutError, ConnectionError):
+        time.sleep(RETRY_DELAY_SECONDS)
+        return _fetch_once(url, accept, max_bytes)
+
+
+def _fetch_once(url, accept, max_bytes=None):
     limit = min(int(max_bytes or MAX_RESPONSE_BYTES), MAX_LISTING_BYTES)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
     try:
@@ -955,7 +972,10 @@ def refresh():
             print("SOURCE BLOCKED, NOT RETRIED: "+errors[-1],file=sys.stderr)
         except (ValueError,TypeError,urllib.error.URLError,TimeoutError,
                 json.JSONDecodeError,RuntimeError) as exc:
+            reason = getattr(exc, "reason", None) or getattr(exc, "code", None)
             errors.append(f"{board['brand']}: {type(exc).__name__}")
+            if reason:
+                print(f"SOURCE ERROR DETAIL: {board['brand']}: {str(reason)[:120]}", file=sys.stderr)
             print("SOURCE ERROR: "+errors[-1],file=sys.stderr)
     if not successful:
         raise RuntimeError("No public ATS succeeded; preserve previous snapshot unchanged")
