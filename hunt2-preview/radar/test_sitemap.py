@@ -191,6 +191,15 @@ class SitemapJsonLd(unittest.TestCase):
         entry = refresh.posting_entry(board, url, refresh.job_posting_from_html(split))
         self.assertEqual((entry["city"], entry["country"]), ("Aventura, FL", "US"))
         self.assertIsNone(refresh.job_posting_from_html("<div itemprop=\"title\">No schema</div>"))
+        # Title only in the standard SuccessFactors page title (Tod's).
+        no_title = html.replace('<span lang="en-US" itemprop="title" class="x">MIU MIU VIP Intern &amp; Events\n</span>', "")
+        self.assertNotEqual(no_title, html)
+        self.assertIsNone(refresh.job_posting_from_html(no_title))
+        tods = no_title.replace("<html>", "<html><title>Sales Assistant Torino Rinascente Job Details | todsspa</title>")
+        self.assertEqual(refresh.job_posting_from_html(tods)["title"], "Sales Assistant Torino Rinascente")
+        numeric = split.replace('content="FL"', 'content="34"')
+        entry = refresh.posting_entry(board, url, refresh.job_posting_from_html(numeric))
+        self.assertEqual(entry["city"], "Aventura")
 
     def test_language_duplicates_and_placeholder_fields(self):
         sitemap = b"""<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

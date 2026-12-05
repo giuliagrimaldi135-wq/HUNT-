@@ -522,6 +522,12 @@ def microdata_job_posting(text):
     match = re.search(r'itemprop="title"[^>]*>([^<]{1,300})<', text)
     if match:
         title = re.sub(r"\s+", " ", html.unescape(match.group(1))).strip()
+    if not title:
+        # Some SuccessFactors sites (e.g. Tod's) declare the posting in microdata
+        # but give its title only in the standard page title "<title> Job Details | <site>".
+        match = re.search(r"<title>\s*([^<]{3,300}?)\s+Job Details\s*\|[^<]*</title>", text, re.I)
+        if match:
+            title = re.sub(r"\s+", " ", html.unescape(match.group(1))).strip()
     # Two shapes: separate addressLocality/Region/Country, or one
     # streetAddress such as "Milano, IT".
     locality = meta.get("addressLocality", "")
@@ -579,8 +585,10 @@ def posting_entry(board, url, posting):
         location = location[0] if location else {}
     address = (location or {}).get("address") if isinstance(location, dict) else {}
     address = address if isinstance(address, dict) else {}
-    city = ", ".join(v for v in (real_value(address.get("addressLocality"), 80),
-                                 real_value(address.get("addressRegion"), 40)) if v)
+    region = real_value(address.get("addressRegion"), 40)
+    if region and re.fullmatch(r"\d+", region):
+        region = ""  # Internal numeric region codes (e.g. Tod's "34") are not a place.
+    city = ", ".join(v for v in (real_value(address.get("addressLocality"), 80), region) if v)
     country = address.get("addressCountry")
     if isinstance(country, dict):
         country = country.get("name") or country.get("identifier")

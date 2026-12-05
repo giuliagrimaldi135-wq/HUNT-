@@ -301,6 +301,56 @@
     },
     {
       "family": "sitemap_jsonld",
+      "brand": "Kering",
+      "sitemap_urls": [
+        "https://www.kering.com/it/sitemap.xml"
+      ],
+      "link_hosts": [
+        "www.kering.com"
+      ],
+      "job_url_regex": "^https://www\\.kering\\.com/it/talenti/offerte-di-lavoro/(?:africa|asia|europe|northern-america|oceania|south-america|latin-america)/[^/?#]+/?$",
+      "brands_from_hiring_org": [
+        "Kering Eyewear",
+        "Kering Beauté",
+        "Saint Laurent",
+        "Bottega Veneta",
+        "Balenciaga",
+        "Gucci",
+        "Boucheron",
+        "Pomellato",
+        "Brioni",
+        "Ginori",
+        "Qeelin",
+        "McQueen",
+        "DoDo"
+      ],
+      "group_names": [
+        "Kering"
+      ],
+      "max_pages_per_run": 120,
+      "note": "Pagine offerte ufficiali su www.kering.com (robots.txt consente tutto tranne le ricerche; il vecchio careers.kering.com vieta tutto e non si usa). Sitemap dichiarata nel robots.txt: 1.314 annunci il 05/12/2026, molti vecchi; ogni pagina dichiara un JobPosting JSON-LD con datePosted. Marchio dal titolo o dall'indirizzo (Gucci, Saint Laurent, Bottega Veneta, Balenciaga...)."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Tod's Group",
+      "sitemap_urls": [
+        "https://jobs.todsgroup.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "jobs.todsgroup.com"
+      ],
+      "job_url_regex": "^https://jobs\\.todsgroup\\.com/job/[^?#]+/\\d+/?$",
+      "brands_from_hiring_org": [
+        "Roger Vivier",
+        "Hogan",
+        "Fay",
+        "Tod's"
+      ],
+      "max_pages_per_run": 30,
+      "note": "Sito carriere ufficiale SAP SuccessFactors (jobs.todsgroup.com; robots.txt consente le pagine annuncio; www.todsgroup.com è dietro Akamai e non si usa). Microdata JobPosting; il titolo è solo nel titolo della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
       "brand": "Trussardi",
       "sitemap_urls": [
         "https://careers.trussardi.com/sitemap.xml"
