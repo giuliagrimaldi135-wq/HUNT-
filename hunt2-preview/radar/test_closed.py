@@ -63,5 +63,29 @@ class ClosedListings(unittest.TestCase):
         self.assertEqual(job["source_key"], "ats_lever:mulberry")
 
 
+class NetworkRetry(unittest.TestCase):
+    def test_one_retry_on_network_blip_never_on_http_answers(self):
+        import urllib.error
+        calls = []
+        def flaky(url, accept, max_bytes=None):
+            calls.append(url)
+            if len(calls) == 1:
+                raise urllib.error.URLError("temporary failure in name resolution")
+            return b"ok"
+        with mock.patch.object(refresh, "_fetch_once", side_effect=flaky), \
+             mock.patch.object(refresh, "RETRY_DELAY_SECONDS", 0):
+            self.assertEqual(refresh.fetch("https://x.example/a", "*/*"), b"ok")
+        self.assertEqual(len(calls), 2)
+        calls.clear()
+        def missing(url, accept, max_bytes=None):
+            calls.append(url)
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        with mock.patch.object(refresh, "_fetch_once", side_effect=missing), \
+             mock.patch.object(refresh, "RETRY_DELAY_SECONDS", 0):
+            with self.assertRaises(urllib.error.HTTPError):
+                refresh.fetch("https://x.example/b", "*/*")
+        self.assertEqual(len(calls), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
