@@ -328,7 +328,8 @@
         "Kering"
       ],
       "max_pages_per_run": 120,
-      "note": "Pagine offerte ufficiali su www.kering.com (robots.txt consente tutto tranne le ricerche; il vecchio careers.kering.com vieta tutto e non si usa). Sitemap dichiarata nel robots.txt: 1.314 annunci il 05/12/2026, molti vecchi; ogni pagina dichiara un JobPosting JSON-LD con datePosted. Marchio dal titolo o dall'indirizzo (Gucci, Saint Laurent, Bottega Veneta, Balenciaga...)."
+      "note": "Pagine offerte ufficiali su www.kering.com (robots.txt consente tutto tranne le ricerche; il vecchio careers.kering.com vieta tutto e non si usa). Sitemap dichiarata nel robots.txt: 1.314 annunci il 05/12/2026, molti vecchi; ogni pagina dichiara un JobPosting JSON-LD con datePosted. Marchio dal titolo o dall'indirizzo (Gucci, Saint Laurent, Bottega Veneta, Balenciaga...). La sitemap aggiunge gli annunci nuovi in fondo: vengono letti per primi (newest_last).",
+      "newest_last": true
     },
     {
       "family": "sitemap_jsonld",

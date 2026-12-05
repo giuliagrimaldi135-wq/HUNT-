@@ -83,7 +83,7 @@ ROLE_SPECS = [
     (r"\b(?:hr|hrbp|recruit\w*|human resources|talent acquisition|people partner|risorse umane|"
      r"ressources humaines|personalabteilung|payroll|learning and development|l&d|p&c|"
      r"people (?:&|and) culture|(?<!machine )learning(?! retail)|culture & education|relazioni sindacali|diritto del lavoro|rh|recrutement|(?<!store )training manager|compensation|benefits|"
-     r"organi[sz]ational development|employee relations|er specialist|talent intern|sirh|"
+     r"organi[sz]ational development|employee relations|er specialist|talent intern|sirh|total rewards|"
      r"charg\S* de formation|donn[ée]es sociales)\b",
      "HR & Talent"),
     (r"\b(?:buying|buyer|purchasing|acquisti|acheteu\w*|einkauf\w*|compras?)\b", "Buying"),
@@ -585,10 +585,11 @@ def posting_entry(board, url, posting):
         location = location[0] if location else {}
     address = (location or {}).get("address") if isinstance(location, dict) else {}
     address = address if isinstance(address, dict) else {}
-    region = real_value(address.get("addressRegion"), 40)
-    if region and re.fullmatch(r"\d+", region):
-        region = ""  # Internal numeric region codes (e.g. Tod's "34") are not a place.
-    city = ", ".join(v for v in (real_value(address.get("addressLocality"), 80), region) if v)
+    # Internal numeric codes (e.g. Tod's region "34" or locality "62") are not a place.
+    region, locality = (real_value(address.get(k), n) for k, n in (("addressRegion", 40), ("addressLocality", 80)))
+    region = "" if region and re.fullmatch(r"\d+", region) else region
+    locality = "" if locality and re.fullmatch(r"\d+", locality) else locality
+    city = ", ".join(v for v in (locality, region) if v)
     country = address.get("addressCountry")
     if isinstance(country, dict):
         country = country.get("name") or country.get("identifier")
@@ -640,7 +641,7 @@ def _page_priority(url):
     return 2
 
 
-def pick_pages(urls, state, current, limit):
+def pick_pages(urls, state, current, limit, newest_last=False):
     """Which job pages to open this run: never-seen first, then the oldest
     verified ones. Skip pages known to be gone or published >20 days ago."""
     fresh, recheck = [], []
@@ -657,7 +658,12 @@ def pick_pages(urls, state, current, limit):
         if status in ("ok", "no_posting") and not _older_than(info.get("checked_at"), RECHECK_OK_AFTER, current):
             continue
         recheck.append(url)
-    fresh.sort(key=_page_priority)
+    if newest_last:
+        # Sitemaps that append new postings at the end (Kering): newest first,
+        # so fresh offers are read before years-old pages still listed.
+        fresh.reverse()
+    else:
+        fresh.sort(key=_page_priority)
     recheck.sort(key=lambda u: state[u].get("checked_at") or "")
     return (fresh + recheck)[:max(0, int(limit))]
 
@@ -670,7 +676,8 @@ def scan_sitemap_board(board, state, current):
         if url not in listed:
             del state[url]  # No longer in the official sitemap.
     entries, gone, opened, errors_in_row = [], [], 0, 0
-    for url in pick_pages(urls, state, current, board.get("max_pages_per_run", DEFAULT_PAGES_PER_RUN)):
+    for url in pick_pages(urls, state, current, board.get("max_pages_per_run", DEFAULT_PAGES_PER_RUN),
+                          newest_last=bool(board.get("newest_last"))):
         if opened:
             time.sleep(PAGE_DELAY_SECONDS)
         opened += 1
