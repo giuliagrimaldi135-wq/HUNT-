@@ -200,6 +200,8 @@ class SitemapJsonLd(unittest.TestCase):
         numeric = split.replace('content="FL"', 'content="34"')
         entry = refresh.posting_entry(board, url, refresh.job_posting_from_html(numeric))
         self.assertEqual(entry["city"], "Aventura")
+        both = numeric.replace('content="Aventura"', 'content="62"')
+        self.assertEqual(refresh.posting_entry(board, url, refresh.job_posting_from_html(both))["city"], "")
 
     def test_language_duplicates_and_placeholder_fields(self):
         sitemap = b"""<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -377,6 +379,15 @@ class BoardsConfigSitemap(unittest.TestCase):
             for url in board["sitemap_urls"]:
                 self.assertTrue(refresh._on_hosts(refresh.public_url(url), board))
             self.assertLessEqual(board.get("max_pages_per_run", 0), 150)
+
+
+
+class NewestLast(unittest.TestCase):
+    def test_newest_pages_first_when_the_sitemap_appends_at_the_end(self):
+        urls = [f"https://www.kering.com/it/talenti/offerte-di-lavoro/europe/job-{i}" for i in range(5)]
+        now = refresh.now()
+        self.assertEqual(refresh.pick_pages(urls, {}, now, 2, newest_last=True), urls[:-3:-1])
+        self.assertEqual(len(refresh.pick_pages(urls, {}, now, 2)), 2)
 
 
 if __name__ == "__main__":
