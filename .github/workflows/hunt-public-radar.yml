@@ -5,7 +5,7 @@ on:
     # Backup attempts: from 1/12 GitHub skipped many scheduled runs (one run a day
     # instead of four). These extra attempts only refresh when the published data
     # is older than 5.5 hours (see the "freshness" job), so sources are not hit more often.
-    - cron: "47 */2 * * *"
+    - cron: "47 * * * *"  # hourly attempt (4/12: overnight runs were still skipped for 6+ hours)
   workflow_dispatch:
   push:
     branches: [main]
