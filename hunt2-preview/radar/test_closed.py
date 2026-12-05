@@ -56,6 +56,22 @@ class ClosedListings(unittest.TestCase):
         urls = run(lambda url: full, old)  # every page full: listing never known to be complete
         self.assertIn("https://jobs.lever.co/mulberry/CLOSED", urls)
 
+    def test_job_whose_real_date_turns_out_too_old_is_removed(self):
+        board = {"family": refresh.CURATED_FAMILY, "brand": "Hermès", "job_url_regex": "^https://talents"}
+        url = "https://talents.hermes.com/en/sites/CX/job/23088"
+        known = {**old_job(url, "curated_official_pages:Hermès"), "published_at": None, "brand": "Hermès"}
+        entry = {"title": "Department Manager - Boutique Roma", "city": "Roma", "url": url,
+                 "published_at": ISO(NOW - dt.timedelta(days=130)), "country": "IT", "brand": "Hermès"}
+        written = {}
+        with mock.patch.object(refresh, "scan_curated_board", return_value=([entry], {url})), \
+             mock.patch.object(refresh, "HERE", Path("closed_test")), \
+             mock.patch.object(Path, "read_text", lambda self, **k: json.dumps(
+                 {"boards": [board]} if self.name == "boards.json" else {"jobs": [known]})), \
+             mock.patch.object(Path, "write_text", lambda self, t, **k: written.__setitem__("out", t)), \
+             mock.patch.object(Path, "replace", lambda self, target: None):
+            refresh.refresh()
+        self.assertEqual(json.loads(written["out"])["jobs"], [])
+
     def test_new_jobs_carry_their_source(self):
         self.assertEqual(refresh.source_key(BOARD), "ats_lever:mulberry")
         job = refresh.public_job({"title": "Merchandising Intern", "city": "London", "url": "https://jobs.lever.co/mulberry/7",

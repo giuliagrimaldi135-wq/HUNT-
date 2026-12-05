@@ -1030,6 +1030,8 @@ def refresh():
                 prior = by_url.get(entry["url"])
                 updated = public_job(entry,board,prior,current)
                 if not updated:
+                    if prior:
+                        by_url.pop(entry["url"], None)  # Its real date is now known and too old.
                     continue
                 if prior:
                     refreshed += 1

@@ -65,3 +65,10 @@ test("freshness warns only after two missed 6-hour runs",()=>{
 test("pages found with web search are labelled as such",()=>{
  assert.equal(publicSourceLabel({ats:"curated_official_pages"}),"Pagina ufficiale del brand · trovata con ricerca web");
 });
+
+test("pages found with web search never claim the vacancy is confirmed open",()=>{
+ const html=publicCardHtml({job:{brand:"Hermès",title:"Welcomist Internship",city:"Milano",ats:"curated_official_pages",
+  url:"https://talents.hermes.com/en/sites/CX/job/13997",first_seen_at:"2026-12-05T16:00:00Z",last_verified_at:"2026-12-05T16:00:00Z"},locationType:"city"},s=>String(s));
+ assert.match(html,/conferma l'apertura sul sito/);
+ assert.doesNotMatch(html,/Controllata/);
+});
