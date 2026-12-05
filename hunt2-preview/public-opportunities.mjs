@@ -61,6 +61,8 @@ function ageText(job,now){
 }
 
 function checkedText(job){
+ // These pages do not say whether the vacancy is still open: only that the page is online.
+ if(job?.ats==="curated_official_pages")return "Pagina ufficiale online · conferma l'apertura sul sito";
  const stamp=Date.parse(job.last_verified_at||"");
  if(!Number.isFinite(stamp))return "Verifica da confermare";
  return "Controllata "+new Date(stamp).toLocaleDateString("it-IT",{day:"2-digit",month:"short"});
