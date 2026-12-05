@@ -481,6 +481,20 @@
         "HUGO BOSS AG",
         "HUGO BOSS"
       ]
+    },
+    {
+      "family": "curated_official_pages",
+      "brand": "Hermès",
+      "job_url_regex": "^https://talents\\.hermes\\.com/(?:en|it|fr)/sites/CX/job/\\d+/?$",
+      "generic_titles": [
+        "Join Careers",
+        "Join Hermès",
+        "Page not found"
+      ],
+      "title_suffixes": [
+        " - Generation H"
+      ],
+      "note": "Sito carriere ufficiale Hermès (Oracle, pagina composta nel browser): niente sitemap né JSON-LD, robots.txt assente. Non usiamo l'API interna. Le pagine delle offerte, trovate con la ricerca web e scritte in curated.json, vengono riaperte a ogni giro: titolo da og:title; un'offerta chiusa rimanda a /errors/404 e viene tolta."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

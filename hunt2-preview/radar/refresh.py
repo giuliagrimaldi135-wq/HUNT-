@@ -731,6 +731,70 @@ def scan_sitemap_board(board, state, current):
     return entries, gone, opened
 
 
+CURATED_FAMILY = "curated_official_pages"
+CURATED_FILE = "curated.json"
+_OG_TITLE = re.compile(r'<meta[^>]+property=["\']og:title["\'][^>]*content=["\']([^"\']+)["\']', re.I)
+
+
+def og_title(text):
+    """Job title the official page itself declares (server-rendered og:title)."""
+    if isinstance(text, bytes):
+        text = text.decode("utf-8", "replace")
+    match = _OG_TITLE.search(text or "")
+    return clean(html.unescape(match.group(1)), 165) if match else ""
+
+
+def load_curated():
+    try:
+        data = json.loads((HERE / CURATED_FILE).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    return [j for j in data.get("jobs", []) if isinstance(j, dict)]
+
+
+def scan_curated_board(board, items=None):
+    """Official job pages found with an assisted web search (curated.json).
+    Each page is opened on every run: the job is listed only while the brand's
+    own page still shows it. Returns (entries, keep_urls).
+    The publication date is never guessed: only a date written in curated.json
+    because it was visible on the official page is used."""
+    pattern = re.compile(board["job_url_regex"])
+    generic = {t.lower() for t in board.get("generic_titles") or []}
+    items = load_curated() if items is None else items
+    entries, keep, opened = [], set(), 0
+    for item in items:
+        if item.get("brand") != board["brand"]:
+            continue
+        url = public_url(item.get("url"))
+        if not url or not pattern.search(url):
+            continue  # Only the brand's own pages, never aggregators.
+        if opened:
+            time.sleep(PAGE_DELAY_SECONDS)
+        opened += 1
+        try:
+            title = og_title(fetch(url, "text/html"))
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (404, 410):
+                keep.add(url)  # Unclear answer: keep the job, retry next run.
+            continue
+        except (urllib.error.URLError, TimeoutError, RuntimeError) as exc:
+            if isinstance(exc, AntiBotChallenge):
+                raise
+            keep.add(url)
+            continue
+        for suffix in board.get("title_suffixes") or []:
+            if title.endswith(suffix):
+                title = title[: -len(suffix)].strip()
+        if not title or len(title) < 6 or title.lower() in generic:
+            continue  # The page no longer shows a job: closed.
+        keep.add(url)
+        entries.append({"title": title, "city": clean(item.get("city") or "", 80), "url": url,
+                        "published_at": parse_date(item.get("published_at")),
+                        "country": country_code(item.get("country")), "brand": board["brand"]})
+    print(f"{board['brand']}: {opened} official pages found by web search checked")
+    return entries, keep
+
+
 def load_state():
     try:
         data = json.loads((HERE / STATE_FILE).read_text(encoding="utf-8"))
@@ -752,8 +816,8 @@ def pages(board):
     family = board["family"]
     if family == FEED_FAMILY:
         return [feed_url(board)]
-    if family == SITEMAP_FAMILY:
-        return []  # Handled by scan_sitemap_board (sitemap + job pages).
+    if family in (SITEMAP_FAMILY, CURATED_FAMILY):
+        return []  # Handled by scan_sitemap_board / scan_curated_board (job pages).
     ident = board["board"]
     if not re.fullmatch(r"[a-zA-Z0-9_-]{2,90}", ident):
         raise ValueError("Invalid board identifier")
@@ -873,7 +937,8 @@ def public_job(entry,board,existing,current):
         "url":url,
         "ats":board["family"],
         "source_key":source_key(board),
-        "origin":{FEED_FAMILY:"official_feed",SITEMAP_FAMILY:"official_jobposting"}.get(
+        "origin":{FEED_FAMILY:"official_feed",SITEMAP_FAMILY:"official_jobposting",
+                  CURATED_FAMILY:"official_page_found_by_search"}.get(
             board["family"],"official_ats")
     }
 
@@ -929,6 +994,11 @@ def refresh():
                 for url in gone:
                     by_url.pop(url, None)  # Official page closed: remove at once.
                 print(f"{board['brand']}: {opened} official job pages opened, {len(gone)} closed")
+            if board["family"] == CURATED_FAMILY:
+                all_entries, keep = scan_curated_board(board)
+                closed = drop_closed(by_url, source_key(board), keep)
+                if closed:
+                    print(f"{board['brand']}: {closed} pages no longer online, removed")
             # The listing is complete only when the last page fetched was not full:
             # never infer "closed" from a listing that might have been cut short.
             complete = False
@@ -947,12 +1017,12 @@ def refresh():
                 # Don't fetch later pages if a page is not full.
                 if board["family"] not in ("ats_lever","ats_smartrecruiters") or raw<100:
                     break
-            if board["family"] == SITEMAP_FAMILY:
+            if board["family"] in (SITEMAP_FAMILY, CURATED_FAMILY):
                 succeeded = True
             if not succeeded:
                 continue
             successful += 1
-            if complete and board["family"] != SITEMAP_FAMILY:
+            if complete and board["family"] not in (SITEMAP_FAMILY, CURATED_FAMILY):
                 closed = drop_closed(by_url, source_key(board), {e["url"] for e in all_entries})
                 if closed:
                     print(f"{board['brand']}: {closed} listings closed at the source, removed")

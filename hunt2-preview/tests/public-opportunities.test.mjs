@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml,publicFreshness,PUBLIC_PREFS_KEY} from "../public-opportunities.mjs";
+import {readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml,publicFreshness,publicSourceLabel,PUBLIC_PREFS_KEY} from "../public-opportunities.mjs";
 
 const NOW=Date.parse("2026-11-26T15:00:00Z");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -60,4 +60,8 @@ test("freshness warns only after two missed 6-hour runs",()=>{
  assert.equal(publicFreshness("2026-11-26T07:30:00Z",NOW).stale,false);
  assert.equal(publicFreshness("2026-11-25T20:00:00Z",NOW).stale,true);
  assert.equal(publicFreshness(null,NOW).stale,true);
+});
+
+test("pages found with web search are labelled as such",()=>{
+ assert.equal(publicSourceLabel({ats:"curated_official_pages"}),"Pagina ufficiale del brand · trovata con ricerca web");
 });

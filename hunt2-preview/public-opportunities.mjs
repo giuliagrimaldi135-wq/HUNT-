@@ -12,7 +12,8 @@ export const PUBLIC_FAMILIES=FAMILIES;
 const ATS_LABELS={
  ats_lever:"Fonte diretta · Lever",ats_greenhouse:"Fonte diretta · Greenhouse",ats_ashby:"Fonte diretta · Ashby",
  ats_smartrecruiters:"Fonte diretta · SmartRecruiters",ats_workable:"Fonte diretta · Workable",
- feed_public:"Fonte · Feed ufficiale",sitemap_jsonld:"Portale ufficiale del brand"
+ feed_public:"Fonte · Feed ufficiale",sitemap_jsonld:"Portale ufficiale del brand",
+ curated_official_pages:"Pagina ufficiale del brand · trovata con ricerca web"
 };
 
 export function readPublicPrefs(storage){
