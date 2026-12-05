@@ -1,0 +1,60 @@
+{
+ "version": 1,
+ "description": "Pagine ufficiali di offerte trovate con la ricerca web assistita (brand senza elenco pubblico leggibile). Il radar riapre ogni pagina a ogni giro e mostra l'offerta solo finché la pagina ufficiale la pubblica. Città e paese solo se scritti nell'annuncio o nel suo titolo; published_at solo se visibile sulla pagina ufficiale, altrimenti null.",
+ "jobs": [
+  {
+   "brand": "Hermès",
+   "url": "https://talents.hermes.com/en/sites/CX/job/13997",
+   "city": "Milano",
+   "country": "IT",
+   "published_at": null,
+   "found_at": "2026-12-05",
+   "found_via": "ricerca web"
+  },
+  {
+   "brand": "Hermès",
+   "url": "https://talents.hermes.com/en/sites/CX/job/23088",
+   "city": "Roma",
+   "country": "IT",
+   "published_at": null,
+   "found_at": "2026-12-05",
+   "found_via": "ricerca web"
+  },
+  {
+   "brand": "Hermès",
+   "url": "https://talents.hermes.com/en/sites/CX/job/20187",
+   "city": "",
+   "country": "IT",
+   "published_at": null,
+   "found_at": "2026-12-05",
+   "found_via": "ricerca web"
+  },
+  {
+   "brand": "Hermès",
+   "url": "https://talents.hermes.com/en/sites/CX/job/21092",
+   "city": "",
+   "country": "US",
+   "published_at": null,
+   "found_at": "2026-12-05",
+   "found_via": "ricerca web"
+  },
+  {
+   "brand": "Hermès",
+   "url": "https://talents.hermes.com/en/sites/CX/job/20675",
+   "city": "",
+   "country": "US",
+   "published_at": null,
+   "found_at": "2026-12-05",
+   "found_via": "ricerca web"
+  },
+  {
+   "brand": "Hermès",
+   "url": "https://talents.hermes.com/en/sites/CX/job/20680",
+   "city": "",
+   "country": "US",
+   "published_at": null,
+   "found_at": "2026-12-05",
+   "found_via": "ricerca web"
+  }
+ ]
+}
