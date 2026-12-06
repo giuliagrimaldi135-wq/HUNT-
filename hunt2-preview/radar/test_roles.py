@@ -88,6 +88,25 @@ LEVEL_CASES = {
 }
 
 
+ITALY_CASES_20261206 = {
+    "Supply Chain & Logistics": ["Specialista Flussi e Trasporti"],
+    "Retail & Retail Operations": ["STAGE STOCK SPECIALIST FULL TIME"],
+    "Production & Sourcing": ["Addetto Preparazione/Scarnitura Tolentino", "QC- Specialist Fourth Official",
+                              "KERING EYEWEAR Polishing Operator", "Bottega dei Mestieri",
+                              "BOTTEGA VENETA RTW Costing - Times&Methods Specialist",
+                              "BOTTEGA VENETA LG Sample Operations Support"],
+    "Wholesale & Commercial": ["KERING EYEWEAR Junior DOS & Fashion Multibrands Manager"],
+    "Product Management & Development": ["Activewear & Accessories Category Specialist",
+                                         "Product Assistant_Maternity Cover"],
+    "E-commerce & Digital": ["GUCCI _Global Digital Business Performance Intern"],
+    "Technology": ["KERING System Expert", "Signal Processing Manager"],
+    "Facilities & Store Development": ["BOTTEGA VENETA Corporate Security Specialist (Fixed Term)"],
+    "Finance & Legal": ["KERING Privacy Officer Italy (Fixed-Term)"],
+}
+for _family, _titles in ITALY_CASES_20261206.items():
+    ROLE_CASES.setdefault(_family, []).extend(_titles)
+
+
 class RoleFamilies(unittest.TestCase):
     def test_real_titles(self):
         for family, titles in ROLE_CASES.items():
