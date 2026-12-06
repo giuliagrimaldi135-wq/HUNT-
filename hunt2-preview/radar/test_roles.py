@@ -107,6 +107,27 @@ for _family, _titles in ITALY_CASES_20261206.items():
     ROLE_CASES.setdefault(_family, []).extend(_titles)
 
 
+FRENCH_CASES_20261206 = {
+    "Retail & Retail Operations": ["BOTTEGA VENETA Part Time Sales - #7", "BALENCIAGA Client Ambassador - Barcelona",
+                                   "Style Advisor m/w/d", "Retail Training Intern"],
+    "Buying": ["BALENCIAGA - Stagiaire Achats Indirects - Janvier 2027 (F/M)"],
+    "Finance & Legal": ["Comptable Achat Négoce - CDD - (H/F/X)", "KERING Cash Manager",
+                        "BALENCIAGA – Global Consolidation Manager (F/H)"],
+    "Supply Chain & Logistics": ["KERING Stagiaire Douane & Fiscalite indirecte - juillet 2027 (stage)",
+                                 "Parttime Magazijnmedewerker Rotterdam Forum", "Stock Administrator",
+                                 "SAINT LAURENT Stage Inventory Control Assistant H/F"],
+    "Production & Sourcing": ["BALENCIAGA – Coupeur (F/H)", "Polisseur (H/F) CDI", "SAINT LAURENT Mécanicien(ne)"],
+    "Product Management & Development": ["SAINT LAURENT Stage Assistant(e) Développement Cuir H/F",
+                                         "BALENCIAGA - Stagiaire Développement Produit Maille - Janvier 2027 (F/H)"],
+    "CRM & Clienteling": ["BOTTEGA VENETA - Client Engagement Executive", "KERING Head of Client Activation"],
+    "Facilities & Store Development": ["BALENCIAGA - Stagiaire Sécurité & Sureté - Mars 2027 (F/H)"],
+    "Data & Analytics": ["BALENCIAGA – Stagiaire Business Analysis – Mars 2027 (F/H)", "KERING Client BI Technical Lead"],
+    "HR & Talent": ["BALENCIAGA Human Resource Intern", "BOUCHERON Training Intern"],
+}
+for _family, _titles in FRENCH_CASES_20261206.items():
+    ROLE_CASES.setdefault(_family, []).extend(_titles)
+
+
 class RoleFamilies(unittest.TestCase):
     def test_real_titles(self):
         for family, titles in ROLE_CASES.items():
