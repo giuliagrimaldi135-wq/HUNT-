@@ -84,9 +84,9 @@ ROLE_SPECS = [
      r"ressources humaines|personalabteilung|payroll|learning and development|l&d|p&c|"
      r"people (?:&|and) culture|(?<!machine )learning(?! retail)|culture & education|relazioni sindacali|diritto del lavoro|rh|recrutement|(?<!store )training manager|compensation|benefits|"
      r"organi[sz]ational development|employee relations|er specialist|talent intern|sirh|total rewards|"
-     r"charg\S* de formation|donn[ée]es sociales)\b",
+     r"charg\S* de formation|donn[ée]es sociales|human resource|(?<!retail )training intern)\b",
      "HR & Talent"),
-    (r"\b(?:buying|buyer|purchasing|acquisti|acheteu\w*|einkauf\w*|compras?)\b", "Buying"),
+    (r"\b(?:buying|buyer|purchasing|acquisti|acheteu\w*|achats|einkauf\w*|compras?)\b", "Buying"),
     (r"\b(?:(?<!store )planning|planner|allocation|allocator|forecast\w*|replenishment analyst|pianificazione|planificat\w*)\b",
      "Planning & Allocation"),
     (r"e-?commerce|e-?business|online store|digital merchandis|site merchandis|marketplace|omnichannel|"
@@ -99,7 +99,7 @@ ROLE_SPECS = [
      r"area manager wholesale|multibrands?)\b", "Wholesale & Commercial"),
     (r"\b(?:supply chain|logisti\w*|warehouse|transport\w*|distribution|magazzin\w*|entrepôt|lager|"
      r"\w*lagerist\w*|picking|putaway|forklift|\d\w* shift|supply (?:&|and) demand|customs|import|siop|wh admin|approvisionnement|fulfil+ment|pr[ée]parateur de commandes|cariste|"
-     r"demand management|trasport\w*|flussi)\b",
+     r"demand management|trasport\w*|flussi|douane|magazijn\w*|inventory|stock administrator)\b",
      "Supply Chain & Logistics"),
     (r"\b(?:sourcing|production|produzione|manufactur\w*|quality|qualità|qualité|factory|atelier|"
      r"pattern ?maker|modellist\w*|prototip\w*|sample room|craftsman|artisan\w*|watchmaker|"
@@ -110,28 +110,28 @@ ROLE_SPECS = [
      r"packaging (?:&|and) labelling|^mtm specialist|fabric|micro-?m[ée]canicien|programmeur\S* ?r[ée]gleur|r[ée]gleur|dessinateur|movement development|"
      r"conditionnement|laboratoire|m[ée]canicien mod[èe]le|bureau technique|industriali[sz]\w*|"
      r"montaggio|sarta|joaillier|scarnitura|polishing operator|preparation operator|costing|"
-     r"times ?& ?methods|bottega dei mestieri|sample operations|qc)\b",
+     r"times ?& ?methods|bottega dei mestieri|sample operations|qc|coupeu\w*|polisseu\w*|m[ée]canicien\S*)\b",
      "Production & Sourcing"),
     (r"\b(?:product development|product developer|product manager|collection development|"
      r"collection coordinat\w*|sviluppo prodotto|chef\S* de produit|product lifecycle|"
-     r"product (?:management|assistant)|category specialist)\b",
+     r"product (?:management|assistant)|category specialist|d[ée]veloppement (?:produit|cuir|trims))\b",
      "Product Management & Development"),
     (r"\b(?:crm|clienteling|client development|client relation\w*|customer care|customer service|"
      r"customer experience|"
-     r"client service|clientele|loyalty|relation visiteurs|private client|customer contact)\b", "CRM & Clienteling"),
+     r"client service|clientele|loyalty|client (?:engagement|value|activation)|relation visiteurs|private client|customer contact)\b", "CRM & Clienteling"),
     (r"\b(?:ehs|hse|environment,? health,? (?:&|and) safety|health,? (?:&|and)? ?safety\w*|"
-     r"safety officer|physical security|corporate security|allestimenti|workplace|sst|services g[ée]n[ée]raux)\b",
+     r"safety officer|physical security|corporate security|s[ée]curit[ée] (?:&|et) s[ûu]ret[ée]|allestimenti|workplace|sst|services g[ée]n[ée]raux)\b",
      "Facilities & Store Development"),  # Before PR: "EHS Communication" is safety work.
     (r"\b(?:pr|communications?|comunicazione|public relations|events?|eventi|vip|"
      r"press|influencer|social media|content|community (?:project )?manager|press\w*|influence)\b", "PR, Communications & Events"),
     (r"\b(?:finance|financial|fp&a|accountant|accounting|account payable|controller|controlling|"
      r"audit\w*|tax|treasury|legal|lawyer|counsel|compliance|contabil\w*|amministrazione|juridique|"
-     r"comptab\w*|accounts receivable|privacy officer|pension|referendariat|tre?a?sury|cash banking|m&a|book to report|licensing|credit specialist|claims|contr[ôo]leur financier|purchase-to-pay)\b",
+     r"comptab\w*|accounts receivable|privacy officer|consolidation|cash manager|fiscalit\w*|pension|referendariat|tre?a?sury|cash banking|m&a|book to report|licensing|credit specialist|claims|contr[ôo]leur financier|purchase-to-pay)\b",
      "Finance & Legal"),
     (r"^(?!.*(?:cyber|data)).*\b(?:risk|grc|governance)\b", "Finance & Legal"),
     (r"\b(?:marketing|brand management|brand manager|campaign|trade marketing|sem|seo|m[ée]dia|"
      r"brand performance|brand experience|brand partnerships|campagne publicitaire|branding|promo)\b", "Marketing & Brand"),
-    (r"\b(?:data|analyst|analytics|business intelligence|insight\w*|reporting)\b", "Data & Analytics"),
+    (r"\b(?:data|analyst|analytics|business intelligence|business analysis|bi|insight\w*|reporting)\b", "Data & Analytics"),
     (r"\b(?:(?:solution|domain|security|enterprise|software|cloud|data|it|technical) architect\w*|"
      r"software|developer|engineer\w*|devops|cyber|security engineer\w*|it|ict|sap|cloud|"
      r"ux|ui|infrastructure|sistemi informativi|informatica|tech lead|technology|platform|"
@@ -159,7 +159,7 @@ ROLE_SPECS = [
      r"piso de venta|subgerente|temp sales|^sales\b|h[ôo]te\.?s*s*e? de caisse|verka[üu]f\w*|mini-jobber|elad[óo]|stockist|"
      r"responsable de plancher|(?:prada|miu miu|store|boutique) general manager|client & operations advisor|boh specialist|key ?holder|beauty sales|"
      r"client services advisor|responsable de d[ée]partement|part ?-? ?timer|de loja|welcome host|client consultant|"
-     r"boutique technical advisor|^technical advisor$|esth[ée]ticien\S*|beauty consultant", "Retail & Retail Operations"),
+     r"boutique technical advisor|^technical advisor$|part ?-?time sales|client ambassador|style advisor|esth[ée]ticien\S*|beauty consultant", "Retail & Retail Operations"),
 ]
 
 
