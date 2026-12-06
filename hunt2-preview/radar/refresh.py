@@ -90,16 +90,16 @@ ROLE_SPECS = [
     (r"\b(?:(?<!store )planning|planner|allocation|allocator|forecast\w*|replenishment analyst|pianificazione|planificat\w*)\b",
      "Planning & Allocation"),
     (r"e-?commerce|e-?business|online store|digital merchandis|site merchandis|marketplace|omnichannel|"
-     r"digital trading|digital asset|\bamazon\b",
+     r"digital trading|digital asset|digital business|\bamazon\b",
      "E-commerce & Digital"),
     (r"merchandis", "Merchandising"),
     (r"\b(?:wholesale|commercial operations|key account|account manager|showroom|sales manager area|"
      r"sales representative|sales distributors?|account executive|business development representative|"
      r"(?:international )?business development manager|commercial area|assistant\S* commercial\S*|"
-     r"area manager wholesale)\b", "Wholesale & Commercial"),
+     r"area manager wholesale|multibrands?)\b", "Wholesale & Commercial"),
     (r"\b(?:supply chain|logisti\w*|warehouse|transport\w*|distribution|magazzin\w*|entrepôt|lager|"
      r"\w*lagerist\w*|picking|putaway|forklift|\d\w* shift|supply (?:&|and) demand|customs|import|siop|wh admin|approvisionnement|fulfil+ment|pr[ée]parateur de commandes|cariste|"
-     r"demand management)\b",
+     r"demand management|trasport\w*|flussi)\b",
      "Supply Chain & Logistics"),
     (r"\b(?:sourcing|production|produzione|manufactur\w*|quality|qualità|qualité|factory|atelier|"
      r"pattern ?maker|modellist\w*|prototip\w*|sample room|craftsman|artisan\w*|watchmaker|"
@@ -109,23 +109,24 @@ ROLE_SPECS = [
      r"(?:garment|product) technologist|knitwear machine|machine programmer|graveur|diamant\w*|trimmings|"
      r"packaging (?:&|and) labelling|^mtm specialist|fabric|micro-?m[ée]canicien|programmeur\S* ?r[ée]gleur|r[ée]gleur|dessinateur|movement development|"
      r"conditionnement|laboratoire|m[ée]canicien mod[èe]le|bureau technique|industriali[sz]\w*|"
-     r"montaggio|sarta|joaillier)\b",
+     r"montaggio|sarta|joaillier|scarnitura|polishing operator|preparation operator|costing|"
+     r"times ?& ?methods|bottega dei mestieri|sample operations|qc)\b",
      "Production & Sourcing"),
     (r"\b(?:product development|product developer|product manager|collection development|"
      r"collection coordinat\w*|sviluppo prodotto|chef\S* de produit|product lifecycle|"
-     r"product (?:management|assistant))\b",
+     r"product (?:management|assistant)|category specialist)\b",
      "Product Management & Development"),
     (r"\b(?:crm|clienteling|client development|client relation\w*|customer care|customer service|"
      r"customer experience|"
      r"client service|clientele|loyalty|relation visiteurs|private client|customer contact)\b", "CRM & Clienteling"),
     (r"\b(?:ehs|hse|environment,? health,? (?:&|and) safety|health,? (?:&|and)? ?safety\w*|"
-     r"safety officer|physical security|allestimenti|workplace|sst|services g[ée]n[ée]raux)\b",
+     r"safety officer|physical security|corporate security|allestimenti|workplace|sst|services g[ée]n[ée]raux)\b",
      "Facilities & Store Development"),  # Before PR: "EHS Communication" is safety work.
     (r"\b(?:pr|communications?|comunicazione|public relations|events?|eventi|vip|"
      r"press|influencer|social media|content|community (?:project )?manager|press\w*|influence)\b", "PR, Communications & Events"),
     (r"\b(?:finance|financial|fp&a|accountant|accounting|account payable|controller|controlling|"
      r"audit\w*|tax|treasury|legal|lawyer|counsel|compliance|contabil\w*|amministrazione|juridique|"
-     r"comptab\w*|accounts receivable|pension|referendariat|tre?a?sury|cash banking|m&a|book to report|licensing|credit specialist|claims|contr[ôo]leur financier|purchase-to-pay)\b",
+     r"comptab\w*|accounts receivable|privacy officer|pension|referendariat|tre?a?sury|cash banking|m&a|book to report|licensing|credit specialist|claims|contr[ôo]leur financier|purchase-to-pay)\b",
      "Finance & Legal"),
     (r"^(?!.*(?:cyber|data)).*\b(?:risk|grc|governance)\b", "Finance & Legal"),
     (r"\b(?:marketing|brand management|brand manager|campaign|trade marketing|sem|seo|m[ée]dia|"
@@ -135,7 +136,7 @@ ROLE_SPECS = [
      r"software|developer|engineer\w*|devops|cyber|security engineer\w*|it|ict|sap|cloud|"
      r"ux|ui|infrastructure|sistemi informativi|informatica|tech lead|technology|platform|"
      r"automation|idam|ai|sre|full ?stack|d[ée]veloppeu\w*|qa|product owner|enterprise applications|ia|"
-     r"m[ée]diamaticien|erp)\b", "Technology"),
+     r"m[ée]diamaticien|erp|system expert|signal processing)\b", "Technology"),
     (r"\b(?:design|designer|creative|graphic|textile|disegnat\w*|créat\w*|art direct\w*|studio|graphiste|video editor|copywriter|retouch\w*)\b",
      "Design & Creative"),
     (r"\b(?:facility|facilities|maintenance|store development|store planning|construction|"
@@ -146,7 +147,7 @@ ROLE_SPECS = [
      r"consultant|supervisor|ambassador|specialist)|floor (?:leader|supervisor|manager)|stock ?room|"
      r"stock ?keeper|cashier|cassier\w*|conseill\S* de vente|vend(?:eur|euse)|vendedor\w*|verk[äa]uf\w*|"
      r"addett\S* (?:alle )?vendit\w*|commess\S*|consulente (?:alle )?vendit\w*|prodava\w*|"
-     r"\bstock (?:associate|assistant|supervisor|coordinator)|\boutlet\b|aushilfe|d[ée]monstrat\w*|"
+     r"\bstock (?:associate|assistant|supervisor|coordinator|specialist)|\boutlet\b|aushilfe|d[ée]monstrat\w*|"
      r"stockiste|\bselling\b|department manager|"
      r"obchodní poradce|dependient\w*|asesor\w* de ventas|beauty advisor|personal shopper|"
      r"brand ambassador|stylist|styling|team manager|team lead\w*|assistant (?:general )?manager|"
@@ -163,7 +164,7 @@ ROLE_SPECS = [
 
 
 def role_family(title):
-    t = str(title or "").lower()
+    t = re.sub(r"_+", " ", str(title or "").lower())  # "Product Assistant_Maternity Cover"
     for pattern, fam in ROLE_SPECS:
         if re.search(pattern, t):
             return fam
