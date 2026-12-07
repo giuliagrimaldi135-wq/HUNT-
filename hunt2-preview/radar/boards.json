@@ -232,12 +232,12 @@
       "family": "sitemap_jsonld",
       "brand": "Prada Group",
       "sitemap_urls": [
-        "https://jobs.pradagroup.com/sitemap.xml"
+        "https://jobs.1913group.com/sitemap.xml"
       ],
       "link_hosts": [
-        "jobs.pradagroup.com"
+        "jobs.1913group.com"
       ],
-      "job_url_regex": "^https://jobs\\.pradagroup\\.com/job/[^/]+/\\d+$",
+      "job_url_regex": "^https://jobs\\.1913group\\.com/job/[^/]+/\\d+/?$",
       "brands_from_hiring_org": [
         "Miu Miu",
         "Versace",
@@ -248,7 +248,12 @@
         "Prada"
       ],
       "max_pages_per_run": 80,
-      "note": "Sito carriere ufficiale SAP SuccessFactors: sitemap.xml pubblica, annunci confermati dai microdata schema.org JobPosting della pagina. Verificato il 25/11/2026: 286 annunci in sitemap."
+      "note": "Sito carriere ufficiale SAP SuccessFactors: sitemap.xml pubblica, annunci confermati dai microdata schema.org JobPosting della pagina. Verificato il 25/11/2026: 286 annunci in sitemap. Dal 01/12/2026 il portale è jobs.1913group.com (il gruppo Prada si chiama 1913 Group): jobs.pradagroup.com/sitemap.xml rimanda lì; robots.txt verificato il 07/12/2026, circa 280 annunci.",
+      "group_names": [
+        "1913 Group",
+        "Prada Group",
+        "Prada S.p.A."
+      ]
     },
     {
       "family": "sitemap_jsonld",
