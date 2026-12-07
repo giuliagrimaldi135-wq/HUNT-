@@ -1729,6 +1729,19 @@
     "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNWl95NXBseGpMNXVXdmpoZjBfMGFwVVJzMU4yWndvNHJESUxYaXBua0pSWEU3NG9JQ05Rb0g0eVdCak1GanNvVGRLSWJYMTBuWmpDTFV4U1ZnWFE0Qlp5UXY2c2dmOTNwWDhGYTBUNXRScWVKRVFQQWRINlV5eFFRaTRwS2djSl9tS0xUNWgxdU1rYUFQTkdVcHlEREQ3MlE1OHBHal94cGZHZUdCWF84VFRTV0x5ck9KczJFZTN5bGJBcWY2dDVINkx2OWJjZw?oc=5"
   },
   {
+    "key": "3477ac21d56f66cd60f1",
+    "brand": "Patrizia Pepe",
+    "headline": "Caporalato nella moda, Patrizia Pepe e Dixie poste in amministrazione giudiziaria - La Nazione",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-07T12:12:34.227839+00:00",
+    "published_at": "2026-11-06T08:00:00+00:00",
+    "source": "La Nazione",
+    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPVGlDQ1pqUkhQLUdvYTc3Q0p6WGJTSlYwcHFBM1BDNWthMmxORk1INXlKWGwwRG1fMkJKUzZjSWFtUVdHM1FTa0gzb285bVoxNDdTek5WMFV0bzBKclB1OTNOZG5SdUdnVUpjNldDM1RkY0dsc21yY3hzUVJoZnhyTW1yOUJ3ZGVvV2xOdk9lbG1DOUJyVEVxUFZldnR3OW91ZGU4b1ZnUS1aMnFfejhVQ2lYZ1poXzUtXzltdQ?oc=5"
+  },
+  {
     "key": "5e3b9a9f4c3fa2849b21",
     "brand": "Max Mara",
     "headline": "Max Mara si ispira alle pioniere cosmopolite degli anni ’30 per disegnare gli orizzonti di domani - FashionNetwork Italia",
@@ -2403,83 +2416,5 @@
     "published_at": "2026-10-26T07:00:00+00:00",
     "source": "nss magazine",
     "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNeTh2YV9ITmFjeHF6eTRVdDdUaXM2eE9zTU96N2hOWm1lVzFoVjlpVF9wNm9iQUNlMTcwVk5IazNhVGZZNUV1V0ZsMUVYZHNEQ1c3bHVTdmx2VE11cTBHNGFPaFdEUlk1RHRlQWFIVWM5ZmxDNktLLW45dWRiY0xja05lMlhPdU1EY0NVOGZOMHhZaFVhVHZTcVh1VE4?oc=5"
-  },
-  {
-    "key": "ae214a3d2bf4937d9cc8",
-    "brand": "Zegna",
-    "headline": "Lusso, Prada e Zegna accelerano mentre Gucci frena - Business People",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-01T21:43:16.398768+00:00",
-    "published_at": "2026-10-23T07:00:00+00:00",
-    "source": "Business People",
-    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNc1dfRmpVbWNtMW9ETTNTQTdjcU9Uc0xFcE0waUNJSTV6dWtzd2Y0aVVzMEN6djBZVnBCMjNJR0JjbjNJbks5WlZZdTA4ck5ROEdqMnZaT09PUDJyOXJPRzNidWFZMEJYMk5IWVN3NF9wMGdsNTdEWFFFTHpfYUxLZlctU0JyNDhURmZ5X2dHTjdVc1pQZEdBRlM0dFh0SDg?oc=5"
-  },
-  {
-    "key": "c94523c8d1b749b87afd",
-    "brand": "Zegna",
-    "headline": "Luxury: a mixed picture in the first nine months – Zegna posts growth, whilst China weighs on Hermès - Il Sole 24 ORE",
-    "signal_type": "expansion",
-    "score": 80,
-    "confidence": "public-signal correlation",
-    "reason": "Il brand sta crescendo, investendo o entrando in nuovi mercati. Per te conta perché la crescita può aumentare budget, team, wholesale, retail e bisogno di profili junior.",
-    "detected_at": "2026-11-07T08:13:19.926054+00:00",
-    "published_at": "2026-10-23T07:00:00+00:00",
-    "source": "Il Sole 24 ORE",
-    "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNSE5oLXV6dEZQMDhNZU9qTzJaRnFzeG11YU5JcEFZaHVLRlhnS0dORzZmcEw3LVlBc09vNGRIZHhJdGthSGd0WTJzc2QtSTkzMl9GV3gyVk1LSlFiZHRKTXpHSHAzSXRwdWEyTy1XZWFnYlM4d3pTd2xwSlo3aUtOMTJsc3BhQk5aTmprWkwxTWpUTGttWGNiSy03eXAzcjVBZFlOd3hWb3NLemNVeVREeVNNV0ZoME9UZnBMeDdxMVB2UXRnamcyMU03WV83R2hlU2cwdGdjVmhGamp1TS1ESjl3?oc=5"
-  },
-  {
-    "key": "0025622bb8ac2c2ce027",
-    "brand": "Kering",
-    "headline": "Kering affonda in borsa con Gucci, il lusso europeo paga il conto del rallentamento - Milano Finanza",
-    "signal_type": "industry_news",
-    "score": 78,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-21T11:32:51.637728+00:00",
-    "published_at": "2026-10-23T07:00:00+00:00",
-    "source": "Milano Finanza",
-    "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQcGNxRmdDbFI2VTY2SUVIZ29nSjhmRVhQZmtUZVVzOUN5WURXSFVNY3NDaUlKTWRLcURzM1RUNjJfZF96cVQ0alF5NjE5N0lzUkJKZXZIdk9fbktxLV94U1Nud2dFTzRvSkNlNlU1NmpyekZtQlJXRnlpb2lrUVJvb3k5NV9CMzJHcGRHaEJ0NEhnUTNvRmF2VmUyU3FlUHNZelNnQ0ZMZ1E5YkNDbnc4a3FjUFlxSGJtTWJGNTZpZTBDejZ1b0MyWWFCWms0amxuam9pUQ?oc=5"
-  },
-  {
-    "key": "2b90e8bccf0c04cea05d",
-    "brand": "Zegna",
-    "headline": "Lusso, primi nove mesi fra luci e ombre: Zegna in crescita, su Hermès pesa la Cina - Il Sole 24 ORE",
-    "signal_type": "expansion",
-    "score": 80,
-    "confidence": "public-signal correlation",
-    "reason": "Il brand sta crescendo, investendo o entrando in nuovi mercati. Per te conta perché la crescita può aumentare budget, team, wholesale, retail e bisogno di profili junior.",
-    "detected_at": "2026-11-21T13:25:15.252167+00:00",
-    "published_at": "2026-10-23T07:00:00+00:00",
-    "source": "Il Sole 24 ORE",
-    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZWhxcGU3OGRGVTA5dU1sSjBXNEtYcm1qSGl3bi1GcktHUWpvcWlTTVg3WmJBcEUzbnpLeTUwd1Z1d2s5aWVOaW1ueHdYZ05zM3IwaEF0clAySlVQRlJkWDdPZnI4ZzJGNHU2a1Iza0d4SzJwQVRFN0xTTFo3MW9TMHN0RHd6ZHRNcU5hUTh1cWxyOHdGWWZqd0NnS3drQl9wTEl0aTlNLUR0QzQ?oc=5"
-  },
-  {
-    "key": "2cec2bc6d9c01ccfa43d",
-    "brand": "Bottega Veneta",
-    "headline": "Al Mimit nuovi francobolli per Bottega Veneta, Laura Biagiotti e Acqua di Parma - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-23T20:22:14.952925+00:00",
-    "published_at": "2026-10-23T07:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNbXNoOUNtVFdFNFJXcHRMMzgzLXNHT3pMS1Y2Tm1qcGlPWl9SU2pCc1VNTGF0X2pRNG8yTVJxNXIzblN0SnJtRWdxR1lCRkVzSlFCajRHVGJudU5NNUpsU1lZOWZJMHc1cXk1NXRTWDhERU80NHJldmhSSmFfbllGY0FFRnlrQ2dPS08zR1BNTFNTanpnU2Ywa09OMjZmcFpKYjd5Vkw3RTk1dmdndUJYLWZRejlZbVBORjQ3MFV0VXphRkxU?oc=5"
-  },
-  {
-    "key": "476ac3ded978dec2c853",
-    "brand": "Louis Vuitton",
-    "headline": "Louis Vuitton: Hector Muelas è il nuovo Chief Brand Creative Officer - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-26T10:18:33.822406+00:00",
-    "published_at": "2026-10-23T07:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQVTllb0l5ZE9SeFNYaXpnWDQwRXJqNkxlWGJQX0lCZVBSTFhWd0JBaFFDNHhMeGNsb1ZvSU9Xa1p0NXpmdTk3dE5SUEp3Z3k0UzBsZHFKUi1Xc1dYNGJxckpUMFRLQnRJOUFfdmRTcXZVNWppYjNTMlZDSUpmMVJJYUczSDBvM1VZYlZLQUF3RnZ3V0hETjNhRC1EWEM1azgyR2VUWmFLZUVMN05maXZkUE5PNzFzZw?oc=5"
   }
 ]
