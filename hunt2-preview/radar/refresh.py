@@ -476,7 +476,7 @@ def sitemap_job_urls(board):
         if not _on_hosts(url, board):
             raise ValueError("Sitemap URL must be HTTPS on a declared official host")
         queue.append(url)
-    seen_maps, jobs = set(), []
+    seen_maps, jobs, listed = set(), [], 0
     while queue and len(seen_maps) < MAX_SITEMAPS:
         url = queue.pop(0)
         if url in seen_maps:
@@ -489,6 +489,8 @@ def sitemap_job_urls(board):
             kind, locs = sitemap_locs(content)
         for loc, lastmod in locs:
             loc = public_url(encode_url(loc))
+            if kind != "index" and loc and pattern.search(loc) and _on_hosts(loc, board):
+                listed += 1
             # Opt-in per board: a page not modified for more than 20 days cannot
             # hold a posting published in the last 20 days, so it is not opened.
             if (kind != "index" and board.get("skip_stale_lastmod") and parse_date(lastmod)
@@ -506,6 +508,10 @@ def sitemap_job_urls(board):
                 jobs.append(loc)
     if not seen_maps:
         raise ValueError("No sitemap configured")
+    if not listed:
+        # A careers site that moves (e.g. Prada -> jobs.1913group.com) leaves an
+        # empty or foreign sitemap: report it instead of silently listing nothing.
+        raise RuntimeError("Official sitemap lists no job page on the declared hosts")
     return jobs
 
 

@@ -105,3 +105,24 @@ class NetworkRetry(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MovedSitemap(unittest.TestCase):
+    BOARD = {"family": "sitemap_jsonld", "brand": "Prada Group",
+             "sitemap_urls": ["https://jobs.pradagroup.com/sitemap.xml"], "link_hosts": ["jobs.pradagroup.com"],
+             "job_url_regex": r"^https://jobs\.pradagroup\.com/job/[^/]+/\d+/?$"}
+
+    def sitemap(self, locs):
+        body = "".join(f"<url><loc>{l}</loc></url>" for l in locs)
+        return f'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'.encode()
+
+    def test_sitemap_that_moved_to_another_host_is_an_error_not_silence(self):
+        moved = self.sitemap(["https://jobs.1913group.com/job/Novara-Intern/1452618933/"])
+        with mock.patch.object(refresh, "fetch", return_value=moved):
+            with self.assertRaises(RuntimeError):
+                refresh.sitemap_job_urls(self.BOARD)
+
+    def test_normal_sitemap_still_lists_jobs(self):
+        ok = self.sitemap(["https://jobs.pradagroup.com/job/Novara-Intern/1452618933/"])
+        with mock.patch.object(refresh, "fetch", return_value=ok):
+            self.assertEqual(len(refresh.sitemap_job_urls(self.BOARD)), 1)
