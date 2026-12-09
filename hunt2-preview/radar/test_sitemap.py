@@ -392,3 +392,33 @@ class NewestLast(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HtmlListingAndDates(unittest.TestCase):
+    BOARD = {"family": "sitemap_jsonld", "brand": "Mytheresa",
+             "sitemap_urls": ["https://career.mytheresa.com/en/open-positions"], "listing_format": "html",
+             "next_page_regex": r"^https://career\.mytheresa\.com/en/open-positions\?page=\d+$",
+             "link_hosts": ["career.mytheresa.com"],
+             "job_url_regex": r"^https://career\.mytheresa\.com/en/open-positions/job-detail/[a-z0-9-]+-r-\d+/?$"}
+
+    def test_html_listing_follows_pages_and_keeps_only_official_jobs(self):
+        pages = {
+            "https://career.mytheresa.com/en/open-positions":
+                '<a href="/en/open-positions/job-detail/intern-buying-r-1">x</a>'
+                '<a href="/en/open-positions?page=2">2</a><a href="https://www.xing.com/x">x</a>',
+            "https://career.mytheresa.com/en/open-positions?page=2":
+                '<a href="/en/open-positions/job-detail/personal-shopper-r-2">y</a>'
+                '<a href="/en/open-positions?page=2">2</a>',
+        }
+        with mock.patch.object(refresh, "fetch", side_effect=lambda url, *a, **k: pages[url].encode()):
+            urls = refresh.sitemap_job_urls(self.BOARD)
+        self.assertEqual(urls, ["https://career.mytheresa.com/en/open-positions/job-detail/intern-buying-r-1",
+                                "https://career.mytheresa.com/en/open-positions/job-detail/personal-shopper-r-2"])
+
+    def test_untrustworthy_page_date_is_not_used(self):
+        posting = {"title": "Personal Shopper", "datePosted": "2026-12-09",
+                   "jobLocation": {"address": {"addressLocality": "Munich", "addressCountry": "DE"}}}
+        url = "https://career.mytheresa.com/en/open-positions/job-detail/personal-shopper-r-2"
+        self.assertTrue(refresh.posting_entry(self.BOARD, url, posting)["published_at"])
+        entry = refresh.posting_entry({**self.BOARD, "ignore_date_posted": True}, url, posting)
+        self.assertIsNone(entry["published_at"])

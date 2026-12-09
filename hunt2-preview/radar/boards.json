@@ -506,6 +506,22 @@
       "board": "HMGroup",
       "brand": "H&M Group",
       "note": "Bacheca pubblica SmartRecruiters di H&M Group (verificata il 09/12/2026: 1.511 annunci, 6 in Italia; azienda «H&M Group»)."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Mytheresa",
+      "sitemap_urls": [
+        "https://career.mytheresa.com/en/open-positions"
+      ],
+      "listing_format": "html",
+      "next_page_regex": "^https://career\\.mytheresa\\.com/en/open-positions\\?page=\\d+$",
+      "link_hosts": [
+        "career.mytheresa.com"
+      ],
+      "job_url_regex": "^https://career\\.mytheresa\\.com/en/open-positions/job-detail/[a-z0-9-]+-r-\\d+/?$",
+      "max_pages_per_run": 40,
+      "note": "Sito carriere ufficiale Mytheresa (verificato il 09/12/2026): la sitemap delle offerte usa indirizzi con cHash vietati dal robots.txt, quindi si legge l'elenco pubblico /en/open-positions (17 offerte su 2 pagine, ?page= consentito) e ogni annuncio ha JSON-LD JobPosting con data e luogo. Il 09/12 tutte le 17 pagine avevano datePosted = data del giorno (anche annunci di lunga durata): la data delle pagine non è affidabile e non si usa (ignore_date_posted).",
+      "ignore_date_posted": true
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

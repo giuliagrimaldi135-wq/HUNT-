@@ -443,6 +443,27 @@ def sitemap_locs(content):
     return ("index" if kind == "sitemapindex" else "urlset"), locs
 
 
+_HREF = re.compile(r'href\s*=\s*["\']([^"\'#]+)["\']', re.I)
+
+
+def html_listing_locs(content, board, page_url):
+    """An official HTML list of open positions (e.g. career.mytheresa.com
+    /en/open-positions), used only when its sitemap is closed by robots.txt.
+    Returns (job_links, next_pages): absolute links on the declared hosts;
+    next pages must match the board's 'next_page_regex'."""
+    if isinstance(content, bytes):
+        content = content.decode("utf-8", "replace")
+    nxt = re.compile(board["next_page_regex"]) if board.get("next_page_regex") else None
+    jobs, pages = [], []
+    for raw in _HREF.findall(content or ""):
+        url = urllib.parse.urljoin(page_url, html.unescape(raw.strip()))
+        if nxt and nxt.search(url):
+            pages.append(url)
+        else:
+            jobs.append(url)
+    return jobs, pages
+
+
 def rss_listing_locs(content, board):
     """An official RSS job listing used only as a list of job pages (e.g. the
     SuccessFactors 'sitemap.xml' of EssilorLuxottica, with Google Jobs
@@ -482,10 +503,18 @@ def sitemap_job_urls(board):
         if url in seen_maps:
             continue
         seen_maps.add(url)
-        content = fetch(url, "application/xml, text/xml;q=0.9", board.get("max_listing_bytes"))
-        if board.get("listing_format") == "rss":
+        if board.get("listing_format") == "html":
+            content = fetch(url, "text/html", board.get("max_listing_bytes"))
+            links, more = html_listing_locs(content, board, url)
+            for page in more:
+                if _on_hosts(page, board) and page not in seen_maps:
+                    queue.append(page)
+            kind, locs = "urlset", [(link, "") for link in links]
+        elif board.get("listing_format") == "rss":
+            content = fetch(url, "application/xml, text/xml;q=0.9", board.get("max_listing_bytes"))
             kind, locs = rss_listing_locs(content, board)
         else:
+            content = fetch(url, "application/xml, text/xml;q=0.9", board.get("max_listing_bytes"))
             kind, locs = sitemap_locs(content)
         for loc, lastmod in locs:
             loc = public_url(encode_url(loc))
@@ -643,8 +672,11 @@ def posting_entry(board, url, posting):
         return None  # The page itself says the posting has expired.
     if not title or len(title) < 6:
         return None
+    # Some sites stamp every page with today's date (Mytheresa): for those boards
+    # the date is not a real publication date, so the job shows "rilevata" instead.
+    published = None if board.get("ignore_date_posted") else parse_date(posting.get("datePosted"))
     return {"title": title, "city": city, "url": url,
-            "published_at": parse_date(posting.get("datePosted")),
+            "published_at": published,
             "country": country_code(country), "brand": brand}
 
 
