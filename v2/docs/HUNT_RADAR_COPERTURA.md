@@ -11,7 +11,7 @@ Prada Group / 1913 Group (Prada, Miu Miu, Church's, Marchesi, Versace) ✅ · Ri
 Moncler Group ✅ · OTB (Diesel, Marni, Jil Sander, Maison Margiela) ✅ · Max Mara Fashion Group ✅ · Dolce&Gabbana ✅ · Valentino ✅ · Burberry ✅ ·
 Hugo Boss ✅ · PVH (Tommy Hilfiger, Calvin Klein) ✅ · Tod's Group (Tod's, Roger Vivier, Hogan, Fay) ✅ · Trussardi ✅ · EssilorLuxottica ✅ ·
 SMCP ✅ · Mulberry ✅ · Audemars Piguet ✅ · Sisley Paris ✅ · Toteme ✅ · Filippa K ✅ · Suitsupply ✅ · On Running ✅ · Farfetch ✅ · Vestiaire Collective ✅ · Veepee ✅ · Primark ✅ ·
-Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) · **H&M Group ✅ (aggiunto il 09/12)**
+Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) · **H&M Group ✅ (aggiunto il 09/12)** · **Mytheresa ✅ (aggiunto il 09/12)**
 
 ## Lista concordata il 09/12/2026
 
@@ -20,7 +20,7 @@ Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) 
 | H&M Group | ✅ | SmartRecruiters pubblico `HMGroup` (1.511 annunci) |
 | Ferragamo | 🔍 | il sito ufficiale rimanda a LinkedIn: nessun portale proprio trovato |
 | Zegna | ⛔ per ora | careers.zegnagroup.com: sitemap ferma a maggio 2025, pagine in 404 |
-| Etro | 🔍 | |
+| Etro | ⛔ per ora | etro.careers.adp.com (ADP): robots consente /vacancy, ma la pagina è composta nel browser e la sitemap punta a un host interno ADP non raggiungibile |
 | Missoni | 🔍 | |
 | Aeffe (Moschino, Alberta Ferretti) | 🔍 | |
 | Twinset | 🔍 | |
@@ -31,7 +31,7 @@ Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) 
 | Herno | 🔍 | |
 | Inditex (Zara, Massimo Dutti…) | 🔍 | inditexcareers.com ora rimanda a inditexpeople.com |
 | Zalando | 🟡 da valutare | jobs.zalando.com: sitemap con 169 annunci, robots ok, ma pagine senza JSON-LD (solo titolo, città non leggibile) |
-| Mytheresa | 🔍 | careers.mytheresa.com (SuccessFactors) rimanda a mytheresa.com |
+| Mytheresa | ✅ | career.mytheresa.com: elenco pubblico /en/open-positions (la sitemap usa cHash vietati dal robots), pagine con JSON-LD; data delle pagine non affidabile → «rilevata» |
 | Yoox / YNAP | 🔍 | |
 | LuisaViaRoma | 🔍 | |
 | L'Oréal Luxe | 🔍 | SmartRecruiters `LOrealGroup` ha 1 solo annuncio: il portale vero è altrove |
