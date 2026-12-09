@@ -500,6 +500,12 @@
         " - Generation H"
       ],
       "note": "Sito carriere ufficiale Hermès (Oracle, pagina composta nel browser): niente sitemap né JSON-LD, robots.txt assente. Non usiamo l'API interna. Le pagine delle offerte, trovate con la ricerca web e scritte in curated.json, vengono riaperte a ogni giro: titolo da og:title; un'offerta chiusa rimanda a /errors/404 e viene tolta."
+    },
+    {
+      "family": "ats_smartrecruiters",
+      "board": "HMGroup",
+      "brand": "H&M Group",
+      "note": "Bacheca pubblica SmartRecruiters di H&M Group (verificata il 09/12/2026: 1.511 annunci, 6 in Italia; azienda «H&M Group»)."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

@@ -1,0 +1,45 @@
+# HUNT — Mappa di copertura del radar
+
+Obiettivo concordato con l'utente il 09/12/2026: **radar completo**. Per ogni marchio: dove pubblica le offerte e se il radar le legge.
+Regole: solo fonti ufficiali; robots.txt rispettato; niente API interne, chiavi estratte dai siti o finti browser; niente date inventate.
+
+Legenda: ✅ coperto · 🟡 parziale · 🔜 da aggiungere (fonte trovata) · 🔍 da verificare · ⛔ bloccato (motivo)
+
+## Già coperti (al 09/12/2026)
+Kering (Gucci, Saint Laurent, Bottega Veneta, Balenciaga, McQueen, Brioni, Boucheron, Pomellato, Qeelin, Ginori, Kering Eyewear) ✅ ·
+Prada Group / 1913 Group (Prada, Miu Miu, Church's, Marchesi, Versace) ✅ · Richemont (Cartier, Van Cleef & Arpels, Montblanc, Chloé, Buccellati, Delvaux…) ✅ ·
+Moncler Group ✅ · OTB (Diesel, Marni, Jil Sander, Maison Margiela) ✅ · Max Mara Fashion Group ✅ · Dolce&Gabbana ✅ · Valentino ✅ · Burberry ✅ ·
+Hugo Boss ✅ · PVH (Tommy Hilfiger, Calvin Klein) ✅ · Tod's Group (Tod's, Roger Vivier, Hogan, Fay) ✅ · Trussardi ✅ · EssilorLuxottica ✅ ·
+SMCP ✅ · Mulberry ✅ · Audemars Piguet ✅ · Sisley Paris ✅ · Toteme ✅ · Filippa K ✅ · Suitsupply ✅ · On Running ✅ · Farfetch ✅ · Vestiaire Collective ✅ · Veepee ✅ · Primark ✅ ·
+Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) · **H&M Group ✅ (aggiunto il 09/12)**
+
+## Lista concordata il 09/12/2026
+
+| Marchio | Stato | Dove / perché |
+|---|---|---|
+| H&M Group | ✅ | SmartRecruiters pubblico `HMGroup` (1.511 annunci) |
+| Ferragamo | 🔍 | il sito ufficiale rimanda a LinkedIn: nessun portale proprio trovato |
+| Zegna | ⛔ per ora | careers.zegnagroup.com: sitemap ferma a maggio 2025, pagine in 404 |
+| Etro | 🔍 | |
+| Missoni | 🔍 | |
+| Aeffe (Moschino, Alberta Ferretti) | 🔍 | |
+| Twinset | 🔍 | |
+| Liu Jo | 🔍 | |
+| Pinko | 🔍 | |
+| Calzedonia / Oniverse (Intimissimi, Tezenis, Falconeri) | 🔍 | careers.calzedoniagroup.com non raggiungibile da qui (da riprovare) |
+| Geox | 🔍 | |
+| Herno | 🔍 | |
+| Inditex (Zara, Massimo Dutti…) | 🔍 | inditexcareers.com ora rimanda a inditexpeople.com |
+| Zalando | 🟡 da valutare | jobs.zalando.com: sitemap con 169 annunci, robots ok, ma pagine senza JSON-LD (solo titolo, città non leggibile) |
+| Mytheresa | 🔍 | careers.mytheresa.com (SuccessFactors) rimanda a mytheresa.com |
+| Yoox / YNAP | 🔍 | |
+| LuisaViaRoma | 🔍 | |
+| L'Oréal Luxe | 🔍 | SmartRecruiters `LOrealGroup` ha 1 solo annuncio: il portale vero è altrove |
+| Estée Lauder | 🔍 | |
+| Puig | 🔍 | |
+| Swatch Group | 🔍 | |
+| Rolex | 🔍 | |
+| LVMH (Fendi, Bulgari, Loro Piana, Sephora…) | ⛔ | lvmh.com: offerte assenti dalla sitemap e pagine 404 ai lettori automatici; SmartRecruiters `LVMH` con 4 annunci del 2016. Via possibile: ricerca assistita sui portali dei singoli marchi |
+| Armani | ⛔ | SuccessFactors con robots `Disallow: /`; via possibile: ricerca assistita |
+
+Aggiornata a ogni giro autonomo (registro §12 di `HUNT_MASTER_REFERENCE.md`).
