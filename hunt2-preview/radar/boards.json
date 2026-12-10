@@ -522,6 +522,79 @@
       "max_pages_per_run": 40,
       "note": "Sito carriere ufficiale Mytheresa (verificato il 09/12/2026): la sitemap delle offerte usa indirizzi con cHash vietati dal robots.txt, quindi si legge l'elenco pubblico /en/open-positions (17 offerte su 2 pagine, ?page= consentito) e ogni annuncio ha JSON-LD JobPosting con data e luogo. Il 09/12 tutte le 17 pagine avevano datePosted = data del giorno (anche annunci di lunga durata): la data delle pagine non è affidabile e non si usa (ignore_date_posted).",
       "ignore_date_posted": true
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Puig",
+      "sitemap_urls": [
+        "https://jobs.puig.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "jobs.puig.com"
+      ],
+      "job_url_regex": "^https://jobs\\.puig\\.com/job/[^/]+/\\d+/?$",
+      "brands_from_hiring_org": [
+        "Byredo",
+        "Penhaligon's",
+        "Charlotte Tilbury",
+        "Carolina Herrera",
+        "Rabanne",
+        "Jean Paul Gaultier",
+        "Nina Ricci",
+        "Dries Van Noten",
+        "L'Artisan Parfumeur",
+        "Christian Louboutin"
+      ],
+      "group_names": [
+        "Puig"
+      ],
+      "max_pages_per_run": 60,
+      "note": "Sito carriere ufficiale Puig (SuccessFactors): robots.txt consente /job/, sitemap con 194 annunci il 10/12/2026, pagine con microdata JobPosting."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Rolex",
+      "sitemap_urls": [
+        "https://www.carrieres-rolex.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "www.carrieres-rolex.com"
+      ],
+      "job_url_regex": "^https://www\\.carrieres-rolex\\.com/[A-Za-z0-9]+/job/[^/]+/\\d+/?$",
+      "brands_from_hiring_org": [
+        "Tudor"
+      ],
+      "max_pages_per_run": 60,
+      "note": "Sito carriere ufficiale Rolex (SuccessFactors, anche Tudor): robots.txt consente /job/, sitemap con 187 annunci il 10/12/2026, pagine con microdata JobPosting."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "L'Oréal",
+      "sitemap_urls": [
+        "https://careers.loreal.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.loreal.com"
+      ],
+      "job_url_regex": "^https://careers\\.loreal\\.com/en/job/[^/]+/[^/]+/3456/\\d+/?$",
+      "brands_from_hiring_org": [
+        "Giorgio Armani Beauty",
+        "YSL Beauty",
+        "Valentino Beauty",
+        "Prada Beauty",
+        "Lancôme",
+        "Helena Rubinstein",
+        "Kiehl's",
+        "Aesop",
+        "Mugler",
+        "Biotherm"
+      ],
+      "group_names": [
+        "L'Oréal",
+        "L'Oreal"
+      ],
+      "max_pages_per_run": 120,
+      "note": "Sito carriere ufficiale L'Oréal: sitemap dichiarata nel robots.txt (1.482 annunci il 10/12/2026); le pagine /en/job/ non sono in Disallow e hanno JSON-LD JobPosting con date vere (verificate a campione: settembre-dicembre)."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

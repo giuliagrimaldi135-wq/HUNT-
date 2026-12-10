@@ -26,7 +26,7 @@ UTC_ISO = lambda d: d.astimezone(UTC).isoformat().replace("+00:00", "Z")
 USER_AGENT = "HUNT-Public-Radar/1.0 (independent read-only career links; GitHub Actions)"
 MAX_RESPONSE_BYTES = 7_000_000
 MAX_PAGES = 10
-MAX_JOBS = 4000
+MAX_JOBS = 6000  # ~3 MB of jobs.json; raised on 10/12/2026 for L'Oréal, Puig, Rolex.
 
 
 def parse_date(value):
