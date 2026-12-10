@@ -1,5 +1,18 @@
 [
   {
+    "key": "5d49a37e5c597dd53969",
+    "brand": "Versace",
+    "headline": "Donatella Versace, 71 anni: dalla Medusa al nuovo brand con Revolve - ELLE",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-10T01:26:14.797716+00:00",
+    "published_at": "2026-12-06T08:00:00+00:00",
+    "source": "ELLE",
+    "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQbTZPcEI0T3ppckdzRE5BTGpUNVRLNnhpWjZKSWt4TXhuSzBKcUh3eFp1WlMxU0RXU1hDY1owZzFneFB1T2RZa3lzMHpZdUxHSHdLbkpzUXpON1RjYnNDcEt2NTlkRDFWNVd4OUQ5LUIxSklyczhZZGpaM2cyeHJKN25jeGVXVkIzN0k3V0RvX0NoeTZFZHg0Ul9kZW4?oc=5"
+  },
+  {
     "key": "4c532a1a3e08bc210722",
     "brand": "Saint Laurent",
     "headline": "Saint Laurent - FashionNetwork Italia",
@@ -297,6 +310,19 @@
     "published_at": "2026-11-26T14:03:50+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOQjdZSzBtem1qc3dEN1Y1WDdwVTdndUlQZF9NV29nM3FYOUJCSWVjWnZPZjN6VDBuM2YtSFBFODRpRUpkdGFBaEQ3aFR1Zk5ET2xyZFQ0Y25jUEtScmxMVGF5SnBvR3ViX2JBbHNuRGprX2MtRkZsdDVrWk03OVp3U01UUFVEaWVqMmg0eU1KNjdDeWRKM1NVb3RsSmt4X0Iza2taWHF5bUpoZ19UdWw4V1A1aw?oc=5"
+  },
+  {
+    "key": "4e4c0b0cf64dd926ab98",
+    "brand": "Saint Laurent",
+    "headline": "La Christmas Collection di Saint Laurent Rive Droite - nss magazine",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-10T01:26:14.797716+00:00",
+    "published_at": "2026-11-25T11:25:00+00:00",
+    "source": "nss magazine",
+    "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNalFSQUlveHdlaUpTOGxqbjBhdTM1ek5PQWhhc1BwS2tzTlVHa0FSdWhIT1RUZ2h0WlJCU1JfZEpWQlpSWkEwMTM3alk2RHZlejdCb0dLdEozZHdIMXhVWFlJdmlNNEd5ZFRRRmxmOFZnN0lFdl9PYmo5VHhGdi1NeUs4TF9DS0ozMnJYcW9rXzZKV3Yz?oc=5"
   },
   {
     "key": "c82f2843d20ab7bb81dd",
