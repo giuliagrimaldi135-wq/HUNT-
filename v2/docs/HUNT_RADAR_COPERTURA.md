@@ -11,7 +11,7 @@ Prada Group / 1913 Group (Prada, Miu Miu, Church's, Marchesi, Versace) ✅ · Ri
 Moncler Group ✅ · OTB (Diesel, Marni, Jil Sander, Maison Margiela) ✅ · Max Mara Fashion Group ✅ · Dolce&Gabbana ✅ · Valentino ✅ · Burberry ✅ ·
 Hugo Boss ✅ · PVH (Tommy Hilfiger, Calvin Klein) ✅ · Tod's Group (Tod's, Roger Vivier, Hogan, Fay) ✅ · Trussardi ✅ · EssilorLuxottica ✅ ·
 SMCP ✅ · Mulberry ✅ · Audemars Piguet ✅ · Sisley Paris ✅ · Toteme ✅ · Filippa K ✅ · Suitsupply ✅ · On Running ✅ · Farfetch ✅ · Vestiaire Collective ✅ · Veepee ✅ · Primark ✅ ·
-Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) · **H&M Group ✅ (aggiunto il 09/12)** · **Mytheresa ✅ (aggiunto il 09/12)**
+Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) · **H&M Group ✅ (aggiunto il 09/12)** · **Mytheresa ✅ (aggiunto il 09/12)** · **L'Oréal, Puig, Rolex ✅ (aggiunti il 10/12)**
 
 ## Lista concordata il 09/12/2026
 
@@ -34,11 +34,11 @@ Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) 
 | Mytheresa | ✅ | career.mytheresa.com: elenco pubblico /en/open-positions (la sitemap usa cHash vietati dal robots), pagine con JSON-LD; data delle pagine non affidabile → «rilevata» |
 | Yoox / YNAP | 🔍 | |
 | LuisaViaRoma | 🔍 | |
-| L'Oréal Luxe | 🔍 | SmartRecruiters `LOrealGroup` ha 1 solo annuncio: il portale vero è altrove |
-| Estée Lauder | 🔍 | |
-| Puig | 🔍 | |
-| Swatch Group | 🔍 | |
-| Rolex | 🔍 | |
+| L'Oréal (Luxe compreso: Giorgio Armani Beauty, YSL Beauty, Valentino Beauty, Prada Beauty, Lancôme…) | ✅ | careers.loreal.com: sitemap dichiarata nel robots (1.482 annunci), pagine /en/job/ con JSON-LD e date vere |
+| Estée Lauder | 🔍 | elcompanies.com/careers: portale ATS non ancora individuato |
+| Puig (Byredo, Charlotte Tilbury, Carolina Herrera, Rabanne…) | ✅ | jobs.puig.com (SuccessFactors): sitemap con 194 annunci, microdata |
+| Swatch Group | 🔍 | swatchgroup.com/en/job-finder: da verificare (robots ok) |
+| Rolex (e Tudor) | ✅ | carrieres-rolex.com (SuccessFactors): sitemap con 187 annunci, microdata |
 | LVMH (Fendi, Bulgari, Loro Piana, Sephora…) | ⛔ | lvmh.com: offerte assenti dalla sitemap e pagine 404 ai lettori automatici; SmartRecruiters `LVMH` con 4 annunci del 2016. Via possibile: ricerca assistita sui portali dei singoli marchi |
 | Armani | ⛔ | SuccessFactors con robots `Disallow: /`; via possibile: ricerca assistita |
 
