@@ -39,7 +39,7 @@ Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) 
 | Puig (Byredo, Charlotte Tilbury, Carolina Herrera, Rabanne…) | ✅ | jobs.puig.com (SuccessFactors): sitemap con 194 annunci, microdata |
 | Swatch Group | 🔍 | swatchgroup.com/en/job-finder: da verificare (robots ok) |
 | Rolex (e Tudor) | ✅ | carrieres-rolex.com (SuccessFactors): sitemap con 187 annunci, microdata |
-| LVMH (Fendi, Bulgari, Loro Piana, Sephora…) | ⛔ | lvmh.com: offerte assenti dalla sitemap e pagine 404 ai lettori automatici; SmartRecruiters `LVMH` con 4 annunci del 2016. Via possibile: ricerca assistita sui portali dei singoli marchi |
+| LVMH (Fendi, Bulgari, Loro Piana, Sephora…) | 🟡 parziale | **Sephora ✅** (jobs.sephora.com, 1.216 annunci, 178 in Italia), **LVMH Perfumes & Cosmetics ✅** (SmartRecruiters, Nord America), **DFS ✅** (careers.dfs.com). lvmh.com (Louis Vuitton, Dior, Fendi, Bulgari, Loro Piana, Moët Hennessy…): offerte assenti dalla sitemap e pagine 404 ai lettori automatici → da affrontare con ricerca assistita. Tiffany (tiffanycareers.com): 403 |
 | Armani | ⛔ | SuccessFactors con robots `Disallow: /`; via possibile: ricerca assistita |
 
 Aggiornata a ogni giro autonomo (registro §12 di `HUNT_MASTER_REFERENCE.md`).
