@@ -126,3 +126,11 @@ class MovedSitemap(unittest.TestCase):
         ok = self.sitemap(["https://jobs.pradagroup.com/job/Novara-Intern/1452618933/"])
         with mock.patch.object(refresh, "fetch", return_value=ok):
             self.assertEqual(len(refresh.sitemap_job_urls(self.BOARD)), 1)
+
+
+class WorkflowLimit(unittest.TestCase):
+    def test_workflow_validation_accepts_every_job_the_radar_may_publish(self):
+        import re
+        wf = (Path(__file__).resolve().parents[2] / ".github/workflows/hunt-public-radar.yml").read_text()
+        limit = int(re.search(r"len\(p\['jobs'\]\) <= (\d+)", wf).group(1))
+        self.assertGreaterEqual(limit, refresh.MAX_JOBS)
