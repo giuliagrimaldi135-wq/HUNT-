@@ -595,6 +595,43 @@
       ],
       "max_pages_per_run": 120,
       "note": "Sito carriere ufficiale L'Oréal: sitemap dichiarata nel robots.txt (1.482 annunci il 10/12/2026); le pagine /en/job/ non sono in Disallow e hanno JSON-LD JobPosting con date vere (verificate a campione: settembre-dicembre)."
+    },
+    {
+      "family": "ats_smartrecruiters",
+      "board": "LVMHPerfumesCosmetics",
+      "brand": "LVMH Perfumes & Cosmetics",
+      "note": "Bacheca pubblica SmartRecruiters di LVMH Perfumes & Cosmetics (Nord America: Dior, Guerlain, Givenchy, Benefit, Fresh, Make Up For Ever…). Verificata il 10/12/2026: 63 annunci, azienda «LVMH Perfumes & Cosmetics»."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Sephora",
+      "sitemap_urls": [
+        "https://jobs.sephora.com/sitemap.xml"
+      ],
+      "listing_format": "rss",
+      "max_listing_bytes": 20000000,
+      "link_hosts": [
+        "jobs.sephora.com"
+      ],
+      "job_url_regex": "^https://jobs\\.sephora\\.com/(?:[A-Za-z]+/)?job/[^/]+/\\d+/?$",
+      "group_names": [
+        "Sephora"
+      ],
+      "max_pages_per_run": 120,
+      "note": "Sito carriere ufficiale Sephora (gruppo LVMH, SuccessFactors): robots.txt consente /job/; la 'sitemap.xml' è un feed RSS di 12 MB con 1.216 annunci il 10/12/2026 (178 in Italia), pagine con microdata JobPosting."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "DFS",
+      "sitemap_urls": [
+        "https://careers.dfs.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.dfs.com"
+      ],
+      "job_url_regex": "^https://careers\\.dfs\\.com/(?:[A-Za-z0-9-]+/)?job/[^/]+/\\d+/?$",
+      "max_pages_per_run": 30,
+      "note": "Sito carriere ufficiale DFS (gruppo LVMH, SuccessFactors): robots.txt consente /job/, sitemap con 4 annunci il 10/12/2026."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."
