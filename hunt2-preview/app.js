@@ -152,13 +152,18 @@ async function bootstrap(){
  }
 }
 
-function onboardingView(profile){
- const roleHtml=`<div class="choiceGrid">${macroAreas.map(r=>`<label class="choice"><input type="checkbox" name="primary" value="${esc(r)}"><span>${esc(r)}</span></label>`).join("")}</div>`;
- const seniorityHtml=seniorityLevels.map(([value,label])=>`<option value="${value}">${label}</option>`).join("");
- const radarHtml=radarScopes.map(([value,title,description],i)=>`<label class="radarOption"><input type="radio" name="radar_scope" value="${value}" ${i===1?"checked":""}><span><strong>${title}</strong><small>${description}</small></span></label>`).join("");
+// The same questions as the first access, also used later from the Profile to
+// change areas, level, radar width and cities (existing = saved preferences).
+function onboardingView(profile,existing=null){
+ const editing=Boolean(existing);
+ const chosenRoles=new Set(existing?.primary_role_families||[]);
+ const chosenScope=String(existing?.preferences?.radar_scope||"");
+ const roleHtml=`<div class="choiceGrid">${macroAreas.map(r=>`<label class="choice"><input type="checkbox" name="primary" value="${esc(r)}" ${chosenRoles.has(r)?"checked":""}><span>${esc(r)}</span></label>`).join("")}</div>`;
+ const seniorityHtml=seniorityLevels.map(([value,label])=>`<option value="${value}" ${editing&&profile?.seniority===value?"selected":""}>${label}</option>`).join("");
+ const radarHtml=radarScopes.map(([value,title,description],i)=>`<label class="radarOption"><input type="radio" name="radar_scope" value="${value}" ${(chosenScope?chosenScope===value:i===1)?"checked":""}><span><strong>${title}</strong><small>${description}</small></span></label>`).join("");
 
- app.innerHTML=`<div class="main" style="margin:auto"><div class="eyebrow">Personalizzazione</div><h1>Costruiamo il tuo HUNT.</h1>
- <p class="lead">Non devi conoscere tutti i titoli di lavoro del settore. Tu ci dici dove vuoi andare; HUNT può allargare il radar senza perdere di vista il tuo obiettivo.</p>
+ app.innerHTML=`<div class="main" style="margin:auto"><div class="eyebrow">Personalizzazione</div><h1>${editing?"Le tue scelte.":"Costruiamo il tuo HUNT."}</h1>
+ <p class="lead">${editing?"Cambia aree, livello e città quando vuoi: opportunità, brand da contattare e dossier si adattano alle nuove scelte.":"Non devi conoscere tutti i titoli di lavoro del settore. Tu ci dici dove vuoi andare; HUNT può allargare il radar senza perdere di vista il tuo obiettivo."}</p>
  <form id="onboarding" class="stack section">
   <section class="card"><div class="eyebrow">1 · Chi sei</div><div class="grid2" style="margin-top:12px">
    <label><div class="eyebrow">Nome</div><input class="input" name="first_name" placeholder="Es. Mario" value="${esc(profile?.first_name||"")}" required></label>
@@ -182,11 +187,11 @@ function onboardingView(profile){
    <div class="actions"><button class="btn" type="button" id="addRelocationLocation">+ Aggiungi città</button></div>
    <div id="relocationLocationsList" class="tagList"></div>
   </section>
-  <section class="card"><div class="eyebrow">5 · Curriculum</div><h2>Il CV è facoltativo.</h2><p class="lead">Puoi completare HUNT anche senza curriculum: le opportunità saranno selezionate inizialmente per città, livello e area professionale. Il confronto preciso con esperienze e requisiti inizierà quando aggiungerai e confermerai il CV nel Profilo.</p><div class="grid2" style="margin-top:12px"><label><div class="eyebrow">Nome CV</div><input class="input" name="cvname" placeholder="Es. Retail Merchandising"></label><label><div class="eyebrow">File</div><input class="input" name="cv" type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"></label></div></section>
-  <div id="onMsg"></div><div class="actions"><button class="btn green" type="submit">Crea il mio HUNT</button><button class="btn" id="logoutOn" type="button">Esci</button></div>
+  ${editing?"":`  <section class="card"><div class="eyebrow">5 · Curriculum</div><h2>Il CV è facoltativo.</h2><p class="lead">Puoi completare HUNT anche senza curriculum: le opportunità saranno selezionate inizialmente per città, livello e area professionale. Il confronto preciso con esperienze e requisiti inizierà quando aggiungerai e confermerai il CV nel Profilo.</p><div class="grid2" style="margin-top:12px"><label><div class="eyebrow">Nome CV</div><input class="input" name="cvname" placeholder="Es. Retail Merchandising"></label><label><div class="eyebrow">File</div><input class="input" name="cv" type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"></label></div></section>`}
+  <div id="onMsg"></div><div class="actions"><button class="btn green" type="submit">${editing?"Salva le modifiche":"Crea il mio HUNT"}</button><button class="btn" id="logoutOn" type="button">${editing?"Annulla":"Esci"}</button></div>
  </form></div>`;
- const preferredLocations=[];
- const relocationLocations=[];
+ const preferredLocations=[...(existing?.preferred_locations||[])];
+ const relocationLocations=[...(existing?.relocation_locations||[])];
  const renderLocationTags=(id,items,type)=>{
   document.getElementById(id).innerHTML=items.map((item,index)=>
    '<span class="locationTag">'+esc(item)+'<button type="button" data-remove-location="'+type+'" data-index="'+index+'" aria-label="Rimuovi '+esc(item)+'">×</button></span>'
@@ -246,11 +251,13 @@ function onboardingView(profile){
    target.splice(Number(btn.dataset.index),1);
    renderLocationTags(btn.dataset.removeLocation==="preferred"?"preferredLocationsList":"relocationLocationsList",target,btn.dataset.removeLocation);
  };
- document.getElementById("logoutOn").onclick=logout;
- document.getElementById("onboarding").onsubmit=(event)=>saveOnboarding(event,preferredLocations,relocationLocations);
+ renderLocationTags("preferredLocationsList",preferredLocations,"preferred");
+ renderLocationTags("relocationLocationsList",relocationLocations,"relocation");
+ document.getElementById("logoutOn").onclick=editing?()=>renderProfile():logout;
+ document.getElementById("onboarding").onsubmit=(event)=>saveOnboarding(event,preferredLocations,relocationLocations,existing);
 }
 
-async function saveOnboarding(e,preferredLocations=[],relocationLocations=[]){
+async function saveOnboarding(e,preferredLocations=[],relocationLocations=[],existing=null){
  e.preventDefault();
  const form=e.currentTarget, fd=new FormData(form), msg=document.getElementById("onMsg");
  const primary=fd.getAll("primary");
@@ -274,21 +281,23 @@ async function saveOnboarding(e,preferredLocations=[],relocationLocations=[]){
    updated_at:now
  });
  if(p.error){msg.innerHTML='<div class="msg bad">'+esc(p.error.message)+'</div>';return}
+ // When editing, choices not shown in this form (brands, other settings) stay as they were.
  const pref=await supabase.from("career_preferences").upsert({
    user_id:currentUser.id,
    primary_role_families:primary,
-   secondary_role_families:[],
-   excluded_role_families:[],
+   secondary_role_families:existing?.secondary_role_families||[],
+   excluded_role_families:existing?.excluded_role_families||[],
    preferred_locations:locations,
    relocation_locations:relocationLocations,
-   employment_types:["internship","full_time"],
-   preferred_brands:[],
-   excluded_brands:[],
-   industries:["fashion","luxury"],
-   preferences:{radar_scope:radarScope},
+   employment_types:existing?.employment_types||["internship","full_time"],
+   preferred_brands:existing?.preferred_brands||[],
+   excluded_brands:existing?.excluded_brands||[],
+   industries:existing?.industries||["fashion","luxury"],
+   preferences:{...(existing?.preferences||{}),radar_scope:radarScope},
    updated_at:now
  });
  if(pref.error){msg.innerHTML='<div class="msg bad">'+esc(pref.error.message)+'</div>';return}
+ if(existing){await renderProfile(null,"Scelte salvate. Le nuove opportunità compatibili arrivano al prossimo aggiornamento del radar (entro qualche ora); brand da contattare e Fashion News si adattano subito.");return}
  let newCvId=null;
  const file=fd.get("cv");
  if(file instanceof File && file.size){
@@ -1688,13 +1697,14 @@ async function renderWorldRadar(){
   });
 }
 
-async function renderProfile(fromJobId=null){
+async function renderProfile(fromJobId=null,notice=""){
  currentView="profile";
  const [p,pref]=await Promise.all([
   getProfile(),
-  supabase.from("career_preferences").select("primary_role_families").eq("user_id",currentUser.id).maybeSingle()
+  supabase.from("career_preferences").select("*").eq("user_id",currentUser.id).maybeSingle()
  ]);
  const roles=pref.data?.primary_role_families||[];
+ const homes=pref.data?.preferred_locations||[],moves=pref.data?.relocation_locations||[];
  app.innerHTML=shell(`<div class="profilePage profileWorkspacePage">
   <header class="profileWorkspaceHeading">
     <div><div class="eyebrow">Il tuo spazio</div><h1>Profilo e curriculum</h1>
@@ -1705,11 +1715,15 @@ async function renderProfile(fromJobId=null){
     </div>
   </header>
   <div class="profileAccountStrip"><span><strong>${esc(p?.display_name||"Profilo personale")}</strong><small>${esc(currentUser.email||"")}</small></span>
-   <span><small>Aree di interesse</small><strong>${esc(Array.isArray(roles)&&roles.length?roles.slice(0,3).join(" · "):"Da definire")}</strong></span></div>
+   <span><small>Aree di interesse</small><strong>${esc(Array.isArray(roles)&&roles.length?roles.slice(0,3).join(" · ")+(roles.length>3?" +"+(roles.length-3):""):"Da definire")}</strong></span>
+   <span><small>Città</small><strong>${esc(homes.length?homes.join(" · "):"Da definire")}${moves.length?'</strong><small>Trasferimento: '+esc(moves.join(" · "))+'</small>':"</strong>"}</span>
+   <button class="profileEditChoices" id="editChoices" type="button">Modifica aree e città</button></div>
+  ${notice?'<div class="msg good">'+esc(notice)+'</div>':""}
   <div id="cvManagerRoot"><p class="lead">Apertura del tuo archivio CV…</p></div>
  </div>`);
  bindNav();
  document.getElementById("logoutBtn").onclick=logout;
+ document.getElementById("editChoices").onclick=()=>onboardingView(p,pref.data||{});
  const backToJob=document.getElementById("profileBackToJob");
  if(backToJob&&fromJobId)backToJob.onclick=()=>openOpportunityFolder(fromJobId,false);
  try{
