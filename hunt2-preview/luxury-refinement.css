@@ -1147,3 +1147,61 @@
 .huntWorkspaceEditorial .hwLetterSources summary{cursor:pointer;color:#9fd0ad;font-weight:650}
 .huntWorkspaceEditorial .hwLetterSources li{margin:6px 0;line-height:1.6}
 @media(max-width:600px){.huntWorkspaceEditorial .hwLetter{padding:20px 16px;margin-left:-4px;margin-right:-4px}}
+
+/* Candidature: agenda */
+.agendaPage h2{font-size:19px;letter-spacing:-.02em;margin:0 0 14px}
+.agTop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+.agUpcoming{background:#fff;border:1px solid #e3e8e2;border-radius:8px;padding:20px 22px}
+.agUpcoming ul{list-style:none;margin:0;padding:0}
+.agItem{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-top:1px solid #edf0ec}
+.agItem:first-child{border-top:0}
+.agWhen strong{display:block;font-size:12.5px;color:#28352b;text-transform:capitalize}
+.agWhen span{font-size:11px;color:#86928a}
+.agKind{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#5d7d66;margin-bottom:3px}
+.agWhat strong{display:block;font-size:13.5px;color:#26312a;line-height:1.4}
+.agWhat small{display:block;font-size:11.5px;color:#7d897f;margin-top:4px;line-height:1.5}
+.agItem.is-overdue .agKind{color:#a34a3c}
+.agItem.is-overdue .agWhen strong{color:#a34a3c}
+.agItem.is-soon .agKind{color:#2f6a43}
+.agActions{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.agActions button{background:transparent;border:1px solid #d6ddd5;border-radius:3px;padding:6px 10px;font:inherit;font-size:11px;font-weight:650;color:#34463a;cursor:pointer}
+.agActions button:first-child{background:#1f2a22;color:#fff;border-color:#1f2a22}
+.agEmpty{font-size:12.5px;color:#7b877d;line-height:1.7;padding:6px 0}
+.agCal{background:#fff;border:1px solid #e3e8e2;border-radius:8px;padding:18px}
+.agCalHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.agCalHead strong{font-size:14px;text-transform:capitalize}
+.agCalHead button{background:transparent;border:1px solid #dfe5de;border-radius:50%;width:30px;height:30px;cursor:pointer;font:inherit}
+.agCalGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.agCalDow{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:#97a198;text-align:center;padding:4px 0}
+.agCalDay{position:relative;aspect-ratio:1/1;border:0;border-radius:6px;background:#f6f8f5;font:inherit;font-size:12px;color:#33413a;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.agCalDay.is-out{background:transparent;color:#c0c7c0}
+.agCalDay.is-today{outline:2px solid #2f6a43;outline-offset:-2px;font-weight:750}
+.agCalDay.is-picked{background:#1f2a22;color:#fff}
+.agCalDay i{display:flex;gap:2px;font-style:normal}
+.agDot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9aa69c}
+.agDot-sent{background:#6d8fb5}.agDot-follow_up{background:#c9a24a}.agDot-interview{background:#2f8a52}.agDot-deadline{background:#b4533f}.agDot-other{background:#8a8f99}
+.agLegend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:10.5px;color:#7c887e}
+.agLegend span{display:flex;align-items:center;gap:5px}
+.agDayList{margin-top:12px;padding-top:12px;border-top:1px solid #edf0ec;font-size:12px;color:#3c4a40;line-height:1.7}
+.agDayList strong{display:block;text-transform:capitalize;margin-bottom:4px}
+.agPipeline{margin-top:30px}
+.agTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.agTabs button{border:1px solid #dbe2da;background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:11.5px;font-weight:650;color:#4f5e53;cursor:pointer}
+.agTabs button.active{background:#1f2a22;color:#fff;border-color:#1f2a22}
+.agCard{background:#fff;border:1px solid #e3e8e2;border-radius:8px;padding:18px 20px;margin-bottom:12px}
+.agCard header{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.agCard h3{margin:7px 0 4px;font-size:16.5px;letter-spacing:-.015em}
+.agCardLinks{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.agStage{display:inline-block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:750;padding:3px 8px;border-radius:999px;background:#eef1ed;color:#4d5d51}
+.agStage-applied{background:#e7eef6;color:#3d5f86}.agStage-follow_up{background:#f6efdc;color:#8a6a1e}.agStage-interview{background:#e3f1e7;color:#22663d}.agStage-offer{background:#1f2a22;color:#fff}.agStage-closed{background:#f1ecea;color:#8a5a50}
+.agFields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.agFields label{display:flex;flex-direction:column;gap:5px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#7c887e;font-weight:700}
+.agFields select,.agFields input,.agFields textarea{font:inherit;font-size:12.5px;text-transform:none;letter-spacing:0;color:#2c372f;border:1px solid #dbe2da;border-radius:4px;padding:8px 9px;background:#fbfcfa}
+.agFields .agNotes{grid-column:1/-1}
+.agCardBar{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:12px;font-size:11.5px;color:#7c887e}
+.agCard.is-light{background:#f8faf7}
+.agEmptyBox{background:#fff;border:1px dashed #d6ddd5;border-radius:8px;padding:22px}
+.agEmptyBox h3{margin:0 0 6px;font-size:15px}.agEmptyBox p{margin:0;font-size:12.5px;color:#76827a;line-height:1.7}
+@media(max-width:900px){.agTop{grid-template-columns:1fr}.agFields{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.agFields{grid-template-columns:1fr}.agItem{grid-template-columns:1fr}.agActions{grid-column:1}}
+.agCardLinks .btn{font-size:11.5px;padding:7px 12px;min-height:0}

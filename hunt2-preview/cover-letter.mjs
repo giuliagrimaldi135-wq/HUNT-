@@ -43,7 +43,10 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "" } = {}) {
   const p = cv.parsed_profile || {};
   const result = generateEditorialLetter({
     language: "it", name: person, role, company, verified: true,
-    experiences: list(p.experience), projects: list(p.projects), education: list(p.education), highlights,
+    // Older CV records list activities as "bullets"; the engine reads "evidence".
+    experiences: list(p.experience).map((e) => ({ ...e, evidence: list(e.evidence).length ? e.evidence : list(e.bullets) })),
+    projects: list(p.projects).map((e) => ({ ...e, evidence: list(e.evidence).length ? e.evidence : list(e.bullets) })),
+    education: list(p.education), highlights,
   });
   if (!result?.text) return { reason: "Nel CV scelto non ci sono esperienze o progetti collegati alle attività di questo annuncio. Prova un altro CV o aggiungi le esperienze pertinenti nel Profilo." };
   return { text: result.text, subject: "Candidatura — " + role + " — " + person, evidence: result.evidence || [] };

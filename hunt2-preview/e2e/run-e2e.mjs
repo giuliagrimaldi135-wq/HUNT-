@@ -44,7 +44,7 @@ export function seedData({staleDb=false}={}){
     experience:[{role:"Merchandising Intern",company:"Brand accessori",bullets:["Analisi sell-out settimanale","Aggiornamento line sheet"]}],education:[{degree:"Laurea in Economia e Management della Moda"}],tools:["Excel avanzato"],languages:["Italiano madrelingua","Inglese fluente"]}}],
   jobs,
   user_job_matches:jobs.map((j,i)=>({id:"00000000-0000-4000-8000-00000000009"+i,user_id:user,job_id:j.id,match_score:86-i*4,priority_score:90-i*5,reasons:["Area professionale scelta","Città scelta"],gaps:[],jobs:j})),
-  applications:[],user_job_feedback:[],user_job_dossiers:[],repost_events:[],user_news_reads:[],user_outreach_drafts:[],
+  applications:[{id:"00000000-0000-4000-8000-0000000000b1",user_id:user,job_id:"00000000-0000-4000-8000-0000000000a3",company_id:"00000000-0000-4000-8000-0000000000c1",status:"applied",applied_at:iso(now-9*DAY),next_action_at:iso(now+3*DAY),notes:null,metadata:{next_action_kind:"follow_up"},created_at:iso(now-9*DAY),updated_at:iso(now-9*DAY)}],user_job_feedback:[],user_job_dossiers:[],repost_events:[],user_news_reads:[],user_outreach_drafts:[],
   company_signals:[{id:"00000000-0000-4000-8000-0000000000e1",company_id:"00000000-0000-4000-8000-0000000000c1",signal_type:"news",title:"Prada Group pubblica i risultati del trimestre",summary:"Comunicato ufficiale.",source_name:"Prada Group",source_url:"https://www.pradagroup.com/",published_at:iso(now-2*DAY),detected_at:iso(now-2*DAY),relevance_score:0.8,companies:{name:"Prada Group"}}],
   world_news_items:[{id:"00000000-0000-4000-8000-0000000000d1",theme:"industry",title:"Il lusso in Europa a fine 2026",summary:"Analisi di mercato.",url:"https://example.org/news/1",published_at:iso(now-DAY),detected_at:iso(now-DAY),relevance_score:0.7,evidence:{},world_news_sources:{publisher:"Testata di prova",region:"europe",language:"it"}}]
  };
@@ -156,7 +156,7 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
   });
  }else results.push({name:"Dossier della prima posizione",ok:true,skipped:true,detail:"nessun dossier apribile (manca il CV o il feed è vuoto)"});
  for(const [view,name] of [["outreach","Brand da contattare"],["radar","Fashion News"],["applications","Candidature"],["profile","Profilo e CV"]]){
-  await step(page,name,async()=>{await openView(page,mobile,view);await healthy(page,errors,name);if(process.env.HUNT_SHOT&&view==="outreach"&&!mobile)await page.screenshot({path:process.env.HUNT_SHOT+"/outreach.png"})});
+  await step(page,name,async()=>{await openView(page,mobile,view);await healthy(page,errors,name);if(view==="applications"&&!staleDb&&!await page.$(".agItem, .agEmpty"))throw new Error("manca l'agenda delle candidature");if(process.env.HUNT_SHOT&&view==="applications")await page.screenshot({path:process.env.HUNT_SHOT+"/agenda-"+(mobile?"m":"d")+".png",fullPage:true});if(process.env.HUNT_SHOT&&view==="outreach"&&!mobile)await page.screenshot({path:process.env.HUNT_SHOT+"/outreach.png"})});
  }
  await step(page,"Modifica aree e città dal Profilo",async()=>{
   await openView(page,mobile,"profile");
