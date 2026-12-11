@@ -317,11 +317,15 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
   const digests=new Map<string,string>();
   let digestsAvailable=false;
   if(lightRows.length){
-    const {data:digestRows,error:digestError}=await db.rpc("hunt_job_description_digests",{p_job_ids:lightRows.map((j:any)=>j.id)});
-    if(!digestError&&Array.isArray(digestRows)){
+    // Blocks of 1000: the RPC reads at most 2000 ids and PostgREST returns at
+    // most 1000 rows, so one call for ~5000 radar jobs forced FULL mode (~10 MB).
+    let digestFailed=false;
+    for(let i=0;i<lightRows.length&&!digestFailed;i+=1000){
+      const {data:digestRows,error:digestError}=await db.rpc("hunt_job_description_digests",{p_job_ids:lightRows.slice(i,i+1000).map((j:any)=>j.id)});
+      if(digestError||!Array.isArray(digestRows)){digestFailed=true;break}
       for(const row of measure(digestRows))digests.set(String(row.id),String(row.description_md5||""));
-      digestsAvailable=lightRows.every((j:any)=>digests.has(String(j.id)));
     }
+    digestsAvailable=!digestFailed&&lightRows.every((j:any)=>digests.has(String(j.id)));
   }else digestsAvailable=true;
   try{
     // Exact canonical choice among duplicates still needs their descriptions.
