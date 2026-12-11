@@ -841,10 +841,13 @@ async function renderOpportunities(){
    supabase.from("user_cvs").select("id,name,is_default,parsed_profile").eq("user_id",currentUser.id).eq("active",true)
  ]);
  const userCvs=cvsRes?.error?[]:(cvsRes?.data||[]);
- const radarRows=rankRadarWithCvs(accountRadarRows(feed,radarPayload,60),userCvs).slice(0,24);
- const radarCvRanked=userCvs.length>0;
  const latestStatus=radarFreshness(latestCheck.data?.[0]?.last_verified_at);
  const dbStale=Boolean(latestCheck.error)||latestStatus.stale;
+ // The radar offers are now imported into HUNT's database and reach the main
+ // feed with compatibility and dossier. The separate radar list is only a
+ // fallback while the database is behind (e.g. right after a quota unlock).
+ const radarRows=dbStale?rankRadarWithCvs(accountRadarRows(feed,radarPayload,60),userCvs).slice(0,24):[];
+ const radarCvRanked=userCvs.length>0;
  // When HUNT's own database is behind (e.g. right after the Supabase unlock) but the
  // public radar shown below is fresh, say so instead of a misleading red warning.
  const radarStatus=radarPayload?publicFreshness(radarPayload.last_ats_scan_at||radarPayload.generated_at):null;
