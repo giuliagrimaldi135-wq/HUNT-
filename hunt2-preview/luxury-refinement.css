@@ -1086,3 +1086,22 @@
  .outFolderV4 .outCvEditorialBrief>.outCvStory{font-size:14px;line-height:1.86}
  .outFolderV4 .outCvEditorialBrief>h3{font-size:27px;margin-bottom:17px}
 }
+
+/* Dossier: duties and requirements visible at a glance (no empty "+" buttons) */
+.huntWorkspaceEditorial .hwBrief{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:30px 0 4px;border-top:1px solid #dce3db;border-bottom:1px solid #dce3db}
+.huntWorkspaceEditorial .hwBriefCol{padding:24px 26px 24px 0;min-width:0}
+.huntWorkspaceEditorial .hwBriefCol+.hwBriefCol{border-left:1px solid #e2e7e1;padding:24px 0 24px 26px}
+.huntWorkspaceEditorial .hwBriefCol header{margin-bottom:14px}
+.huntWorkspaceEditorial .hwBriefKicker{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#7f8f82;font-weight:700;margin-bottom:8px}
+.huntWorkspaceEditorial .hwBriefCol h3{font-size:19px;font-weight:720;letter-spacing:-.025em;color:#29372d;margin:0}
+.huntWorkspaceEditorial .hwBriefTasks{list-style:none;counter-reset:brief;margin:0;padding:0}
+.huntWorkspaceEditorial .hwBriefTasks li{counter-increment:brief;display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;padding:11px 0;border-bottom:1px solid #edf0eb;font-size:13px;line-height:1.65;color:#414c43}
+.huntWorkspaceEditorial .hwBriefTasks li:last-child,.huntWorkspaceEditorial .hwBriefCol .hwRequirement:last-child{border-bottom:0}
+.huntWorkspaceEditorial .hwBriefTasks li::before{content:counter(brief,decimal-leading-zero);font-size:10.5px;font-weight:700;color:#7c977f;padding-top:3px;letter-spacing:.04em}
+.huntWorkspaceEditorial .hwBriefCol .hwRequirement.is-compact{padding:11px 0}
+.huntWorkspaceEditorial .hwBriefCol .hwRequirement.is-compact .hwRequirementCopy strong{font-size:13px;font-weight:600;color:#36433a}
+.huntWorkspaceEditorial .hwBriefCol .hwRequirement.is-compact .hwRequirementStatus{font-size:10.5px;max-width:none}
+.huntWorkspaceEditorial .hwBriefMore{margin-top:12px;background:transparent;border:0;padding:4px 0;font:inherit;font-size:11.5px;font-weight:700;color:#477255;cursor:pointer}
+.huntWorkspaceEditorial .hwBriefMore[aria-expanded="true"] span{display:inline-block;transform:rotate(180deg)}
+.huntWorkspaceEditorial .hwBriefMore:focus-visible{outline:2px solid #628870;outline-offset:3px}
+@media(max-width:760px){.huntWorkspaceEditorial .hwBrief{grid-template-columns:1fr}.huntWorkspaceEditorial .hwBriefCol{padding:20px 0}.huntWorkspaceEditorial .hwBriefCol+.hwBriefCol{border-left:0;border-top:1px solid #e2e7e1;padding:20px 0}}
