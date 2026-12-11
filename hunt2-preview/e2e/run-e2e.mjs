@@ -128,6 +128,8 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
   const radar=await page.$$eval(".accountRadar .jobCard",x=>x.length);
   if(expectJobs&&cards-radar<1)throw new Error("nessuna posizione dal database nel feed");
   if(expectRadar&&!radar)throw new Error("nessuna offerta del radar pubblico per le aree e città del profilo");
+  // With an up-to-date database the radar offers are in the main feed: no separate list.
+  if(!staleDb&&radar)throw new Error("lista radar separata mostrata anche con il database aggiornato");
   const urls=await page.$$eval(".opportunityList .jobCard a.btn.primary",x=>x.map(a=>a.href.split("?")[0]));
   if(new Set(urls).size!==urls.length)throw new Error("la stessa offerta compare due volte");
   // With a CV, every radar card says which CV fits and why (never a percentage).
@@ -240,12 +242,12 @@ async function main(){
     await context.addInitScript(s=>{globalThis.__HUNT_FAKE_SEED__=s},seed);
    };
    prepare=fakeWith(seedData());
-   await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true,expectRadar:true,expectCvNotes:true});
+   await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true});
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,label:"Iscritta con CV (telefono, dati finti)",expectJobs:true});
    await newMemberJourney(browser,base);
    await publicJourney(browser,base);
    prepare=fakeWith(seedData({staleDb:true}));
-   await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,
+   await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,expectCvNotes:true,
     label:"Giorno dello sblocco: offerte del database scadute (telefono, dati finti)",expectJobs:false});
   }else{
    const email=process.env.HUNT_E2E_EMAIL,password=process.env.HUNT_E2E_PASSWORD;
