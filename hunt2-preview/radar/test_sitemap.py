@@ -422,3 +422,19 @@ class HtmlListingAndDates(unittest.TestCase):
         self.assertTrue(refresh.posting_entry(self.BOARD, url, posting)["published_at"])
         entry = refresh.posting_entry({**self.BOARD, "ignore_date_posted": True}, url, posting)
         self.assertIsNone(entry["published_at"])
+
+
+class VisibleFields(unittest.TestCase):
+    BOARD = {"brand": "Zalando", "location_label": "Location"}
+
+    def test_title_and_place_from_visible_page_text(self):
+        page = ('<h1 class="x">Intern Merchandising &amp; Planning (all genders)</h1>'
+                '<dl><dt class="b">Location</dt><dd class="n">Germany - Berlin</dd><dt>Contract</dt><dd>Full time</dd></dl>')
+        posting = refresh.visible_fields_posting(page, self.BOARD)
+        self.assertEqual(posting["title"], "Intern Merchandising & Planning (all genders)")
+        entry = refresh.posting_entry(self.BOARD, "https://jobs.zalando.com/en/jobs/1-intern", posting)
+        self.assertEqual((entry["city"], entry["country"], entry["published_at"]), ("Berlin", "DE", None))
+
+    def test_page_without_label_is_not_a_job(self):
+        self.assertIsNone(refresh.visible_fields_posting("<h1>Jobs</h1>", self.BOARD))
+        self.assertIsNone(refresh.visible_fields_posting("<h1>Jobs</h1><dt>Location</dt><dd>X</dd>", {"brand": "A"}))
