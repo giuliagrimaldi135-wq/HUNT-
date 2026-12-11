@@ -102,8 +102,9 @@ test("Official social profiles are linked as sources, not presented as scanned p
  assert.match(html,/Fashion Press/);
  // The email opens with the brand's newest dated fact, quoted with its source.
  const mail=composeOutreachEmail(richer).body;
- assert.match(mail,/Il 21 ottobre ho letto su example\.org una notizia su Label X: «Nuovo negozio aperto a Milano»\. Complimenti per questo passo\./);
- assert.match(mail,/breve colloquio di 15 minuti/);
+ assert.match(mail,/Sto seguendo con interesse il percorso di Label X, in particolare l’apertura del vostro primo negozio\./);
+ assert.match(mail,/Vorrei propormi per uno stage o una posizione junior/);
+ assert.doesNotMatch(mail,/\(|ho letto su/);
  assert.doesNotMatch(html,/post Instagram acquisiti|post TikTok acquisiti/);
 });
 
@@ -157,8 +158,10 @@ test("Switching between two confirmed CVs changes subject, project evidence and 
  assert.equal(b.verifiedCv,true);
  assert.doesNotMatch(a.subject,/Merchandising e Retail Planning/);
  assert.match(b.subject,/Merchandising e Retail Planning/);
- assert.doesNotMatch(a.body,/Assortment Gucci/);
- assert.match(b.body,/Assortment Gucci/);
+ // Projects are told in first person, without naming the course project (user request).
+ assert.doesNotMatch(a.body,/Nei miei progetti universitari/);
+ assert.match(b.body,/Nei miei progetti universitari ho lavorato in particolare sulla pianificazione degli acquisti/);
+ assert.doesNotMatch(b.body,/Assortment Gucci/);
  assert.doesNotMatch(b.body,/Tra gli strumenti|Excel \(avanzato\)/);
  assert.match(b.body,/Utente Esempio/);
  assert.match(describeOutreachCv(cvs[1],lead.area).text,/Email adattata alle informazioni confermate/);

@@ -191,15 +191,18 @@ export function composeOutreachEmail(lead,cv={},person={},preferences={}){
  const name=normalizeContent(person?.display_name||[person?.first_name,person?.last_name].filter(Boolean).join(" "));
  const company=String(lead.brand||"il brand").trim();
  const subject="Candidatura spontanea — "+focus.label+" | "+company+(name?" | "+name:"");
- // Open with the brand's newest dated fact, quoted from its public source.
+ // Open naturally with what the brand is doing now (from its newest dated fact).
  const moment=latestMoment(lead);
- const momentDate=moment?.date?new Date(moment.date).toLocaleDateString("it-IT",{day:"numeric",month:"long"}):"";
- const momentHost=moment?.url?(()=>{try{return new URL(moment.url).hostname.replace(/^www\./,"")}catch{return ""}})():"";
- const quoted=moment?normalizeContent(moment.description).replace(/[.]+$/,""):"";
- const hook=quoted?(momentDate?"il "+momentDate+" ":"")+"ho letto"+(momentHost?" su "+momentHost:"")+" una notizia su "+company+": «"+quoted+"». Complimenti per questo passo."
-   :normalizeContent(lead.emailHook||"ho seguito con interesse un recente sviluppo commerciale di "+company+".");
- const intro=hook.charAt(0).toUpperCase()+hook.slice(1);
  const city=(lead.cities||[])[0]||"";
+ const where=city?" a "+city:"";
+ const t=String(moment?.type||"");
+ const event=!moment?"":/first_(permanent|milan)_store/.test(t)?"l’apertura del vostro primo negozio"+where:
+   /pop_up/.test(t)?"il vostro pop-up"+where:/new_market/.test(t)?"il vostro arrivo"+(city?" a "+city:" in un nuovo mercato"):
+   /showroom|wholesale/.test(t)?"il nuovo showroom"+where:/category|collection|launch/.test(t)?"il lancio della vostra nuova linea":
+   /investment/.test(t)?"la nuova fase di crescita del brand":"la nuova apertura"+where;
+ const intro=event?"Sto seguendo con interesse il percorso di "+company+", in particolare "+event+".":
+   "Sto seguendo con interesse il percorso di "+company+".";
+
  const edu=evidence.education||{},exp=evidence.experience||{},proj=evidence.project||{};
  const school=compactEvidence(edu.school,90),course=compactEvidence(edu.program||edu.degree,90);
  const employer=compactEvidence(exp.company,95),role=compactEvidence(exp.role,85);
@@ -225,7 +228,7 @@ export function composeOutreachEmail(lead,cv={},person={},preferences={}){
  // Only mention an actual CV project when its confirmed description establishes a relevant task.
  // Generic brand-strategy projects are not inserted as filler in commercial outreach emails.
  const projectLine=project&&relevantProject&&projectDetail?
-   " Durante un progetto su "+project.replace(/\s*[-–—]\s*.*$/,"")+" ho approfondito la "+projectDetail+".":"";
+   " Nei miei progetti universitari ho lavorato in particolare "+(/^[aeiou]/i.test(projectDetail)?"sull’":"sulla ")+projectDetail+".":"";
  const interests=Array.isArray(preferences?.interest_areas)?preferences.interest_areas.map(normalizeContent).filter(Boolean):[];
  const userInterest=interests.find(x=>/merchandis|buying|product|retail|wholesale|planning/i.test(x));
  const goal=userInterest?userInterest:focus.label;
@@ -242,12 +245,11 @@ export function composeOutreachEmail(lead,cv={},person={},preferences={}){
  const short=/(brief|sintetic|concise|dirett)/i.test(String(preferences?.communication_style||""));
  const paragraph=(actualFacts?actualFacts+projectLine:"")||
    "Il mio interesse professionale è rivolto alle attività di "+goal+".";
- // What the moment means for the brand, in the candidate's words (no hiring claim).
- const meaning=moment?" Un passaggio come questo porta con sé nuovo lavoro su "+(/pop_up/.test(moment.type)?"vendite, assortimento e riscontri dei clienti":/new_market/.test(moment.type)?"clienti, negozi e rivenditori del nuovo mercato":/showroom|wholesale/.test(moment.type)?"campagne vendita, ordini e rapporti con i buyer":/category|collection|launch/.test(moment.type)?"assortimento, prezzi e pianificazione delle quantità":"assortimento, stock e analisi delle vendite in negozio")+": è proprio l'ambito in cui voglio crescere.":"";
- const offer=why+meaning+" Vorrei proporvi la mia candidatura per uno stage o una posizione junior"+(city?" a "+city:"")+" nelle aree "+roleLabel+".";
- const end=short?"Allego il CV: se il profilo vi interessa, sarei felice di sentirci anche solo per un breve confronto.":
-  "So che in fasi come questa il tempo del team è prezioso: per questo vi propongo un breve colloquio di 15 minuti, anche telefonico, nei prossimi giorni. Allego il mio CV.";
- const body="Buongiorno,\n\n"+intro+"\n\n"+paragraph+"\n\n"+offer+"\n\n"+end+
+ // The proposal, why, and a light ask; no hiring claim, nothing invented.
+ const offer="Vorrei propormi per uno stage o una posizione junior"+where+" nell’area "+roleLabel+": è il lavoro in cui voglio crescere e in cui penso di poter essere utile da subito"+(moment?", soprattutto in una fase come questa.":".");
+ const end=short?"Vi allego il mio CV: se il profilo può esservi utile, sarei felice di conoscervi.":
+  "Se pensate che il mio profilo possa esservi utile, sarei felice di conoscervi, anche con una breve chiamata. Vi allego il mio CV.";
+ const body="Buongiorno,\n\n"+intro+" "+offer+"\n\n"+paragraph+"\n\n"+end+
   "\n\nGrazie per l'attenzione.\nCordiali saluti"+(name?",\n"+name:"");
  return {subject,body,verifiedCv:evidence.verified,cvId:cv?.id||null,focus:focus.label,proof:evidence.proof};
 }

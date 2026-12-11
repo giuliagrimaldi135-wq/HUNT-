@@ -28,6 +28,8 @@ export function vacancyHighlights(text = "") {
 const confirmed = (cv) => Boolean(cv?.parsed_profile?.profile_confirmed_by_user || cv?.parsed_profile?.profile_verified_from_user_history);
 const list = (v) => (Array.isArray(v) ? v : []);
 
+// "su" + article: sull’, sulla, sul, sui, sugli, sulle.
+const su = (x) => String(x).replace(/^l[’']/, "sull’").replace(/^la /, "sulla ").replace(/^il /, "sul ").replace(/^i /, "sui ").replace(/^gli /, "sugli ").replace(/^le /, "sulle ");
 const joinIt = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : a[0] || "");
 const BUSINESS_NEWS = /(open|apre|apertura|inaugur|flagship|store|negoz|boutique|launch|lancia|collection|collezion|growth|cresc|ricavi|revenue|results|risultat|expan|espansion|acquis|investe|partnership|collabora|nomina|appoint|ceo|director)/i;
 
@@ -57,44 +59,45 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
 
   // Natural Italian noun phrases for the vacancy's activities.
   const NICE = {
-    "selezione di prodotto e assortimento": "l’assortimento e la selezione dei prodotti",
+    "selezione di prodotto e assortimento": "l’assortimento",
     "analisi vendite e performance": "l’analisi delle vendite",
-    "gestione stock e allocazione": "la gestione dello stock e delle allocazioni",
-    "buying e gestione dei budget": "il buying e i budget di acquisto",
-    "gestione ordini e processi wholesale": "gli ordini e il wholesale",
-    "assortimento e performance online": "l’assortimento e le vendite online",
+    "gestione stock e allocazione": "la gestione dello stock",
+    "buying e gestione dei budget": "il buying",
+    "gestione ordini e processi wholesale": "gli ordini wholesale",
+    "assortimento e performance online": "le vendite online",
     "coordinamento operativo della rete retail": "il coordinamento dei negozi",
-    "pianificazione e forecasting": "la pianificazione e le previsioni di vendita",
-    "analisi competitor e prodotto": "l’analisi di competitor e prodotto",
-    "pianificazione collezione e strumenti prodotto": "la pianificazione delle collezioni",
-    "qualità e gestione dei dati prodotto": "la qualità dei dati prodotto",
+    "pianificazione e forecasting": "la pianificazione",
+    "analisi competitor e prodotto": "l’analisi della concorrenza",
+    "pianificazione collezione e strumenti prodotto": "le collezioni",
+    "qualità e gestione dei dati prodotto": "i dati prodotto",
   };
   const duties = highlights.map((h) => NICE[h[1]] || h[1]);
   const city = String(job.city || "").split(",")[0].trim();
   const story = pickCompanyNews(news, now);
   const storyDate = story ? new Date(story.date).toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : "";
 
-  // 1. Why this role, at this company, now.
+  // 1. Why this role, at this company, now — said naturally, no titles or sources.
+  const kind = story ? (/(apre|apertura|inaugur|flagship|store|negoz|boutique|opens)/i.test(story.title) ? "le nuove aperture" : /(cresc|growth|ricavi|revenue|results|risultat|sales)/i.test(story.title) ? "la crescita" : /(collection|collezion|launch|lancia)/i.test(story.title) ? "le nuove collezioni" : /(acquis|investe|partnership|collabora)/i.test(story.title) ? "i nuovi progetti" : "") : "";
   const opening = "vi scrivo per candidarmi al ruolo di " + role + (city ? " a " + city : "") + ".";
-  const hook = story
-    ? " Ho seguito le ultime notizie su " + company + ", in particolare «" + String(story.title).replace(/[.]+$/, "") + "»" + (story.source ? " (" + story.source + (storyDate ? ", " + storyDate : "") + ")" : "") + ": in un momento come questo contano ancora di più " + joinIt(duties.slice(0, 2)) + ", cioè proprio le attività che l’annuncio mette al centro."
-    : " Mi ha colpito che l’annuncio metta al centro " + joinIt(duties.slice(0, 2)) + ": è il lavoro in cui voglio crescere e in cui posso già dare un contributo concreto.";
+  const hook = kind
+    ? " Seguo con interesse " + kind + " di " + company + " e credo che in un momento come questo " + joinIt(duties.slice(0, 2)) + " contino ancora di più: sono proprio le attività che l’annuncio mette al centro, e il lavoro in cui voglio crescere."
+    : " Mi ha colpito che l’annuncio metta al centro " + joinIt(duties.slice(0, 2)) + ": è il lavoro in cui voglio crescere e in cui penso di poter dare un contributo concreto.";
 
   // 2. What I bring: confirmed CV evidence matched to the vacancy.
   const proof = [];
   if (ev.experience && ev.experience.activities.length) {
-    proof.push("Nella mia esperienza presso " + ev.experience.name + (ev.experience.role && ev.experience.role !== ev.experience.name ? ", come " + ev.experience.role + "," : "") + " ho seguito " + joinIt(ev.experience.activities) + ": conosco quindi da vicino come queste attività si svolgono nel lavoro di ogni giorno.");
+    proof.push("Durante la mia esperienza presso " + ev.experience.name + " ho seguito " + joinIt(ev.experience.activities) + ", e conosco quindi da vicino come queste attività funzionano nel lavoro di ogni giorno.");
   }
   if (ev.project && ev.project.activities.length) {
-    proof.push((proof.length ? "Nel progetto " : "Nel progetto ") + ev.project.name + " ho " + (proof.length ? "inoltre " : "") + "approfondito " + joinIt(ev.project.activities) + ", lavorando in modo strutturato su scelte di prodotto concrete.");
+    proof.push("Nei miei progetti universitari ho " + (proof.length ? "inoltre " : "") + "approfondito " + joinIt(ev.project.activities) + ", ragionando su scelte di prodotto concrete.");
   }
   const edu = list(p.education).find((x) => x && (x.program || x.degree || x.school));
   const course = String(edu?.program || edu?.degree || "").trim(), school = String(edu?.school || "").trim();
   const study = course ? (/^(laurea|master|diploma|bachelor)\b/i.test(course) ? "Ho conseguito " + (/^(master|diploma|bachelor)/i.test(course) ? "il " : "la ") + course.charAt(0).toLowerCase() + course.slice(1) : "Ho studiato " + course) + (school ? " presso " + school : "") + ", che mi ha dato le basi per leggere il prodotto anche dal punto di vista commerciale." : "";
 
   // 3. The value for the team, and what the team loses by waiting.
-  const value = "Al team di " + company + " posso portare una familiarità concreta con " + joinIt(ev.shared.slice(0, 3)) + ", già messa alla prova, e la voglia di imparare dai vostri processi. Per " + duties[0] + " potrei dare un aiuto reale da subito, senza dover partire da zero: un vantaggio concreto per un team che ha tempi stretti.";
-  const close = "Mi farebbe piacere raccontarvi in un breve colloquio come ho lavorato su questi temi e capire come rendermi utile nei vostri prossimi mesi. Allego il mio CV e resto a disposizione.";
+  const value = "Al team di " + company + " posso portare una familiarità concreta con " + joinIt(ev.shared.slice(0, 3)) + ", insieme a tanta voglia di imparare dal vostro modo di lavorare. " + su(duties[0]).charAt(0).toUpperCase() + su(duties[0]).slice(1) + " potrei dare un aiuto concreto fin dai primi giorni, senza dover partire da zero.";
+  const close = "Mi farebbe piacere raccontarvi di persona come ho lavorato su questi temi. Vi allego il mio CV e resto a disposizione per un colloquio.";
 
   const text = ["Gentile team di " + company + ",", opening.charAt(0).toUpperCase() + opening.slice(1) + hook, [proof.join(" "), study].filter(Boolean).join(" "), value, close, "Cordiali saluti,\n" + person].filter(Boolean).join("\n\n");
   const evidence = [

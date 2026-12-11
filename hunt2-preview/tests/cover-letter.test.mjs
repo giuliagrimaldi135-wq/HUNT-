@@ -20,6 +20,8 @@ test("letter uses only duties written in the vacancy and confirmed CV evidence",
   assert.match(r.text, /^Gentile team di Example Maison,/);
   assert.match(r.text, /Al team di Example Maison posso portare/);
   assert.match(r.text, /senza dover partire da zero/);
+  assert.match(r.text, /Nei miei progetti universitari/);
+  assert.doesNotMatch(r.text, /Gucci academic project|Nel progetto/);
   assert.doesNotMatch(r.text, /\b(30%|leadership|C1|raddoppiat|portata)\b/i);
   assert.ok(r.evidence.length > 0);
 });
@@ -47,6 +49,8 @@ test("recent business news of the company opens the letter; old or gossip news d
   ];
   assert.equal(pickCompanyNews(news, now).source, "FashionUnited");
   const r = prepareCoverLetter({ job, cv, name: "Giulia Prova", news, now });
-  assert.match(r.text, /«Example Maison apre un flagship a Milano» \(FashionUnited, 2 dicembre\)/);
+  // Said naturally: no article titles, sources or parentheses (user request).
+  assert.match(r.text, /Seguo con interesse le nuove aperture di Example Maison/);
+  assert.doesNotMatch(r.text, /«|\(|FashionUnited/);
   assert.ok(r.evidence.some((e) => /Notizia su/.test(e.origin)));
 });
