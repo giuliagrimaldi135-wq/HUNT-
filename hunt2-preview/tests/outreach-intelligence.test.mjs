@@ -441,3 +441,12 @@ test("Brands follow the cities chosen at onboarding: own cities first, then relo
  // Without chosen cities nothing is hidden.
  assert.equal(rankOutreachByPlaces(leads,[],[]).length,4);
 });
+test("Official careers page is shown when there is no verified email; LinkedIn only as a search",()=>{
+ const now=Date.parse("2026-12-11");
+ const lead=buildOutreachLeads([{...sample,key:"c",brand:"Career Label",contact:"",contact_source_url:"",careers_url:"https://label.example/careers",contact_kind:"Pagina carriere ufficiale",signals:[{date:"2026-12-09",type:"first_permanent_store",description:"Store",url:"https://example.org/c"}]}],[],now)[0];
+ const html=renderOutreachFolder(lead,{});
+ assert.match(html,/Apri la pagina carriere/);
+ assert.match(html,/label\.example\/careers/);
+ assert.match(html,/linkedin\.com\/search\/results\/companies\/\?keywords=Career%20Label/);
+ assert.doesNotMatch(html,/mailto:/);
+});
