@@ -33,7 +33,8 @@ let opportunitySort="priority";
 let radarSignalFilter="all";
 let radarCompanyFilter="all";
 let radarShowRead=false;
-let radarForYou=true; // Fashion News: first the ones about the person's cities and brands.
+let radarForYou=true;
+let relocationExpanded=false; // Fashion News: first the ones about the person's cities and brands.
 // Per-device memory of the previous visit to Opportunità (a convenience only).
 function readLastVisit(){try{return localStorage.getItem("hunt_last_opps_visit_"+currentUser?.id)}catch{return null}}
 function writeLastVisit(iso){try{localStorage.setItem("hunt_last_opps_visit_"+currentUser?.id,iso)}catch{}}
@@ -487,6 +488,7 @@ async function getOpportunityFeed(limit=100){
  const pref=prefRes.data||{};
  const selectedRoles=Array.isArray(pref.primary_role_families)?pref.primary_role_families:[];
  const cities=[...(pref.preferred_locations||[]),...(pref.relocation_locations||[])].map(x=>String(x).toLowerCase());
+ const homeCities=(pref.preferred_locations||[]).map(x=>String(x).toLowerCase());
  const radar=String(pref.preferences?.radar_scope||"smart");
  const minMatch=radar==="explore"?60:radar==="focused"?75:70;
  const completed=new Set(["applied","interview","offer","accepted","rejected","withdrawn","declined"]);
@@ -503,6 +505,12 @@ async function getOpportunityFeed(limit=100){
   const city=normalize(job.city);
   return cities.some(x=>{const area=normalize(x);return area.length>2&&(city.includes(area)||area.includes(city))});
  };
+ // Preferred cities first; cities chosen only for a relocation are shown apart.
+ const inHome=job=>{
+  if(job.remote_mode==="remote"||!homeCities.length)return true;
+  const city=normalize(job.city);
+  return Boolean(job.city)&&homeCities.some(x=>{const area=normalize(x);return area.length>2&&(city.includes(area)||area.includes(city))});
+ };
  const matches=matchesRes.data||[];
  let rows=[];
  if(matches.length){
@@ -517,6 +525,7 @@ async function getOpportunityFeed(limit=100){
     &&(!noCv||safeWithoutCvJob(job,selectedRoles,profileRes.data?.seniority)));
    const byId=new Map(valid.map(job=>[job.id,job]));
    rows=matches.map(match=>({...match,job:byId.get(match.job_id),noCv,
+     placeKind:byId.get(match.job_id)?(inHome(byId.get(match.job_id))?"home":"relocation"):null,
      applicationStatus:applications.get(match.job_id)||null}))
      .filter(x=>x.job&&!excluded.has(x.job_id)&&x.match_score>=minMatch);
   }
@@ -848,7 +857,7 @@ async function renderOpportunities(){
  currentView="opportunities";
  selectedJobId=null;
  const [feed,latestCheck,recentCheck,radarPayload,cvsRes]=await Promise.all([
-   getOpportunityFeed(100),
+   getOpportunityFeed(250),
    supabase.from("jobs").select("last_verified_at").not("last_verified_at","is",null)
      .order("last_verified_at",{ascending:false}).limit(1),
    null, // was a 24h market count, replaced by "news since your last visit"
@@ -885,6 +894,14 @@ async function renderOpportunities(){
    :fresh.size?(fresh.size===1?"1 nuova posizione per te":fresh.size+" nuove posizioni per te")+" dall’ultima visita ("+lastVisitText(lastVisit)+"). Le trovi segnate come «Nuova»."
    :"Nessuna nuova posizione dall’ultima visita ("+lastVisitText(lastVisit)+"). HUNT continua a cercare per te.";
  if(!feed.error)writeLastVisit(new Date().toISOString());
+ // Own cities first; relocation cities in their own section below.
+ const homeRows=rows.filter(x=>x.placeKind!=="relocation"),moveRows=rows.filter(x=>x.placeKind==="relocation");
+ const moveCities=[...new Set((feed.pref?.relocation_locations||[]).map(String))];
+ const homeCityNames=(feed.pref?.preferred_locations||[]).map(String);
+ const moveSection=moveRows.length?'<section class="section relocationSection"><div class="relocationHead"><div><div class="eyebrow">Città per un trasferimento</div><h2>'+esc(moveCities.join(" · ")||"Altre città scelte")+'</h2>'+
+   '<p class="lead">Posizioni adatte a te nelle città dove hai detto che ti trasferiresti. Sono separate dalle tue città principali'+(homeCityNames.length?" ("+esc(homeCityNames.join(", "))+")":"")+'.</p></div><span class="relocationCount">'+moveRows.length+'</span></div>'+
+   '<div class="stack opportunityList">'+moveRows.slice(0,relocationExpanded?moveRows.length:6).map(x=>opportunityCard(x,fresh.has(String(x.job.id)))).join("")+'</div>'+
+   (moveRows.length>6&&!relocationExpanded?'<button type="button" class="relocationMore" id="relocationMore">Mostra tutte le '+moveRows.length+' posizioni ↓</button>':"")+'</section>':"";
  app.innerHTML=shell(`<div class="opportunitiesPage">
  <div class="eyebrow">Il tuo radar</div><h1>Opportunità</h1>
  <p class="lead">HUNT cerca posizioni recenti e verificabili nelle aree professionali e nelle città che hai scelto.</p>
@@ -893,7 +910,7 @@ async function renderOpportunities(){
  ${feed.noCv?'<p class="locationHint">Non hai ancora caricato un CV? Puoi comunque esplorare annunci reali per interessi, livello e località. HUNT non attribuisce compatibilità con esperienze che non conosce. Potrai aggiungere il CV dal Profilo.</p>':""}
   <button type="button" class="outreachJump" data-view="outreach">Scopri i brand da contattare <span aria-hidden="true">↗</span></button>
  <div class="feedToolbar section">
-   <strong>${rows.length+explore.length} ${feed.noCv?"posizioni nelle città selezionate":"posizioni"}</strong>
+   <strong>${homeRows.length+explore.length} ${feed.noCv?"posizioni nelle città selezionate":"posizioni"+(homeCityNames.length?" a "+esc(homeCityNames.join(", ")):"")}</strong>
    <label class="sortControl"><span>Ordina per</span>
      <select id="opportunitySort">
        <option value="priority" ${opportunitySort==="priority"?"selected":""}>Più adatte a me</option>
@@ -901,8 +918,10 @@ async function renderOpportunities(){
      </select>
    </label>
  </div>
- <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(rows.length+explore.length?rows.concat(explore).map(x=>opportunityCard(x,fresh.has(String(x.job.id)))).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle città selezionate.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">'+(radarCvRanked?'Annunci pubblici dei siti carriere ufficiali, scelti in base alle aree e alle città del tuo profilo e messi in ordine confrontandoli con i tuoi CV: prima quelli collegati alle tue esperienze. Non hanno ancora un dossier né una percentuale di compatibilità: apri l\'annuncio originale per candidarti.':'Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Carica un CV dal Profilo per metterli in ordine in base alle tue esperienze. Apri l\'annuncio originale per candidarti.')+'</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
+ <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(homeRows.length+explore.length?homeRows.concat(explore).map(x=>opportunityCard(x,fresh.has(String(x.job.id)))).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle tue città in questo momento.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${moveSection}${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">'+(radarCvRanked?'Annunci pubblici dei siti carriere ufficiali, scelti in base alle aree e alle città del tuo profilo e messi in ordine confrontandoli con i tuoi CV: prima quelli collegati alle tue esperienze. Non hanno ancora un dossier né una percentuale di compatibilità: apri l\'annuncio originale per candidarti.':'Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Carica un CV dal Profilo per metterli in ordine in base alle tue esperienze. Apri l\'annuncio originale per candidarti.')+'</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
  bindNav();bindOpportunityActions();
+ const more=document.getElementById("relocationMore");
+ if(more)more.onclick=()=>{relocationExpanded=true;renderOpportunities()};
  const sort=document.getElementById("opportunitySort");
  if(sort)sort.onchange=()=>{opportunitySort=sort.value;renderOpportunities()};
 }

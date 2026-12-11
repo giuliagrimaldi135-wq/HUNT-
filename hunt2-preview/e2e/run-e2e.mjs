@@ -33,7 +33,8 @@ export function seedData({staleDb=false}={}){
   vacancy_confidence:0.95,confidence_label:"VERIFIED ACTIVE",last_verified_at:iso(staleDb?now-16*DAY:now-3600000),published_at:iso(now-(staleDb?days+20:days)*DAY),first_seen_at:iso(now-(staleDb?days+20:days)*DAY),
   primary_apply_url:`https://jobs.pradagroup.com/job/Milano/${id}`,state:"active_verified",description,metadata:{public_ats:"ats_successfactors"},companies:company});
  const jobs=[job("00000000-0000-4000-8000-0000000000a1","Eyewear Collection Merchandising Intern","Merchandising","Milano",1),
-  job("00000000-0000-4000-8000-0000000000a2","Buying Intern - Womenswear","Buying","Milano",3),job("00000000-0000-4000-8000-0000000000a3","Merchandising Planning Intern","Merchandising","Milano",6)];
+  job("00000000-0000-4000-8000-0000000000a2","Buying Intern - Womenswear","Buying","Milano",3),job("00000000-0000-4000-8000-0000000000a3","Merchandising Planning Intern","Merchandising","Milano",6),
+  job("00000000-0000-4000-8000-0000000000a4","Retail Merchandising Intern","Merchandising","Paris",2)];
  return {
   auth_users:[{id:user,email:"giulia.prova@example.test",password:"prova-e2e-123"}],
   profiles:[{user_id:user,first_name:"Giulia",last_name:"Prova",display_name:"Giulia Prova",seniority:"internship",onboarding_completed:true}],
@@ -127,6 +128,12 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
   const cards=await page.$$eval(".opportunityList .jobCard",x=>x.length);
   const radar=await page.$$eval(".accountRadar .jobCard",x=>x.length);
   if(expectJobs&&cards-radar<1)throw new Error("nessuna posizione dal database nel feed");
+  // Own cities first; relocation cities (Paris here) in their own section.
+  if(expectJobs){
+   const firstCity=await page.$eval(".opportunityList .jobCard .jobMeta",x=>x.textContent).catch(()=>"");
+   if(/Paris/.test(firstCity))throw new Error("una città di trasferimento compare prima delle città scelte");
+   if(!await page.$(".relocationSection"))throw new Error("manca la sezione delle città per un trasferimento");
+  }
   if(expectRadar&&!radar)throw new Error("nessuna offerta del radar pubblico per le aree e città del profilo");
   // With an up-to-date database the radar offers are in the main feed: no separate list.
   if(!staleDb&&radar)throw new Error("lista radar separata mostrata anche con il database aggiornato");
