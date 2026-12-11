@@ -73,11 +73,50 @@ class CuratedPages(unittest.TestCase):
         boards = {b["brand"]: b for b in json.loads((refresh.HERE / "boards.json").read_text())["boards"]
                   if b["family"] == refresh.CURATED_FAMILY}
         import re
+        search = {b["brand"]: b for b in json.loads((refresh.HERE / "boards.json").read_text())["boards"]
+                  if b["family"] == refresh.SEARCH_FAMILY}
         for job in data["jobs"]:
+            self.assertIn("found_at", job)
+            if job.get("source"):
+                self.assertIn(job["source"], search)
+                self.assertRegex(job["url"], re.compile(search[job["source"]]["job_url_regex"]))
+                self.assertTrue(refresh.parse_date(job.get("last_seen")))
+                continue
             self.assertIn(job["brand"], boards)
             self.assertRegex(job["url"], re.compile(boards[job["brand"]]["job_url_regex"]))
-            self.assertIn("found_at", job)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SearchListing(unittest.TestCase):
+    BOARD = {"family": refresh.SEARCH_FAMILY, "brand": "LVMH (lvmh.com)",
+             "job_url_regex": r"^https://www\.lvmh\.com/(?:[a-z]{2}/)?(?:join-us/our-job-offers|opportunita-di-lavoro/le-nostre-posizioni|nous-rejoindre/nos-offres)/[A-Z0-9]+/?$"}
+    NOW = refresh.dt.datetime(2026, 12, 11, 12, tzinfo=refresh.UTC)
+
+    def item(self, code, seen, **extra):
+        return {"source": "LVMH (lvmh.com)", "brand": "Fendi", "title": "Internship within Merchandising",
+                "url": f"https://www.lvmh.com/en/join-us/our-job-offers/{code}", "city": "Roma", "country": "IT",
+                "published_at": None, "last_seen": seen, **extra}
+
+    def test_kept_only_while_the_search_still_finds_it(self):
+        with mock.patch.object(refresh, "fetch", side_effect=AssertionError("pages are never fetched")):
+            entries, keep, seen = refresh.search_listing_entries(
+                self.BOARD, [self.item("FEND1", "2026-12-10"), self.item("FEND2", "2026-12-01")], self.NOW)
+        self.assertEqual([e["url"][-5:] for e in entries], ["FEND1"])
+        self.assertEqual(entries[0]["brand"], "Fendi")
+        self.assertIsNone(entries[0]["published_at"])
+        self.assertEqual(set(seen), keep)
+
+    def test_only_lvmh_pages_and_this_source(self):
+        foreign = {**self.item("X1", "2026-12-10"), "url": "https://it.indeed.com/viewjob?jk=1"}
+        hermes = {**self.item("X2", "2026-12-10"), "source": None}
+        entries, keep, _ = refresh.search_listing_entries(self.BOARD, [foreign, hermes], self.NOW)
+        self.assertEqual((entries, keep), ([], set()))
+
+    def test_verified_date_is_the_day_the_search_saw_it(self):
+        entries, keep, seen = refresh.search_listing_entries(self.BOARD, [self.item("FEND1", "2026-12-10")], self.NOW)
+        job = refresh.public_job(entries[0], self.BOARD, None, self.NOW)
+        self.assertEqual(job["origin"], "web_search_unverified")
+        self.assertTrue(seen[entries[0]["url"]].startswith("2026-12-10"))

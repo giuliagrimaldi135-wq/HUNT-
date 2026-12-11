@@ -13,7 +13,8 @@ const ATS_LABELS={
  ats_lever:"Fonte diretta · Lever",ats_greenhouse:"Fonte diretta · Greenhouse",ats_ashby:"Fonte diretta · Ashby",
  ats_smartrecruiters:"Fonte diretta · SmartRecruiters",ats_workable:"Fonte diretta · Workable",
  feed_public:"Fonte · Feed ufficiale",sitemap_jsonld:"Portale ufficiale del brand",
- curated_official_pages:"Pagina ufficiale del brand · trovata con ricerca web"
+ curated_official_pages:"Pagina ufficiale del brand · trovata con ricerca web",
+ curated_web_search:"Trovata con ricerca web · verifica sul sito ufficiale"
 };
 
 export function readPublicPrefs(storage){
@@ -63,6 +64,8 @@ function ageText(job,now){
 function checkedText(job){
  // These pages do not say whether the vacancy is still open: only that the page is online.
  if(job?.ats==="curated_official_pages")return "Pagina ufficiale online · conferma l'apertura sul sito";
+ // The radar cannot open these pages (lvmh.com): only the web search saw them.
+ if(job?.ats==="curated_web_search")return "Non verificabile in automatico · controlla sul sito";
  const stamp=Date.parse(job.last_verified_at||"");
  if(!Number.isFinite(stamp))return "Verifica da confermare";
  return "Controllata "+new Date(stamp).toLocaleDateString("it-IT",{day:"2-digit",month:"short"});

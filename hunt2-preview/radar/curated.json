@@ -1,6 +1,6 @@
 {
  "version": 1,
- "description": "Pagine ufficiali di offerte trovate con la ricerca web assistita (brand senza elenco pubblico leggibile). Il radar riapre ogni pagina a ogni giro e la toglie quando la pagina non esiste più; queste pagine non dicono se la posizione è ancora aperta, quindi la card chiede di confermarlo sul sito. Città e paese solo se scritti nell'annuncio o nel suo titolo; published_at solo se visibile sulla pagina ufficiale, altrimenti null.",
+ "description": "Pagine ufficiali di offerte trovate con la ricerca web assistita (brand senza elenco pubblico leggibile). Il radar riapre ogni pagina a ogni giro e la toglie quando la pagina non esiste più; queste pagine non dicono se la posizione è ancora aperta, quindi la card chiede di confermarlo sul sito. Città e paese solo se scritti nell'annuncio o nel suo titolo; published_at solo se visibile sulla pagina ufficiale, altrimenti null. Le voci con 'source' = 'LVMH (lvmh.com)' sono offerte LVMH viste con la ricerca web: lvmh.com risponde 404 ai lettori automatici, quindi la pagina NON viene aperta; ogni voce ha 'last_seen' (ultimo giorno in cui la ricerca l'ha mostrata) ed esce dopo 7 giorni senza essere ritrovata.",
  "jobs": [
   {
    "brand": "Hermès",
@@ -109,6 +109,54 @@
    "country": "IT",
    "published_at": null,
    "found_at": "2026-12-05",
+   "found_via": "ricerca web"
+  },
+  {
+   "source": "LVMH (lvmh.com)",
+   "brand": "Bulgari",
+   "url": "https://www.lvmh.com/en/join-us/our-job-offers/BULG10849",
+   "title": "PERFUME MARKETING EUROPE & AFRICA TRAINEE (Internship)",
+   "city": "",
+   "country": "",
+   "published_at": null,
+   "found_at": "2026-12-11",
+   "last_seen": "2026-12-11",
+   "found_via": "ricerca web"
+  },
+  {
+   "source": "LVMH (lvmh.com)",
+   "brand": "Bulgari",
+   "url": "https://www.lvmh.com/en/join-us/our-job-offers/BULG10866",
+   "title": "Internal Communication & HR Projects Trainee",
+   "city": "Neuchâtel",
+   "country": "CH",
+   "published_at": null,
+   "found_at": "2026-12-11",
+   "last_seen": "2026-12-11",
+   "found_via": "ricerca web"
+  },
+  {
+   "source": "LVMH (lvmh.com)",
+   "brand": "Bulgari",
+   "url": "https://www.lvmh.com/fr/nous-rejoindre/nos-offres/BULG10856",
+   "title": "Stagiaire Qualité",
+   "city": "",
+   "country": "",
+   "published_at": null,
+   "found_at": "2026-12-11",
+   "last_seen": "2026-12-11",
+   "found_via": "ricerca web"
+  },
+  {
+   "source": "LVMH (lvmh.com)",
+   "brand": "LVMH Istituto dei Mestieri d'Eccellenza",
+   "url": "https://www.lvmh.com/en/join-us/our-job-offers/IME00123",
+   "title": "Istituto dei Mestieri d'Eccellenza - Client Advisor 2026/2027",
+   "city": "Venezia",
+   "country": "IT",
+   "published_at": null,
+   "found_at": "2026-12-11",
+   "last_seen": "2026-12-11",
    "found_via": "ricerca web"
   }
  ]
