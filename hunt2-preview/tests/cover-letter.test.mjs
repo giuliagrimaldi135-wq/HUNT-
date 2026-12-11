@@ -18,9 +18,12 @@ test("letter uses only duties written in the vacancy and confirmed CV evidence",
   assert.match(r.text, /Giulia Prova$/);
   assert.match(r.subject, /^Candidatura Merchandising Intern — Giulia Prova$/);
   assert.match(r.text, /^Gentile team di Example Maison,/);
-  assert.match(r.text, /Al team di Example Maison posso portare/);
-  assert.match(r.text, /senza dover partire da zero/);
-  assert.match(r.text, /Nei miei progetti universitari/);
+  // Built from the CV, said plainly; the phrases the user rejected never come back.
+  assert.match(r.text, /vi scrivo per candidarmi alla posizione di Merchandising Intern/);
+  assert.match(r.text, /Come Sales intern presso Showroom Example ho seguito la gestione dello stock e le allocazioni\./);
+  assert.match(r.text, /Nei miei progetti universitari ho lavorato anche sull’assortimento/);
+  assert.match(r.text, /Ho studiato Fashion Management presso Example School\./);
+  assert.doesNotMatch(r.text, /familiarità concreta|voglia di imparare|partire da zero|Mi ha colpito|metta al centro|Al team di/);
   assert.doesNotMatch(r.text, /Gucci academic project|Nel progetto/);
   assert.doesNotMatch(r.text, /\b(30%|leadership|C1|raddoppiat|portata)\b/i);
   assert.ok(r.evidence.length > 0);
@@ -50,7 +53,24 @@ test("recent business news of the company opens the letter; old or gossip news d
   assert.equal(pickCompanyNews(news, now).source, "FashionUnited");
   const r = prepareCoverLetter({ job, cv, name: "Giulia Prova", news, now });
   // Said naturally: no article titles, sources or parentheses (user request).
-  assert.match(r.text, /Seguo con interesse le nuove aperture di Example Maison/);
+  assert.match(r.text, /ora che Example Maison sta aprendo nuovi spazi/);
   assert.doesNotMatch(r.text, /«|\(|FashionUnited/);
   assert.ok(r.evidence.some((e) => /Notizia su/.test(e.origin)));
+});
+
+test("two CVs give two different letters, quoting the person's own Italian words", () => {
+  const it = { parsed_profile: { profile_confirmed_by_user: true,
+    experience: [{ role: "Merchandising Intern", company: "Brand accessori", bullets: ["Analisi sell-out settimanale", "Gestito i riassortimenti dei negozi"] }],
+    education: [{ degree: "Laurea in Economia e Management della Moda", school: "Università di Milano" }],
+    tools: ["Excel avanzato"], languages: ["Italiano madrelingua", "Inglese fluente"] } };
+  const withReq = { ...job, description: job.description + " Excel avanzato e inglese fluente sono richiesti." };
+  const a = prepareCoverLetter({ job: withReq, cv, name: "Giulia Prova" }).text;
+  const b = prepareCoverLetter({ job: withReq, cv: it, name: "Sara Rossi" }).text;
+  assert.notEqual(a.replace("Giulia Prova", ""), b.replace("Sara Rossi", ""));
+  assert.match(b, /Ho conseguito la laurea in Economia e Management della Moda presso l’Università di Milano\./);
+  assert.match(b, /ho seguito l’analisi sell-out settimanale e ho gestito i riassortimenti dei negozi\./);
+  assert.match(b, /Uso Excel a livello avanzato e parlo inglese fluente, come richiesto nell’annuncio\./);
+  assert.doesNotMatch(b, /\(|\)|madrelingua/);
+  // Gender-neutral wording.
+  assert.doesNotMatch(a + b, /\b(portata|laureata|abituata|stata|interessata)\b/);
 });
