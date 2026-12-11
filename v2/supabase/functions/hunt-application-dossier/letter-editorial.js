@@ -110,7 +110,7 @@ export function generateEditorialLetter(args={}){
  const education=items(args.education).find(x=>clean(x?.program)||clean(x?.school));
  const program=clean(education?.program),school=clean(education?.school);
  const study=program||school?
-   it?"La mia formazione "+(program?"in "+program:"")+" presso "+(school||"l'istituto indicato nel CV")+" mi ha portata a confrontarmi con il mondo del fashion da una prospettiva professionale. Ora vorrei continuare questo percorso entrando più da vicino nei processi di un team."
+   it?"La mia formazione "+(program?"in "+program:"")+" presso "+(school||"l'istituto indicato nel CV")+" mi ha fatto conoscere il mondo del fashion da una prospettiva professionale. Ora vorrei continuare questo percorso entrando più da vicino nei processi di un team."
      :"My studies "+(program?"in "+program:"")+" at "+(school||"the institution listed in my CV")+" have shaped my interest in the fashion industry from a professional perspective. I am now looking to develop that experience within a team."
    :"";
  const intro=it

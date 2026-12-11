@@ -64,6 +64,31 @@ export function describePosition(duties=[],title=""){
  return "Per questa posizione non è ancora disponibile una descrizione delle responsabilità sufficientemente dettagliata. Puoi consultare l'annuncio originale per verificare mansioni e perimetro del ruolo.";
 }
 
+// Cover letter: written only from confirmed CV evidence linked to the vacancy,
+// editable and saved by the person. Without evidence it explains why.
+export function letterSection(letter){
+ if(!letter)return "";
+ const evidence=Array.isArray(letter.evidence)?letter.evidence:[];
+ const head='<header class="hwLetterHead"><span class="hwBriefKicker">Il tuo dossier</span><h3>Lettera di presentazione</h3>'+
+  '<p>HUNT la scrive solo con le esperienze del CV scelto collegate a questo annuncio: nessuna competenza o risultato inventato. Leggila, correggila con parole tue e salvala.</p></header>';
+ if(!letter.text){
+  return '<section class="hwLetter" id="huntLetter">'+head+
+   (letter.reason?'<p class="hwLetterReason">'+esc(letter.reason)+'</p>':"")+
+   (letter.canGenerate?'<button class="hwLetterPrimary" type="button" id="letterGenerate">Prepara la lettera</button>':"")+
+   '</section>';
+ }
+ const status=letter.savedAt?"Salvata il "+esc(letter.savedAt)+(letter.edited?" · con le tue modifiche":""):"Bozza non ancora salvata";
+ return '<section class="hwLetter" id="huntLetter">'+head+
+  '<label class="hwLetterLabel" for="letterSubject">Oggetto</label><input id="letterSubject" class="hwLetterSubject" value="'+esc(letter.subject||"")+'">'+
+  '<label class="hwLetterLabel" for="letterText">Testo</label><textarea id="letterText" class="hwLetterText" rows="18">'+esc(letter.text)+'</textarea>'+
+  '<div class="hwLetterBar"><span class="hwLetterStatus" id="letterStatus">'+status+'</span><div class="hwLetterActions">'+
+   '<button type="button" class="hwLetterPrimary" id="letterSave">Salva</button>'+
+   '<button type="button" class="hwLetterSecondary" id="letterCopy">Copia</button>'+
+   (letter.canGenerate?'<button type="button" class="hwLetterSecondary" id="letterRegenerate">Riscrivi da capo</button>':"")+
+  '</div></div>'+
+  (evidence.length?'<details class="hwLetterSources"><summary>Da quali parti del CV viene</summary><ul>'+evidence.map(e=>'<li><strong>'+esc(e.origin||"")+'</strong> · '+esc(e.value||"")+'</li>').join("")+'</ul></details>':"")+
+  '</section>';
+}
 export function renderJobWorkspace(data={}){
  const summary=String(data.summary||"").trim();
  const duties=Array.isArray(data.duties)?data.duties:[];
@@ -108,6 +133,7 @@ export function renderJobWorkspace(data={}){
    '</article>'+
    '<div class="hwBrief" role="group" aria-label="Attività e requisiti della posizione">'+dutyCol+reqCol+'</div>'+
    '<div class="hwExplorePanels">'+tasks+criteria+'</div>'+
+   letterSection(data.letter)+
    '<footer class="hwSource"><span>'+(data.officiallyVerified?"Dal testo dell’annuncio ufficiale":"Dal testo disponibile dell’annuncio: verifica i dettagli sull’originale")+'</span></footer>'+
   '</div><aside class="hwAside" aria-label="Prepara la candidatura">'+
    '<section class="hwAsideCard"><span class="hwEyebrow">Il tuo dossier</span><h3>Curriculum da utilizzare</h3>'+
