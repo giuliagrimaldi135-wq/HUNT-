@@ -6,7 +6,7 @@ const sample={
  why_now:"Il brand ha annunciato un nuovo negozio a Milano.",
  source_url:"https://example.org/real-story",contact:"info@label-x.example",
  contact_source_url:"https://label-x.example/pages/contacts",
- signals:[{date:"2026-09-21",type:"first_permanent_store",description:"Nuovo negozio aperto a Milano",url:"https://example.org/real-story"}],
+ signals:[{date:"2026-10-21",type:"first_permanent_store",description:"Nuovo negozio aperto a Milano",url:"https://example.org/real-story"}],
  updated_at:"2026-11-09T08:30:00Z"
 };
 test("Only sourced, relevant outreach signals enter the feed",()=>{
@@ -132,10 +132,8 @@ test("Fresh company-profile verification cannot make an old store opening look r
   {date:"2026-04-30",type:"first_permanent_store",description:"Inaugurazione del negozio",url:"https://example.org/store"},
   {date:"2026-11-09",type:"company_profile_verification",description:"Profilo LinkedIn aziendale verificato",url:"https://www.linkedin.com/company/oldstore"}
  ]};
- const leads=buildOutreachLeads([item],[],Date.parse("2026-11-10"));
- assert.equal(leads.length,1);
- assert.equal(leads[0].dated,false);
- assert.match(renderOutreachCards(leads),/DAL MONDO DEL BRAND/);
+ // The only commercial event is months old: the brand is not suggested at all.
+ assert.equal(buildOutreachLeads([item],[],Date.parse("2026-11-10")).length,0);
 });
 
 test("Switching between two confirmed CVs changes subject, project evidence and motivation",()=>{
@@ -420,4 +418,14 @@ test("CV value proposition is one narrative before an optional source disclosure
  assert.match(html,/accoglienza clienti e presentazione dei capi/);
  assert.match(html,/analisi dei costi di prodotto/);
  assert.doesNotMatch(html,/outEvidenceCollection|outEvidenceLine|outCvProof|Da approfondire/);
+});
+test("Old news no longer makes a brand worth contacting (45-day rule)",()=>{
+ const now=Date.parse("2026-12-11");
+ const old={...sample,key:"old",brand:"Old Label",signals:[{date:"2026-04-30",type:"first_permanent_store",description:"Store",url:"https://example.org/old"},
+  {date:"2026-11-23",type:"company_profile_verification",description:"Profilo verificato",url:"https://example.org/profile"}]};
+ const fresh={...sample,key:"fresh",brand:"Fresh Label",signals:[{date:"2026-12-09",type:"first_permanent_store",description:"Store",url:"https://example.org/fresh"}]};
+ const leads=buildOutreachLeads([old,fresh],[],now);
+ assert.deepEqual(leads.map(l=>l.brand),["Fresh Label"]);
+ assert.equal(leads[0].latestSignal,"2026-12-09");
+ assert.match(renderOutreachCards(leads,{}),/9 dicembre 2026/);
 });

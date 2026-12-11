@@ -148,7 +148,7 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
   });
  }else results.push({name:"Dossier della prima posizione",ok:true,skipped:true,detail:"nessun dossier apribile (manca il CV o il feed è vuoto)"});
  for(const [view,name] of [["outreach","Brand da contattare"],["radar","Fashion News"],["applications","Candidature"],["profile","Profilo e CV"]]){
-  await step(page,name,async()=>{await openView(page,mobile,view);await healthy(page,errors,name)});
+  await step(page,name,async()=>{await openView(page,mobile,view);await healthy(page,errors,name);if(process.env.HUNT_SHOT&&view==="outreach"&&!mobile)await page.screenshot({path:process.env.HUNT_SHOT+"/outreach.png"})});
  }
  await step(page,"Uscita",async()=>{
   await openView(page,mobile,"profile");await page.click("#logoutBtn");await page.waitForSelector("#authForm",{timeout:15000});
