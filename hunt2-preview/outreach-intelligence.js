@@ -6,6 +6,21 @@ const dateText=value=>{const d=new Date(value||"");return !Number.isNaN(d.getTim
 const daysAgo=(value,now)=>{const d=Date.parse(value||"");return Number.isFinite(d)&&d<=now+86400000?Math.max(0,Math.floor((now-d)/86400000)):null};
 const keyName=value=>String(value||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
 const focusType=new Set(["retail_expansion","retail_expansion_announcement","first_permanent_store","first_milan_store","international_pop_up","wholesale_showroom","category_expansion","collection_and_brand_space","shop_in_shop","hiring","investment","showroom_opening","new_market"]);
+// A brand is suggested only while its news is recent: an opening from months
+// ago is no longer a reason to write today.
+export const OUTREACH_FRESH_DAYS=45;
+// Commercial events only: profile or contact checks are not news.
+const isFocus=type=>{const t=String(type||"");return focusType.has(t)||(/(store|pop_up|showroom|expansion|investment|launch|wholesale|new_market)/.test(t)&&!/(verification|profile)/.test(t))};
+const typeHeadline=type=>{const t=String(type||"");
+ if(/first_(permanent|milan)_store/.test(t))return "Primo negozio";
+ if(/pop_up/.test(t))return "Nuovo pop-up";
+ if(/new_market/.test(t))return "Arrivo in un nuovo mercato";
+ if(/retail_expansion|store/.test(t))return "Nuovo negozio";
+ if(/showroom|wholesale/.test(t))return "Nuovo showroom o canale wholesale";
+ if(/category|collection|launch/.test(t))return "Nuova linea di prodotto";
+ if(/investment/.test(t))return "Nuovo investimento";
+ return "Uno sviluppo da conoscere"};
+const newestDate=list=>list.map(x=>x.date).filter(d=>Number.isFinite(Date.parse(d||""))).sort().at(-1)||null;
 function evidenceFor(item){
  const arr=Array.isArray(item.signals)?item.signals:[];
  return arr.map(s=>({description:String(s.description||"").trim(),date:String(s.date||""),type:s.type||"news",url:safeLink(s.url)}))
@@ -17,16 +32,15 @@ export function buildOutreachLeads(curated=[],corporate=[],now=Date.now()){
   const brand=String(item.brand||"").trim(),url=safeLink(item.source_url||item.url);
   const evidence=evidenceFor(item);
   if(!brand||!url||!evidence.length)continue; // No source means no unsolicited outreach recommendation.
-  const recent=evidence.some(x=>{const age=daysAgo(x.date,now);return focusType.has(x.type)&&age!==null&&age<=120});
-  const focus=evidence.some(x=>focusType.has(x.type));
-  if(!focus)continue;
+  const recent=evidence.some(x=>{const age=daysAgo(x.date,now);return isFocus(x.type)&&age!==null&&age<=OUTREACH_FRESH_DAYS});
+  if(!recent)continue;
   const email=emailAddress(item.contact);
   const key=String(item.key||keyName(brand)).slice(0,180);
   byKey.set(keyName(brand),{
     key,brand,area:String(item.area||"Merchandising / Buying").trim(),
     whyNow:String(item.why_now||"").trim(),sourceUrl:url,
     evidence,priority:String(item.priority||"").toLowerCase(),
-    dated:recent,checkedAt:item.updated_at||null,
+    dated:recent,latestSignal:newestDate(evidence.filter(x=>isFocus(x.type))),checkedAt:item.updated_at||null,
     contactEmail:email,contactSourceUrl:safeLink(item.contact_source_url),contactKind:String(item.contact_kind||""),
     contactDescription:email?"Email indicata nel dossier: verifica sulla pagina ufficiale, non necessariamente recruiting":String(item.contact_hint||item.contact_kind||item.contact||"").trim(),
     careerUrl:safeLink(item.careers_url),signalOrigin:"curated",score:Number(item.score)||0
@@ -46,16 +60,16 @@ export function buildOutreachLeads(curated=[],corporate=[],now=Date.now()){
   }
   // Only independent/small companies with a targeted commercial signal qualify.
   if(company.is_independent!==true&&!["small","micro","startup"].includes(company.size_band))continue;
-  if(!focusType.has(type)||daysAgo(published,now)===null||daysAgo(published,now)>240)continue;
+  if(!isFocus(type)||daysAgo(published,now)===null||daysAgo(published,now)>OUTREACH_FRESH_DAYS)continue;
   const key="signal-"+String(signal.id||keyName(brand));
   byKey.set(keyName(brand),{
    key,brand,area:"Da valutare sul tuo profilo",whyNow:e.description,sourceUrl:e.url,
-   evidence:[e],priority:"da valutare",dated:true,checkedAt:signal.detected_at||null,
+   evidence:[e],priority:"da valutare",dated:true,latestSignal:published,checkedAt:signal.detected_at||null,
    contactEmail:"",contactSourceUrl:"",contactDescription:"Nessun recapito recruiting verificato",
    careerUrl:safeLink(company.careers_url),signalOrigin:"company",score:0
   });
  }
- return [...byKey.values()].sort((a,b)=>(Number(b.dated)-Number(a.dated))||(b.score-a.score)).slice(0,35);
+ return [...byKey.values()].sort((a,b)=>String(b.latestSignal||"").localeCompare(String(a.latestSignal||""))||(b.score-a.score)).slice(0,35);
 }
 
 /* World Radar is supplementary reading, never a substitute for evidence of hiring. */
@@ -338,8 +352,9 @@ const sourceItem=x=>'<li class="outSourceRow"><div><span class="outSourceType">'
 export function renderOutreachCards(leads=[],drafts={}){
  if(!leads.length)return '<section class="outEmpty"><h2>Nessun brand da segnalare per ora.</h2><p>Mostreremo i brand con sviluppi commerciali sostenuti da fonti consultabili.</p></section>';
  return '<div class="outResultsV6">'+leads.map(lead=>{
-  const date=(lead.evidence||[]).find(x=>x.date)?.date||lead.checkedAt;
-  const headline=String(lead.previewTitle||"Uno sviluppo da conoscere");
+  const date=lead.latestSignal||newestDate(lead.evidence||[])||lead.checkedAt;
+  const latest=(lead.evidence||[]).filter(x=>isFocus(x.type)).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+  const headline=String(lead.previewTitle||typeHeadline(latest?.type));
   const summary=String(lead.previewSummary||lead.whyNow||"");
   const status=drafts[lead.key]?.status;
   const sources=[...(lead.editorial||[]),...(lead.evidence||[])].filter(x=>safeLink(x.url));

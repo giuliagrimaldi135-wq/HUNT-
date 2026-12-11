@@ -1,9 +1,21 @@
 import {readFile,writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 const input=fileURLToPath(new URL("../data/chatgpt_outreach.json",import.meta.url));
+const fresh=fileURLToPath(new URL("../data/outreach_fresh_signals.json",import.meta.url));
 const output=fileURLToPath(new URL("../data/outreach_signals_public.json",import.meta.url));
 const safeUrl=s=>{try{const u=new URL(String(s||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
-const values=JSON.parse(await readFile(input,"utf8"));
+const base=JSON.parse(await readFile(input,"utf8"));
+// Recent, dated brand signals curated by HUNT from its daily fashion news.
+// Same brand: its new signals join the existing record (newest text wins).
+const recent=JSON.parse(await readFile(fresh,"utf8").catch(()=>"[]"));
+const values=Array.isArray(base)?[...base]:[];
+for(const item of Array.isArray(recent)?recent:[]){
+ const at=values.findIndex(x=>x.key===item.key);
+ if(at<0){values.push(item);continue}
+ const prior=values[at];
+ const signals=[...(item.signals||[]),...(prior.signals||[])].filter((s,i,a)=>a.findIndex(o=>o.url===s.url)===i);
+ values[at]={...prior,...item,signals};
+}
 const publicSignals=(Array.isArray(values)?values:[]).map(x=>({
  key:String(x.key||"").slice(0,180),brand:String(x.brand||"").slice(0,180),
  area:String(x.area||"").slice(0,180),priority:String(x.priority||""),
