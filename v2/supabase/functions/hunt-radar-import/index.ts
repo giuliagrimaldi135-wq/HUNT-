@@ -23,7 +23,7 @@ async function readAll(build:(from:number,to:number)=>any,max=30000){
  const out:any[]=[];
  for(let from=0;from<max;from+=1000){
   const {data,error}=await build(from,from+999);
-  if(error)throw Error("paged_read_failed");
+  if(error)throw Error("paged_read_failed: "+String(error.message||error.code||"").slice(0,80));
   out.push(...(data||[]));
   if((data||[]).length<1000)break;
  }
@@ -58,9 +58,10 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
 
   // Which of these URLs are already jobs (written by any scanner).
   const existing=new Map<string,any>();
-  for(const part of chunks(urls,150)){
+  // Small batches: each URL travels in the request line (long URLs, 414 otherwise).
+  for(const part of chunks(urls,30)){
    const {data,error}=await client.from("jobs").select("id,company_id,primary_apply_url,metadata").in("primary_apply_url",part);
-   if(error)throw Error("jobs_lookup_failed");
+   if(error)throw Error("jobs_lookup_failed: "+String(error.message||error.code||"").slice(0,80));
    for(const j of data||[])if(!existing.has(j.primary_apply_url))existing.set(j.primary_apply_url,j);
   }
 
@@ -75,7 +76,7 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
   if(!dry&&toCreate.size){
    for(const part of chunks([...toCreate.values()],200)){
     const {data,error}=await client.from("companies").upsert(part,{onConflict:"slug",ignoreDuplicates:false}).select("id,name,slug");
-    if(error)throw Error("companies_write_failed");
+    if(error)throw Error("companies_write_failed: "+String(error.message||error.code||"").slice(0,80));
     for(const c of data||[]){bySlug.set(String(c.slug),c);byName.set(String(c.name).toLowerCase(),c);companiesCreated++}
    }
   }
@@ -110,7 +111,7 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
     const mine=await readAll((a,b)=>client.from("jobs").select("id,primary_apply_url")
       .eq("metadata->>discovered_by",RUNNER).in("state",["active_verified","active_likely"]).order("id").range(a,b));
     const gone=jobsToClose(mine,new Set(urls));
-    for(const part of chunks(gone,150)){
+    for(const part of chunks(gone,100)){
      const {error:closeError}=await client.from("jobs").update({state:"closed_verified",closed_at:new Date().toISOString()}).in("id",part);
      if(closeError)failures++;else closed+=part.length;
     }
