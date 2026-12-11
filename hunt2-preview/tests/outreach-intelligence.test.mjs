@@ -80,7 +80,7 @@ test("A merchandising-oriented spontaneous contact recommends specialist CV over
  const cvs=[{id:"a",name:"fashion management",is_default:true},{id:"b",name:"Merchandising"}];
  assert.equal(chooseOutreachCv(cvs,lead.area).id,"b");
  const html=renderOutreachFolder(lead,{cvs});
- assert.match(html,/HUNT consiglia <strong>Merchandising/);
+ assert.match(html,/Consigliato: <strong>Merchandising/);
  assert.match(html,/<option value="b" selected>/);
 });
 
@@ -112,7 +112,7 @@ test("Brand-specific editorial brief replaces generic dashboard empty-news cards
  const lead=buildOutreachLeads([sample],[],Date.parse("2026-11-10"))[0];
  const html=renderOutreachFolder(lead);
  assert.match(html,/Perché contattare/);
- assert.match(html,/Scheda candidatura/);
+ assert.match(html,/La tua candidatura a /);
  assert.match(html,/Email pronta da personalizzare/);
  assert.match(html,/NOTIZIE E FONTI/);
  assert.doesNotMatch(html,/Non risultano altri articoli recenti|Nessun altro segnale recente|News del brand da conoscere/);
@@ -123,7 +123,7 @@ test("Original approved folder labels stay clear and message angle is explicit",
  const enhanced=enrichOutreachLeads([lead],{"label-x":{message_angle:"Il nuovo negozio richiede una gestione attenta degli assortimenti."}})[0];
  const html=renderOutreachFolder(enhanced);
  assert.match(html,/Perché contattare/);
- assert.match(html,/Scheda candidatura/);
+ assert.match(html,/La tua candidatura a /);
  assert.match(html,/PERCHÉ PUÒ INTERESSARTI/);
  assert.match(html,/Email pronta da personalizzare/);
  assert.match(html,/Dove contattare il brand/);
@@ -220,7 +220,7 @@ test("Three tabs are exclusive panels: brand visible, candidate and news hidden"
  assert.match(html,/id="outReason" role="tabpanel"[^>]*data-outreach-panel="reason"/);
  assert.match(html,/id="outApplication" role="tabpanel"[^>]*data-outreach-panel="application" hidden/);
  assert.match(html,/id="outNews" role="tabpanel"[^>]*data-outreach-panel="news" hidden/);
- assert.match(html,/Scheda candidatura/);
+ assert.match(html,/La tua candidatura a /);
  assert.match(html,/Dove contattare il brand/);
  assert.ok(html.indexOf('id="outNews"')>html.indexOf('id="outApplication"'));
 });
@@ -245,9 +245,9 @@ test("Brand overview uses editorial evidence and interpretation, not the previou
 test("Candidate section is only full-width CV selector, without redundant area and message-angle fields",()=>{
  const lead=buildOutreachLeads([sample],[],Date.parse("2026-11-10"))[0];
  const html=renderOutreachFolder(lead,{cvs:[{id:"x",name:"fashion management",is_default:true}]});
- assert.match(html,/outCandidateDecision/);
- assert.match(html,/Curriculum per questo brand/);
- assert.match(html,/HUNT consiglia/);
+ assert.match(html,/class="outStep"/);
+ assert.match(html,/Il CV da allegare/);
+ assert.match(html,/Consigliato:/);
  assert.doesNotMatch(html,/ANGOLO DEL MESSAGGIO|outPrepareColumns|<span class="outMiniTitle">AREA<\/span>/);
 });
 test("Brand strategy project is never inserted as irrelevant filler in merchandising outreach",()=>{
@@ -279,10 +279,10 @@ test("Sourced commercial context remains but unresolved flagship warning is not 
 test("Application preserves priority and candidacy status, with a full-width CV section and no repeated area",()=>{
  const lead=buildOutreachLeads([sample],[],Date.parse("2026-11-10"))[0];
  const html=renderOutreachFolder(lead,{draft:{status:"preparing",subject:"Oggetto",email_body:"Testo"},cvs:[{id:"cv1",name:"Merchandising",is_default:true}]});
- assert.match(html,/outCandidateDecision/);
- assert.match(html,/CONTATTO MIRATO/);
- assert.match(html,/In preparazione/);
- assert.match(html,/outCandidateDecision/);
+ // Plain steps, no technical labels (user request).
+ assert.match(html,/Il CV da allegare/);
+ assert.match(html,/class="outStepNum">2</);
+ assert.doesNotMatch(html,/CONTATTO MIRATO|outCandidateDecision/);
  assert.doesNotMatch(html,/ANGOLO DEL MESSAGGIO|<span class="outMiniTitle">AREA/);
 });
 test("Luxury brand discovery feed uses concise verified headlines instead of repeating the full analysis",()=>{
@@ -365,7 +365,7 @@ test("Two confirmed CVs with the same showroom history are compared on distinct 
  assert.match(html,/Gucci academic project/);
  assert.doesNotMatch(html,/Da approfondire, non un requisito|non compare nelle attività descritte/);
  const evidence=renderOutreachCvInsight(lead,specialist,[general,specialist]);
- assert.match(evidence,/outCvStory/);
+ assert.match(evidence,/outBringList/);
  assert.doesNotMatch(evidence,/outCvProof|outCvCheck|Da approfondire/);
 });
 test("Repeating showroom bullets does not make one CV more suitable or create artificial strengths",()=>{
@@ -401,9 +401,11 @@ test("CV strengths are grouped by actual employer or project instead of repeated
   ]}]
  }};
  const html=renderOutreachCvInsight(lead,cv);
- assert.equal((html.match(/class="outCvSource"/g)||[]).length,2);
- assert.equal((html.match(/<strong>Gucci academic project<\/strong>/g)||[]).length,2); // narrative plus collapsed source detail
- assert.equal((html.match(/<strong>Showroom Intern · Marina Rinaldi<\/strong>/g)||[]).length,1);
+ // One plain row per highlight, the source said in words.
+ assert.ok((html.match(/<li>/g)||[]).length>=2);
+ assert.match(html,/Progetto universitario/);
+ assert.match(html,/Esperienza: Showroom Intern · Marina Rinaldi/);
+ assert.doesNotMatch(html,/academic project/);
  assert.match(html,/Analisi del merchandising mix/);
  assert.match(html,/Analisi dei costi di prodotto/);
  assert.match(html,/Gestione ordini commerciali/);
@@ -418,15 +420,11 @@ test("CV value proposition is one narrative before an optional source disclosure
   projects:[{name:"Gucci academic project",evidence:["Analisi del merchandising mix e pianificazione di una capsule collection","Analisi dei costi di prodotto (costing) e codifica dei prodotti"]}]
  }};
  const html=renderOutreachCvInsight(lead,cv);
- assert.match(html,/class="outCvAnalysis outCvEditorialBrief"/);
- assert.match(html,/class="outCvStory"/);
- assert.match(html,/class="outCvEvidenceDisclosure"/);
- assert.match(html,/<details class="outCvEvidenceDisclosure"><summary>/);
- assert.ok(html.indexOf("outCvStory")<html.indexOf("outCvEvidenceDisclosure"));
- assert.match(html,/Nell’esperienza presso <strong>Marina Rinaldi<\/strong>/);
- assert.match(html,/Nel progetto <strong>Gucci academic project<\/strong>/);
- assert.match(html,/accoglienza clienti e presentazione dei capi/);
- assert.match(html,/analisi dei costi di prodotto/);
+ assert.match(html,/class="outCvAnalysis outCvEditorialBrief outBringOut"/);
+ assert.match(html,/Cosa far emergere di te/);
+ assert.match(html,/class="outBringList"/);
+ assert.match(html,/Accoglienza clienti e presentazione dei capi/);
+ assert.match(html,/Analisi dei costi di prodotto/);
  assert.doesNotMatch(html,/outEvidenceCollection|outEvidenceLine|outCvProof|Da approfondire/);
 });
 test("Old news no longer makes a brand worth contacting (45-day rule)",()=>{

@@ -348,27 +348,14 @@ export function renderOutreachCvInsight(lead,cv,cvs=[]){
   if(!group){group={kind:item.kind,source:item.source,items:[]};groups.push(group)}
   group.items.push(item);
  }
- const cleanText=value=>String(value||"").trim().replace(/[.!?]\s*$/,"");
- const lowerFirst=value=>value?value[0].toLocaleLowerCase("it-IT")+value.slice(1):"";
- const joinActivities=items=>items.map(item=>lowerFirst(cleanText(item.text))).join(items.length>1?"; ":"");
- const narrative=groups.map((group,i)=>{
-  const company=group.kind==="Esperienza"?group.source.split(" · ").slice(-1)[0].trim():group.source;
-  const leadIn=group.kind==="Progetto"?"Nel progetto ":"Nell’esperienza presso ";
-  const verb=group.kind==="Progetto"?" il CV descrive ":" il CV documenta ";
-  return leadIn+'<strong>'+esc(company)+'</strong>'+verb+
-   '<span>'+esc(joinActivities(group.items))+'</span>.';
- }).join(" ");
- const details=groups.map(group=>
-  '<div class="outCvSource"><strong>'+esc(group.source)+'</strong>'+
-   '<span>'+esc(uniqueEvidenceLabel(group.items[0]))+'</span>'+
-   '<ul>'+group.items.map(item=>'<li>'+esc(item.text)+'</li>').join("")+'</ul></div>').join("");
- return '<section class="outCvAnalysis outCvEditorialBrief">'+
-  '<span class="outInsightEyebrow">DAL CURRICULUM SELEZIONATO</span>'+
-  '<h3>Che cosa valorizzare</h3>'+
-  (narrative?'<p class="outCvStory">'+narrative+'</p>':
+ const plainSource=item=>item.kind==="Progetto"
+   ?"Progetto universitario"+(/academic project/i.test(item.source)?"":": "+String(item.source))
+   :"Esperienza: "+String(item.source);
+ const rows=insight.highlights.map(item=>'<li><strong>'+esc(item.topic)+'</strong><span>'+esc(plainSource(item).replace(/\s+academic project$/i,""))+'</span>'+(String(item.text||"").trim()&&!String(item.source||"").includes(String(item.text||"").trim())?'<p>'+esc(String(item.text||"").trim())+'</p>':"")+'</li>').join("");
+ return '<section class="outCvAnalysis outCvEditorialBrief outBringOut">'+
+  '<h3>Cosa far emergere di te</h3>'+
+  (rows?'<p class="outStepHint">Le parti del tuo CV collegate a quello che '+esc(lead.brand||"il brand")+' sta facendo adesso. Usale nel messaggio e, se ti chiamano, al colloquio.</p><ul class="outBringList">'+rows+'</ul>':
     '<p class="outProofEmpty">'+esc(insight.reason)+'</p>')+
-  (details?'<details class="outCvEvidenceDisclosure"><summary>Da quali esperienze e progetti deriva <span aria-hidden="true">↗</span></summary>'+
-   '<div class="outCvEvidenceSources">'+details+'</div></details>':"")+
   '</section>';
 }
 const sourceHost=url=>{try{return new URL(url).hostname.replace(/^www\./,"")}catch{return "Fonte"}};
@@ -501,34 +488,32 @@ export function renderOutreachFolder(lead,{cvs=[],cvId="",draft=null,person={},p
       '</aside>'+
     '</div></section>'+ 
   '<div class="outTabPanel outApplicationPane" id="outApplication" role="tabpanel" aria-labelledby="outTabApplication" data-outreach-panel="application" hidden><section class="outV3Section outV3Application"><div class="outSectionIntro">'+
-   '<span class="outSectionKicker">IL TUO PERCORSO</span><h2>Scheda candidatura</h2>'+
-   '<p>'+(email.verifiedCv?'HUNT confronta le esperienze confermate nel tuo CV con le informazioni documentate sul brand.':'Non hai ancora un CV confermato: questa scheda usa solo gli interessi che hai dichiarato e i segnali pubblici del brand.')+'</p></div>'+
-   '<div class="outCandidateDecision"><div class="outCandidateDecisionTop">'+
-    '<span>CONTATTO MIRATO · '+esc(priority||"da valutare")+'</span>'+
-    '<span>'+esc(candidacyStatus)+'</span></div>'+
-    '<label for="outCvChoice" class="outMiniTitle">Curriculum per questo brand</label>'+
-    '<select id="outCvChoice" aria-label="Seleziona il CV">'+(cvOptions||'<option value="">Nessun CV caricato</option>')+'</select>'+
+   '<span class="outSectionKicker">COME CANDIDARTI</span><h2>La tua candidatura a '+esc(lead.brand)+'</h2>'+
+   '<p>Quattro passi: il CV giusto, cosa raccontare di te, il messaggio, dove inviarlo. HUNT non invia nulla al posto tuo.'+(draft?.status==="applied"?' <strong>Hai già segnato questa candidatura come inviata.</strong>':"")+'</p></div>'+
+   '<div class="outStep"><span class="outStepNum">1</span><div class="outStepBody"><h3>Il CV da allegare</h3>'+
+    '<select id="outCvChoice" aria-label="CV da allegare">'+(cvOptions||'<option value="">Nessun CV caricato</option>')+'</select>'+
     '<p class="outSuggestedCv" id="outSuggestedCv">'+(suggestion?
-      'HUNT consiglia <strong>'+esc(suggestion.name)+'</strong>. '+esc(explainOutreachCvChoice(lead,cvs,suggestion)):'Carica e conferma un CV dal tuo Profilo.')+'</p>'+
-    '<p class="outCvReason" id="outCvReason">'+esc(cvExplanation.text)+'</p></div>'+
-    '<div id="outCvEvidence">'+renderOutreachCvInsight(lead,selected,cvs)+'</div></section>'+
+      'Consigliato: <strong>'+esc(suggestion.name)+'</strong>. '+esc(explainOutreachCvChoice(lead,cvs,suggestion)).replace(/\s+academic project/gi,"")+'':'Carica e conferma un CV dal tuo Profilo.')+'</p>'+
+    '<p class="outCvReason" id="outCvReason" hidden>'+esc(cvExplanation.text)+'</p></div></div>'+
+   '<div class="outStep"><span class="outStepNum">2</span><div class="outStepBody">'+
+    '<div id="outCvEvidence">'+renderOutreachCvInsight(lead,selected,cvs)+'</div></div></div></section>'+
   '<section class="outV3Section outLetterSection" id="outLetter"><div class="outSectionIntro">'+
-   '<span class="outSectionKicker">IL TUO MESSAGGIO</span><h2>Email pronta da personalizzare</h2>'+
-   '<p>'+(email.verifiedCv?'Testo basato sui dati verificati del tuo CV e sulle fonti del brand.':'Bozza iniziale basata sui tuoi interessi dichiarati; verifica e completa la tua esperienza prima di inviarla.')+' Ogni parola è modificabile.</p></div>'+
+   '<span class="outStepNum">3</span><h2>Email pronta da personalizzare</h2>'+
+   '<p>'+(email.verifiedCv?'Scritta con i dati confermati del tuo CV e con quello che il brand sta facendo adesso.':'Bozza basata sui tuoi interessi: completa la tua esperienza prima di inviarla.')+' Rileggila e aggiungi una frase tua: perché proprio questo brand.</p></div>'+
    '<label class="outField">Oggetto<input type="text" id="outSubject" value="'+esc(subject)+'" maxlength="300"></label>'+
    '<label class="outField">Testo email<textarea id="outBody" rows="13">'+esc(body)+'</textarea></label>'+
    '<div class="outEmailActions"><button type="button" data-outreach-save="preparing">Salva la bozza</button>'+
     '<button type="button" data-outreach-copy>Copia email</button>'+
-    '<button type="button" data-outreach-regenerate>Ripristina testo consigliato</button></div>'+
+    '<button type="button" data-outreach-regenerate title="Torna al testo preparato da HUNT, scartando le modifiche non salvate">Torna al testo di HUNT</button></div>'+
    '<p class="outSaveState" id="outSaveState" aria-live="polite"></p></section>'+
-  '<section class="outV3Section outV3Contact"><div class="outSectionIntro"><span class="outSectionKicker">DOVE SCRIVERE</span>'+
+  '<section class="outV3Section outV3Contact"><div class="outSectionIntro"><span class="outStepNum">4</span>'+
    '<h2>Dove contattare il brand</h2></div>'+
    '<div class="outContactLine">'+contact+'</div>'+
    (lead.contactEmail&&lead.contactSourceUrl?'<button type="button" class="outMailtoAction" data-outreach-mailto>Apri nel programma email ↗</button>':"")+
    (lead.careerUrl?'<p><a href="'+esc(lead.careerUrl)+'" target="_blank" rel="noopener noreferrer">Controlla prima le posizioni ufficiali ↗</a></p>':"")+
    '<p class="outSmallNote">Un indirizzo generale non è un indirizzo HR. HUNT non invia email automaticamente.</p></section>'+
-  '<footer class="outFolderFoot"><button type="button" data-outreach-save="applied" class="outApplied">Ho già inviato la candidatura</button>'+
-   '<span>La registrazione non invia alcun messaggio.</span></footer></div>'+
+  '<footer class="outFolderFoot"><button type="button" data-outreach-save="applied" class="outApplied">L’ho inviata</button>'+
+   '<span>La segni tra le tue candidature, nell’agenda: HUNT non invia nulla.</span></footer></div>'+
   '<section class="outV3Section brandGlobalNews outV3News outTabPanel" id="outNews" role="tabpanel" aria-labelledby="outTabNews" data-outreach-panel="news" hidden>'+
    '<div class="brandGlobalNewsHead"><div><div class="eyebrow">NOTIZIE E FONTI</div>'+
    '<h2>'+esc(lead.brand)+' · News & fonti</h2><p>Articoli e segnali pubblici con fonte e data. Non sono annunci di lavoro.</p></div></div>'+
