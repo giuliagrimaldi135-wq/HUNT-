@@ -4,8 +4,8 @@ import { interpretCvText } from "./cv-interpreter.js?v=20261109-63";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
-import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261211-lettera";
-import {prepareCoverLetter} from "./cover-letter.mjs?v=20261211-1";
+import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261211-lettera2";
+import {prepareCoverLetter} from "./cover-letter.mjs?v=20261211-2";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-perche";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
@@ -988,7 +988,10 @@ function bindLetter(row,cv){
  const redraw=state=>{box.outerHTML=letterSection(state);bindLetter(row,cv,generated)};
  const write=async()=>{
    const name=(await getProfile())?.display_name||"";
-   const r=prepareCoverLetter({job:row.job,cv,name});
+   // Recent company news (official signals and press) for the opening of the letter.
+   const news=[...(row.signals||[]).map(x=>({title:x.title,summary:x.summary,source:x.source_name||"",date:x.published_at})),
+     ...(row.brandMedia||[]).map(x=>({title:x.title,summary:x.summary,source:x.evidence?.original_publisher||x.world_news_sources?.publisher||"",date:x.published_at}))];
+   const r=prepareCoverLetter({job:row.job,cv,name,news});
    if(r.reason){redraw({reason:r.reason,canGenerate:false});return}
    generated=r.text;
    redraw({text:r.text,subject:r.subject,evidence:r.evidence,canGenerate:true});
@@ -997,7 +1000,7 @@ function bindLetter(row,cv){
  const gen=document.getElementById("letterGenerate");
  if(gen)gen.onclick=write;
  const again=document.getElementById("letterRegenerate");
- if(again)again.onclick=()=>{if(confirm("Riscrivere la lettera da capo? Il testo attuale verrà sostituito (quello già salvato resta finché non salvi di nuovo)."))write()};
+ if(again)again.onclick=()=>{if(confirm("Generare una nuova versione della lettera da CV, annuncio e notizie dell’azienda? Il testo qui sotto verrà sostituito; quello già salvato resta finché non premi «Salva»."))write()};
  const area=document.getElementById("letterText"),subject=document.getElementById("letterSubject"),status=document.getElementById("letterStatus");
  const dirty=()=>{if(status)status.textContent="Modifiche non salvate"};
  if(area)area.oninput=dirty;

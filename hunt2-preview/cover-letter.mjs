@@ -3,7 +3,7 @@
 // hunt-application-dossier: only confirmed CV experiences or projects that
 // match duties actually written in the vacancy; no skills, results or traits
 // are invented. When that evidence is missing, it says why instead of writing.
-import { generateEditorialLetter } from "../v2/supabase/functions/hunt-application-dossier/letter-editorial.js";
+import { letterEvidence } from "../v2/supabase/functions/hunt-application-dossier/letter-editorial.js";
 
 // Same rules as vacancyHighlights() in hunt-application-dossier/index.ts.
 const RULES = [
@@ -28,8 +28,18 @@ export function vacancyHighlights(text = "") {
 const confirmed = (cv) => Boolean(cv?.parsed_profile?.profile_confirmed_by_user || cv?.parsed_profile?.profile_verified_from_user_history);
 const list = (v) => (Array.isArray(v) ? v : []);
 
-// Returns {text, subject, evidence} or {reason} (an honest Italian sentence).
-export function prepareCoverLetter({ job = {}, cv = null, name = "" } = {}) {
+const joinIt = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : a[0] || "");
+const BUSINESS_NEWS = /(open|apre|apertura|inaugur|flagship|store|negoz|boutique|launch|lancia|collection|collezion|growth|cresc|ricavi|revenue|results|risultat|expan|espansion|acquis|investe|partnership|collabora|nomina|appoint|ceo|director)/i;
+
+// The company's most recent business news (last 75 days), if any.
+export function pickCompanyNews(news = [], now = Date.now()) {
+  return (news || [])
+    .filter((n) => n && n.title && n.date && now - Date.parse(n.date) <= 75 * 86400000 && now >= Date.parse(n.date) - 86400000 && BUSINESS_NEWS.test(n.title + " " + (n.summary || "")))
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0] || null;
+}
+
+// Returns {text, subject, evidence, news} or {reason} (an honest Italian sentence).
+export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], now = Date.now() } = {}) {
   const company = String(job.companies?.name || job.company || "").trim();
   const role = String(job.canonical_title || "").trim();
   const person = String(name || "").trim();
@@ -41,13 +51,56 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "" } = {}) {
   const highlights = vacancyHighlights(description);
   if (!highlights.length) return { reason: "Nell’annuncio non ho trovato attività abbastanza precise da collegare al tuo CV: una lettera ora sarebbe generica." };
   const p = cv.parsed_profile || {};
-  const result = generateEditorialLetter({
-    language: "it", name: person, role, company, verified: true,
-    // Older CV records list activities as "bullets"; the engine reads "evidence".
-    experiences: list(p.experience).map((e) => ({ ...e, evidence: list(e.evidence).length ? e.evidence : list(e.bullets) })),
-    projects: list(p.projects).map((e) => ({ ...e, evidence: list(e.evidence).length ? e.evidence : list(e.bullets) })),
-    education: list(p.education), highlights,
-  });
-  if (!result?.text) return { reason: "Nel CV scelto non ci sono esperienze o progetti collegati alle attività di questo annuncio. Prova un altro CV o aggiungi le esperienze pertinenti nel Profilo." };
-  return { text: result.text, subject: "Candidatura — " + role + " — " + person, evidence: result.evidence || [] };
+  const asEvidence = (e) => ({ ...e, evidence: list(e.evidence).length ? e.evidence : list(e.bullets) });
+  const ev = letterEvidence({ experiences: list(p.experience).map(asEvidence), projects: list(p.projects).map(asEvidence), highlights });
+  if (!ev.experience && !ev.project) return { reason: "Nel CV scelto non ci sono esperienze o progetti collegati alle attività di questo annuncio. Prova un altro CV o aggiungi le esperienze pertinenti nel Profilo." };
+
+  // Natural Italian noun phrases for the vacancy's activities.
+  const NICE = {
+    "selezione di prodotto e assortimento": "l’assortimento e la selezione dei prodotti",
+    "analisi vendite e performance": "l’analisi delle vendite",
+    "gestione stock e allocazione": "la gestione dello stock e delle allocazioni",
+    "buying e gestione dei budget": "il buying e i budget di acquisto",
+    "gestione ordini e processi wholesale": "gli ordini e il wholesale",
+    "assortimento e performance online": "l’assortimento e le vendite online",
+    "coordinamento operativo della rete retail": "il coordinamento dei negozi",
+    "pianificazione e forecasting": "la pianificazione e le previsioni di vendita",
+    "analisi competitor e prodotto": "l’analisi di competitor e prodotto",
+    "pianificazione collezione e strumenti prodotto": "la pianificazione delle collezioni",
+    "qualità e gestione dei dati prodotto": "la qualità dei dati prodotto",
+  };
+  const duties = highlights.map((h) => NICE[h[1]] || h[1]);
+  const city = String(job.city || "").split(",")[0].trim();
+  const story = pickCompanyNews(news, now);
+  const storyDate = story ? new Date(story.date).toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : "";
+
+  // 1. Why this role, at this company, now.
+  const opening = "vi scrivo per candidarmi al ruolo di " + role + (city ? " a " + city : "") + ".";
+  const hook = story
+    ? " Ho seguito le ultime notizie su " + company + ", in particolare «" + String(story.title).replace(/[.]+$/, "") + "»" + (story.source ? " (" + story.source + (storyDate ? ", " + storyDate : "") + ")" : "") + ": in un momento come questo contano ancora di più " + joinIt(duties.slice(0, 2)) + ", cioè proprio le attività che l’annuncio mette al centro."
+    : " Mi ha colpito che l’annuncio metta al centro " + joinIt(duties.slice(0, 2)) + ": è il lavoro in cui voglio crescere e in cui posso già dare un contributo concreto.";
+
+  // 2. What I bring: confirmed CV evidence matched to the vacancy.
+  const proof = [];
+  if (ev.experience && ev.experience.activities.length) {
+    proof.push("Nella mia esperienza presso " + ev.experience.name + (ev.experience.role && ev.experience.role !== ev.experience.name ? ", come " + ev.experience.role + "," : "") + " ho seguito " + joinIt(ev.experience.activities) + ": conosco quindi da vicino come queste attività si svolgono nel lavoro di ogni giorno.");
+  }
+  if (ev.project && ev.project.activities.length) {
+    proof.push((proof.length ? "Nel progetto " : "Nel progetto ") + ev.project.name + " ho " + (proof.length ? "inoltre " : "") + "approfondito " + joinIt(ev.project.activities) + ", lavorando in modo strutturato su scelte di prodotto concrete.");
+  }
+  const edu = list(p.education).find((x) => x && (x.program || x.degree || x.school));
+  const course = String(edu?.program || edu?.degree || "").trim(), school = String(edu?.school || "").trim();
+  const study = course ? (/^(laurea|master|diploma|bachelor)\b/i.test(course) ? "Ho conseguito " + (/^(master|diploma|bachelor)/i.test(course) ? "il " : "la ") + course.charAt(0).toLowerCase() + course.slice(1) : "Ho studiato " + course) + (school ? " presso " + school : "") + ", che mi ha dato le basi per leggere il prodotto anche dal punto di vista commerciale." : "";
+
+  // 3. The value for the team, and what the team loses by waiting.
+  const value = "Al team di " + company + " posso portare una familiarità concreta con " + joinIt(ev.shared.slice(0, 3)) + ", già messa alla prova, e la voglia di imparare dai vostri processi. Per " + duties[0] + " potrei dare un aiuto reale da subito, senza dover partire da zero: un vantaggio concreto per un team che ha tempi stretti.";
+  const close = "Mi farebbe piacere raccontarvi in un breve colloquio come ho lavorato su questi temi e capire come rendermi utile nei vostri prossimi mesi. Allego il mio CV e resto a disposizione.";
+
+  const text = ["Gentile team di " + company + ",", opening.charAt(0).toUpperCase() + opening.slice(1) + hook, [proof.join(" "), study].filter(Boolean).join(" "), value, close, "Cordiali saluti,\n" + person].filter(Boolean).join("\n\n");
+  const evidence = [
+    ...(ev.experience ? ev.experience.evidence.slice(0, 3).map((value) => ({ origin: ev.experience.name, value })) : []),
+    ...(ev.project ? ev.project.evidence.slice(0, 3).map((value) => ({ origin: ev.project.name, value })) : []),
+    ...(story ? [{ origin: "Notizia su " + company, value: story.title + (story.source ? " · " + story.source : "") }] : []),
+  ];
+  return { text, subject: "Candidatura " + role + " — " + person, evidence, news: story };
 }

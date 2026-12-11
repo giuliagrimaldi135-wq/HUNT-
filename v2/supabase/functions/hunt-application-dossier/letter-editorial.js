@@ -149,3 +149,21 @@ export function generateEditorialLetter(args={}){
    scope:focus
  };
 }
+
+// Evidence for a richer letter (used by the dossier in the browser): the most
+// relevant confirmed experience and project for the vacancy focus, with their
+// activities already phrased in Italian, plus the activity labels they share
+// with the vacancy. Same rules as the letter above: nothing is inferred.
+export function letterEvidence({experiences=[],projects=[],highlights=[]}={}){
+ const focus=items(highlights).map(x=>clean(x[0])+" "+clean(x[1])).join(" ");
+ const exp=pickCandidate(experiences,focus,"experience");
+ const project=pickCandidate(projects,focus,"project");
+ const keep=c=>c&&c.overlap.length?c:null;
+ const e=keep(exp),p=keep(project);
+ const shared=[...new Set([...(e?.overlap||[]),...(p?.overlap||[])])].map(id=>signals.find(s=>s.id===id)?.it).filter(Boolean);
+ return {
+  experience:e?{name:clean(e.record?.company||e.record?.role),role:clean(e.record?.role),activities:phrases(e,true,focus).slice(0,2),evidence:e.evidence}:null,
+  project:p?{name:clean(p.record?.name).replace(/\s+academic project$/i,""),activities:phrases(p,true,focus).slice(0,2),evidence:p.evidence}:null,
+  shared
+ };
+}

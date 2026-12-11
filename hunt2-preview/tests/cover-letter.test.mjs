@@ -16,7 +16,10 @@ test("letter uses only duties written in the vacancy and confirmed CV evidence",
   assert.match(r.text, /Merchandising Intern/);
   assert.match(r.text, /Gucci|Showroom Example/);
   assert.match(r.text, /Giulia Prova$/);
-  assert.match(r.subject, /^Candidatura — Merchandising Intern — Giulia Prova$/);
+  assert.match(r.subject, /^Candidatura Merchandising Intern — Giulia Prova$/);
+  assert.match(r.text, /^Gentile team di Example Maison,/);
+  assert.match(r.text, /Al team di Example Maison posso portare/);
+  assert.match(r.text, /senza dover partire da zero/);
   assert.doesNotMatch(r.text, /\b(30%|leadership|C1|raddoppiat|portata)\b/i);
   assert.ok(r.evidence.length > 0);
 });
@@ -32,4 +35,18 @@ test("no letter without confirmed CV, real vacancy text or linked evidence", () 
 test("vacancy activities are recognised in English and Italian", () => {
   assert.ok(vacancyHighlights("Analisi delle vendite e gestione delle giacenze").length >= 2);
   assert.deepEqual(vacancyHighlights("We are a great company"), []);
+});
+
+test("recent business news of the company opens the letter; old or gossip news does not", async () => {
+  const { pickCompanyNews } = await import("../cover-letter.mjs");
+  const now = Date.parse("2026-12-11");
+  const news = [
+    { title: "Example Maison apre un flagship a Milano", source: "FashionUnited", date: "2026-12-02" },
+    { title: "Best dressed at the gala", source: "Mag", date: "2026-12-10" },
+    { title: "Example Maison opens in Paris", source: "WWD", date: "2026-06-01" },
+  ];
+  assert.equal(pickCompanyNews(news, now).source, "FashionUnited");
+  const r = prepareCoverLetter({ job, cv, name: "Giulia Prova", news, now });
+  assert.match(r.text, /«Example Maison apre un flagship a Milano» \(FashionUnited, 2 dicembre\)/);
+  assert.ok(r.evidence.some((e) => /Notizia su/.test(e.origin)));
 });
