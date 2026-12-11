@@ -10,7 +10,8 @@ import {buildOutreachLeads,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
 import {safeWithoutCvJob,requiresSeniorExperience,filterOutreachForMember} from "./preview-preference-policy.mjs?v=20261118-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
-import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-1";
+import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
+import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
 
 const SUPABASE_URL="https://dfiokxjfgqoboxckcuut.supabase.co";
 const SUPABASE_KEY="sb_publishable_9F3UoJWHMYSKSGqTibcZDg_VMRCGsI_";
@@ -828,16 +829,20 @@ async function renderPublicOpportunities(){
 async function renderOpportunities(){
  currentView="opportunities";
  selectedJobId=null;
- const [feed,latestCheck,recentCheck,radarPayload]=await Promise.all([
+ const [feed,latestCheck,recentCheck,radarPayload,cvsRes]=await Promise.all([
    getOpportunityFeed(100),
    supabase.from("jobs").select("last_verified_at").not("last_verified_at","is",null)
      .order("last_verified_at",{ascending:false}).limit(1),
    supabase.from("jobs").select("id",{count:"exact",head:true})
      .gte("first_seen_at",new Date(Date.now()-86400000).toISOString()),
    // Static public radar (official sources, refreshed every 6 hours): no Supabase traffic.
-   loadPublicPayload().catch(()=>null)
+   loadPublicPayload().catch(()=>null),
+   // The user's own CVs, read only to compare them with the radar offers in this browser.
+   supabase.from("user_cvs").select("id,name,is_default,parsed_profile").eq("user_id",currentUser.id).eq("active",true)
  ]);
- const radarRows=accountRadarRows(feed,radarPayload);
+ const userCvs=cvsRes?.error?[]:(cvsRes?.data||[]);
+ const radarRows=rankRadarWithCvs(accountRadarRows(feed,radarPayload,60),userCvs).slice(0,24);
+ const radarCvRanked=userCvs.length>0;
  const latestStatus=radarFreshness(latestCheck.data?.[0]?.last_verified_at);
  const dbStale=Boolean(latestCheck.error)||latestStatus.stale;
  // When HUNT's own database is behind (e.g. right after the Supabase unlock) but the
@@ -870,7 +875,7 @@ async function renderOpportunities(){
      </select>
    </label>
  </div>
- <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(rows.length+explore.length?rows.concat(explore).map(x=>opportunityCard(x)).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle città selezionate.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Non hanno ancora un dossier né una stima di compatibilità con il CV: apri l\'annuncio originale per candidarti.</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
+ <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(rows.length+explore.length?rows.concat(explore).map(x=>opportunityCard(x)).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle città selezionate.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">'+(radarCvRanked?'Annunci pubblici dei siti carriere ufficiali, scelti in base alle aree e alle città del tuo profilo e messi in ordine confrontandoli con i tuoi CV: prima quelli collegati alle tue esperienze. Non hanno ancora un dossier né una percentuale di compatibilità: apri l\'annuncio originale per candidarti.':'Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Carica un CV dal Profilo per metterli in ordine in base alle tue esperienze. Apri l\'annuncio originale per candidarti.')+'</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
  bindNav();bindOpportunityActions();
  const sort=document.getElementById("opportunitySort");
  if(sort)sort.onchange=()=>{opportunitySort=sort.value;renderOpportunities()};
