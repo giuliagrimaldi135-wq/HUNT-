@@ -1,5 +1,18 @@
 [
   {
+    "key": "ee72fcfe290df196e4d8",
+    "brand": "Pinko",
+    "headline": "Pinko debutta nel mondo dei profumi con Allegrini - FashionNetwork Italia",
+    "signal_type": "category_launch",
+    "score": 75,
+    "confidence": "public-signal correlation",
+    "reason": "Il brand sta lanciando una nuova categoria, capsule o collaborazione. Per te conta perché aumenta il lavoro su assortment, pricing, buying, merchandising e go-to-market.",
+    "detected_at": "2026-12-11T07:49:41.305890+00:00",
+    "published_at": "2026-12-10T15:55:11+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQaEowVk1VRGhtbUU4VHF2YXIzOUM1MDh1eDdYNlY3MHQtVEFMX3drVDdTdHlIYXJ5MUxpM0x6MUJaY2lRb1QwTGFZNDJSNmYybUdIeURYaldWU3ozR2hMVVBsazNkUF9hcUhGVlBSMEk0NndBdDNrXzlhalQ2QjNzbEJYN3A1ZVJmX2w4aWd1dWJwWkd1SFFNYy1rWFVmUQ?oc=5"
+  },
+  {
     "key": "5d49a37e5c597dd53969",
     "brand": "Versace",
     "headline": "Donatella Versace, 71 anni: dalla Medusa al nuovo brand con Revolve - ELLE",
@@ -2390,31 +2403,5 @@
     "published_at": "2026-10-28T04:01:42+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQZ0RVMF9xM2k0WTJiNHFWVnJaRkN6Mk9QYnVDaF9IY1dKZ1lDZjBsZlVTUlhlWmNvR1FYZVRObjNuS1htUE5nX2NnWThhMWU0RmswRS1JU2s5QjBxV2xLWGxIWDc4QmNCb1E2bkpObGY3WUhub0ZDY2JwU2R0aWd1RW5qYjVLdw?oc=5"
-  },
-  {
-    "key": "cdb4cc4915a015a9bb06",
-    "brand": "Zegna",
-    "headline": "Zegna vola a Pechino per la sfilata Summer 2028 e porta in Cina il format Villa Zegna - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-07T22:10:11.515720+00:00",
-    "published_at": "2026-10-27T07:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQc1BsNjFxbVJGRFUzQlB5QW1sRmMtaWxYQU80VXNOM2FrelRXNVFmMkZMdUJhX3BBZG5xUmFuelJkMkpCTFp5SWs5RUpxSFY1Zk9ZZjFpTE1KZUJyZkhYWnlxcHU0MWNwWDlJMHVYNWstSFI1NUV1cXhPeTlGdHVoTkxlNXpQZTZoOFJvRlo5RWZqNE1fUHJINy1qeEN6V1BtcXNRaVFITmlraEVNTlRZUUpZX3d4ZDFlMHdUNm9qRldzTFBTSkpidjkwZENrdw?oc=5"
-  },
-  {
-    "key": "c6f72d4bc321f4c1c157",
-    "brand": "Jil Sander",
-    "headline": "Jil Sander prosegue il suo dialogo creativo con Puma - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-05T08:45:42.189384+00:00",
-    "published_at": "2026-10-26T21:35:43+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQUVd0aE1yTTJFbHlCeDdtSVZ4bFEyZEN1bTRJX1JsMWgzQU5Gd2RWSUh3U0FXX1pVeGdVaHdMdlRDQTYxRU1ILWMxV3NFeHBvTUpERlpwUG5VOWdvWUlfdkRvd3g4bENmV1VfLUNSNDN0Sm5ZOWZlUjZlbFN0c3BDMXdaOTBqb21DMzAyODUzUS1oUGVUZjRyT3Z6bURsZFFWZUE?oc=5"
   }
 ]
