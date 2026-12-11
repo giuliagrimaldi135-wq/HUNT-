@@ -19,6 +19,7 @@ for(const item of Array.isArray(recent)?recent:[]){
 const publicSignals=(Array.isArray(values)?values:[]).map(x=>({
  key:String(x.key||"").slice(0,180),brand:String(x.brand||"").slice(0,180),
  area:String(x.area||"").slice(0,180),priority:String(x.priority||""),
+ cities:(Array.isArray(x.cities)?x.cities:[]).map(c=>String(c).slice(0,60)).filter(Boolean).slice(0,8),
  why_now:String(x.why_now||"").slice(0,2200),
  source_url:safeUrl(x.source_url||x.url),
  contact:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(x.contact||""))&&safeUrl(x.contact_source_url)?String(x.contact):"",
