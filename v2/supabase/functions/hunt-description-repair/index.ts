@@ -1,7 +1,7 @@
 import {meterUsage} from "./usage-meter.mjs";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { extractOfficialDescription, officialText } from "./extract-description.mjs";
-import { RADAR_RUNNER, radarCandidates, apiDetailUrl, descriptionHtmlFromApi } from "./radar-priority.mjs";
+import { RADAR_RUNNER, radarCandidates, familiesFor, apiDetailUrl, descriptionHtmlFromApi } from "./radar-priority.mjs";
 const HEADERS={"user-agent":"HUNT/2 official-job-description-check"};
 // Read one vacancy's text from its official source. Redirects are followed
 // only inside the same host (e.g. a trailing slash), never to another site.
@@ -37,12 +37,15 @@ async function repairOne(client:any,job:any){
 async function repairRadar(client:any){
   const {data:prefs,error:pe}=await client.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferences");
   if(pe)return {error:"preferences_failed"};
+  // Only the role families some user could receive (smaller read).
+  const families=[...new Set((prefs||[]).flatMap((p:any)=>[...familiesFor(p).keys()]))];
+  if(!families.length)return {checked:0,repaired:0,unavailable:0};
   const rows:any[]=[];
   for(let from=0;from<12000;from+=1000){
     const {data,error}=await client.from("jobs")
       .select("id,canonical_title,requisition_id,primary_apply_url,role_family,city,remote_mode,first_seen_at,metadata")
       .eq("metadata->>discovered_by",RADAR_RUNNER).is("description",null)
-      .in("state",["active_verified","active_likely"]).not("role_family","is",null)
+      .in("state",["active_verified","active_likely"]).in("role_family",families)
       .order("id").range(from,from+999);
     if(error)return {error:"radar_fetch_failed"};
     rows.push(...(data||[]));
@@ -76,7 +79,10 @@ Deno.serve(meterUsage("hunt-description-repair",async req=>{
  const {data:rows,error}=await client.from("jobs")
    .select("id,canonical_title,requisition_id,description,primary_apply_url,metadata")
    .in("state",["active_verified","active_likely"])
-   .or(`metadata->>discovered_by.is.null,metadata->>discovered_by.neq.${RADAR_RUNNER}`)
+   // Not radar rows (handled above), and only rows whose text is missing or
+   // shorter than 250 characters: reading every description just to discard
+   // it cost ~5 MB of egress per run. One `or` holding both conditions.
+   .or(`and(or(metadata->>discovered_by.is.null,metadata->>discovered_by.neq.${RADAR_RUNNER}),or(description.is.null,description.not.like.${"_".repeat(250)}*))`)
    .order("last_verified_at",{ascending:false}).limit(1400);
  if(error)return Response.json({ok:false,error:"fetch_failed"},{status:503});
  const now=Date.now();
