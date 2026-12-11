@@ -30,7 +30,7 @@ Hermès 🟡 (pagine ufficiali trovate con ricerca web, verificate a ogni giro) 
 | Geox | 🔍 | |
 | Herno | 🔍 | |
 | Inditex (Zara, Massimo Dutti…) | 🔍 | inditexcareers.com ora rimanda a inditexpeople.com |
-| Zalando | 🟡 da valutare | jobs.zalando.com: sitemap con 169 annunci, robots ok, ma pagine senza JSON-LD (solo titolo, città non leggibile) |
+| Zalando | ✅ | jobs.zalando.com: sitemap con 160 annunci; pagine senza JSON-LD, ma titolo e luogo visibili («Location: Germany - Berlin») letti dal testo della pagina; data non indicata → «rilevata» |
 | Mytheresa | ✅ | career.mytheresa.com: elenco pubblico /en/open-positions (la sitemap usa cHash vietati dal robots), pagine con JSON-LD; data delle pagine non affidabile → «rilevata» |
 | Yoox / YNAP | 🔍 | |
 | LuisaViaRoma | 🔍 | |

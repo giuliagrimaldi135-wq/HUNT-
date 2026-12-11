@@ -632,6 +632,20 @@
       "job_url_regex": "^https://careers\\.dfs\\.com/(?:[A-Za-z0-9-]+/)?job/[^/]+/\\d+/?$",
       "max_pages_per_run": 30,
       "note": "Sito carriere ufficiale DFS (gruppo LVMH, SuccessFactors): robots.txt consente /job/, sitemap con 4 annunci il 10/12/2026."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Zalando",
+      "sitemap_urls": [
+        "https://jobs.zalando.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "jobs.zalando.com"
+      ],
+      "job_url_regex": "^https://jobs\\.zalando\\.com/en/jobs/\\d+-[^/?#]+$",
+      "location_label": "Location",
+      "max_pages_per_run": 80,
+      "note": "Sito carriere ufficiale Zalando: robots.txt consente tutto tranne /onboarding, sitemap dichiarata con 160 annunci in inglese l'11/12/2026. Le pagine non hanno JSON-LD: titolo dall'<h1> e luogo dal campo visibile «Location» («Germany - Berlin»); nessuna data letta, quindi «rilevata»."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

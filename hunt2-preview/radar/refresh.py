@@ -621,6 +621,29 @@ def job_posting_from_html(text):
     return microdata_job_posting(text)
 
 
+def visible_fields_posting(text, board):
+    """For official job pages without JSON-LD (e.g. jobs.zalando.com): the title
+    shown in <h1> (or og:title) and the place written next to the visible label
+    board['location_label'] ("Location: Germany - Berlin"). No date is read:
+    the job is shown as "rilevata"."""
+    if isinstance(text, (bytes, bytearray)):
+        text = text.decode("utf-8", "replace")
+    label = board.get("location_label")
+    if not label:
+        return None
+    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", text or "", re.S | re.I)
+    title = clean(html.unescape(re.sub(r"<[^>]+>", " ", h1.group(1)))) if h1 else og_title(text)
+    place = re.search(r"<dt[^>]*>\s*" + re.escape(label) + r"\s*</dt>\s*<dd[^>]*>(.*?)</dd>", text or "", re.S | re.I)
+    if not title or not place:
+        return None  # Not a job page any more.
+    where = clean(html.unescape(re.sub(r"<[^>]+>", " ", place.group(1))), 120)
+    country, _, city = where.partition(" - ")
+    if not city:
+        country, city = "", where
+    return {"title": title, "jobLocation": {"address": {"addressLocality": city.strip(),
+                                                          "addressCountry": country.strip()}}}
+
+
 PLACEHOLDERS = {"unavailable", "n/a", "na", "null", "none", "undefined", "-",
                 "not", "not applicable", "not available"}
 
@@ -739,7 +762,8 @@ def scan_sitemap_board(board, state, current):
         opened += 1
         stamp = UTC_ISO(current)
         try:
-            posting = job_posting_from_html(fetch(url, "text/html"))
+            page = fetch(url, "text/html")
+            posting = job_posting_from_html(page) or visible_fields_posting(page, board)
             errors_in_row = 0
         except urllib.error.HTTPError as exc:
             if exc.code in (404, 410):
