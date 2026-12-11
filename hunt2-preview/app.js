@@ -14,6 +14,7 @@ import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=2026111
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
 import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
 import {newSinceLastVisit,lastVisitText,newsForYou} from "./personal-feed.mjs?v=20261211-1";
+import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,monthGrid,dayKey,icsFor} from "./applications-agenda.mjs?v=20261211-1";
 
 const SUPABASE_URL="https://dfiokxjfgqoboxckcuut.supabase.co";
 const SUPABASE_KEY="sb_publishable_9F3UoJWHMYSKSGqTibcZDg_VMRCGsI_";
@@ -656,15 +657,17 @@ async function saveApplication(jobId,status){
  const detail=await getOpportunityDetail(jobId);
  if(!detail)return;
  const now=new Date().toISOString();
+ const {data:existing}=await supabase.from("applications").select("id,metadata").eq("user_id",currentUser.id).eq("job_id",jobId).maybeSingle();
  const payload={
    user_id:currentUser.id,
    job_id:jobId,
    company_id:detail.job.company_id,
    status,
    applied_at:status==="applied"?now:null,
-   updated_at:now
+   updated_at:now,
+   // Sent: HUNT proposes a follow-up after 12 days in the agenda.
+   ...(status==="applied"?appliedPayload(now,existing?.metadata||{}):{})
  };
- const {data:existing}=await supabase.from("applications").select("id").eq("user_id",currentUser.id).eq("job_id",jobId).maybeSingle();
  const result=existing
    ? await supabase.from("applications").update(payload).eq("id",existing.id)
    : await supabase.from("applications").insert(payload);
@@ -1476,36 +1479,120 @@ function statusLabel(status){
  return ({preparing:"Da preparare",applied:"Candidata",follow_up:"Follow-up",interview:"Colloquio",offer:"Offerta",rejected:"Rifiutata",closed:"Chiusa"})[status]||status;
 }
 
+// Candidature as an agenda: next steps, month calendar, and each application's
+// path (to prepare -> sent -> follow-up -> interview -> offer -> closed).
+let agendaMonth=null; // {y,m} shown in the calendar
+let agendaStage="all";
+let agendaDay=null;
 async function renderApplications(){
  currentView="applications";
  const [{data:applications,error},{data:sentOutreach,error:outreachError}]=await Promise.all([
-  supabase.from("applications").select("*").eq("user_id",currentUser.id).in("status",["applied","interview","offer","accepted","rejected","withdrawn","declined"]).order("updated_at",{ascending:false}),
+  supabase.from("applications").select("*").eq("user_id",currentUser.id).order("updated_at",{ascending:false}),
   supabase.from("user_outreach_drafts").select("outreach_key,brand_name,status,updated_at").eq("user_id",currentUser.id).eq("status","applied")
  ]);
- const ids=(applications||[]).map(x=>x.job_id).filter(Boolean);
+ const apps=applications||[];
+ const ids=apps.map(x=>x.job_id).filter(Boolean);
  let jobs=[];
  if(ids.length){
-  const res=await supabase.from("jobs").select("id,canonical_title,city,companies(name)").in("id",ids);
+  const res=await supabase.from("jobs").select("id,canonical_title,city,primary_apply_url,companies(name)").in("id",ids);
   jobs=res.data||[];
  }
  const byId=new Map(jobs.map(x=>[x.id,x]));
- const jobCards=(applications||[]).map(item=>{
-  const job=byId.get(item.job_id);
-  return '<article class="card applicationCard"><div><div class="eyebrow">'+esc(job?.companies?.name||"Candidatura")+'</div><h3>'+esc(job?.canonical_title||"Opportunità")+'</h3><div class="jobMeta">'+esc(job?.city||"")+' · '+esc(statusLabel(item.status))+'</div></div><div class="actions">'+(item.job_id?'<button class="btn primary" data-app-folder="'+esc(item.job_id)+'">Apri folder</button>':"")+'</div></article>';
+ const title=a=>{const j=byId.get(a.job_id);return (j?.companies?.name||"Candidatura")+" · "+(j?.canonical_title||"Posizione")};
+ const now=Date.now();
+ const fmtDay=iso=>new Date(iso).toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
+ const fmtTime=iso=>new Date(iso).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+ const toLocalInput=iso=>{if(!iso)return "";const d=new Date(iso);if(isNaN(d))return "";const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};
+ const items=agendaItems(apps,now);
+ const agendaHtml=items.length?items.slice(0,8).map(it=>{
+   const j=byId.get(it.app.job_id);
+   return '<li class="agItem'+(it.overdue?" is-overdue":it.soon?" is-soon":"")+'"><div class="agWhen"><strong>'+esc(fmtDay(it.at))+'</strong><span>'+esc(fmtTime(it.at))+'</span></div>'+
+    '<div class="agWhat"><span class="agKind">'+esc(ACTION_LABEL[it.kind]||"Promemoria")+(it.overdue?" · in ritardo":"")+'</span><strong>'+esc(title(it.app))+'</strong>'+
+    (it.kind==="follow_up"?'<small>Scrivi due righe gentili per chiedere a che punto è la selezione.</small>':it.kind==="interview"?'<small>Rileggi il dossier e l’annuncio prima del colloquio.</small>':"")+'</div>'+
+    '<div class="agActions"><button type="button" data-ag-done="'+esc(it.app.id)+'">Fatto</button><button type="button" data-ag-ics="'+esc(it.app.id)+'">Aggiungi al calendario</button>'+(j?'<button type="button" data-app-folder="'+esc(it.app.job_id)+'">Dossier</button>':"")+'</div></li>';
+ }).join(""):'<li class="agEmpty">Nessun impegno in programma. Quando segni una candidatura come inviata, HUNT ti propone un sollecito dopo 12 giorni.</li>';
+ const today=new Date();
+ if(!agendaMonth)agendaMonth={y:today.getFullYear(),m:today.getMonth()};
+ const weeks=monthGrid(agendaMonth.y,agendaMonth.m,calendarEvents(apps));
+ const todayKey=dayKey(today);
+ const monthName=new Date(agendaMonth.y,agendaMonth.m,1).toLocaleDateString("it-IT",{month:"long",year:"numeric"});
+ const picked=agendaDay?weeks.flat().find(d=>d.key===agendaDay):null;
+ const calHtml='<div class="agCal"><div class="agCalHead"><button type="button" data-ag-month="-1" aria-label="Mese precedente">←</button><strong>'+esc(monthName)+'</strong><button type="button" data-ag-month="1" aria-label="Mese successivo">→</button></div>'+
+  '<div class="agCalGrid">'+["lun","mar","mer","gio","ven","sab","dom"].map(d=>'<span class="agCalDow">'+d+'</span>').join("")+
+  weeks.flat().map(d=>'<button type="button" class="agCalDay'+(d.inMonth?"":" is-out")+(d.key===todayKey?" is-today":"")+(d.key===agendaDay?" is-picked":"")+'" data-ag-day="'+d.key+'" aria-label="'+d.day+(d.events.length?", "+d.events.length+" impegni":"")+'"><span>'+d.day+'</span>'+
+   (d.events.length?'<i>'+d.events.slice(0,3).map(e=>'<b class="agDot agDot-'+esc(e.kind)+'"></b>').join("")+'</i>':"")+'</button>').join("")+'</div>'+
+  '<div class="agLegend"><span><b class="agDot agDot-sent"></b>Inviata</span><span><b class="agDot agDot-follow_up"></b>Sollecito</span><span><b class="agDot agDot-interview"></b>Colloquio</span><span><b class="agDot agDot-deadline"></b>Scadenza</span></div>'+
+  (agendaDay?'<div class="agDayList"><strong>'+esc(new Date(agendaDay+"T12:00:00").toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))+'</strong>'+
+   ((picked?.events||[]).map(e=>'<div>'+esc(e.kind==="sent"?"Inviata":(ACTION_LABEL[e.kind]||"Promemoria"))+' · '+esc(title(e.app))+'</div>').join("")||'<div>Nessun impegno.</div>')+'</div>':"")+
+  '</div>';
+ const counts=Object.fromEntries(STAGES.map(([k])=>[k,0]));
+ for(const a of apps)counts[stageOf(a)]++;
+ const shown=apps.filter(a=>agendaStage==="all"||stageOf(a)===agendaStage);
+ const stageTabs='<div class="agTabs"><button type="button" class="'+(agendaStage==="all"?"active":"")+'" data-ag-stage="all">Tutte ('+apps.length+')</button>'+
+  STAGES.map(([k,l])=>'<button type="button" class="'+(agendaStage===k?"active":"")+'" data-ag-stage="'+k+'">'+esc(l)+' ('+counts[k]+')</button>').join("")+'</div>';
+ const cards=shown.map(a=>{
+   const j=byId.get(a.job_id),st=stageOf(a);
+   return '<article class="agCard" data-ag-card="'+esc(a.id)+'"><header><div><span class="agStage agStage-'+st+'">'+esc(STAGE_LABEL[st])+'</span><h3>'+esc(j?.canonical_title||"Posizione")+'</h3><div class="jobMeta">'+esc(j?.companies?.name||"")+(j?.city?" · "+esc(j.city):"")+(a.applied_at?" · inviata il "+esc(new Date(a.applied_at).toLocaleDateString("it-IT")):"")+'</div></div>'+
+    '<div class="agCardLinks">'+(j?'<button type="button" class="btn" data-app-folder="'+esc(a.job_id)+'">Apri dossier</button>':"")+(j?.primary_apply_url?'<a class="btn" href="'+esc(j.primary_apply_url)+'" target="_blank" rel="noopener">Annuncio ↗</a>':"")+'</div></header>'+
+    '<div class="agFields"><label>Fase<select data-f="status">'+STAGES.map(([k,l])=>'<option value="'+k+'" '+(k===st?"selected":"")+'>'+esc(l)+'</option>').join("")+'</select></label>'+
+    '<label>Data di invio<input type="date" data-f="applied_at" value="'+esc(toLocalInput(a.applied_at).slice(0,10))+'"></label>'+
+    '<label>Prossimo passo<select data-f="kind">'+ACTIONS.map(([k,l])=>'<option value="'+k+'" '+((a.metadata?.next_action_kind||"follow_up")===k?"selected":"")+'>'+esc(l)+'</option>').join("")+'</select></label>'+
+    '<label>Quando<input type="datetime-local" data-f="next_action_at" value="'+esc(toLocalInput(a.next_action_at))+'"></label>'+
+    '<label class="agNotes">Note (persone sentite, domande del colloquio, risposte)<textarea data-f="notes" rows="3">'+esc(a.notes||"")+'</textarea></label></div>'+
+    '<div class="agCardBar"><span data-ag-msg></span><button type="button" class="btn green" data-ag-save="'+esc(a.id)+'">Salva</button></div></article>';
  }).join("");
  const spontaneousCards=(sentOutreach||[]).map(item=>
-  '<article class="card applicationCard"><div><div class="eyebrow">Candidatura spontanea</div><h3>'+esc(item.brand_name)+'</h3>'+
-  '<div class="jobMeta">Invio registrato · '+esc(new Date(item.updated_at).toLocaleDateString("it-IT"))+'</div></div>'+
-  '<div class="actions"><button class="btn primary" data-outreach-folder="'+esc(item.outreach_key)+'">Apri folder</button></div></article>'
+  '<article class="agCard is-light"><header><div><span class="agStage agStage-applied">Spontanea inviata</span><h3>'+esc(item.brand_name)+'</h3><div class="jobMeta">Invio registrato il '+esc(new Date(item.updated_at).toLocaleDateString("it-IT"))+'</div></div>'+
+  '<div class="agCardLinks"><button class="btn" data-outreach-folder="'+esc(item.outreach_key)+'">Apri</button></div></header></article>'
  ).join("");
- app.innerHTML=shell('<div class="eyebrow">Il tuo percorso</div><h1>Candidature</h1>'+
-  '<p class="lead">Le candidature che hai dichiarato di aver inviato, comprese le spontanee. Le bozze restano nelle rispettive sezioni.</p>'+
-  '<section class="section stack">'+(error?'<div class="msg bad">'+esc(error.message)+'</div>':(jobCards+spontaneousCards||'<div class="card">Nessuna candidatura ancora.</div>'))+
-  (outreachError?'<div class="msg bad">Non riesco a leggere le spontanee: '+esc(outreachError.message)+'</div>':"")+
-  '</section>');
+ app.innerHTML=shell('<div class="agendaPage"><div class="eyebrow">Il tuo percorso</div><h1>Candidature</h1>'+
+  '<p class="lead">La tua agenda: cosa hai inviato, cosa ti aspetta e quando sollecitare. Segna «Già candidata» su un’offerta e HUNT la porta qui con un sollecito dopo 12 giorni.</p>'+
+  (error?'<div class="msg bad">'+esc(error.message)+'</div>':
+  '<div class="agTop"><section class="agUpcoming"><h2>In agenda</h2><ul>'+agendaHtml+'</ul></section>'+calHtml+'</div>'+
+  '<section class="section agPipeline"><h2>Le tue candidature</h2>'+stageTabs+
+   (cards+(agendaStage==="all"||agendaStage==="applied"?spontaneousCards:"")||'<div class="agEmptyBox"><h3>'+(apps.length?"Nessuna candidatura in questa fase.":"Nessuna candidatura ancora.")+'</h3><p>Dalle Opportunità usa «Già candidata» (o «Segna come candidata» nel dossier): la candidatura arriva qui con le date e il promemoria per il sollecito.</p></div>')+
+  '</section>')+
+  (outreachError?'<div class="msg bad">Non riesco a leggere le spontanee: '+esc(outreachError.message)+'</div>':"")+'</div>');
  bindNav();
  document.querySelectorAll("[data-app-folder]").forEach(b=>b.onclick=()=>renderOpportunityFolder(b.dataset.appFolder));
  document.querySelectorAll("[data-outreach-folder]").forEach(b=>b.onclick=async()=>{await renderOutreach();openOutreachFolder(b.dataset.outreachFolder)});
+ document.querySelectorAll("[data-ag-stage]").forEach(b=>b.onclick=()=>{agendaStage=b.dataset.agStage;renderApplications()});
+ document.querySelectorAll("[data-ag-month]").forEach(b=>b.onclick=()=>{const d=new Date(agendaMonth.y,agendaMonth.m+Number(b.dataset.agMonth),1);agendaMonth={y:d.getFullYear(),m:d.getMonth()};agendaDay=null;renderApplications()});
+ document.querySelectorAll("[data-ag-day]").forEach(b=>b.onclick=()=>{agendaDay=agendaDay===b.dataset.agDay?null:b.dataset.agDay;renderApplications()});
+ const byAppId=new Map(apps.map(a=>[String(a.id),a]));
+ document.querySelectorAll("[data-ag-ics]").forEach(b=>b.onclick=()=>{
+   const a=byAppId.get(b.dataset.agIcs);if(!a)return;
+   const j=byId.get(a.job_id),kind=a.metadata?.next_action_kind||"other";
+   const ics=icsFor({title:(ACTION_LABEL[kind]||"Promemoria")+": "+title(a),at:a.next_action_at,description:kind==="follow_up"?"Sollecito gentile sulla candidatura inviata.":"Promemoria dalla tua agenda HUNT.",url:j?.primary_apply_url||""});
+   const blob=new Blob([ics],{type:"text/calendar"});
+   const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="hunt-"+kind+".ics";document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+ });
+ document.querySelectorAll("[data-ag-done]").forEach(b=>b.onclick=async()=>{
+   const a=byAppId.get(b.dataset.agDone);if(!a)return;
+   const kind=a.metadata?.next_action_kind||"other",nowIso=new Date().toISOString();
+   const history=[...(a.metadata?.history||[]),{at:nowIso,done:kind}];
+   b.disabled=true;
+   const {error}=await supabase.from("applications").update({next_action_at:null,metadata:{...(a.metadata||{}),next_action_kind:null,history},updated_at:nowIso}).eq("id",a.id).eq("user_id",currentUser.id);
+   if(error){b.disabled=false;alert(error.message);return}
+   renderApplications();
+ });
+ document.querySelectorAll("[data-ag-save]").forEach(b=>b.onclick=async()=>{
+   const card=b.closest("[data-ag-card]"),a=byAppId.get(b.dataset.agSave);if(!card||!a)return;
+   const val=f=>card.querySelector('[data-f="'+f+'"]')?.value||"";
+   const msg=card.querySelector("[data-ag-msg]");
+   const status=val("status"),nowIso=new Date().toISOString();
+   const applied=val("applied_at")?new Date(val("applied_at")+"T09:00:00").toISOString():(status!=="preparing"?(a.applied_at||nowIso):null);
+   let next=val("next_action_at")?new Date(val("next_action_at")).toISOString():null;
+   // Sent without a next step: propose the usual follow-up.
+   if(!next&&status==="applied"&&!a.next_action_at)next=suggestedFollowUp(applied);
+   const history=status!==a.status?[...(a.metadata?.history||[]),{at:nowIso,status}]:(a.metadata?.history||[]);
+   b.disabled=true;if(msg)msg.textContent="Salvataggio…";
+   const {error}=await supabase.from("applications").update({status,applied_at:applied,next_action_at:status==="closed"?null:next,notes:val("notes")||null,metadata:{...(a.metadata||{}),next_action_kind:val("kind"),history},updated_at:nowIso}).eq("id",a.id).eq("user_id",currentUser.id);
+   b.disabled=false;
+   if(error){if(msg)msg.textContent="Non salvato: "+error.message;return}
+   renderApplications();
+ });
 }
 
 /* Spontanee: rebuild the original HUNT folder using public evidence and private drafts. */

@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { stageOf, suggestedFollowUp, appliedPayload, agendaItems, calendarEvents, monthGrid, icsFor } from "../applications-agenda.mjs";
+
+test("stages and the 12-day follow-up", () => {
+  assert.equal(stageOf({ status: "rejected" }), "closed");
+  assert.equal(stageOf({ status: "interview" }), "interview");
+  const f = new Date(suggestedFollowUp("2026-12-01T09:00:00"));
+  assert.equal(f.getDate(), 13); assert.equal(f.getHours(), 10);
+  const p = appliedPayload("2026-12-01T09:00:00.000Z", { note: "x" });
+  assert.equal(p.status, "applied");
+  assert.equal(p.metadata.next_action_kind, "follow_up");
+  assert.equal(p.metadata.note, "x");
+  assert.equal(p.metadata.history.length, 1);
+});
+
+test("agenda: dated next steps in order, overdue flagged, closed ignored", () => {
+  const now = Date.parse("2026-12-11T12:00:00Z");
+  const items = agendaItems([
+    { id: 1, status: "applied", next_action_at: "2026-12-15T10:00:00Z", metadata: { next_action_kind: "follow_up" } },
+    { id: 2, status: "interview", next_action_at: "2026-12-09T10:00:00Z", metadata: { next_action_kind: "interview" } },
+    { id: 3, status: "rejected", next_action_at: "2026-12-12T10:00:00Z" },
+    { id: 4, status: "applied" },
+  ], now);
+  assert.deepEqual(items.map((i) => i.app.id), [2, 1]);
+  assert.equal(items[0].overdue, true);
+  assert.equal(items[1].soon, true);
+});
+
+test("month grid starts on Monday and places events on their day", () => {
+  const events = calendarEvents([{ status: "applied", applied_at: "2026-12-03T09:00:00", next_action_at: "2026-12-15T10:00:00" }]);
+  const weeks = monthGrid(2026, 11, events);
+  assert.equal(weeks[0][0].key, "2026-11-30"); // 1 December 2026 is a Tuesday
+  const all = weeks.flat();
+  assert.equal(all.find((d) => d.key === "2026-12-03").events[0].kind, "sent");
+  assert.equal(all.find((d) => d.key === "2026-12-15").events.length, 1);
+  assert.ok(weeks.length >= 5 && weeks.length <= 6);
+});
+
+test("calendar file for the phone", () => {
+  const ics = icsFor({ title: "Sollecito: Prada, Merchandising Intern", at: "2026-12-15T09:00:00.000Z", description: "Scrivi, al recruiter", url: "https://example.org" }, "2026-12-11T00:00:00.000Z");
+  assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(ics, /DTSTART:20261215T090000Z/);
+  assert.match(ics, /DTEND:20261215T093000Z/);
+  assert.match(ics, /SUMMARY:Sollecito: Prada\\, Merchandising Intern/);
+  assert.match(ics, /BEGIN:VALARM/);
+});
