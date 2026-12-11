@@ -134,3 +134,20 @@ class WorkflowLimit(unittest.TestCase):
         wf = (Path(__file__).resolve().parents[2] / ".github/workflows/hunt-public-radar.yml").read_text()
         limit = int(re.search(r"len\(p\['jobs'\]\) <= (\d+)", wf).group(1))
         self.assertGreaterEqual(limit, refresh.MAX_JOBS)
+
+
+class CutConnection(unittest.TestCase):
+    def test_answer_cut_short_is_a_network_error_not_a_crash(self):
+        import http.client
+        import urllib.error
+
+        class Resp:
+            status = 200
+            headers = {}
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, n): raise http.client.IncompleteRead(b"")
+
+        with mock.patch.object(refresh.urllib.request, "urlopen", return_value=Resp()):
+            with self.assertRaises(urllib.error.URLError):
+                refresh._fetch_once("https://example.org/job/1", "text/html")

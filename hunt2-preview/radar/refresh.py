@@ -8,6 +8,7 @@ import datetime as dt
 import email.utils
 import hashlib
 import html
+import http.client
 import json
 import re
 import sys
@@ -244,6 +245,10 @@ def _fetch_once(url, accept, max_bytes=None):
         if reason:
             raise AntiBotChallenge(reason) from None
         raise
+    except (http.client.HTTPException, ConnectionError) as exc:
+        # The site cut the answer short (IncompleteRead, reset...): a network
+        # problem for this page only, retried once and then skipped, never fatal.
+        raise urllib.error.URLError(f"{type(exc).__name__}: connection cut short") from None
     if len(content) > limit:
         raise RuntimeError("Source response exceeds download limit")
     return content
