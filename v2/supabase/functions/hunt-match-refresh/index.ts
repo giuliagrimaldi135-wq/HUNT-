@@ -240,6 +240,24 @@ function profileEvidence(cv:any,family:string|null){
   return [...new Set(out)].slice(0,2);
 }
 
+// Light rows of every fresh vacancy, page by page, at most MAX_ACTIVE_JOBS.
+const MAX_ACTIVE_JOBS=12000;
+async function readActiveJobsPaged(db:any,cutoff:string,verifiedSince:string){
+  const data:any[]=[];
+  for(let from=0;from<MAX_ACTIVE_JOBS;from+=1000){
+    const page=await db.from("jobs").select(LIGHT_JOB_COLUMNS)
+      .in("state",["active_verified","active_likely"])
+      .or(`published_at.gte.${cutoff},and(published_at.is.null,first_seen_at.gte.${cutoff})`)
+      .gte("last_verified_at",verifiedSince)
+      .order("id",{ascending:true})
+      .range(from,from+999);
+    if(page.error)return {data:null,error:page.error};
+    data.push(...(page.data||[]));
+    if((page.data||[]).length<1000)break;
+  }
+  return {data,error:null};
+}
+
 Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
   const db=admin();
   const supplied=req.headers.get("x-hunt-cron")||"";
@@ -268,11 +286,9 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
   const [{data:jobs,error:jobsError},{data:prefs,error:prefsError},{data:profiles,error:profilesError},{data:personal,error:personalError},{data:cvs,error:cvsError},{data:existingMatches,error:existingMatchesError}]=await Promise.all([
     // Light columns only: descriptions are read below just for vacancies that
     // must be evaluated again (see incremental-plan.mjs).
-    db.from("jobs").select(LIGHT_JOB_COLUMNS)
-      .in("state",["active_verified","active_likely"])
-      .or(`published_at.gte.${cutoff},and(published_at.is.null,first_seen_at.gte.${cutoff})`)
-      .gte("last_verified_at",new Date(nowMs-7*DAY).toISOString())
-      .limit(2000),
+    // Read page by page (PostgREST returns at most 1,000 rows per request): with
+    // the radar import (11/12/2026) there are several thousand fresh vacancies.
+    readActiveJobsPaged(db,cutoff,new Date(nowMs-7*DAY).toISOString()),
     db.from("career_preferences").select("user_id,primary_role_families,preferred_locations,relocation_locations,employment_types,preferences"),
     db.from("profiles").select("user_id,seniority").eq("onboarding_completed",true),
     db.from("user_personalization").select("user_id,interest_areas,avoid_role_traits"),

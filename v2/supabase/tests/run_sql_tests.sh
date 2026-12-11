@@ -15,4 +15,8 @@ for m in v2/supabase/migrations/20261124120000_hunt_incremental_matching_state.s
 done
 q -f v2/supabase/tests/incremental_matching_test.sql
 [ -f v2/supabase/tests/egress_guard_test.sql ] && q -f v2/supabase/tests/egress_guard_test.sql
+# 2026-12-11: radar import (applied after the guard tests, which count the 2026-11-24 jobs).
+q -f v2/supabase/migrations/20261211120000_hunt_radar_import.sql
+q -f v2/supabase/migrations/20261211120000_hunt_radar_import.sql   # idempotent
+q -f v2/supabase/tests/radar_import_test.sql
 echo "All HUNT SQL tests passed"

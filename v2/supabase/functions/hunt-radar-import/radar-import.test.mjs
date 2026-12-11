@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {validateRadar,jobRow,resolveCompany,jobsToClose,slugify,trust,RUNNER} from "./radar-import.mjs";
+
+const NOW=Date.parse("2026-12-11T12:00:00Z");
+const job=(o={})=>({id:"x",brand:"Gucci",title:"GUCCI Global Business Planning Intern",role:"Planning & Allocation",level:"internship",
+ city:"Firenze",country:"IT",published_at:"2026-12-09T00:00:00Z",first_seen_at:"2026-12-10T15:41:18Z",last_verified_at:"2026-12-11T08:22:33Z",
+ url:"https://www.kering.com/it/talenti/offerte-di-lavoro/europe/gucci-global-business-planning-intern/",ats:"sitemap_jsonld",
+ source_key:"sitemap_jsonld:Kering",origin:"official_jobposting",...o});
+
+test("a radar job becomes a jobs row without inventing anything",()=>{
+ const row=jobRow(job(),"2026-12-11T08:22:33.000Z");
+ assert.equal(row.canonical_title,"GUCCI Global Business Planning Intern");
+ assert.equal(row.role_family,"Planning & Allocation");
+ assert.equal(row.seniority,"internship");
+ assert.equal(row.employment_type,"internship");
+ assert.equal(row.state,"active_verified");
+ assert.equal(row.published_at,"2026-12-09T00:00:00.000Z");
+ assert.equal(row.metadata.discovered_by,RUNNER);
+ assert.equal("description" in row,false);       // left to the official-description repair
+ const unknown=jobRow(job({published_at:null,city:"",country:"",role:"",level:"unspecified"}),"2026-12-11T08:22:33.000Z");
+ assert.equal(unknown.published_at,null);
+ assert.equal(unknown.city,null);
+ assert.equal(unknown.country_code,null);
+ assert.equal(unknown.role_family,null);
+ assert.equal(unknown.metadata.provider_date,"unknown");
+});
+
+test("unsafe or empty rows are refused",()=>{
+ assert.equal(jobRow(job({url:"http://example.org/job"}),""),null);
+ assert.equal(jobRow(job({url:"https://user:pw@example.org/job"}),""),null);
+ assert.equal(jobRow(job({title:"Job"}),""),null);
+});
+
+test("web-search and page-only jobs are never marked as verified",()=>{
+ assert.equal(trust({origin:"web_search_unverified"}).state,"active_likely");
+ assert.equal(trust({origin:"official_page_found_by_search"}).state,"active_likely");
+ assert.equal(trust({origin:"official_ats"}).state,"active_verified");
+});
+
+test("the radar file must be a real, recent radar run",()=>{
+ assert.equal(validateRadar({jobs:[]},NOW).ok,false);
+ assert.equal(validateRadar({jobs:[],generated_at:"2026-12-11T08:00:00Z",sources_successful:0},NOW).ok,false);
+ assert.equal(validateRadar({jobs:[],generated_at:"2026-12-13T08:00:00Z",sources_successful:5},NOW).ok,false);
+ const fresh=validateRadar({jobs:[],generated_at:"2026-12-11T08:00:00Z",sources_successful:5},NOW);
+ assert.equal(fresh.ok&&fresh.fresh,true);
+ assert.equal(validateRadar({jobs:[],generated_at:"2026-12-09T08:00:00Z",sources_successful:5},NOW).fresh,false);
+});
+
+test("brands are matched to existing companies or created unmonitored",()=>{
+ const bySlug=new Map([["gucci",{id:"c1"}]]),byName=new Map([["hugo boss",{id:"c2"}]]);
+ assert.deepEqual(resolveCompany("Gucci",bySlug,byName),{id:"c1"});
+ assert.deepEqual(resolveCompany("HUGO BOSS",bySlug,byName),{id:"c2"});
+ const created=resolveCompany("L'Oréal",bySlug,byName).create;
+ assert.equal(created.slug,"l-oreal");
+ assert.equal(created.monitored,false);
+ assert.equal(slugify("Dolce&Gabbana"),"dolce-and-gabbana");
+});
+
+test("only radar jobs missing from the current radar are closed",()=>{
+ const rows=[{id:"a",primary_apply_url:"https://x/1"},{id:"b",primary_apply_url:"https://x/2"}];
+ assert.deepEqual(jobsToClose(rows,new Set(["https://x/1"])),["b"]);
+});
