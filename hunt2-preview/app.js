@@ -7,7 +7,7 @@ import { prioritizeRequirements, compareKeyRequirement } from "./requirement-pri
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261211-lettera";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261211-1";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
-import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-contatti";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-perche";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
 import {safeWithoutCvJob,requiresSeniorExperience,filterOutreachForMember} from "./preview-preference-policy.mjs?v=20261118-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
@@ -1683,7 +1683,7 @@ async function renderOutreach(){
  }),brandSourcesRes||{});
  const leads=allLeads;
  const drafts=Object.fromEntries((draftsRes.data||[]).map(d=>[d.outreach_key,d]));
- outreachCache={leads,drafts,cvs:cvsRes.data||[],person:personRes.data||{},preferences:preferencesRes.data||{},selectedCv:{}};
+ outreachCache={leads,drafts,cvs:cvsRes.data||[],person:personRes.data||{},preferences:preferencesRes.data||{},career:careerRes.data||{},selectedCv:{}};
  const errors=[signalsRes.error,draftsRes.error,cvsRes.error,careerRes.error].filter(Boolean).map(e=>e.message);
  app.innerHTML=shell('<div class="outPage"><div class="eyebrow">HUNT / Ricerca brand</div>'+
  '<header class="outPageHeader"><h1>Brand da contattare</h1><p>HUNT individua occasioni concrete per presentarti a marchi indipendenti ed emergenti, anche quando non pubblicano un annuncio.</p></header>'+
@@ -1700,7 +1700,7 @@ function openOutreachFolder(key){
  const draft=outreachCache.drafts[key]||null;
  const cvs=outreachCache.cvs,person=outreachCache.person,preferences=outreachCache.preferences;
  const cvId=outreachCache.selectedCv[key]||(draft?.cv_id&&cvs.some(c=>c.id===draft.cv_id)?draft.cv_id:null)||chooseOutreachCv(cvs,lead.area,lead)?.id||"";
- app.innerHTML=shell(renderOutreachFolder(lead,{cvs,cvId,draft,person,preferences}));
+ app.innerHTML=shell(renderOutreachFolder(lead,{cvs,cvId,draft,person,preferences,career:outreachCache.career||{}}));
  bindNav();
  const back=app.querySelector("[data-outreach-back]");
  if(back)back.onclick=renderOutreach;

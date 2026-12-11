@@ -1245,3 +1245,8 @@
 .main h1,.outPageHeader h1,.worldRadar h1,.profileWorkspaceHeading h1,.agendaPage h1{font-family:"Iowan Old Style","Baskerville","Times New Roman",serif!important;font-weight:600!important;letter-spacing:-.03em!important;font-size:46px!important;line-height:1.04!important}
 .agendaPage h2,.agPipeline h2,.agUpcoming h2{font-size:20px;letter-spacing:-.02em}
 @media(max-width:600px){.main h1,.outPageHeader h1,.worldRadar h1,.profileWorkspaceHeading h1,.agendaPage h1{font-size:34px!important}}
+
+/* Brand da contattare: the four "why" blocks */
+.outInsightNext{margin-top:22px;display:block}
+.outWhyText,.outTiming{font-size:14px;line-height:1.75;color:#3d4a41}
+.outTiming{font-weight:550;color:#2a3a2f}
