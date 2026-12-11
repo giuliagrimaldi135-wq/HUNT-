@@ -12,6 +12,7 @@ import {safeWithoutCvJob,requiresSeniorExperience,filterOutreachForMember} from 
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
 import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
+import {newSinceLastVisit,lastVisitText,newsForYou} from "./personal-feed.mjs?v=20261211-1";
 
 const SUPABASE_URL="https://dfiokxjfgqoboxckcuut.supabase.co";
 const SUPABASE_KEY="sb_publishable_9F3UoJWHMYSKSGqTibcZDg_VMRCGsI_";
@@ -30,6 +31,10 @@ let opportunitySort="priority";
 let radarSignalFilter="all";
 let radarCompanyFilter="all";
 let radarShowRead=false;
+let radarForYou=true; // Fashion News: first the ones about the person's cities and brands.
+// Per-device memory of the previous visit to Opportunità (a convenience only).
+function readLastVisit(){try{return localStorage.getItem("hunt_last_opps_visit_"+currentUser?.id)}catch{return null}}
+function writeLastVisit(iso){try{localStorage.setItem("hunt_last_opps_visit_"+currentUser?.id,iso)}catch{}}
 const pendingDossiers=new Set();
 
 const macroAreas=[
@@ -452,7 +457,7 @@ async function savePersonalization(e){
 function shell(inner){
  return `<div class="shell"><aside class="side"><div class="logo">HUNT<span>.</span></div><div class="sub">Fashion & Luxury Career Intelligence</div>
  <div class="nav">${["opportunities","outreach","radar","applications","profile"].map(v=>`<button data-view="${v}" class="${currentView===v?"active":""}">${({opportunities:"Opportunità",outreach:"Brand da contattare",radar:"Fashion News",applications:"Candidature",profile:"Profilo"})[v]}</button>`).join("")}</div>
- <div class="sideFoot">${publicMode?'Modalità senza account · <button type="button" data-public-login style="border:0;background:none;color:#fff;text-decoration:underline;font:inherit;padding:0;cursor:pointer">Accedi</button>':"Beta connected · Supabase"}</div></aside><main class="main">${inner}</main></div>
+ <div class="sideFoot">${publicMode?'Modalità senza account · <button type="button" data-public-login style="border:0;background:none;color:#fff;text-decoration:underline;font:inherit;padding:0;cursor:pointer">Accedi</button>':"HUNT · versione beta"}</div></aside><main class="main">${inner}</main></div>
  <nav class="mobileNav">${["opportunities","outreach","radar","applications","profile"].map(v=>`<button data-view="${v}">${({opportunities:"Opportunità",outreach:"Brand",radar:"Fashion News",applications:"Candidature",profile:"Profilo"})[v]}</button>`).join("")}</nav>`;
 }
 
@@ -620,12 +625,12 @@ function partialJobSource(job){
  const meta=job?.metadata||{};
  return !meta.source_facts&&(meta.verification==="official_search_result"||meta.verification==="aggregator_search_result"||String(job?.description||"").length<340);
 }
-function opportunityCard(row){
+function opportunityCard(row,isNew=false){
  const job=row.job;
  const brand=job.companies?.name||"Brand";
  return `<article class="jobCard cleanJobCard">
   <div class="jobMain">
-   <div class="eyebrow">${esc(brand)}</div>
+   <div class="eyebrow">${esc(brand)}${isNew?'<span class="newBadge">Nuova</span>':""}</div>
    <h3>${esc(job.canonical_title)}</h3>
    <div class="jobMeta">${esc(job.city||"Località da verificare")} · ${esc(job.role_family||"Altro")}</div>
    <div class="humanBadges editorialMeta">
@@ -842,8 +847,7 @@ async function renderOpportunities(){
    getOpportunityFeed(100),
    supabase.from("jobs").select("last_verified_at").not("last_verified_at","is",null)
      .order("last_verified_at",{ascending:false}).limit(1),
-   supabase.from("jobs").select("id",{count:"exact",head:true})
-     .gte("first_seen_at",new Date(Date.now()-86400000).toISOString()),
+   null, // was a 24h market count, replaced by "news since your last visit"
    // Static public radar (official sources, refreshed every 6 hours): no Supabase traffic.
    loadPublicPayload().catch(()=>null),
    // The user's own CVs, read only to compare them with the radar offers in this browser.
@@ -871,11 +875,17 @@ async function renderOpportunities(){
  }else{
    rows.sort((a,b)=>(b.priority_score||0)-(a.priority_score||0));
  }
+ const lastVisit=readLastVisit();
+ const fresh=newSinceLastVisit(rows.concat(explore),lastVisit);
+ const noveltyText=!lastVisit?"Ecco le posizioni scelte per te. Da domani qui vedrai cosa è arrivato dopo la tua ultima visita."
+   :fresh.size?(fresh.size===1?"1 nuova posizione per te":fresh.size+" nuove posizioni per te")+" dall’ultima visita ("+lastVisitText(lastVisit)+"). Le trovi segnate come «Nuova»."
+   :"Nessuna nuova posizione dall’ultima visita ("+lastVisitText(lastVisit)+"). HUNT continua a cercare per te.";
+ if(!feed.error)writeLastVisit(new Date().toISOString());
  app.innerHTML=shell(`<div class="opportunitiesPage">
  <div class="eyebrow">Il tuo radar</div><h1>Opportunità</h1>
  <p class="lead">HUNT cerca posizioni recenti e verificabili nelle aree professionali e nelle città che hai scelto.</p>
  <p class="${stale?"msg bad":"locationHint"}">${esc(statusText)}</p>
- ${recentCheck.error?"":'<p class="locationHint">'+Number(recentCheck.count||0)+' annunci rilevati da HUNT nelle ultime 24 ore nel mercato monitorato. Non sono necessariamente adatti al tuo profilo.</p>'}
+ ${feed.error?"":'<div class="noveltyStrip'+(fresh.size?" has-new":"")+'"><strong>'+(fresh.size?"Novità":"Il tuo radar")+'</strong><span>'+esc(noveltyText)+'</span></div>'}
  ${feed.noCv?'<p class="locationHint">Non hai ancora caricato un CV? Puoi comunque esplorare annunci reali per interessi, livello e località. HUNT non attribuisce compatibilità con esperienze che non conosce. Potrai aggiungere il CV dal Profilo.</p>':""}
   <button type="button" class="outreachJump" data-view="outreach">Scopri i brand da contattare <span aria-hidden="true">↗</span></button>
  <div class="feedToolbar section">
@@ -887,7 +897,7 @@ async function renderOpportunities(){
      </select>
    </label>
  </div>
- <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(rows.length+explore.length?rows.concat(explore).map(x=>opportunityCard(x)).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle città selezionate.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">'+(radarCvRanked?'Annunci pubblici dei siti carriere ufficiali, scelti in base alle aree e alle città del tuo profilo e messi in ordine confrontandoli con i tuoi CV: prima quelli collegati alle tue esperienze. Non hanno ancora un dossier né una percentuale di compatibilità: apri l\'annuncio originale per candidarti.':'Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Carica un CV dal Profilo per metterli in ordine in base alle tue esperienze. Apri l\'annuncio originale per candidarti.')+'</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
+ <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(rows.length+explore.length?rows.concat(explore).map(x=>opportunityCard(x,fresh.has(String(x.job.id)))).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle città selezionate.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">'+(radarCvRanked?'Annunci pubblici dei siti carriere ufficiali, scelti in base alle aree e alle città del tuo profilo e messi in ordine confrontandoli con i tuoi CV: prima quelli collegati alle tue esperienze. Non hanno ancora un dossier né una percentuale di compatibilità: apri l\'annuncio originale per candidarti.':'Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Carica un CV dal Profilo per metterli in ordine in base alle tue esperienze. Apri l\'annuncio originale per candidarti.')+'</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
  bindNav();bindOpportunityActions();
  const sort=document.getElementById("opportunitySort");
  if(sort)sort.onchange=()=>{opportunitySort=sort.value;renderOpportunities()};
@@ -1610,10 +1620,15 @@ function safeRadarUrl(raw){
 }
 async function renderWorldRadar(){
   currentView="radar";
-  const [companyRes,globalRes]=await Promise.all([
+  const [companyRes,globalRes,prefRes,matchRes]=await Promise.all([
     supabase.from("company_signals").select("id,signal_type,title,summary,source_name,source_url,published_at,detected_at,relevance_score,companies(name)").order("published_at",{ascending:false,nullsFirst:false}).limit(120),
-    supabase.from("world_news_items").select("id,theme,title,summary,url,published_at,detected_at,relevance_score,world_news_sources(publisher,region,language)").order("published_at",{ascending:false,nullsFirst:false}).limit(1000)
+    supabase.from("world_news_items").select("id,theme,title,summary,url,published_at,detected_at,relevance_score,world_news_sources(publisher,region,language)").order("published_at",{ascending:false,nullsFirst:false}).limit(1000),
+    supabase.from("career_preferences").select("preferred_locations,relocation_locations,preferred_brands").eq("user_id",currentUser.id).maybeSingle(),
+    // Brands of the positions HUNT recommends to this person.
+    supabase.from("user_job_matches").select("jobs(companies(name))").eq("user_id",currentUser.id).limit(200)
   ]);
+  const myCities=[...(prefRes.data?.preferred_locations||[]),...(prefRes.data?.relocation_locations||[])];
+  const myBrands=[...(prefRes.data?.preferred_brands||[]),...(matchRes.data||[]).map(m=>m.jobs?.companies?.name).filter(Boolean)];
   const global=(globalRes.data||[]).map(item=>({
     id:item.id,signal_type:item.theme||"industry",title:item.title,summary:item.summary,source_name:item.world_news_sources?.publisher||"Fonte",source_url:item.url,published_at:item.published_at,relevance_score:item.relevance_score,companies:{name:item.world_news_sources?.publisher||"Fonte"},region:item.world_news_sources?.region||"global",kind:"industry"
   }));
@@ -1635,7 +1650,9 @@ async function renderWorldRadar(){
   const readIds=new Set(readResponses.flatMap(x=>x.data||[]).map(x=>x.source_kind+":"+x.item_id));
   const wasRead=item=>readIds.has(item.kind+":"+item.id);
   const unread=all.filter(item=>!wasRead(item));
-  const available=radarShowRead?all.filter(wasRead):unread;
+  const baseList=radarShowRead?all.filter(wasRead):unread;
+  const personal=newsForYou(baseList,{cities:myCities,brands:myBrands});
+  const available=radarForYou&&personal.length?personal:baseList;
   const brands=[...new Set(all.map(s=>s.companies?.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it"));
   const types=[...new Set(all.map(s=>s.signal_type||"news"))];
   const rows=available.filter(s=>(radarSignalFilter==="all"||s.signal_type===radarSignalFilter)&&(radarCompanyFilter==="all"||s.companies?.name===radarCompanyFilter)).slice(0,130);
@@ -1662,6 +1679,10 @@ async function renderWorldRadar(){
     <h1>Fashion News</h1>
     <p class="lead">Notizie dal fashion e dal lusso nel mondo: stampa internazionale, mercati e comunicazioni ufficiali dei brand. Ogni aggiornamento rimanda alla fonte originale.</p>
     <div class="worldRadarToolbar section">
+      <div class="newsScope" role="group" aria-label="Quali notizie mostrare">
+        <button type="button" class="${radarForYou?"active":""}" data-news-scope="mine">Per te${personal.length?" ("+personal.length+")":""}</button>
+        <button type="button" class="${radarForYou?"":"active"}" data-news-scope="all">Tutte (${baseList.length})</button>
+      </div>
       <strong>${unread.length} da leggere · ${rows.length} ${radarShowRead?"lette":"mostrate"}</strong>
       <div class="worldRadarFilters">
         <label>Argomento <select id="radarType"><option value="all">Tutti</option>${options(types,radarSignalFilter,Object.fromEntries(Object.entries(RADAR_TYPES).map(([k,v])=>[k,v[0]])))}</select></label>
@@ -1669,6 +1690,7 @@ async function renderWorldRadar(){
         <button type="button" id="radarReadToggle" class="worldReadToggle">${radarShowRead?"← Torna alle notizie da leggere":"Archivio lette"}</button>
       </div>
     </div>
+    ${radarForYou?`<p class="newsScopeNote">${personal.length?"Notizie che parlano delle tue città ("+esc(myCities.join(", "))+") o dei brand delle posizioni scelte per te.":"Nessuna notizia recente sulle tue città o sui tuoi brand: ti mostriamo tutte le notizie."}</p>`:""}
     ${readError?`<p id="radarReadError" class="worldReadError">Non riesco a caricare lo stato di lettura: ${esc(readError.message)}</p>`:`<p id="radarReadError" class="worldReadError" role="alert" hidden></p>`}
     <section class="worldRadarList">${error?`<div class="msg bad">${esc(error.message)}</div>`:(cards||`<div class="emptyState"><h3>${radarShowRead?"Nessuna notizia letta con questi filtri.":"Hai letto tutte le notizie disponibili con questi filtri."}</h3><p>${radarShowRead?"Torna alle novità da leggere oppure cambia i filtri.":"Le nuove notizie appariranno qui quando HUNT le raccoglierà."}</p></div>`)}</section>
     <p class="worldRadarFoot">Fonti ufficiali e testate internazionali monitorate a rotazione. Le notizie non sono prove di assunzione: verifica sempre il link originale.</p>
@@ -1677,6 +1699,7 @@ async function renderWorldRadar(){
   const type=document.getElementById("radarType"),company=document.getElementById("radarCompany");
   if(type)type.onchange=()=>{radarSignalFilter=type.value;renderWorldRadar()};
   if(company)company.onchange=()=>{radarCompanyFilter=company.value;renderWorldRadar()};
+  document.querySelectorAll("[data-news-scope]").forEach(b=>b.onclick=()=>{radarForYou=b.dataset.newsScope==="mine";renderWorldRadar()});
   const toggle=document.getElementById("radarReadToggle");
   if(toggle)toggle.onclick=()=>{radarShowRead=!radarShowRead;renderWorldRadar()};
   document.querySelectorAll("[data-news-action]").forEach(button=>button.onclick=async()=>{
