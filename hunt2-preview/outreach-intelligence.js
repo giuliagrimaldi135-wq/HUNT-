@@ -428,8 +428,11 @@ export function renderOutreachFolder(lead,{cvs=[],cvId="",draft=null,person={},p
   '<strong class="outContactEmail">'+esc(lead.contactEmail)+'</strong>'+
   '<small>'+esc(lead.contactKind||"Email generale del brand; non HR")+'</small>'+
   '<a href="'+esc(lead.contactSourceUrl)+'" target="_blank" rel="noopener noreferrer">Verifica indirizzo ↗</a>':
+  (lead.careerUrl?'<strong class="outContactEmail">Pagina carriere ufficiale</strong><small>'+esc(lead.contactKind||"Candidature dal sito del brand")+'</small><a href="'+esc(lead.careerUrl)+'" target="_blank" rel="noopener noreferrer">Apri la pagina carriere ↗</a>':
   '<p>Non è disponibile un contatto recruiting verificato. Consulta il sito ufficiale prima di scrivere.</p>'+
-  (lead.contactSourceUrl?'<a href="'+esc(lead.contactSourceUrl)+'" target="_blank" rel="noopener noreferrer">Pagina contatti ↗</a>':"");
+  (lead.contactSourceUrl?'<a href="'+esc(lead.contactSourceUrl)+'" target="_blank" rel="noopener noreferrer">Sito ufficiale ↗</a>':""))+
+  // A search, not a claim: the person picks the right profile on LinkedIn.
+  '<a href="https://www.linkedin.com/search/results/companies/?keywords='+encodeURIComponent(lead.brand||"")+'" target="_blank" rel="noopener noreferrer">Cerca il brand su LinkedIn ↗</a>';
  const socialLinks=(lead.socialProfiles||[]).filter(x=>safeLink(x.url)).map(x=>
    '<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.platform)+' ↗</a>').join("");
  const sourceRows=sources.map(sourceItem).join("");

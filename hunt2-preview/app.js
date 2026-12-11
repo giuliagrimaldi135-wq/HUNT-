@@ -7,7 +7,7 @@ import { prioritizeRequirements, compareKeyRequirement } from "./requirement-pri
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261211-lettera";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261211-1";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
-import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-citta";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-contatti";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
 import {safeWithoutCvJob,requiresSeniorExperience,filterOutreachForMember} from "./preview-preference-policy.mjs?v=20261118-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
@@ -1600,7 +1600,7 @@ let outreachCache={leads:[],drafts:{},cvs:[],person:{},preferences:{},selectedCv
 async function renderOutreach(){
  currentView="outreach";
  const [curatedRes,brandSourcesRes,signalsRes,draftsRes,cvsRes,personRes,preferencesRes,careerRes]=await Promise.all([
-   fetch("../data/outreach_signals_public.json?v=20261211-citta",{cache:"no-store"}).then(async r=>r.ok?await r.json():[]).catch(()=>[]),
+   fetch("../data/outreach_signals_public.json?v=20261211-contatti",{cache:"no-store"}).then(async r=>r.ok?await r.json():[]).catch(()=>[]),
    fetch("../data/outreach_brand_sources.json?v=20261211-fresh",{cache:"no-store"}).then(async r=>r.ok?await r.json():{}).catch(()=>({})),
    supabase.from("company_signals").select("id,signal_type,title,summary,source_url,published_at,detected_at,companies(name,is_independent,size_band,careers_url)").order("published_at",{ascending:false,nullsFirst:false}).limit(200),
    supabase.from("user_outreach_drafts").select("outreach_key,brand_name,subject,email_body,status,updated_at,cv_id").eq("user_id",currentUser.id),
