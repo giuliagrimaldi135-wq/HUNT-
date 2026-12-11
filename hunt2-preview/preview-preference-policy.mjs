@@ -53,3 +53,15 @@ export function outreachLeadForTargets(lead,primaryRoles=[]){
 export function filterOutreachForMember(leads=[],primaryRoles=[]){
  return (Array.isArray(leads)?leads:[]).filter(lead=>outreachLeadForTargets(lead,primaryRoles));
 }
+
+// Store-floor selling roles (beauty advisor, sales associate, client advisor,
+// cashier, stockroom…). "Retail" in HUNT means head-office retail work
+// (retail merchandising, planning, operations), so these are not recommended
+// unless the person explicitly chose in-store sales.
+const STORE_FLOOR = /\b(beauty advisor|beauty consultant|make[- ]?up artist|sales (associate|assistant|advisor|consultant|specialist|ambassador)|client (advisor|adviser|associate|consultant)|style advisor|fashion advisor|product advisor|vendeur|vendeuse|conseill[eè]re? de vente|conseiller|addett[oa] (alle )?vendit|commess[oa]|cassier|cashier|stock(room)? (associate|assistant)|stockroom|magazziniere|keyholder|key holder|team (member|leader)|shop assistant|store assistant|retail assistant|visual merchandiser associate|personal shopper|welcomist|runner|(assistant |deputy )?store manager|department manager|boutique manager|floor manager|responsabile (di )?(negozio|punto vendita)|store director)\b/i;
+export function isStoreFloorRole(title = "") {
+  return STORE_FLOOR.test(String(title));
+}
+export function wantsStoreFloor(personalization = {}, roles = []) {
+  return (roles || []).some((r) => /vendita in negozio|store sales/i.test(String(r)));
+}

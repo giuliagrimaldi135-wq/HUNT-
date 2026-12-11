@@ -19,6 +19,52 @@ export const ACTIONS = [
 export const ACTION_LABEL = Object.fromEntries(ACTIONS);
 export const FOLLOW_UP_DAYS = 12;
 
+// The real path of a selection. The database keeps a coarse status; the exact
+// step lives in metadata.step.
+export const STEPS = [
+  ["applied", "Candidatura inviata"],
+  ["first_interview", "Primo colloquio"],
+  ["second_interview", "Secondo colloquio"],
+  ["assessment", "Prova o case study"],
+  ["final_interview", "Colloquio finale"],
+  ["offer", "Offerta"],
+  ["outcome", "Esito"],
+];
+export const STEP_LABEL = Object.fromEntries(STEPS);
+const INTERVIEWS = new Set(["first_interview", "second_interview", "assessment", "final_interview"]);
+export const isInterviewStep = (step) => INTERVIEWS.has(step);
+export function stepOf(app) {
+  const m = app?.metadata?.step;
+  if (STEP_LABEL[m]) return m;
+  const s = String(app?.status || "");
+  if (s === "interview") return "first_interview";
+  if (s === "offer") return "offer";
+  if (s === "rejected" || s === "closed") return "outcome";
+  return "applied";
+}
+export function statusForStep(step, outcome = "") {
+  if (isInterviewStep(step)) return "interview";
+  if (step === "offer") return "offer";
+  if (step === "outcome") return outcome === "rejected" ? "rejected" : "closed";
+  return "applied";
+}
+// Only what the person chose: old automatic "preparing" rows stay hidden.
+export function visibleInAgenda(app) {
+  return app?.status !== "preparing" || app?.metadata?.user_selected === true;
+}
+// What to suggest now: thank-you right after an interview, follow-ups later.
+export function suggestedMessage(app, now = Date.now()) {
+  const step = stepOf(app), DAYms = 86400000;
+  const at = Date.parse(app?.metadata?.step_at || app?.next_action_at || "");
+  if (isInterviewStep(step) && Number.isFinite(at) && at <= now) {
+    const age = (now - at) / DAYms;
+    if (age <= 2 && !app?.metadata?.thanked) return "thank_you";
+    if (age >= 6) return "follow_up_interview";
+  }
+  if (step === "applied" && app?.applied_at && (now - Date.parse(app.applied_at)) / DAYms >= FOLLOW_UP_DAYS) return "follow_up_application";
+  return null;
+}
+
 const DAY = 86400000;
 const valid = (iso) => Number.isFinite(Date.parse(iso || ""));
 
