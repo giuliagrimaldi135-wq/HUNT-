@@ -108,7 +108,7 @@ test("Candidate can return to the same vacancy after reviewing or editing a CV",
  assert.match(app,/profileButton\.onclick=async\(\)=>/);
  assert.match(app,/await renderProfile\(jobId\)/);
  assert.match(app,/requestCvVerification\(cvId\)/);
- assert.match(app,/async function renderProfile\(fromJobId=null\)/);
+ assert.match(app,/async function renderProfile\(fromJobId=null(,notice="")?\)/);
  assert.match(app,/id="profileBackToJob"/);
  assert.match(app,/backToJob\.onclick=\(\)=>openOpportunityFolder\(fromJobId,false\)/);
  assert.match(app,/refresh:\(\)=>renderProfile\(fromJobId\)/);

@@ -150,6 +150,17 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
  for(const [view,name] of [["outreach","Brand da contattare"],["radar","Fashion News"],["applications","Candidature"],["profile","Profilo e CV"]]){
   await step(page,name,async()=>{await openView(page,mobile,view);await healthy(page,errors,name);if(process.env.HUNT_SHOT&&view==="outreach"&&!mobile)await page.screenshot({path:process.env.HUNT_SHOT+"/outreach.png"})});
  }
+ await step(page,"Modifica aree e città dal Profilo",async()=>{
+  await openView(page,mobile,"profile");
+  await page.click("#editChoices");
+  await page.waitForSelector("#onboarding",{timeout:15000});
+  const tags=await page.$$eval("#preferredLocationsList .locationTag",x=>x.length);
+  const checked=await page.$$eval('#onboarding input[name="primary"]:checked',x=>x.length);
+  if(!tags||!checked)throw new Error("il modulo non mostra le scelte già salvate");
+  if(await page.$('#onboarding input[name="cv"]'))throw new Error("in modifica non deve chiedere di nuovo il CV");
+  await page.click("#logoutOn");
+  await page.waitForSelector("#editChoices",{timeout:15000});
+ });
  await step(page,"Uscita",async()=>{
   await openView(page,mobile,"profile");await page.click("#logoutBtn");await page.waitForSelector("#authForm",{timeout:15000});
  });
