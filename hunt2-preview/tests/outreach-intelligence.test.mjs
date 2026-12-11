@@ -100,7 +100,10 @@ test("Official social profiles are linked as sources, not presented as scanned p
  assert.match(html,/link dal sito ufficiale/);
  assert.match(html,/non post acquisiti automaticamente/);
  assert.match(html,/Fashion Press/);
- assert.match(composeOutreachEmail(richer).body,/Ho seguito l’apertura del nuovo negozio/);
+ // The email opens with the brand's newest dated fact, quoted with its source.
+ const mail=composeOutreachEmail(richer).body;
+ assert.match(mail,/Il 21 ottobre ho letto su example\.org una notizia su Label X: «Nuovo negozio aperto a Milano»\. Complimenti per questo passo\./);
+ assert.match(mail,/breve colloquio di 15 minuti/);
  assert.doesNotMatch(html,/post Instagram acquisiti|post TikTok acquisiti/);
 });
 
@@ -120,7 +123,7 @@ test("Original approved folder labels stay clear and message angle is explicit",
  const html=renderOutreachFolder(enhanced);
  assert.match(html,/Perché contattare/);
  assert.match(html,/Scheda candidatura/);
- assert.match(html,/PERCHÉ PUÒ ESSERE INTERESSANTE/);
+ assert.match(html,/PERCHÉ PUÒ INTERESSARTI/);
  assert.match(html,/Email pronta da personalizzare/);
  assert.match(html,/Dove contattare il brand/);
  assert.match(html,/NOTIZIE E FONTI/);
@@ -201,7 +204,8 @@ test("Opportunity-style outreach dossier has the right reading order and source 
  assert.match(html,/data-outreach-news-filter="radar"/);
  assert.ok(html.indexOf('id="outNews"')>html.indexOf('id="outLetter"'));
  assert.ok(html.indexOf('id="outNews"')>html.indexOf('outV3Contact'));
- assert.match(html,/Il brand ha aperto il primo negozio/);
+ // The editorial story (2 Oct) is older than the newest signal (21 Oct): the signal leads.
+ assert.match(html,/Nuovo negozio aperto a Milano|Il brand ha annunciato un nuovo negozio a Milano/);
  assert.equal(enhanced.outreachCaution,"Nessuna assunzione verificata.");
  assert.doesNotMatch(html,/Nessuna assunzione verificata/);
 });
@@ -229,8 +233,10 @@ test("Brand overview uses editorial evidence and interpretation, not the previou
  assert.match(html,/outBrandInsightGrid/);
  assert.match(html,/outSignalNarrative/);
  assert.match(html,/outEditorialInterpretation/);
- assert.match(html,/IL MOVIMENTO DOCUMENTATO/);
- assert.match(html,/PERCHÉ PUÒ ESSERE INTERESSANTE/);
+ assert.match(html,/1 · COSA È SUCCESSO/);
+ assert.match(html,/2 · COSA SIGNIFICA PER IL BRAND/);
+ assert.match(html,/3 · PERCHÉ PUÒ INTERESSARTI/);
+ assert.match(html,/4 · PERCHÉ SCRIVERE ADESSO/);
  assert.doesNotMatch(html,/outV3Relevance/);
 });
 test("Candidate section is only full-width CV selector, without redundant area and message-angle fields",()=>{
@@ -262,7 +268,8 @@ test("Sourced commercial context remains but unresolved flagship warning is not 
    outreach_caution:"Progetto flagship non verificato: non mostrare come evento avvenuto."
  }})[0];
  const html=renderOutreachFolder(checked);
- assert.match(html,/Nuova collezione presentata a Milano/);
+ // An undated story never hides the dated newest fact.
+ assert.match(html,/annunciato un nuovo negozio a Milano/);
  assert.doesNotMatch(html,/Progetto flagship non verificato/);
  assert.match(html,/outEditorialInterpretation/);
 });
