@@ -1127,3 +1127,23 @@
 .newsScope button.active{background:#1f2a22;color:#fff}
 .newsScope button:focus-visible{outline:2px solid #628870;outline-offset:2px}
 .newsScopeNote{font-size:11.5px;color:#7b877d;margin:12px 0 16px}
+/* Dossier: cover letter */
+.huntWorkspaceEditorial .hwLetter{margin:34px 0 8px;padding:26px 28px;background:#1b211d;color:#eef2ec;border-radius:4px}
+.huntWorkspaceEditorial .hwLetterHead .hwBriefKicker{color:#9fb7a5}
+.huntWorkspaceEditorial .hwLetterHead h3{font-size:21px;font-weight:720;letter-spacing:-.025em;margin:0 0 9px;color:#fff}
+.huntWorkspaceEditorial .hwLetterHead p{font-size:12.5px;line-height:1.7;color:#c4cfc6;max-width:640px;margin:0 0 18px}
+.huntWorkspaceEditorial .hwLetterReason{font-size:13px;line-height:1.7;color:#f1e3c8;background:rgba(255,255,255,.06);border-left:2px solid #c9a96a;padding:10px 14px;margin:0 0 14px}
+.huntWorkspaceEditorial .hwLetterLabel{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#9fb7a5;font-weight:700;margin:14px 0 6px}
+.huntWorkspaceEditorial .hwLetterSubject,.huntWorkspaceEditorial .hwLetterText{width:100%;box-sizing:border-box;background:#f7f5f0;color:#28302a;border:1px solid #3a463d;border-radius:3px;font:inherit;font-size:13.5px;line-height:1.75;padding:12px 14px}
+.huntWorkspaceEditorial .hwLetterText{min-height:380px;resize:vertical}
+.huntWorkspaceEditorial .hwLetterBar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.huntWorkspaceEditorial .hwLetterStatus{font-size:11.5px;color:#b6c4b9}
+.huntWorkspaceEditorial .hwLetterActions{display:flex;gap:8px;flex-wrap:wrap}
+.huntWorkspaceEditorial .hwLetterPrimary{background:#3f8a5a;color:#fff;border:0;border-radius:3px;padding:10px 16px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.huntWorkspaceEditorial .hwLetterSecondary{background:transparent;color:#eef2ec;border:1px solid #56645a;border-radius:3px;padding:9px 14px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.huntWorkspaceEditorial .hwLetterPrimary:disabled{opacity:.6}
+.huntWorkspaceEditorial .hwLetter button:focus-visible,.huntWorkspaceEditorial .hwLetter textarea:focus-visible,.huntWorkspaceEditorial .hwLetter input:focus-visible{outline:2px solid #9fd0ad;outline-offset:2px}
+.huntWorkspaceEditorial .hwLetterSources{margin-top:16px;font-size:12px;color:#c4cfc6}
+.huntWorkspaceEditorial .hwLetterSources summary{cursor:pointer;color:#9fd0ad;font-weight:650}
+.huntWorkspaceEditorial .hwLetterSources li{margin:6px 0;line-height:1.6}
+@media(max-width:600px){.huntWorkspaceEditorial .hwLetter{padding:20px 16px;margin-left:-4px;margin-right:-4px}}

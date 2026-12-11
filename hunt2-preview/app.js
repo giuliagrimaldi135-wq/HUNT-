@@ -4,7 +4,8 @@ import { interpretCvText } from "./cv-interpreter.js?v=20261109-63";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
-import {renderJobWorkspace} from "./job-workspace.js?v=20261211-brief";
+import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261211-lettera";
+import {prepareCoverLetter} from "./cover-letter.mjs?v=20261211-1";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-citta";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
@@ -947,6 +948,61 @@ function chooseCv(row){
  if(userChoice)return userChoice;
  return chooseRelevantCv(cvs.length?cvs:row.cvs,row.job,row.dossier?.recommended_cv_id)||null;
 }
+// Cover letter state for the dossier: the saved letter if any, else the button
+// (or the honest reason why HUNT cannot write one yet).
+function letterSavedAt(iso){const d=new Date(iso||"");return Number.isNaN(d.getTime())?"":d.toLocaleDateString("it-IT",{day:"numeric",month:"long"})+" alle "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}
+function letterState(row,cv){
+ const saved=row.dossier?.ready_to_send_message;
+ const from=row.dossier?.generated_from||{};
+ if(saved)return {text:saved,subject:row.dossier.ready_to_send_subject||"",savedAt:letterSavedAt(from.letter_saved_at||row.dossier.updated_at),edited:Boolean(from.user_edited),evidence:from.letter_evidence||[],canGenerate:Boolean(cv)};
+ if(!cv)return {reason:"Carica un CV dal Profilo: la lettera nasce dalle tue esperienze reali.",canGenerate:false};
+ if(!verifiedCv(cv))return {reason:"Conferma prima esperienze e progetti di questo CV nel Profilo (pulsante «Verifica i dati del CV» qui a fianco): HUNT non scrive competenze non verificate.",canGenerate:false};
+ return {canGenerate:true};
+}
+function bindLetter(row,cv){
+ const box=document.getElementById("huntLetter");
+ if(!box)return;
+ let generated=null;
+ const redraw=state=>{box.outerHTML=letterSection(state);bindLetter(row,cv,generated)};
+ const write=async()=>{
+   const name=(await getProfile())?.display_name||"";
+   const r=prepareCoverLetter({job:row.job,cv,name});
+   if(r.reason){redraw({reason:r.reason,canGenerate:false});return}
+   generated=r.text;
+   redraw({text:r.text,subject:r.subject,evidence:r.evidence,canGenerate:true});
+   const area=document.getElementById("letterText");if(area)area.dataset.generated=r.text;
+ };
+ const gen=document.getElementById("letterGenerate");
+ if(gen)gen.onclick=write;
+ const again=document.getElementById("letterRegenerate");
+ if(again)again.onclick=()=>{if(confirm("Riscrivere la lettera da capo? Il testo attuale verrà sostituito (quello già salvato resta finché non salvi di nuovo)."))write()};
+ const area=document.getElementById("letterText"),subject=document.getElementById("letterSubject"),status=document.getElementById("letterStatus");
+ const dirty=()=>{if(status)status.textContent="Modifiche non salvate"};
+ if(area)area.oninput=dirty;
+ if(subject)subject.oninput=dirty;
+ const copy=document.getElementById("letterCopy");
+ if(copy)copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText((subject?.value?subject.value+"\n\n":"")+(area?.value||""));if(status)status.textContent="Copiata negli appunti"}
+   catch{if(status)status.textContent="Copia non riuscita: seleziona il testo e copialo a mano"}
+ };
+ const save=document.getElementById("letterSave");
+ if(save)save.onclick=async()=>{
+   const text=String(area?.value||"").trim();
+   if(!text){if(status)status.textContent="La lettera è vuota";return}
+   save.disabled=true;if(status)status.textContent="Salvataggio…";
+   const now=new Date().toISOString();
+   const base=area?.dataset.generated||row.dossier?.generated_from?.letter_generated_text||"";
+   const from={...(row.dossier?.generated_from||{}),letter_source:"hunt_preview_cover_letter_v1",letter_cv_id:cv?.id||null,
+     letter_saved_at:now,user_edited:Boolean(base&&text!==base.trim())||Boolean(row.dossier?.generated_from?.user_edited&&!area?.dataset.generated),
+     user_edited_at:now,letter_generated_text:base||null};
+   const {error}=await supabase.from("user_job_dossiers").upsert({user_id:currentUser.id,job_id:row.job.id,recommended_cv_id:row.dossier?.recommended_cv_id||cv?.id||null,
+     ready_to_send_subject:String(subject?.value||"").trim()||null,ready_to_send_message:text,generated_from:from,updated_at:now},{onConflict:"user_id,job_id"});
+   save.disabled=false;
+   if(error){if(status)status.textContent="Non salvata: "+error.message;return}
+   row.dossier={...(row.dossier||{}),ready_to_send_message:text,ready_to_send_subject:subject?.value||"",generated_from:from,updated_at:now};
+   if(status)status.textContent="Salvata il "+letterSavedAt(now)+(from.user_edited?" · con le tue modifiche":"");
+ };
+}
 async function requestDossier(jobId,language="en",cvId=null,forceRegenerate=false){
  const body={job_id:jobId,language,force_regenerate:forceRegenerate};
  if(cvId)body.cv_id=cvId;
@@ -1240,7 +1296,8 @@ async function renderOpportunityFolder(jobId){
      relevant:keyRequirements,
      cvs:(row.cvs||[]).map(x=>({id:x.id,name:x.name||"Curriculum",primary:!!x.is_default,selected:x.id===selectedCv?.id,verified:verifiedCv(x),readable:readableCv(x)})),
      officiallyVerified:haveVerifiedSections,
-     sourceUrl:safeRadarUrl(job.primary_apply_url)?job.primary_apply_url:""
+     sourceUrl:safeRadarUrl(job.primary_apply_url)?job.primary_apply_url:"",
+     letter:letterState(row,selectedCv)
    })}
 
  </div>
@@ -1391,6 +1448,7 @@ async function renderOpportunityFolder(jobId){
  };
  exploreButtons.forEach(b=>b.onclick=()=>setExploration(b.dataset.huntExplore));
  document.querySelectorAll("[data-hunt-explore-close]").forEach(b=>b.onclick=()=>setExploration(null));
+ bindLetter(row,selectedCv);
  const dossierCvSelector=document.getElementById("dossierCv");
  if(dossierCvSelector)dossierCvSelector.onchange=async()=>{
    const next=dossierCvSelector.value;

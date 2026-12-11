@@ -143,6 +143,14 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
    await page.click("[data-open-dossier]");
    await page.waitForSelector(".folderHero, .folderError",{timeout:45000});
    await healthy(page,errors,"Dossier");
+   // Cover letter: either written from the confirmed CV, or an honest reason.
+   if(await page.$("#letterGenerate")){
+    await page.click("#letterGenerate");
+    await page.waitForSelector("#letterText, .hwLetterReason",{timeout:15000});
+    const text=await page.$eval("#letterText",x=>x.value).catch(()=>"");
+    if(text&&/\b(30%|leadership|raddoppiat)\b/i.test(text))throw new Error("la lettera contiene affermazioni non documentate");
+    if(process.env.HUNT_SHOT&&!mobile){await page.locator("#huntLetter").scrollIntoViewIfNeeded();await page.locator("#huntLetter").screenshot({path:process.env.HUNT_SHOT+"/letter.png"})}
+   }else if(!await page.$("#huntLetter"))throw new Error("manca la sezione della lettera nel dossier");
    if(process.env.HUNT_SHOT&&await page.$(".hwBrief")){await page.locator(".hwBrief").scrollIntoViewIfNeeded();await page.locator(".hwBrief").screenshot({path:process.env.HUNT_SHOT+"/brief-"+(mobile?"m":"d")+".png"})}
    await page.goBack();await page.waitForSelector(".opportunitiesPage",{timeout:30000});
   });
