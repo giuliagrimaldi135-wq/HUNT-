@@ -18,6 +18,7 @@ on:
       - "v2/web/**"
       - "hunt2-preview/**"
       - "v2/supabase/functions/hunt-match-refresh/**"
+      - "v2/supabase/functions/hunt-radar-import/**"
       - "v2/supabase/functions/hunt-source-discovery/**"
       - "v2/supabase/functions/hunt-vacancy-monitor/**"
       - "v2/supabase/functions/hunt-ats-board-scan/**"
@@ -72,6 +73,9 @@ jobs:
       - name: Typecheck the matcher Edge Function
         working-directory: v2/supabase/functions/hunt-match-refresh
         run: deno check index.ts
+      - name: Test the radar -> jobs import (mapping, trust, closing) and typecheck it
+        working-directory: v2/supabase/functions/hunt-radar-import
+        run: node --test radar-import.test.mjs && deno check index.ts
       - name: Incremental matching equals full evaluation at every step
         working-directory: v2/supabase/functions/hunt-match-refresh
         run: deno test --allow-run --allow-env --allow-read equivalence/equivalence.test.ts

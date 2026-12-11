@@ -35,6 +35,8 @@ class Query{
   or(_:string){return this}
   order(){return this}
   limit(n:number){this.lim=n;return this}
+  off=0;
+  range(a:number,b:number){this.off=a;this.lim=b-a+1;return this}
   maybeSingle(){this.maybe=true;return this}
   single(){this.one=true;return this}
   update(p:any){this.op="update";this.payload=p;return this}
@@ -55,7 +57,7 @@ class Query{
       }
       return {data:null,error:null};
     }
-    const data=hit.slice(0,this.lim).map((r:any)=>project(r,this.cols));
+    const data=hit.slice(this.off,this.off+this.lim).map((r:any)=>project(r,this.cols));
     if(this.maybe||this.one)return {data:data[0]??null,error:null};
     return {data,error:null};
   }
