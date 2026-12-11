@@ -107,7 +107,7 @@ async function openView(page,mobile,view){
  await page.waitForSelector(".main h1",{timeout:20000});
 }
 
-async function memberJourney(browser,base,{email,password,mobile,label,expectJobs,expectRadar=false,staleDb=false}){
+async function memberJourney(browser,base,{email,password,mobile,label,expectJobs,expectRadar=false,expectCvNotes=false,staleDb=false}){
  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1366,height:900}});
  await prepare(context);
  const page=await context.newPage();
@@ -130,7 +130,11 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
   if(expectRadar&&!radar)throw new Error("nessuna offerta del radar pubblico per le aree e città del profilo");
   const urls=await page.$$eval(".opportunityList .jobCard a.btn.primary",x=>x.map(a=>a.href.split("?")[0]));
   if(new Set(urls).size!==urls.length)throw new Error("la stessa offerta compare due volte");
-  return cards+" posizioni, di cui "+radar+" dal radar pubblico";
+  // With a CV, every radar card says which CV fits and why (never a percentage).
+  const cvNotes=await page.$$eval(".accountRadar .cvFitNote",x=>x.map(n=>n.textContent));
+  if(radar&&expectCvNotes&&cvNotes.length!==radar)throw new Error("le offerte del radar non sono confrontate con il CV");
+  if(cvNotes.some(t=>/%/.test(t)))throw new Error("percentuale mostrata per un'offerta del radar");
+  return cards+" posizioni, di cui "+radar+" dal radar pubblico"+(cvNotes.length?" confrontate con il CV":"");
  });
  if(await page.$("[data-open-dossier]")){
   await step(page,"Dossier della prima posizione",async()=>{
@@ -236,7 +240,7 @@ async function main(){
     await context.addInitScript(s=>{globalThis.__HUNT_FAKE_SEED__=s},seed);
    };
    prepare=fakeWith(seedData());
-   await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true,expectRadar:true});
+   await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true,expectRadar:true,expectCvNotes:true});
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,label:"Iscritta con CV (telefono, dati finti)",expectJobs:true});
    await newMemberJourney(browser,base);
    await publicJourney(browser,base);

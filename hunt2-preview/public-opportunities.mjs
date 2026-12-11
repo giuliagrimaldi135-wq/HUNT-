@@ -88,6 +88,7 @@ export function publicCardHtml(rec,esc,now=Date.now()){
     <span>${esc(checkedText(job))}</span>
     <span class="sourceMeta">${esc(publicSourceLabel(job))}</span>
    </div>
+   ${rec.cvFit?`<p class="locationHint cvFitNote">${esc(rec.cvFit.note)}</p>`:""}
    <div class="actions editorialActions">
     ${url?`<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Apri posizione ↗</a>`:""}
    </div>
