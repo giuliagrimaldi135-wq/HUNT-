@@ -41,6 +41,25 @@ function trimJobPage(text){
   if(footer>250&&credible(value.slice(0,footer)))value=value.slice(0,footer).trim();
   return value;
 }
+// Plain, credible vacancy text from official HTML (an ATS API field), or null.
+export function officialText(html) {
+  const value=plain(html);
+  return credible(value)?value:null;
+}
+// Inner HTML of the element that opens at `start` (balanced on its tag name).
+function innerElement(html,start){
+  const open=html.slice(start).match(/^<([a-z0-9]+)\b[^>]*>/i);
+  if(!open)return "";
+  const tag=open[1].toLowerCase(),re=new RegExp("<(/?)"+tag+"\\b[^>]*>","gi");
+  re.lastIndex=start+open[0].length;
+  let depth=1,m;
+  while((m=re.exec(html))){
+    if(m[0].endsWith("/>"))continue;
+    depth+=m[1]?-1:1;
+    if(depth===0)return html.slice(start+open[0].length,m.index);
+  }
+  return "";
+}
 export function extractOfficialDescription(html, title, requisitionId="") {
   if(typeof html!=="string"||html.length>3000000)return null;
   const reference=String(requisitionId||"").trim();
@@ -56,6 +75,16 @@ export function extractOfficialDescription(html, title, requisitionId="") {
         if(credible(value))return {description:value,method:"jobposting_jsonld"};
       }
     }catch{}
+  }
+  // schema.org microdata (career sites such as SAP SuccessFactors): the
+  // posting's own title and description properties.
+  const titleProp=html.match(/<[a-z0-9]+\b[^>]*itemprop=["']title["'][^>]*>([\s\S]{0,400}?)<\//i);
+  if(titleProp&&sameRole(title,plain(titleProp[1]))){
+    const at=html.search(/<[a-z0-9]+\b[^>]*itemprop=["']description["'][^>]*>/i);
+    if(at>=0){
+      const text=trimJobPage(plain(innerElement(html,at)));
+      if(credible(text))return {description:text,method:"jobposting_microdata"};
+    }
   }
   // Fallback only for explicitly marked job-detail blocks on a page whose
   // visible title matches the targeted role. Never use the whole page body.
