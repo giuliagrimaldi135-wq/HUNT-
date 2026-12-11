@@ -646,6 +646,12 @@
       "location_label": "Location",
       "max_pages_per_run": 80,
       "note": "Sito carriere ufficiale Zalando: robots.txt consente tutto tranne /onboarding, sitemap dichiarata con 160 annunci in inglese l'11/12/2026. Le pagine non hanno JSON-LD: titolo dall'<h1> e luogo dal campo visibile «Location» («Germany - Berlin»); nessuna data letta, quindi «rilevata»."
+    },
+    {
+      "family": "curated_web_search",
+      "brand": "LVMH (lvmh.com)",
+      "job_url_regex": "^https://www\\.lvmh\\.com/(?:[a-z]{2}/)?(?:join-us/our-job-offers|opportunita-di-lavoro/le-nostre-posizioni|nous-rejoindre/nos-offres)/[A-Z0-9]+/?$",
+      "note": "Offerte di Louis Vuitton, Dior, Fendi, Bulgari, Loro Piana e delle altre Maison che pubblicano solo su lvmh.com. lvmh.com risponde 404 a ogni lettore automatico (anche per offerte aperte): le offerte vengono trovate con la ricerca web a ogni giro autonomo e scritte in curated.json con 'last_seen'. Nessuna pagina viene aperta; la card dice «Trovata con ricerca web · verifica sul sito ufficiale». Autorizzato dall'utente l'11/12/2026."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

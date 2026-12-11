@@ -72,3 +72,11 @@ test("pages found with web search never claim the vacancy is confirmed open",()=
  assert.match(html,/conferma l'apertura sul sito/);
  assert.doesNotMatch(html,/Controllata/);
 });
+
+test("jobs seen only by the web search say so and never claim a check",()=>{
+ const html=publicCardHtml({job:{brand:"Fendi",title:"Internship within Merchandising",city:"Roma",ats:"curated_web_search",
+  url:"https://www.lvmh.com/en/join-us/our-job-offers/FEND1",first_seen_at:"2026-12-11T08:00:00Z",last_verified_at:"2026-12-11T08:00:00Z"},locationType:"city"},s=>String(s));
+ assert.match(html,/Trovata con ricerca web · verifica sul sito ufficiale/);
+ assert.match(html,/Non verificabile in automatico/);
+ assert.doesNotMatch(html,/Controllata/);
+});

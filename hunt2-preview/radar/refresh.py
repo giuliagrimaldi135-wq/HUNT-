@@ -799,6 +799,41 @@ CURATED_FILE = "curated.json"
 _OG_TITLE = re.compile(r'<meta[^>]+property=["\']og:title["\'][^>]*content=["\']([^"\']+)["\']', re.I)
 
 
+SEARCH_FAMILY = "curated_web_search"
+SEARCH_SEEN_DAYS = 7
+
+
+def search_listing_entries(board, items=None, current=None):
+    """Jobs on an official page that automatic readers cannot open (lvmh.com
+    answers 404 to every bot): found and re-found with an assisted web search,
+    written in curated.json with 'last_seen' (the day the search last showed the
+    job). No page is fetched. A job stays only while last_seen is at most
+    SEARCH_SEEN_DAYS old; it is labelled 'verify on the site'. Returns
+    (entries, keep_urls, seen_at_by_url)."""
+    current = current or now()
+    pattern = re.compile(board["job_url_regex"])
+    items = load_curated() if items is None else items
+    entries, keep, seen_at = [], set(), {}
+    for item in items:
+        if item.get("source") != board["brand"]:
+            continue
+        url = public_url(item.get("url"))
+        seen = parse_date(item.get("last_seen"))
+        title = clean(item.get("title") or "", 165)
+        if not url or not pattern.search(url) or not seen or len(title) < 6:
+            continue
+        if _older_than(seen, DAY * SEARCH_SEEN_DAYS, current):
+            continue  # Not found again by the search for a week: dropped.
+        keep.add(url)
+        seen_at[url] = seen
+        entries.append({"title": title, "city": clean(item.get("city") or "", 80), "url": url,
+                        "published_at": parse_date(item.get("published_at")),
+                        "country": country_code(item.get("country")),
+                        "brand": clean(item.get("brand") or board["brand"], 80)})
+    print(f"{board['brand']}: {len(entries)} jobs found by web search kept (seen in the last {SEARCH_SEEN_DAYS} days)")
+    return entries, keep, seen_at
+
+
 def og_title(text):
     """Job title the official page itself declares (server-rendered og:title)."""
     if isinstance(text, bytes):
@@ -879,7 +914,7 @@ def pages(board):
     family = board["family"]
     if family == FEED_FAMILY:
         return [feed_url(board)]
-    if family in (SITEMAP_FAMILY, CURATED_FAMILY):
+    if family in (SITEMAP_FAMILY, CURATED_FAMILY, SEARCH_FAMILY):
         return []  # Handled by scan_sitemap_board / scan_curated_board (job pages).
     ident = board["board"]
     if not re.fullmatch(r"[a-zA-Z0-9_-]{2,90}", ident):
@@ -1001,7 +1036,8 @@ def public_job(entry,board,existing,current):
         "ats":board["family"],
         "source_key":source_key(board),
         "origin":{FEED_FAMILY:"official_feed",SITEMAP_FAMILY:"official_jobposting",
-                  CURATED_FAMILY:"official_page_found_by_search"}.get(
+                  CURATED_FAMILY:"official_page_found_by_search",
+                  SEARCH_FAMILY:"web_search_unverified"}.get(
             board["family"],"official_ats")
     }
 
@@ -1057,6 +1093,12 @@ def refresh():
                 for url in gone:
                     by_url.pop(url, None)  # Official page closed: remove at once.
                 print(f"{board['brand']}: {opened} official job pages opened, {len(gone)} closed")
+            seen_at = {}
+            if board["family"] == SEARCH_FAMILY:
+                all_entries, keep, seen_at = search_listing_entries(board, current=current)
+                closed = drop_closed(by_url, source_key(board), keep)
+                if closed:
+                    print(f"{board['brand']}: {closed} jobs no longer found by web search, removed")
             if board["family"] == CURATED_FAMILY:
                 all_entries, keep = scan_curated_board(board)
                 closed = drop_closed(by_url, source_key(board), keep)
@@ -1080,12 +1122,12 @@ def refresh():
                 # Don't fetch later pages if a page is not full.
                 if board["family"] not in ("ats_lever","ats_smartrecruiters") or raw<100:
                     break
-            if board["family"] in (SITEMAP_FAMILY, CURATED_FAMILY):
+            if board["family"] in (SITEMAP_FAMILY, CURATED_FAMILY, SEARCH_FAMILY):
                 succeeded = True
             if not succeeded:
                 continue
             successful += 1
-            if complete and board["family"] not in (SITEMAP_FAMILY, CURATED_FAMILY):
+            if complete and board["family"] not in (SITEMAP_FAMILY, CURATED_FAMILY, SEARCH_FAMILY):
                 closed = drop_closed(by_url, source_key(board), {e["url"] for e in all_entries})
                 if closed:
                     print(f"{board['brand']}: {closed} listings closed at the source, removed")
@@ -1096,6 +1138,9 @@ def refresh():
                     if prior:
                         by_url.pop(entry["url"], None)  # Its real date is now known and too old.
                     continue
+                if entry["url"] in seen_at:
+                    # Never "checked" by the radar: only seen by the web search.
+                    updated["last_verified_at"] = seen_at[entry["url"]]
                 if prior:
                     refreshed += 1
                 else:
