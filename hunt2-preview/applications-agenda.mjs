@@ -162,3 +162,49 @@ export function icsFor({ title, at, description = "", url = "" }, nowIso = new D
   ].filter(Boolean).join("\r\n") + "\r\n";
 }
 function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return h; }
+
+// Each application as a diary: every step done, with its date, oldest first.
+export function timelineOf(app = {}) {
+  const out = [];
+  const seen = new Set();
+  const push = (at, label, detail = "") => {
+    if (!Number.isFinite(Date.parse(at || ""))) return;
+    const key = label + "|" + String(at).slice(0, 10);
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ at, label, detail });
+  };
+  if (app.applied_at) push(app.applied_at, "Candidatura inviata");
+  for (const h of app.metadata?.history || []) {
+    if (h.sent === "thank_you") push(h.at, "Ringraziamento inviato");
+    else if (h.sent) push(h.at, "Sollecito inviato");
+    else if (h.step && h.step !== "applied" && h.step_at) push(h.step_at, STEP_LABEL[h.step] || "Colloquio", app.metadata?.contact_name ? "con " + app.metadata.contact_name : "");
+    else if (h.outcome) push(h.at, { accepted: "Offerta accettata", declined: "Offerta rifiutata", rejected: "Esito negativo", withdrawn: "Ritiro dalla selezione" }[h.outcome] || "Selezione conclusa");
+  }
+  return out.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+}
+
+// The one thing to do now, in plain words, and the button that does it.
+export function nowStep(app = {}, now = Date.now()) {
+  const DAYms = 86400000, step = stepOf(app);
+  const at = Date.parse(app.metadata?.step_at || "");
+  const short = (ms) => new Date(ms).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+  if (app.status === "preparing") return { text: "Prepara CV e messaggio dal dossier e invia la candidatura.", action: "sent", label: "L’ho inviata" };
+  if (step === "outcome") return { text: "Selezione conclusa. Tieni gli appunti: ti serviranno per le prossime.", action: null };
+  if (step === "offer") return { text: "Hai un’offerta: valuta con calma e rispondi entro la scadenza.", action: "outcome", label: "Segna la tua decisione" };
+  if (isInterviewStep(step)) {
+    if (Number.isFinite(at) && at > now) return { text: "Il tuo " + (STEP_LABEL[step] || "colloquio").toLowerCase() + " è " + short(at) + ". Rileggi dossier e annuncio, e prepara due domande da fare tu.", action: "ics", label: "Aggiungi al calendario" };
+    const msg = suggestedMessage(app, now);
+    if (msg === "thank_you") return { text: "Colloquio fatto: oggi o domani manda due righe di ringraziamento. Ti ho preparato il messaggio.", action: "message", kind: "thank_you", label: "Scrivi il ringraziamento" };
+    if (msg === "follow_up_interview") return { text: "Nessuna risposta dopo il colloquio: è il momento di un sollecito gentile.", action: "message", kind: "follow_up_interview", label: "Scrivi il sollecito" };
+    const when = Number.isFinite(at) ? at + 6 * DAYms : null;
+    return { text: "Aspetta l’esito." + (when ? " Se non ti scrivono, " + short(when) + " ti preparo il sollecito." : ""), action: "outcome", label: "Com’è andata?" };
+  }
+  // Sent, waiting.
+  const msg = suggestedMessage(app, now);
+  if (msg === "follow_up_application") return { text: "Sono passati più di 12 giorni dall’invio: è il momento di un sollecito gentile.", action: "message", kind: "follow_up_application", label: "Scrivi il sollecito" };
+  const sentFollow = (app.metadata?.history || []).some((h) => h.sent && h.sent !== "thank_you");
+  const next = Date.parse(app.next_action_at || "");
+  return { text: sentFollow ? "Sollecito inviato: aspetta la risposta." + (Number.isFinite(next) ? " " + short(next).charAt(0).toUpperCase() + short(next).slice(1) + " ti ricordo di riprovare." : "")
+    : "Candidatura inviata: aspetta la risposta." + (Number.isFinite(next) ? " Se non ti scrivono, " + short(next) + " ti preparo il sollecito." : ""), action: "next", label: "Ho un colloquio" };
+}

@@ -14,7 +14,7 @@ import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=2026111
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
 import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
 import {newSinceLastVisit,lastVisitText,newsForYou} from "./personal-feed.mjs?v=20261211-1";
-import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,monthGrid,dayKey,icsFor,STEPS,STEP_LABEL,stepOf,statusForStep,isInterviewStep,visibleInAgenda,suggestedMessage} from "./applications-agenda.mjs?v=20261211-2";
+import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,monthGrid,dayKey,icsFor,STEPS,STEP_LABEL,stepOf,statusForStep,isInterviewStep,visibleInAgenda,suggestedMessage,timelineOf,nowStep} from "./applications-agenda.mjs?v=20261211-3";
 import {thankYouMessage,followUpAfterApplication,followUpAfterInterview,mailtoLink} from "./agenda-messages.mjs?v=20261211-1";
 
 const SUPABASE_URL="https://dfiokxjfgqoboxckcuut.supabase.co";
@@ -1581,24 +1581,19 @@ async function renderApplications(){
    return '<ol class="agPath" aria-label="Percorso della selezione">'+visible.map(([k,l])=>{const i=STEPS.findIndex(([x])=>x===k);return '<li class="'+(i<idx?"done":i===idx?"current":"")+'">'+esc(l)+'</li>'}).join("")+'</ol>';
  };
  const nextOptions=a=>{const idx=STEPS.findIndex(([k])=>k===stepOf(a));return STEPS.filter(([k],i)=>i>idx&&k!=="outcome")};
+ const diaryDay=iso=>new Date(iso).toLocaleDateString("it-IT",{day:"numeric",month:"short"});
  const cards=shown.map(a=>{
-   const j=byId.get(a.job_id),step=stepOf(a),msg=suggestedMessage(a,now);
-   const at=a.metadata?.step_at||a.next_action_at;
-   const interviewDone=isInterviewStep(step)&&at&&Date.parse(at)<=now;
-   const primary=step==="outcome"?null:
-     a.status==="preparing"?["sent","Segna come inviata"]:
-     step==="applied"?["next","Ho un colloquio"]:
-     interviewDone||step==="offer"?["outcome","Com’è andata?"]:
-     isInterviewStep(step)?["ics","Aggiungi al calendario"]:null;
-   const msgLabel={thank_you:"Scrivi il ringraziamento",follow_up_interview:"Scrivi il sollecito",follow_up_application:"Scrivi il sollecito"}[msg];
-   return '<article class="agRow" data-ag-card="'+esc(a.id)+'">'+
+   const j=byId.get(a.job_id),step=stepOf(a),todo=nowStep(a,now);
+   const diary=timelineOf(a);
+   return '<article class="agRow agDiaryRow" data-ag-card="'+esc(a.id)+'">'+
     '<div class="agRowMain"><span class="agRowBrand">'+esc(j?.companies?.name||"")+(j?.city?" · "+esc(j.city):"")+'</span><h3>'+esc(j?.canonical_title||"Posizione")+'</h3>'+
-    '<p class="agRowSentence">'+esc(sentence(a))+'</p>'+pathFor(a)+'</div>'+
-    '<div class="agRowActions">'+
-     (primary?'<button type="button" class="agPrimary" data-ag-do="'+primary[0]+'" data-id="'+esc(a.id)+'">'+esc(primary[1])+'</button>':"")+
-     (msgLabel?'<button type="button" class="agAccent" data-ag-do="message" data-kind="'+msg+'" data-id="'+esc(a.id)+'">'+esc(msgLabel)+'</button>':"")+
+    '<div class="agNow"><span class="agNowLabel">Adesso</span><p>'+esc(todo.text)+'</p>'+
+     '<div class="agNowActions">'+(todo.action?'<button type="button" class="agPrimary" data-ag-do="'+esc(todo.action)+'"'+(todo.kind?' data-kind="'+esc(todo.kind)+'"':"")+' data-id="'+esc(a.id)+'">'+esc(todo.label)+'</button>':"")+
      (j?'<button type="button" class="agSecondary" data-app-folder="'+esc(a.job_id)+'">Apri dossier</button>':"")+
-     '<button type="button" class="agLink" data-ag-do="details" data-id="'+esc(a.id)+'">Dettagli e appunti</button></div>'+
+     (todo.action!=="next"&&step!=="outcome"&&a.status!=="preparing"?'<button type="button" class="agLink" data-ag-do="next" data-id="'+esc(a.id)+'">Aggiungi un passo</button>':"")+
+     '<button type="button" class="agLink" data-ag-do="details" data-id="'+esc(a.id)+'">Appunti</button></div></div>'+
+    (diary.length?'<ol class="agDiary" aria-label="Il percorso di questa candidatura">'+diary.map(d=>'<li><time>'+esc(diaryDay(d.at))+'</time><span>'+esc(d.label)+(d.detail?' <small>'+esc(d.detail)+'</small>':"")+'</span></li>').join("")+'</ol>':"")+
+    '</div>'+
     // Next step (interview or offer) with its date
     '<div class="agPanel" data-panel="next" hidden><h4>Prossima tappa</h4><p class="agEditIntro">Scegli la tappa e la data: finisce nell’agenda e, se vuoi, nel calendario del telefono.</p><div class="agFields">'+
      '<label><span>Che tappa è?</span><select data-f="step">'+nextOptions(a).map(([k,l])=>'<option value="'+k+'">'+esc(l)+'</option>').join("")+'</select></label>'+
