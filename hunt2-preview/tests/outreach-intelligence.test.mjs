@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {buildOutreachLeads,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder,analyzeOutreachCv,renderOutreachCvInsight,safeLink,emailAddress} from "../outreach-intelligence.js";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder,analyzeOutreachCv,renderOutreachCvInsight,safeLink,emailAddress} from "../outreach-intelligence.js";
 const sample={
  key:"label-x",brand:"Label X",score:95,area:"Retail Merchandising",
  why_now:"Il brand ha annunciato un nuovo negozio a Milano.",
@@ -428,4 +428,16 @@ test("Old news no longer makes a brand worth contacting (45-day rule)",()=>{
  assert.deepEqual(leads.map(l=>l.brand),["Fresh Label"]);
  assert.equal(leads[0].latestSignal,"2026-12-09");
  assert.match(renderOutreachCards(leads,{}),/9 dicembre 2026/);
+});
+test("Brands follow the cities chosen at onboarding: own cities first, then relocation",()=>{
+ const now=Date.parse("2026-12-11");
+ const mk=(key,cities,date)=>({...sample,key,brand:key,cities,signals:[{date,type:"first_permanent_store",description:"Store",url:"https://example.org/"+key}]});
+ const leads=buildOutreachLeads([mk("london",["Londra"],"2026-12-10"),mk("rome",["Roma"],"2026-11-20"),mk("milan",["Milano"],"2026-12-01"),mk("ny",["New York"],"2026-12-10")],[],now);
+ const ranked=rankOutreachByPlaces(leads,["Milano","roma"],["Londra"]);
+ assert.deepEqual(ranked.map(l=>l.brand),["milan","rome","london"]);
+ assert.equal(ranked[2].placeKind,"relocation");
+ assert.match(renderOutreachCards(ranked,{}),/MILANO · LA TUA CITTÀ/);
+ assert.match(renderOutreachCards(ranked,{}),/LONDRA · CITTÀ PER UN TRASFERIMENTO/);
+ // Without chosen cities nothing is hidden.
+ assert.equal(rankOutreachByPlaces(leads,[],[]).length,4);
 });

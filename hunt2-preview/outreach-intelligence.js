@@ -38,6 +38,7 @@ export function buildOutreachLeads(curated=[],corporate=[],now=Date.now()){
   const key=String(item.key||keyName(brand)).slice(0,180);
   byKey.set(keyName(brand),{
     key,brand,area:String(item.area||"Merchandising / Buying").trim(),
+    cities:(Array.isArray(item.cities)?item.cities:[]).map(c=>String(c).trim()).filter(Boolean),
     whyNow:String(item.why_now||"").trim(),sourceUrl:url,
     evidence,priority:String(item.priority||"").toLowerCase(),
     dated:recent,latestSignal:newestDate(evidence.filter(x=>isFocus(x.type))),checkedAt:item.updated_at||null,
@@ -70,6 +71,25 @@ export function buildOutreachLeads(curated=[],corporate=[],now=Date.now()){
   });
  }
  return [...byKey.values()].sort((a,b)=>String(b.latestSignal||"").localeCompare(String(a.latestSignal||""))||(b.score-a.score)).slice(0,35);
+}
+
+// The brand's place must match the cities the person chose at onboarding (and
+// can change later): preferred cities first, then the ones for a relocation.
+const placeKey=v=>String(v||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").trim()
+ .replace(/\bmilano\b/g,"milan").replace(/\bparigi\b/g,"paris").replace(/\blondra\b/g,"london")
+ .replace(/\broma\b/g,"rome").replace(/\bginevra\b/g,"geneva").replace(/\bzurigo\b/g,"zurich")
+ .replace(/\bnapoli\b/g,"naples").replace(/\bfirenze\b/g,"florence").replace(/\btorino\b/g,"turin").replace(/\bvenezia\b/g,"venice");
+const placeHit=(cities,places)=>(cities||[]).find(c=>{const a=placeKey(c);return (places||[]).some(p=>{const b=placeKey(p);return b.length>2&&(a===b||a.includes(b)||b.includes(a))})})||null;
+export function rankOutreachByPlaces(leads=[],preferred=[],relocation=[]){
+ const pref=(preferred||[]).filter(Boolean),reloc=(relocation||[]).filter(Boolean);
+ if(!pref.length&&!reloc.length)return leads;
+ const out=[];
+ for(const lead of leads||[]){
+  const home=placeHit(lead.cities,pref),move=home?null:placeHit(lead.cities,reloc);
+  if(home)out.push({...lead,place:home,placeKind:"preferred"});
+  else if(move)out.push({...lead,place:move,placeKind:"relocation"});
+ }
+ return out.sort((a,b)=>(a.placeKind===b.placeKind?0:a.placeKind==="preferred"?-1:1)||String(b.latestSignal||"").localeCompare(String(a.latestSignal||"")));
 }
 
 /* World Radar is supplementary reading, never a substitute for evidence of hiring. */
@@ -361,7 +381,7 @@ export function renderOutreachCards(leads=[],drafts={}){
   const unique=[];
   for(const x of sources)if(!unique.some(a=>a.url===x.url))unique.push({url:x.url,publisher:x.publisher||sourceHost(x.url)});
   return '<article class="outEditorialRow"><div class="outEditorialIdentity">'+
-   '<span class="outEditorialKicker">BRAND DA CONTATTARE</span><h2>'+esc(lead.brand)+'</h2>'+
+   '<span class="outEditorialKicker">'+(lead.place?esc(String(lead.place).toUpperCase())+(lead.placeKind==="relocation"?" · CITTÀ PER UN TRASFERIMENTO":" · LA TUA CITTÀ"):"BRAND DA CONTATTARE")+'</span><h2>'+esc(lead.brand)+'</h2>'+
    (status?'<span class="outDraftStatus">'+esc(status==="applied"?"Contattato":status==="preparing"?"In preparazione":"Archiviato")+'</span>':"")+'</div>'+
    '<div class="outEditorialSignal"><span class="outEditorialKicker">DAL MONDO DEL BRAND · '+esc(dateText(date))+'</span>'+
    '<h3>'+esc(headline)+'</h3><p>'+esc(summary)+'</p>'+

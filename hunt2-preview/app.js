@@ -6,7 +6,7 @@ import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
 import {renderJobWorkspace} from "./job-workspace.js?v=20261211-brief";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
-import {buildOutreachLeads,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-fresh";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-citta";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
 import {safeWithoutCvJob,requiresSeniorExperience,filterOutreachForMember} from "./preview-preference-policy.mjs?v=20261118-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
@@ -1436,7 +1436,7 @@ let outreachCache={leads:[],drafts:{},cvs:[],person:{},preferences:{},selectedCv
 async function renderOutreach(){
  currentView="outreach";
  const [curatedRes,brandSourcesRes,signalsRes,draftsRes,cvsRes,personRes,preferencesRes,careerRes]=await Promise.all([
-   fetch("../data/outreach_signals_public.json?v=20261211-fresh",{cache:"no-store"}).then(async r=>r.ok?await r.json():[]).catch(()=>[]),
+   fetch("../data/outreach_signals_public.json?v=20261211-citta",{cache:"no-store"}).then(async r=>r.ok?await r.json():[]).catch(()=>[]),
    fetch("../data/outreach_brand_sources.json?v=20261211-fresh",{cache:"no-store"}).then(async r=>r.ok?await r.json():{}).catch(()=>({})),
    supabase.from("company_signals").select("id,signal_type,title,summary,source_url,published_at,detected_at,companies(name,is_independent,size_band,careers_url)").order("published_at",{ascending:false,nullsFirst:false}).limit(200),
    supabase.from("user_outreach_drafts").select("outreach_key,brand_name,subject,email_body,status,updated_at,cv_id").eq("user_id",currentUser.id),
@@ -1445,7 +1445,9 @@ async function renderOutreach(){
    supabase.from("user_personalization").select("career_goal,communication_style,interest_areas").eq("user_id",currentUser.id).maybeSingle(),
   supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations").eq("user_id",currentUser.id).maybeSingle()
  ]);
- const baseLeads=filterOutreachForMember(buildOutreachLeads(curatedRes,signalsRes.data||[]),careerRes.data?.primary_role_families||[]);
+ const baseLeads=rankOutreachByPlaces(
+   filterOutreachForMember(buildOutreachLeads(curatedRes,signalsRes.data||[]),careerRes.data?.primary_role_families||[]),
+   careerRes.data?.preferred_locations||[],careerRes.data?.relocation_locations||[]);
  // A small brand can be buried among thousands of general news results. Search for each named brand.
  const newsMatches=await Promise.all(baseLeads.map(async lead=>{
    const term=String(lead.brand||"").replace(/[%_,().]/g," ").trim().slice(0,80);
@@ -1465,9 +1467,9 @@ async function renderOutreach(){
  const errors=[signalsRes.error,draftsRes.error,cvsRes.error,careerRes.error].filter(Boolean).map(e=>e.message);
  app.innerHTML=shell('<div class="outPage"><div class="eyebrow">HUNT / Ricerca brand</div>'+
  '<header class="outPageHeader"><h1>Brand da contattare</h1><p>HUNT individua occasioni concrete per presentarti a marchi indipendenti ed emergenti, anche quando non pubblicano un annuncio.</p></header>'+
- '<div class="outAbout">I brand sono filtrati per le aree professionali che hai selezionato e compaiono solo con una notizia degli ultimi 45 giorni. I segnali non confermano assunzioni: verifica sempre le fonti e il canale ufficiale. '+(!(cvsRes.data||[]).length?'Puoi esplorare anche senza CV, ma una candidatura personale richiede esperienze documentate.':'')+'</div>'+
+ '<div class="outAbout">I brand seguono le aree professionali e le città che hai scelto (prima le tue città, poi quelle per un trasferimento; puoi cambiarle dal Profilo) e compaiono solo con una notizia degli ultimi 45 giorni. I segnali non confermano assunzioni: verifica sempre le fonti e il canale ufficiale. '+(!(cvsRes.data||[]).length?'Puoi esplorare anche senza CV, ma una candidatura personale richiede esperienze documentate.':'')+'</div>'+
  (errors.length?'<div class="msg bad">Alcuni dati non sono disponibili: '+esc(errors.join(" · "))+'</div>':"")+
- (leads.length?renderOutreachCards(leads,drafts):'<section class="outEmpty"><h2>Nessun brand con notizie recenti per le tue aree.</h2><p>HUNT mostra solo brand con uno sviluppo concreto negli ultimi 45 giorni (un negozio, un pop-up, un nuovo mercato): una notizia di mesi fa non è più un buon motivo per scrivere. La lista si aggiorna ogni giorno.</p></section>')+'</div>');
+ (leads.length?renderOutreachCards(leads,drafts):'<section class="outEmpty"><h2>Nessun brand con notizie recenti per le tue aree e città.</h2><p>HUNT mostra solo brand con uno sviluppo concreto negli ultimi 45 giorni (un negozio, un pop-up, un nuovo mercato): una notizia di mesi fa non è più un buon motivo per scrivere. La lista si aggiorna ogni giorno.</p></section>')+'</div>');
  bindNav();
  document.querySelectorAll("[data-outreach-open]").forEach(button=>button.onclick=()=>openOutreachFolder(button.dataset.outreachOpen));
 }
