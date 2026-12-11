@@ -70,7 +70,7 @@ export function letterSection(letter){
  if(!letter)return "";
  const evidence=Array.isArray(letter.evidence)?letter.evidence:[];
  const head='<header class="hwLetterHead"><span class="hwBriefKicker">Il tuo dossier</span><h3>Lettera di presentazione</h3>'+
-  '<p>HUNT la scrive solo con le esperienze del CV scelto collegate a questo annuncio: nessuna competenza o risultato inventato. Leggila, correggila con parole tue e salvala.</p></header>';
+  '<p>Scritta da HUNT con le esperienze del CV scelto collegate a questo annuncio e, quando ci sono, con le notizie recenti dell’azienda. Nessuna competenza o risultato inventato. Prima di inviarla aggiungi un dettaglio tuo (perché questo brand, cosa ti ha colpito) e salvala.</p></header>';
  if(!letter.text){
   return '<section class="hwLetter" id="huntLetter">'+head+
    (letter.reason?'<p class="hwLetterReason">'+esc(letter.reason)+'</p>':"")+
@@ -84,7 +84,7 @@ export function letterSection(letter){
   '<div class="hwLetterBar"><span class="hwLetterStatus" id="letterStatus">'+status+'</span><div class="hwLetterActions">'+
    '<button type="button" class="hwLetterPrimary" id="letterSave">Salva</button>'+
    '<button type="button" class="hwLetterSecondary" id="letterCopy">Copia</button>'+
-   (letter.canGenerate?'<button type="button" class="hwLetterSecondary" id="letterRegenerate">Riscrivi da capo</button>':"")+
+   (letter.canGenerate?'<button type="button" class="hwLetterSecondary" id="letterRegenerate" title="Crea una nuova versione partendo da CV, annuncio e notizie dell’azienda">Genera una nuova versione</button>':"")+
   '</div></div>'+
   (evidence.length?'<details class="hwLetterSources"><summary>Da quali parti del CV viene</summary><ul>'+evidence.map(e=>'<li><strong>'+esc(e.origin||"")+'</strong> · '+esc(e.value||"")+'</li>').join("")+'</ul></details>':"")+
   '</section>';
