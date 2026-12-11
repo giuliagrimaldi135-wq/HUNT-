@@ -102,8 +102,10 @@ test("Official social profiles are linked as sources, not presented as scanned p
  assert.match(html,/Fashion Press/);
  // The email opens with the brand's newest dated fact, quoted with its source.
  const mail=composeOutreachEmail(richer).body;
- assert.match(mail,/Sto seguendo con interesse il percorso di Label X, in particolare l’apertura del vostro primo negozio\./);
- assert.match(mail,/Vorrei propormi per uno stage o una posizione junior/);
+ // Plain opening: who writes, what they ask for, then the brand's latest fact (no sources).
+ assert.match(mail,/vi scrivo per proporvi la mia candidatura spontanea per uno stage o una posizione junior/);
+ assert.match(mail,/Ho visto che avete aperto da poco il vostro primo negozio/);
+ assert.doesNotMatch(mail,/Sto seguendo con interesse|Ho letto su/);
  assert.doesNotMatch(mail,/\(|ho letto su/);
  assert.doesNotMatch(html,/post Instagram acquisiti|post TikTok acquisiti/);
 });
@@ -160,7 +162,9 @@ test("Switching between two confirmed CVs changes subject, project evidence and 
  assert.match(b.subject,/Merchandising e Retail Planning/);
  // Projects are told in first person, without naming the course project (user request).
  assert.doesNotMatch(a.body,/Nei miei progetti universitari/);
- assert.match(b.body,/Nei miei progetti universitari ho lavorato in particolare sulla pianificazione degli acquisti/);
+ assert.match(b.body,/Nei miei progetti universitari ho lavorato anche sulla pianificazione degli acquisti/);
+ // Tools come from the CV, said as a sentence (no parentheses).
+ assert.match(b.body,/Uso Excel a livello avanzato\./);
  assert.doesNotMatch(b.body,/Assortment Gucci/);
  assert.doesNotMatch(b.body,/Tra gli strumenti|Excel \(avanzato\)/);
  assert.match(b.body,/Utente Esempio/);

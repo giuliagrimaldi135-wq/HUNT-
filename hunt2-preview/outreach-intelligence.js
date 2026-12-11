@@ -1,5 +1,6 @@
 /* Spontanee — evidence-first discovery and folder rendering. No social scraping. */
 import {latestMoment,whatItMeans,whyForYou,timingLever} from "./outreach-why.mjs?v=20261211-1";
+import {TOPICS,bestRecords,experienceSentence,projectSentence,studySentence,skillsSentence,capital} from "./cv-story.mjs?v=20261211-1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const safeLink=value=>{try{const u=new URL(String(value||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
 export const emailAddress=value=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value||"").trim())?String(value).trim():"";
@@ -185,6 +186,7 @@ export function describeOutreachCv(cv,area=""){
    "Email adattata alle informazioni confermate di questo CV."
    :"Il CV «"+String(cv.name||"Curriculum")+"» non contiene ancora informazioni confermate. HUNT non inserirà esperienze o competenze non verificate."};
 }
+const TOPICS_BY_FOCUS={merchandising:["assortment","sales","stock","allocation","buying","planning","collection","costing","ecommerce"],wholesale:["orders","wholesale","sales","product_data"],management:["stores","assortment","research","sales"]};
 export function composeOutreachEmail(lead,cv={},person={},preferences={}){
  const focus=cvFocus(cv,lead.area||"");
  const evidence=confirmedProfile(cv,focus);
@@ -196,39 +198,20 @@ export function composeOutreachEmail(lead,cv={},person={},preferences={}){
  const city=(lead.cities||[])[0]||"";
  const where=city?" a "+city:"";
  const t=String(moment?.type||"");
- const event=!moment?"":/first_(permanent|milan)_store/.test(t)?"l’apertura del vostro primo negozio"+where:
-   /pop_up/.test(t)?"il vostro pop-up"+where:/new_market/.test(t)?"il vostro arrivo"+(city?" a "+city:" in un nuovo mercato"):
-   /showroom|wholesale/.test(t)?"il nuovo showroom"+where:/category|collection|launch/.test(t)?"il lancio della vostra nuova linea":
-   /investment/.test(t)?"la nuova fase di crescita del brand":"la nuova apertura"+where;
- const intro=event?"Sto seguendo con interesse il percorso di "+company+", in particolare "+event+".":
-   "Sto seguendo con interesse il percorso di "+company+".";
+ const seen=!moment?"":/first_(permanent|milan)_store/.test(t)?"Ho visto che avete aperto da poco il vostro primo negozio"+where+".":
+   /pop_up/.test(t)?"Ho visto il vostro pop-up"+where+".":/new_market/.test(t)?"Ho visto che siete arrivati"+(city?" a "+city:" in un nuovo mercato")+".":
+   /showroom|wholesale/.test(t)?"Ho visto che avete aperto un nuovo showroom"+where+".":/category|collection|launch/.test(t)?"Ho visto il lancio della vostra nuova linea.":
+   /investment/.test(t)?"Ho letto della nuova fase di crescita del brand.":"Ho visto la vostra nuova apertura"+where+".";
 
- const edu=evidence.education||{},exp=evidence.experience||{},proj=evidence.project||{};
- const school=compactEvidence(edu.school,90),course=compactEvidence(edu.program||edu.degree,90);
- const employer=compactEvidence(exp.company,95),role=compactEvidence(exp.role,85);
- const project=compactEvidence(proj.name,110);
- const facts=[];
- // "Laurea in X" / "Master in X" read naturally after "Ho conseguito la/il".
- const titled=/^(laurea|master|diploma|bachelor|corso)\b/i.test(course);
- const article=/^(master|diploma|bachelor|corso)\b/i.test(course)?"il ":"la ";
- if(course&&titled)facts.push("Ho conseguito "+article+course.charAt(0).toLowerCase()+course.slice(1)+(school?" presso "+school:""));
- else if(course&&school)facts.push("Ho completato un percorso in "+course+" presso "+school);
- else if(course)facts.push("Ho una formazione in "+course);
- if(employer)facts.push("ho maturato un'esperienza presso "+employer+(role?", nel ruolo di "+role:""));
- const actualFacts=facts.length?facts.map((x,i)=>i?x.charAt(0).toLowerCase()+x.slice(1):x).join(" e ")+".":"";
- const projectEvidence=Array.isArray(proj.evidence)?proj.evidence.join(" ").toLowerCase():"";
- const projectTopic=/otb|open.to.buy|buying plan|acquist/.test(projectEvidence)?"pianificazione degli acquisti":
-  /assort|product mix|merchandis/.test(projectEvidence)?"studio degli assortimenti":
-  /allocation|stock|retail planning/.test(projectEvidence)?"pianificazione retail":
-  /brand strateg|posizionamento/.test(projectEvidence)?"strategia di brand":"";
- const relevantProject=focus.kind==="merchandising"&&/otb|open.to.buy|buying plan|assort|product mix|merchandis|allocation|stock|retail planning/.test(projectEvidence);
- const projectDetail=/otb|open.to.buy|buying plan|acquist/.test(projectEvidence)?"pianificazione degli acquisti":
-   /assort|product mix|merchandis/.test(projectEvidence)?"analisi degli assortimenti":
-   /allocation|stock|retail planning/.test(projectEvidence)?"pianificazione retail":"";
- // Only mention an actual CV project when its confirmed description establishes a relevant task.
- // Generic brand-strategy projects are not inserted as filler in commercial outreach emails.
- const projectLine=project&&relevantProject&&projectDetail?
-   " Nei miei progetti universitari ho lavorato in particolare "+(/^[aeiou]/i.test(projectDetail)?"sull’":"sulla ")+projectDetail+".":"";
+ // The body: only what the confirmed CV says, in the person's own words where possible.
+ const wanted=TOPICS.filter(t=>(TOPICS_BY_FOCUS[focus.kind]||TOPICS.map(x=>x.id)).includes(t.id));
+ const p=evidence.verified?(cv?.parsed_profile||{}):{};
+ const best=evidence.verified?bestRecords(p,wanted):{experience:null,project:null};
+ const anyJob=Array.isArray(p.experience)?p.experience.find(x=>x&&(x.company||x.role)):null;
+ const expLine=best.experience?experienceSentence(best.experience):
+   anyJob&&anyJob.company?"Ho lavorato presso "+compactEvidence(anyJob.company,95)+(anyJob.role?" come "+compactEvidence(anyJob.role,85):""):"";
+ const proof=[studySentence(p),expLine,projectSentence(best.project,Boolean(expLine))].filter(Boolean).map(x=>x+".").join(" ");
+ const skills=evidence.verified?skillsSentence(p).text:"";
  const interests=Array.isArray(preferences?.interest_areas)?preferences.interest_areas.map(normalizeContent).filter(Boolean):[];
  const userInterest=interests.find(x=>/merchandis|buying|product|retail|wholesale|planning/i.test(x));
  const goal=userInterest?userInterest:focus.label;
@@ -236,21 +219,19 @@ export function composeOutreachEmail(lead,cv={},person={},preferences={}){
    focus.kind==="management"?"prodotto, merchandising e coordinamento retail":
    focus.kind==="merchandising"?"merchandising, buying e pianificazione retail":
    "prodotto e sviluppo commerciale";
- const brandAngle=normalizeContent(lead.messageAngle||lead.outreachRelevance||"");
- const why=normalizeContent(lead.emailBridge)||(focus.kind==="wholesale"?
-  "Mi interessa il lavoro che collega la presentazione delle collezioni alle attività commerciali e ai canali distributivi.":
-  focus.kind==="management"?
-  "Mi interessa il modo in cui l'identità del brand si traduce in scelte di prodotto e nell'esperienza in negozio.":
-  "Mi interessa il rapporto tra prodotto, assortimento e attività retail, anche quando un brand sviluppa nuovi canali o categorie.");
+ const work=focus.kind==="wholesale"?"ordini, clienti e campagna vendite":focus.kind==="management"?"prodotto e negozi":
+   focus.kind==="merchandising"?"assortimento, stock e vendite":"prodotto e vendite";
  const short=/(brief|sintetic|concise|dirett)/i.test(String(preferences?.communication_style||""));
- const paragraph=(actualFacts?actualFacts+projectLine:"")||
+ // Who I am and what I ask for, then why now (the brand's latest dated fact), said plainly.
+ const intro=(name?"mi chiamo "+name+" e vi scrivo":"vi scrivo")+" per proporvi la mia candidatura spontanea per uno stage o una posizione junior nell’area "+roleLabel+(moment?"":where)+".";
+ const now=moment?(proof?seen.replace(/\.$/,":")+" in una fase come questa il lavoro su "+work+" diventa centrale, ed è proprio l’ambito su cui ho costruito il mio percorso.":seen):"";
+ const paragraph=proof?proof+(skills?" "+capital(skills)+".":""):
    "Il mio interesse professionale è rivolto alle attività di "+goal+".";
- // The proposal, why, and a light ask; no hiring claim, nothing invented.
- const offer="Vorrei propormi per uno stage o una posizione junior"+where+" nell’area "+roleLabel+": è il lavoro in cui voglio crescere e in cui penso di poter essere utile da subito"+(moment?", soprattutto in una fase come questa.":".");
+ const bridge=normalizeContent(lead.emailBridge);
  const end=short?"Vi allego il mio CV: se il profilo può esservi utile, sarei felice di conoscervi.":
-  "Se pensate che il mio profilo possa esservi utile, sarei felice di conoscervi, anche con una breve chiamata. Vi allego il mio CV.";
- const body="Buongiorno,\n\n"+intro+" "+offer+"\n\n"+paragraph+"\n\n"+end+
-  "\n\nGrazie per l'attenzione.\nCordiali saluti"+(name?",\n"+name:"");
+  "Se pensate che il mio profilo possa esservi utile, mi farebbe piacere presentarmi con una breve chiamata. Vi allego il mio CV.";
+ const body="Buongiorno,\n\n"+intro+(now?" "+now:"")+"\n\n"+paragraph+(bridge?" "+bridge:"")+"\n\n"+end+
+  "\n\nGrazie per l’attenzione.\nCordiali saluti"+(name?",\n"+name:"");
  return {subject,body,verifiedCv:evidence.verified,cvId:cv?.id||null,focus:focus.label,proof:evidence.proof};
 }
 
