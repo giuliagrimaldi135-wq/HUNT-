@@ -31,3 +31,16 @@ test("messages are natural, neutral and only use agenda data", () => {
   }
   assert.match(mailtoLink({ subject: "A b", body: "c" }), /^mailto:\?subject=A%20b&body=c$/);
 });
+
+test("diary of an application and the one thing to do now", async () => {
+  const { timelineOf, nowStep } = await import("../applications-agenda.mjs");
+  const app = { status: "interview", applied_at: "2026-12-02T09:00:00Z", metadata: { step: "first_interview", step_at: "2026-12-10T09:00:00Z", contact_name: "dott.ssa Rossi",
+    history: [{ at: "2026-12-02T09:00:00Z", status: "applied" }, { at: "2026-12-05T09:00:00Z", sent: "follow_up_application" }, { at: "2026-12-06T09:00:00Z", step: "first_interview", step_at: "2026-12-10T09:00:00Z" }] } };
+  assert.deepEqual(timelineOf(app).map((d) => d.label), ["Candidatura inviata", "Sollecito inviato", "Primo colloquio"]);
+  const now = nowStep(app, Date.parse("2026-12-11T12:00:00Z"));
+  assert.equal(now.kind, "thank_you");
+  const thanked = { ...app, metadata: { ...app.metadata, thanked: true, history: [...app.metadata.history, { at: "2026-12-10T18:00:00Z", sent: "thank_you" }] } };
+  assert.deepEqual(timelineOf(thanked).map((d) => d.label).slice(-1), ["Ringraziamento inviato"]);
+  assert.match(nowStep(thanked, Date.parse("2026-12-11T12:00:00Z")).text, /^Aspetta l’esito\. Se non ti scrivono/);
+  assert.equal(nowStep({ status: "applied", applied_at: "2026-11-20T09:00:00Z" }, Date.parse("2026-12-11")).kind, "follow_up_application");
+});
