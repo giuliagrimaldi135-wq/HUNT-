@@ -143,6 +143,7 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
    await page.click("[data-open-dossier]");
    await page.waitForSelector(".folderHero, .folderError",{timeout:45000});
    await healthy(page,errors,"Dossier");
+   if(process.env.HUNT_SHOT&&await page.$(".hwBrief")){await page.locator(".hwBrief").scrollIntoViewIfNeeded();await page.locator(".hwBrief").screenshot({path:process.env.HUNT_SHOT+"/brief-"+(mobile?"m":"d")+".png"})}
    await page.goBack();await page.waitForSelector(".opportunitiesPage",{timeout:30000});
   });
  }else results.push({name:"Dossier della prima posizione",ok:true,skipped:true,detail:"nessun dossier apribile (manca il CV o il feed è vuoto)"});

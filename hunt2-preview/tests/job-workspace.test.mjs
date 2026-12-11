@@ -25,14 +25,25 @@ test("Editorial role explanation is the first thing visitors see",()=>{
  assert.match(html,/Il progetto Gucci offre una base formativa/);
  assert.doesNotMatch(html,/hwDisclosureList|hwSummaryCard|data-job-workspace-tab|role="tablist"/);
 });
-test("Two deliberate in-page choices replace the prior bare accordion list",()=>{
- const html=renderJobWorkspace(facts);
- assert.equal((html.match(/class="hwExploreChoice"/g)||[]).length,2);
- assert.match(html,/data-hunt-explore="tasks" aria-controls="huntExplore-tasks" aria-expanded="false"/);
- assert.match(html,/data-hunt-explore="criteria" aria-controls="huntExplore-criteria" aria-expanded="false"/);
+test("Duties and requirements are visible at once, with the full list on demand",()=>{
+ const many={...facts,duties:["Uno","Due","Tre","Quattro","Cinque"]};
+ const html=renderJobWorkspace(many);
+ assert.match(html,/class="hwBrief"/);
+ assert.match(html,/Cosa farai/);
+ assert.match(html,/Cosa ti chiedono/);
+ assert.match(html,/1 di 2 già nel tuo CV/);
+ assert.doesNotMatch(html,/class="hwExploreChoice"|Per approfondire/);
+ // first four duties visible, the fifth only in the complete list
+ const brief=html.slice(html.indexOf('class="hwBrief"'),html.indexOf("hwExplorePanels"));
+ assert.ok(brief.includes("Quattro")&&!brief.includes("Cinque"));
+ assert.match(html,/data-hunt-explore="tasks" aria-controls="huntExplore-tasks" aria-expanded="false">Tutte le attività \(5\)/);
+ assert.doesNotMatch(html,/data-hunt-explore="criteria"/);
  assert.match(html,/data-hunt-explore-panel="tasks"/);
  assert.match(html,/data-hunt-explore-panel="criteria"/);
- assert.match(html,/hwExplorePanels/);
+});
+test("Without a CV no 'already in your CV' count is claimed",()=>{
+ const html=renderJobWorkspace({...facts,cvs:[]});
+ assert.doesNotMatch(html,/già nel tuo CV/);
 });
 test("CV choices, requirement evidence, and responsibilities remain available",()=>{
  const html=renderJobWorkspace(facts);
@@ -62,7 +73,7 @@ test("Job application URL is safe and appears once",()=>{
 test("Missing source details do not cause made-up descriptions",()=>{
  const html=renderJobWorkspace({...facts,duties:[],relevant:[],sourceUrl:"",summary:""});
  assert.match(html,/non è ancora disponibile una descrizione/);
- assert.match(html,/L’annuncio disponibile non contiene requisiti sufficienti/);
+ assert.match(html,/L’annuncio non elenca requisiti sufficienti/);
  assert.doesNotMatch(html,/In relazione al tuo profilo/);
 });
 test("Role narrative stays grounded in duties",()=>{
