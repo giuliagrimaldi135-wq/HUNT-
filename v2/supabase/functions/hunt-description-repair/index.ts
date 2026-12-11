@@ -1,6 +1,62 @@
 import {meterUsage} from "./usage-meter.mjs";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { extractOfficialDescription } from "./extract-description.mjs";
+import { extractOfficialDescription, officialText } from "./extract-description.mjs";
+import { RADAR_RUNNER, radarCandidates, apiDetailUrl, descriptionHtmlFromApi } from "./radar-priority.mjs";
+const HEADERS={"user-agent":"HUNT/2 official-job-description-check"};
+// Read one vacancy's text from its official source. Redirects are followed
+// only inside the same host (e.g. a trailing slash), never to another site.
+async function readOfficial(job:any):Promise<{description:string,method:string}|null>{
+  const url=String(job.primary_apply_url||"");
+  const u=new URL(url);
+  if(u.protocol!=="https:"||u.username||u.password)throw Error("invalid_url");
+  const api=apiDetailUrl(url);
+  if(api){
+    const res=await fetch(api.url,{redirect:"error",signal:AbortSignal.timeout(7500),headers:{...HEADERS,accept:"application/json"}});
+    if(!res.ok)return null;
+    const text=officialText(descriptionHtmlFromApi(api.kind,await res.json()));
+    return text?{description:text,method:api.kind+"_api"}:null;
+  }
+  const res=await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(7500),headers:{...HEADERS,accept:"text/html,application/xhtml+xml"}});
+  if(!res.ok||new URL(res.url||url).hostname!==u.hostname)return null;
+  if(!/text\/html|application\/xhtml\+xml/i.test(res.headers.get("content-type")||""))return null;
+  return extractOfficialDescription(await res.text(),job.canonical_title,job.requisition_id||"");
+}
+async function repairOne(client:any,job:any){
+  let result:{description:string,method:string}|null=null;
+  try{result=await readOfficial(job)}catch{result=null}
+  const at=new Date().toISOString();
+  const metadata={...(job.metadata||{}),description_repair:{status:result?"repaired":"unavailable",attempted_at:at,...(result?{method:result.method}:{})}};
+  if(result){
+    const {error}=await client.from("jobs").update({description:result.description,metadata,updated_at:at}).eq("id",job.id);
+    if(!error)return true;
+  }
+  await client.from("jobs").update({metadata}).eq("id",job.id);
+  return false;
+}
+// Radar vacancies have no text yet; read only those some user could receive.
+async function repairRadar(client:any){
+  const {data:prefs,error:pe}=await client.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferences");
+  if(pe)return {error:"preferences_failed"};
+  const rows:any[]=[];
+  for(let from=0;from<12000;from+=1000){
+    const {data,error}=await client.from("jobs")
+      .select("id,canonical_title,requisition_id,primary_apply_url,role_family,city,remote_mode,first_seen_at,metadata")
+      .eq("metadata->>discovered_by",RADAR_RUNNER).is("description",null)
+      .in("state",["active_verified","active_likely"]).not("role_family","is",null)
+      .order("id").range(from,from+999);
+    if(error)return {error:"radar_fetch_failed"};
+    rows.push(...(data||[]));
+    if((data||[]).length<1000)break;
+  }
+  const pending=radarCandidates(rows,prefs||[]);
+  let repaired=0;
+  // A few pages at a time: polite to the employer sites, fast enough here.
+  for(let i=0;i<pending.length;i+=5){
+    const done=await Promise.all(pending.slice(i,i+5).map(j=>repairOne(client,j)));
+    repaired+=done.filter(Boolean).length;
+  }
+  return {checked:pending.length,repaired,unavailable:pending.length-repaired};
+}
 const enc=new TextEncoder();
 async function sha(v:string){return [...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(v)))].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function equal(a:string,b:string){if(a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
@@ -16,40 +72,22 @@ Deno.serve(meterUsage("hunt-description-repair",async req=>{
  const client=db(),token=req.headers.get("x-hunt-cron")||"";
  const {data:secret,error:e}=await client.from("internal_runtime_secrets").select("secret_hash").eq("name","hunt_cron_token").single();
  if(e||!secret||!token||!equal(await sha(token),secret.secret_hash))return Response.json({error:"unauthorized"},{status:401});
+ const radar=await repairRadar(client);
  const {data:rows,error}=await client.from("jobs")
    .select("id,canonical_title,requisition_id,description,primary_apply_url,metadata")
-   .in("state",["active_verified","active_likely"]).order("last_verified_at",{ascending:false}).limit(1400);
+   .in("state",["active_verified","active_likely"])
+   .or(`metadata->>discovered_by.is.null,metadata->>discovered_by.neq.${RADAR_RUNNER}`)
+   .order("last_verified_at",{ascending:false}).limit(1400);
  if(error)return Response.json({ok:false,error:"fetch_failed"},{status:503});
  const now=Date.now();
  const pending=(rows||[]).filter((j:any)=>{
    if(String(j.description||"").trim().length>=250)return false;
+   if(j.metadata?.discovered_by===RADAR_RUNNER)return false;
    const retry=Date.parse(j.metadata?.description_repair?.attempted_at||"");
    return !Number.isFinite(retry)||now-retry>24*3600000;
  }).slice(0,6);
- let checked=0,repaired=0,unavailable=0;
- for(const job of pending){
-   checked++;
-   let status="unavailable",method="",clean="";
-   const url=String(job.primary_apply_url||"");
-   try {
-     const u=new URL(url);
-     if(u.protocol!=="https:"||u.username||u.password)throw Error("invalid_url");
-     // Restrict redirects to the same trusted employer/ATS hostname.
-     const res=await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(7500),headers:{"accept":"text/html,application/xhtml+xml","user-agent":"HUNT/2 official-job-description-check"}});
-     if(!res.ok||res.redirected||res.status>=300&&res.status<400)throw Error("source_unavailable");
-     if(!/text\/html|application\/xhtml\+xml/i.test(res.headers.get("content-type")||""))throw Error("unexpected_content_type");
-     const raw=await res.text();
-     const result=extractOfficialDescription(raw,job.canonical_title,job.requisition_id||"");
-     if(result){clean=result.description;method=result.method;status="repaired"}
-   }catch {status="unavailable"}
-   const at=new Date().toISOString();
-   const metadata={...(job.metadata||{}),description_repair:{status,attempted_at:at,...(method?{method}:{})}};
-   if(clean){
-     const {error:writeError}=await client.from("jobs").update({description:clean,metadata,updated_at:at}).eq("id",job.id);
-     if(!writeError){repaired++;continue}
-   }
-   unavailable++;
-   await client.from("jobs").update({metadata}).eq("id",job.id);
- }
- return Response.json({ok:true,checked,repaired,unavailable,pending:pending.length});
+ let checked=0,repaired=0;
+ for(const job of pending){checked++;if(await repairOne(client,job))repaired++}
+ const unavailable=checked-repaired;
+ return Response.json({ok:true,checked,repaired,unavailable,pending:pending.length,radar});
 }));
