@@ -19,6 +19,7 @@ on:
       - "hunt2-preview/**"
       - "v2/supabase/functions/hunt-match-refresh/**"
       - "v2/supabase/functions/hunt-radar-import/**"
+      - "v2/supabase/functions/hunt-push-notify/**"
       - "v2/supabase/functions/hunt-source-discovery/**"
       - "v2/supabase/functions/hunt-vacancy-monitor/**"
       - "v2/supabase/functions/hunt-ats-board-scan/**"
@@ -76,6 +77,9 @@ jobs:
       - name: Test the radar -> jobs import (mapping, trust, closing) and typecheck it
         working-directory: v2/supabase/functions/hunt-radar-import
         run: node --test radar-import.test.mjs && deno check index.ts
+      - name: Test which phone notifications are sent (never twice, only chosen kinds) and typecheck
+        working-directory: v2/supabase/functions/hunt-push-notify
+        run: node --test notify-plan.test.mjs && deno check index.ts
       - name: Incremental matching equals full evaluation at every step
         working-directory: v2/supabase/functions/hunt-match-refresh
         run: deno test --allow-run --allow-env --allow-read equivalence/equivalence.test.ts

@@ -167,6 +167,8 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
  }
  await step(page,"Modifica aree e città dal Profilo",async()=>{
   await openView(page,mobile,"profile");
+  await page.waitForSelector(".pushBox h2",{timeout:15000});
+  if(await page.$$eval("[data-push-kind]",x=>x.length)!==4)throw new Error("mancano le 4 scelte delle notifiche");
   await page.click("#editChoices");
   await page.waitForSelector("#onboarding",{timeout:15000});
   const tags=await page.$$eval("#preferredLocationsList .locationTag",x=>x.length);

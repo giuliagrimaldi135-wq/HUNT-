@@ -1307,3 +1307,17 @@ a.agSecondary{text-decoration:none;display:inline-flex;align-items:center}
 .agChoice:hover{border-color:#628870}
 .agChoice:focus-visible{outline:2px solid #628870;outline-offset:2px}
 @media (max-width:760px){.agGuide{grid-template-columns:1fr}.agChoiceRow button{width:100%;text-align:left}}
+/* Profilo: notifiche sul telefono */
+.pushBox{background:#fff;border:1px solid #e1e6e0;border-radius:10px;padding:20px 22px;margin:18px 0 22px}
+.pushHead h2{margin:0 0 4px;font-size:18px}
+.pushHead p{margin:0 0 14px;color:#5b655e;font-size:13.5px}
+.pushHelp{background:#f6f3ec;border:1px solid #e8e0cf;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.55;color:#3b3a33;margin:0 0 14px}
+.pushOn{color:#2f6a43;font-weight:700;font-size:13.5px;margin:0 0 8px}
+.pushActions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.pushKinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pushKind{display:flex;gap:10px;align-items:flex-start;border:1px solid #e6ebe5;border-radius:8px;padding:10px 12px;cursor:pointer}
+.pushKind input{margin-top:3px;accent-color:#1f2a22}
+.pushKind strong{display:block;font-size:13px}
+.pushKind small{display:block;color:#5b655e;font-size:12px;line-height:1.45}
+.pushMsg{display:block;margin-top:10px;font-size:12.5px;color:#2f6a43}
+@media (max-width:760px){.pushKinds{grid-template-columns:1fr}}
