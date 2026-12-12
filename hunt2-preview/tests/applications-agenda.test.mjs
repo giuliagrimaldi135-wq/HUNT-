@@ -45,3 +45,25 @@ test("calendar file for the phone", () => {
   assert.match(ics, /SUMMARY:Sollecito: Prada\\, Merchandising Intern/);
   assert.match(ics, /BEGIN:VALARM/);
 });
+
+test("«Cosa è successo?» offers the right ready answers at each step", async () => {
+  const { quickChoices, manualApplication } = await import("../applications-agenda.mjs");
+  const now = Date.parse("2026-12-12T10:00:00Z");
+  const sent = { status: "applied", applied_at: "2026-12-01T09:00:00Z", metadata: {} };
+  assert.deepEqual(quickChoices(sent, now).map((c) => c.outcome || c.do), ["first_interview", "rejected", "message"]);
+  const future = { status: "interview", metadata: { step: "first_interview", step_at: "2026-12-15T10:00:00Z" } };
+  assert.equal(quickChoices(future, now)[0].do, "ics");
+  const past = { status: "interview", metadata: { step: "first_interview", step_at: "2026-12-11T10:00:00Z" } };
+  assert.deepEqual(quickChoices(past, now).map((c) => c.kind || c.outcome), ["thank_you", "second_interview", "offer", "rejected"]);
+  assert.deepEqual(quickChoices({ status: "offer", metadata: { step: "offer" } }, now).map((c) => c.outcome), ["accepted", "declined"]);
+  assert.deepEqual(quickChoices({ status: "rejected", metadata: { step: "outcome", outcome: "rejected" } }, now), []);
+  // Labels are gender-neutral.
+  assert.doesNotMatch(JSON.stringify([sent, future, past].map((a) => quickChoices(a, now))), /candidata|chiamata|stata/);
+  const m = manualApplication({ brand: " Valentino ", role: "Merchandising Intern", appliedDay: "2026-12-02" }, "2026-12-12T10:00:00Z");
+  assert.equal(m.row.status, "applied");
+  assert.equal(m.row.job_id, null);
+  assert.equal(m.row.metadata.brand, "Valentino");
+  assert.equal(m.row.metadata.user_selected, true);
+  assert.ok(Date.parse(m.row.next_action_at) > Date.parse(m.row.applied_at));
+  assert.ok(manualApplication({ brand: "", role: "x" }).error);
+});

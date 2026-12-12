@@ -208,3 +208,40 @@ export function nowStep(app = {}, now = Date.now()) {
   return { text: sentFollow ? "Sollecito inviato: aspetta la risposta." + (Number.isFinite(next) ? " " + short(next).charAt(0).toUpperCase() + short(next).slice(1) + " ti ricordo di riprovare." : "")
     : "Candidatura inviata: aspetta la risposta." + (Number.isFinite(next) ? " Se non ti scrivono, " + short(next) + " ti preparo il sollecito." : ""), action: "next", label: "Ho un colloquio" };
 }
+
+// "Cosa è successo?": the ready answers for each step, so the person only taps.
+// Each choice maps to an existing action: do (sent/message/ics/details) or
+// outcome (a next step, which asks its date, or a final result).
+const NEXT_INTERVIEW = { first_interview: "second_interview", second_interview: "final_interview", assessment: "final_interview" };
+export function quickChoices(app = {}, now = Date.now()) {
+  const step = stepOf(app), at = Date.parse(app.metadata?.step_at || "");
+  if (app.status === "preparing") return [{ label: "Ho inviato la candidatura", do: "sent", primary: true }];
+  if (step === "outcome") return [];
+  if (step === "offer") return [{ label: "Ho accettato", outcome: "accepted", primary: true }, { label: "Ho rifiutato", outcome: "declined" }];
+  if (isInterviewStep(step)) {
+    if (Number.isFinite(at) && at > now) return [
+      { label: "Aggiungi al calendario del telefono", do: "ics", primary: true },
+      { label: "Prendi appunti per il colloquio", do: "details" },
+    ];
+    const out = [];
+    if (!app.metadata?.thanked) out.push({ label: "Scrivi il ringraziamento", do: "message", kind: "thank_you", primary: true });
+    if (NEXT_INTERVIEW[step]) out.push({ label: "Mi hanno chiamato per un altro colloquio", outcome: NEXT_INTERVIEW[step] });
+    out.push({ label: "Ho ricevuto un’offerta", outcome: "offer" }, { label: "Mi hanno detto di no", outcome: "rejected" });
+    if (app.metadata?.thanked) out.push({ label: "Nessuna risposta: scrivi un sollecito", do: "message", kind: "follow_up_interview" });
+    return out;
+  }
+  return [
+    { label: "Mi hanno chiamato per un colloquio", outcome: "first_interview", primary: true },
+    { label: "Mi hanno detto di no", outcome: "rejected" },
+    { label: "Nessuna risposta: scrivi un sollecito", do: "message", kind: "follow_up_application" },
+  ];
+}
+
+// A candidatura added by hand (applied outside HUNT): no job row, brand and role in metadata.
+export function manualApplication({ brand = "", role = "", city = "", appliedDay = "" } = {}, nowIso = new Date().toISOString()) {
+  const b = String(brand).trim(), r = String(role).trim();
+  if (!b || !r) return { error: "Scrivi il brand e il ruolo." };
+  const sent = /^\d{4}-\d{2}-\d{2}$/.test(appliedDay) ? new Date(appliedDay + "T09:00:00").toISOString() : nowIso;
+  const base = appliedPayload(sent, { user_selected: true, manual: true, brand: b, role: r, city: String(city).trim(), step: "applied" });
+  return { row: { ...base, job_id: null } };
+}
