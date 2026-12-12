@@ -22,7 +22,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-12T00:52:05.472163+00:00",
-    "last_seen_at": "2026-12-12T00:52:05.472163+00:00"
+    "last_seen_at": "2026-12-12T15:10:14.200339+00:00"
   },
   {
     "key": "d640ed5aa1ddc7abe9a8",
@@ -47,7 +47,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-10T15:41:18.252659+00:00",
-    "last_seen_at": "2026-12-12T00:52:05.472163+00:00"
+    "last_seen_at": "2026-12-12T15:10:14.200339+00:00"
   },
   {
     "key": "127bf968dbdde0c2daae",
@@ -73,7 +73,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-03T17:31:40.181305+00:00",
-    "last_seen_at": "2026-12-12T00:52:05.472163+00:00"
+    "last_seen_at": "2026-12-12T15:10:14.200339+00:00"
   },
   {
     "key": "836d849be1ad380437c2",
@@ -99,6 +99,6 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-02T15:44:52.016966+00:00",
-    "last_seen_at": "2026-12-12T00:52:05.472163+00:00"
+    "last_seen_at": "2026-12-12T15:10:14.200339+00:00"
   }
 ]

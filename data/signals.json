@@ -1,5 +1,31 @@
 [
   {
+    "key": "660191a0447dcd84c397",
+    "brand": "Ferragamo",
+    "headline": "Ferragamo punta sull’alta profumeria con Interparfums e celebra 20 anni negli orologi con Timex - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-12T15:11:15.841186+00:00",
+    "published_at": "2026-12-11T16:02:34+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNWFI3SUN1aDFxNDNKenFNb1hEdXd0Y2prQ1owZEVjcGlISFlSNVhrc3dXN2VJdVZFSU1acDc3VVBVOHZmZnliUW9Jc2FMQk51MTFVUGtLek9aY3h1OWJKTmVrdkVpNDRtVjNhODJkLVFOSXk0a0JYM1dKT0dqMHc0Nng4cEZudll6SEhkY0ZtV1F4VmtsTG5NYjRTU1d4aGtMUi0tNVl2VHdOSHdvZGR6eE0tcDg2ak14UzRGUzRCSjk1ZFRmcS1WaEYxM3RqREZ1ZTliWl9GSjVpM2s?oc=5"
+  },
+  {
+    "key": "b779041826a0a4397815",
+    "brand": "Zegna",
+    "headline": "Opening d’alta quota: Zegna, Rimowa e My Mancini accendono la stagione invernale nelle località sciistiche - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-12T15:11:15.841186+00:00",
+    "published_at": "2026-12-10T17:59:35+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNUlNhQ0N3ZnJ2VHRiMDhxcF85SnkzNkZZQlVoOExJODJuOVduYTEyUWtIbWJjaEdXMnczQlZXOEtqWFJPbERYVnk2LXVnVDFQVVA5UG9EWjNOTHQzMElab1lSWXc5TUZiR1V4NTFjdVNtSi1KbFVYeDlIT2FkWG9ncWxpUEtVbmNESXRzTmRhVUJzSm10dmlOc0NiWEJ1bXh0MmppYnN2cDBJb0JELVY4a3N0NE1WcGhNTFB1dHBEcnE4dVZrdnFQNjhKU0tscmdZU1AtRGNYbl9vVDF5RXprYlgtR0o1SGs?oc=5"
+  },
+  {
     "key": "ee72fcfe290df196e4d8",
     "brand": "Pinko",
     "headline": "Pinko debutta nel mondo dei profumi con Allegrini - FashionNetwork Italia",
@@ -2377,57 +2403,5 @@
     "published_at": "2026-10-28T16:14:00+00:00",
     "source": "d la Repubblica",
     "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNZGhjYk1rUzhXYTJsZDQ4WnJyeHNacGhqeThPSmY2bXZzMzF0R3hVZWI0d1k1Z3hGZDh1UDNZR3hQc1Z4ckt4VDhXT09zY1RaOXNlaTVodmp3dkZqSHNia1R0cG5jSDZBcm5fM2pVT2RpVzhDbTlwTjJWeEVCQVI2aVdHMnBxSkdTZWd1QmlWbHNzUXlOdEswa1VSYUhtR3Zjejh0djVEZklZNXhUbG0tY3htc3FCTG5uRFRZSVExdWxLMUJNQzRn?oc=5"
-  },
-  {
-    "key": "de447fc77c50c64abbe1",
-    "brand": "Paris Texas",
-    "headline": "Paris Texas: primo store a Milano, il lusso Made in Italy in Via Verri 4 - Fashion Times",
-    "signal_type": "industry_news",
-    "score": 78,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-06T00:54:22.570982+00:00",
-    "published_at": "2026-10-28T12:12:57+00:00",
-    "source": "Fashion Times",
-    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNNld3SnBiRWVfaGUzSzVab1RqUXRodl81YVUwd3pWenhaMWpBa1BxQm8zY1EzUnd4Wm94Q1JjeXZwQVVobFM2YXpjdUx3VFZfUWFuRHhLejVWSHZkbW9SRjJMREkwelBUQmJuVUlldFlITF9XaEFhb0dFUDNaVFRKRUxXUGVVaTAtbXFCVVh0SmZUZThySnVVb1VUV3NaZw?oc=5"
-  },
-  {
-    "key": "a8a817b1fb12e79bd8f7",
-    "brand": "Louis Vuitton",
-    "headline": "Louis Vuitton con L’ippocampo: primo libro di sfilate maschili della maison - Fashion Times",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-12T02:33:59.402930+00:00",
-    "published_at": "2026-10-28T11:15:01+00:00",
-    "source": "Fashion Times",
-    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQeS1tenA5dTFJU3hyX0d2RHJJOEpGbW5sUWRQSHdPc2tQMDdkUTFmVXYxUFJMUlhDamJtbmU0WnM1MV9CbnNkZlJPNjUxcnNTMS1iRGRyd1MyN3RxWTFVY29RQzlQdTJKQVVKX2ltSmVaNWVlZzIyc0pyMko5X2JyUFBXdWIxNVhNR1RfdDFvU3FnVllIN2FFSWhoczV1UQ?oc=5"
-  },
-  {
-    "key": "06c133008c6a7e4f29fb",
-    "brand": "Versace",
-    "headline": "Versace sfilerà a Parigi con la couture - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-07T05:26:33.377462+00:00",
-    "published_at": "2026-10-28T07:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPeDBKdFdaM0VzN1M5TTI3Z2F0dzhKeWYtcF96WGcxMkVwcW9kWXZxY2JOd3pBUHhLcEFyMVNDb01kdHJJU1NyVnpnR1R5WkJMTmZ6M01wRkM2Z2tzbGQ4cDlRU2JFTWVDTWRJN0VEQWNiSzB1MUFlTi1OdTdzVEFaMFpWems5SF9mX2tmTGxLSm8?oc=5"
-  },
-  {
-    "key": "eca0da9573adc6639357",
-    "brand": "Loewe",
-    "headline": "LOEWE - WOMEN SS 2027 - PARIS - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-14T05:34:45.517697+00:00",
-    "published_at": "2026-10-28T04:01:42+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQZ0RVMF9xM2k0WTJiNHFWVnJaRkN6Mk9QYnVDaF9IY1dKZ1lDZjBsZlVTUlhlWmNvR1FYZVRObjNuS1htUE5nX2NnWThhMWU0RmswRS1JU2s5QjBxV2xLWGxIWDc4QmNCb1E2bkpObGY3WUhub0ZDY2JwU2R0aWd1RW5qYjVLdw?oc=5"
   }
 ]
