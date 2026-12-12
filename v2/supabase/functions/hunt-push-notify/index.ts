@@ -26,7 +26,9 @@ Deno.serve(meterUsage("hunt-push-notify",async req=>{
  const client=db(),token=req.headers.get("x-hunt-cron")||"";
  const {data:secret,error:e}=await client.from("internal_runtime_secrets").select("secret_hash").eq("name","hunt_cron_token").single();
  if(e||!secret||!token||!equal(await sha(token),secret.secret_hash))return Response.json({error:"unauthorized"},{status:401});
- const privateKey=Deno.env.get("HUNT_VAPID_PRIVATE_KEY")||"";
+ // Private key: Supabase Vault (read by a service-role-only function), never in the repository.
+ const vault=await client.rpc("hunt_vapid_private_key");
+ const privateKey=Deno.env.get("HUNT_VAPID_PRIVATE_KEY")||String(vault.data||"");
  if(!privateKey)return Response.json({error:"missing_vapid_key"},{status:500});
  webpush.setVapidDetails(APP_URL,VAPID_PUBLIC,privateKey);
 
