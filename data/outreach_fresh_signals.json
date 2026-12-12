@@ -246,6 +246,81 @@
   "updated_at": "2026-12-11T15:00:00+01:00"
  },
  {
+  "key": "brave-kid",
+  "brand": "Brave Kid",
+  "area": "Retail / Merchandising / Buying",
+  "priority": "alta",
+  "why_now": "Brave Kid, azienda italiana di abbigliamento per bambini, ha inaugurato a Milano il suo primo flagship store (dicembre 2026): passare al negozio diretto richiede persone che seguano assortimento, stock e vendite.",
+  "source_url": "https://fashionunited.it/news/retail/brave-kid-inaugura-a-milano-il-primo-flagship-store/2026120932463",
+  "contact": "",
+  "contact_kind": "Canale ufficiale da individuare (sito del brand o LinkedIn); nessuna email HR verificata",
+  "contact_source_url": "",
+  "signals": [
+   {
+    "date": "2026-12-09",
+    "type": "first_permanent_store",
+    "description": "Primo flagship store a Milano.",
+    "url": "https://fashionunited.it/news/retail/brave-kid-inaugura-a-milano-il-primo-flagship-store/2026120932463"
+   },
+   {
+    "date": "2026-12-09",
+    "type": "first_permanent_store",
+    "description": "WWD: Brave Kid apre il primo flagship a Milano.",
+    "url": "https://wwd.com/fashion-news/fashion-scoops/brave-kid-milan-flagship-store-childrenswear-brands-1239487279/"
+   }
+  ],
+  "updated_at": "2026-12-12T10:00:00+01:00",
+  "cities": [
+   "Milano"
+  ]
+ },
+ {
+  "key": "pierre-louis-mascia",
+  "brand": "Pierre-Louis Mascia",
+  "area": "Retail / Merchandising",
+  "priority": "media",
+  "why_now": "Pierre-Louis Mascia ha aperto il suo primo negozio a Parigi, al Palais-Royal (dicembre 2026): un nuovo punto vendita in una città nuova significa assortimento dedicato e lavoro sul retail.",
+  "source_url": "https://wwd.com/fashion-news/designer-luxury/pierre-louis-mascia-opens-first-paris-store-palais-royal-1239490721/",
+  "contact": "",
+  "contact_kind": "Canale ufficiale da individuare (sito del brand o LinkedIn); nessuna email HR verificata",
+  "contact_source_url": "",
+  "signals": [
+   {
+    "date": "2026-12-11",
+    "type": "new_store",
+    "description": "Primo negozio a Parigi, al Palais-Royal.",
+    "url": "https://wwd.com/fashion-news/designer-luxury/pierre-louis-mascia-opens-first-paris-store-palais-royal-1239490721/"
+   }
+  ],
+  "updated_at": "2026-12-12T10:00:00+01:00",
+  "cities": [
+   "Parigi"
+  ]
+ },
+ {
+  "key": "balzac-paris",
+  "brand": "Balzac Paris",
+  "area": "Retail / Merchandising / E-commerce",
+  "priority": "media",
+  "why_now": "Il brand francese Balzac Paris debutta nel retail nel Regno Unito con un flagship a Londra, a Marylebone (dicembre 2026): entrare in un nuovo mercato richiede chi segua assortimento, vendite e clienti locali.",
+  "source_url": "https://www.theindustry.fashion/balzac-paris-makes-uk-retail-debut-with-flagship-in-londons-marylebone/",
+  "contact": "",
+  "contact_kind": "Canale ufficiale da individuare (sito del brand o LinkedIn); nessuna email HR verificata",
+  "contact_source_url": "",
+  "signals": [
+   {
+    "date": "2026-12-11",
+    "type": "new_market",
+    "description": "Primo flagship nel Regno Unito, a Londra (Marylebone).",
+    "url": "https://www.theindustry.fashion/balzac-paris-makes-uk-retail-debut-with-flagship-in-londons-marylebone/"
+   }
+  ],
+  "updated_at": "2026-12-12T10:00:00+01:00",
+  "cities": [
+   "Londra"
+  ]
+ },
+ {
   "key": "ara-motta",
   "cities": [
    "Milano"
