@@ -5,6 +5,7 @@ import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261211-lettera2";
+import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261211-cv";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-cv";
@@ -26,7 +27,8 @@ let currentUser=null;
 // without an account (no Supabase calls). Account features stay behind login.
 let publicMode=false;
 let publicEditing=false;
-let currentView=new URLSearchParams(window.location.search).get("view")==="outreach"?"outreach":"opportunities";
+// ?view= opens a section directly (links in phone notifications).
+let currentView=(v=>["outreach","applications","radar","profile"].includes(v)?v:"opportunities")(new URLSearchParams(window.location.search).get("view"));
 let selectedJobId=null;
 let selectedDossierCvId=null;
 const dossierCvChoices=new Map();
@@ -2052,11 +2054,13 @@ async function renderProfile(fromJobId=null,notice=""){
    <span><small>Città</small><strong>${esc(homes.length?homes.join(" · "):"Da definire")}${moves.length?'</strong><small>Trasferimento: '+esc(moves.join(" · "))+'</small>':"</strong>"}</span>
    <button class="profileEditChoices" id="editChoices" type="button">Modifica aree e città</button></div>
   ${notice?'<div class="msg good">'+esc(notice)+'</div>':""}
+  <section class="pushBox" id="pushBox" aria-label="Notifiche sul telefono"></section>
   <div id="cvManagerRoot"><p class="lead">Apertura del tuo archivio CV…</p></div>
  </div>`);
  bindNav();
  document.getElementById("logoutBtn").onclick=logout;
  document.getElementById("editChoices").onclick=()=>onboardingView(p,pref.data||{});
+ mountPushBox(pref.data||{}).catch(()=>{});
  const backToJob=document.getElementById("profileBackToJob");
  if(backToJob&&fromJobId)backToJob.onclick=()=>openOpportunityFolder(fromJobId,false);
  try{
@@ -2067,6 +2071,36 @@ async function renderProfile(fromJobId=null,notice=""){
    const root=document.getElementById("cvManagerRoot");
    if(root)root.textContent="Impossibile aprire la gestione dei CV: "+(e.message||String(e));
  }
+}
+
+// Profilo → «Notifiche sul telefono»: turn on/off on this device and choose what to receive.
+async function mountPushBox(prefRow){
+ const box=document.getElementById("pushBox");if(!box)return;
+ const support=pushSupport();
+ const chosen={...(prefRow.preferences?.notifications||{})};
+ let sub=null;try{sub=await currentSubscription()}catch{}
+ const kinds=NOTIFICATION_KINDS.map(([k,l,d])=>'<label class="pushKind"><input type="checkbox" data-push-kind="'+k+'"'+(chosen[k]!==false?" checked":"")+'><span><strong>'+esc(l)+'</strong><small>'+esc(d)+'</small></span></label>').join("");
+ const status=support.state==="ios_home"?'<p class="pushHelp"><strong>Su iPhone serve un passaggio in più.</strong> Apri HUNT con Safari, tocca il pulsante Condividi (il quadrato con la freccia) e scegli «Aggiungi alla schermata Home». Poi apri HUNT dall’icona sulla Home e torna qui: comparirà «Attiva le notifiche».</p>'
+  :support.state==="unsupported"?'<p class="pushHelp">Questo browser non riceve notifiche. Su Android usa Chrome; su iPhone aggiungi HUNT alla schermata Home.</p>'
+  :support.state==="denied"?'<p class="pushHelp">Le notifiche sono bloccate per questo sito: riattivale dalle impostazioni del browser (icona del lucchetto accanto all’indirizzo), poi ricarica la pagina.</p>'
+  :sub?'<p class="pushOn">Notifiche attive su questo dispositivo.</p><div class="pushActions"><button type="button" class="agSecondary" id="pushTest">Invia una notifica di prova</button><button type="button" class="agLink" id="pushOff">Disattiva su questo dispositivo</button></div>'
+  :'<div class="pushActions"><button type="button" class="agPrimary" id="pushOn">Attiva le notifiche</button></div>';
+ box.innerHTML='<div class="pushHead"><h2>Notifiche sul telefono</h2><p>HUNT ti avvisa al mattino, a pranzo e la sera, solo quando c’è qualcosa di nuovo per te.</p></div>'+status+
+  '<div class="pushKinds">'+kinds+'</div><span class="pushMsg" id="pushMsg"></span>';
+ const msg=t=>{const m=document.getElementById("pushMsg");if(m)m.textContent=t};
+ const on=document.getElementById("pushOn");
+ if(on)on.onclick=async()=>{on.disabled=true;msg("Attivazione…");try{await enablePush(supabase);await testNotification().catch(()=>{});await mountPushBox({...prefRow,preferences:{...(prefRow.preferences||{}),notifications:chosen}});msg("Fatto: riceverai le notifiche su questo dispositivo.")}catch(e){on.disabled=false;msg(e.message||String(e))}};
+ const off=document.getElementById("pushOff");
+ if(off)off.onclick=async()=>{off.disabled=true;try{await disablePush(supabase);await mountPushBox(prefRow);msg("Notifiche disattivate su questo dispositivo.")}catch(e){off.disabled=false;msg(e.message||String(e))}};
+ const test=document.getElementById("pushTest");
+ if(test)test.onclick=()=>testNotification().then(()=>msg("Notifica di prova inviata.")).catch(e=>msg(e.message||String(e)));
+ box.querySelectorAll("[data-push-kind]").forEach(c=>c.onchange=async()=>{
+   chosen[c.dataset.pushKind]=c.checked;
+   const preferences={...(prefRow.preferences||{}),notifications:{...chosen}};
+   const {error}=await supabase.from("career_preferences").update({preferences,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id);
+   if(error){msg("Non salvato: "+error.message);c.checked=!c.checked;chosen[c.dataset.pushKind]=c.checked;return}
+   prefRow.preferences=preferences;msg("Preferenze salvate.");
+ });
 }
 
 window.addEventListener("popstate",(event)=>{
