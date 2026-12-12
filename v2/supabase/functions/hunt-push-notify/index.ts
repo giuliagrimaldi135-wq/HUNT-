@@ -76,7 +76,7 @@ Deno.serve(meterUsage("hunt-push-notify",async req=>{
    }
    if(delivered){
     sent++;
-    await client.from("notification_log").upsert([n.key,...(n.extraKeys||[])].map(key=>({user_id:userId,key,title:n.title})),{onConflict:"user_id,key",ignoreDuplicates:true});
+    await client.from("notification_log").upsert([n.key,...((n as any).extraKeys||[])].map(key=>({user_id:userId,key,title:n.title})),{onConflict:"user_id,key",ignoreDuplicates:true});
    }
   }
  }
