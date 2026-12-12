@@ -9,7 +9,6 @@ import {planNotifications} from "./notify-plan.mjs";
 
 const APP_URL="https://giuliagrimaldi135-wq.github.io/HUNT-/hunt2-preview/";
 const BRANDS_URL="https://raw.githubusercontent.com/giuliagrimaldi135-wq/HUNT-/main/data/outreach_signals_public.json";
-const VAPID_PUBLIC="BLRzlyMzUyGg-5ne6K7WeZyKYMMDVf0NClvKF2W99abbw2_ntqTqRLA_LjANcZjXdLoRySHVsz3Eadr4NUKWF2A";
 const enc=new TextEncoder();
 async function sha(v:string){return [...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(v)))].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function equal(a:string,b:string){if(a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
@@ -26,11 +25,19 @@ Deno.serve(meterUsage("hunt-push-notify",async req=>{
  const client=db(),token=req.headers.get("x-hunt-cron")||"";
  const {data:secret,error:e}=await client.from("internal_runtime_secrets").select("secret_hash").eq("name","hunt_cron_token").single();
  if(e||!secret||!token||!equal(await sha(token),secret.secret_hash))return Response.json({error:"unauthorized"},{status:401});
- // Private key: Supabase Vault (read by a service-role-only function), never in the repository.
- const vault=await client.rpc("hunt_vapid_private_key");
- const privateKey=Deno.env.get("HUNT_VAPID_PRIVATE_KEY")||String(vault.data||"");
- if(!privateKey)return Response.json({error:"missing_vapid_key"},{status:500});
- webpush.setVapidDetails(APP_URL,VAPID_PUBLIC,privateKey);
+ // Keys live only in Supabase Vault. First run: generate them here and store
+ // them directly, so the private key is never seen by anyone.
+ let privateKey=String((await client.rpc("hunt_vapid_private_key")).data||"");
+ let publicKey=String((await client.rpc("hunt_vapid_public_key")).data||"");
+ if(!privateKey||!publicKey){
+  const keys=webpush.generateVAPIDKeys();
+  const {error:ke}=await client.rpc("hunt_store_vapid_keys",{p_public:keys.publicKey,p_private:keys.privateKey});
+  if(ke)return Response.json({error:"vapid_store_failed"},{status:500});
+  privateKey=String((await client.rpc("hunt_vapid_private_key")).data||"");
+  publicKey=String((await client.rpc("hunt_vapid_public_key")).data||"");
+  if(!privateKey||!publicKey)return Response.json({error:"missing_vapid_key"},{status:500});
+ }
+ webpush.setVapidDetails(APP_URL,publicKey,privateKey);
 
  const {data:subs,error:se}=await client.from("push_subscriptions").select("id,user_id,endpoint,p256dh,auth,failures").lt("failures",5).limit(500);
  if(se)return Response.json({error:se.message},{status:500});

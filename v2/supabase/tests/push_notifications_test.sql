@@ -22,5 +22,7 @@ begin
   if n <> 1 then raise exception 'cron job missing or duplicated: %', n; end if;
   if has_function_privilege('authenticated', 'public.hunt_vapid_private_key()', 'execute') then raise exception 'private key readable by users'; end if;
   if not has_function_privilege('service_role', 'public.hunt_vapid_private_key()', 'execute') then raise exception 'service role cannot read the key'; end if;
+  if has_function_privilege('authenticated', 'public.hunt_store_vapid_keys(text,text)', 'execute') then raise exception 'users can store keys'; end if;
+  if not has_function_privilege('authenticated', 'public.hunt_vapid_public_key()', 'execute') then raise exception 'users cannot read the public key'; end if;
 end
 $t$;

@@ -1,6 +1,5 @@
 // Phone notifications in the browser (Web Push). No app to download:
 // Android works from the browser; iPhone only after «Aggiungi alla schermata Home».
-export const VAPID_PUBLIC_KEY = "BLRzlyMzUyGg-5ne6K7WeZyKYMMDVf0NClvKF2W99abbw2_ntqTqRLA_LjANcZjXdLoRySHVsz3Eadr4NUKWF2A";
 export const NOTIFICATION_KINDS = [
   ["applications", "Candidature", "Colloquio domani, sollecito da mandare, ringraziamento dopo il colloquio."],
   ["jobs", "Offerte nuove per te", "Una volta al giorno, le offerte più adatte che non hai ancora visto."],
@@ -40,7 +39,10 @@ export async function enablePush(supabase) {
   if (permission !== "granted") throw new Error(permission === "denied" ? "Hai bloccato le notifiche: riattivale dalle impostazioni del browser per questo sito." : "Notifiche non autorizzate.");
   const reg = await registration();
   await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(VAPID_PUBLIC_KEY) }));
+  // The public key is created on the server (the private one never leaves Supabase Vault).
+  const { data: publicKey, error: keyError } = await supabase.rpc("hunt_vapid_public_key");
+  if (keyError || !publicKey) throw new Error("Le notifiche si stanno ancora attivando sul server: riprova tra qualche minuto.");
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(publicKey) }));
   const json = sub.toJSON();
   const { error } = await supabase.rpc("hunt_save_push_subscription", { p_endpoint: json.endpoint, p_p256dh: json.keys?.p256dh, p_auth: json.keys?.auth, p_user_agent: navigator.userAgent });
   if (error) throw new Error(error.message);
