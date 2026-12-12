@@ -22,3 +22,12 @@ create table public.user_cvs(id uuid primary key default gen_random_uuid(), user
 create table public.user_job_matches(user_id uuid, job_id uuid, match_score int, priority_score int, reasons jsonb default '[]', gaps jsonb default '[]',
   model_version text default 'eligibility-v2', calculated_at timestamptz default now(), primary key(user_id, job_id));
 grant select on all tables in schema public to service_role;
+
+-- Supabase Vault (only the view the migrations read).
+create schema if not exists vault;
+create table if not exists vault.decrypted_secrets(name text primary key, decrypted_secret text);
+
+-- Supabase Auth (only what the migrations reference).
+create schema if not exists auth;
+create table if not exists auth.users(id uuid primary key);
+create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
