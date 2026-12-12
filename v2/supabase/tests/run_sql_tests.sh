@@ -20,7 +20,7 @@ q -f v2/supabase/migrations/20261211120000_hunt_radar_import.sql
 q -f v2/supabase/migrations/20261211120000_hunt_radar_import.sql   # idempotent
 q -f v2/supabase/tests/radar_import_test.sql
 # 2026-12-12: phone notifications.
-for m in v2/supabase/migrations/20261212100000_hunt_push_notifications.sql v2/supabase/migrations/20261212110000_hunt_push_vapid_vault.sql; do
+for m in v2/supabase/migrations/20261212100000_hunt_push_notifications.sql v2/supabase/migrations/20261212110000_hunt_push_vapid_vault.sql v2/supabase/migrations/20261212120000_hunt_push_vapid_selfgen.sql; do
   q -f "$m"; q -f "$m"   # idempotent
 done
 q -f v2/supabase/tests/push_notifications_test.sql
