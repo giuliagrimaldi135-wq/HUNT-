@@ -1,5 +1,30 @@
 [
   {
+    "key": "0c27f32c2a994f6afaf9",
+    "brand": "Gucci",
+    "title": "GUCCI Global Integrated Planning Intern",
+    "location": "Firenze",
+    "score": 100,
+    "reasons": [
+      "Ruolo coerente dal titolo",
+      "Seniority junior/intern",
+      "Località target coerente",
+      "Competenze: excel, kpi, retail, merchandising"
+    ],
+    "role_family": "Planning/Allocation",
+    "decision": "strong",
+    "fit_explanation": "Ruolo coerente con il profilo di Giulia.",
+    "recommended_cv": "merch_buying",
+    "url": "https://www.kering.com/it/talenti/offerte-di-lavoro/europe/gucci-global-integrated-planning-intern/",
+    "source_name": "Gucci careers",
+    "provider": "career_page",
+    "published_at": "2026-12-11T00:00:00+00:00",
+    "years_required": null,
+    "junior_fit": true,
+    "first_seen_at": "2026-12-12T00:52:05.472163+00:00",
+    "last_seen_at": "2026-12-12T00:52:05.472163+00:00"
+  },
+  {
     "key": "d640ed5aa1ddc7abe9a8",
     "brand": "Gucci",
     "title": "GUCCI Global Business Planning Intern",
@@ -22,7 +47,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-10T15:41:18.252659+00:00",
-    "last_seen_at": "2026-12-11T07:48:33.135301+00:00"
+    "last_seen_at": "2026-12-12T00:52:05.472163+00:00"
   },
   {
     "key": "127bf968dbdde0c2daae",
@@ -48,7 +73,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-03T17:31:40.181305+00:00",
-    "last_seen_at": "2026-12-11T07:48:33.135301+00:00"
+    "last_seen_at": "2026-12-12T00:52:05.472163+00:00"
   },
   {
     "key": "836d849be1ad380437c2",
@@ -74,6 +99,6 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-02T15:44:52.016966+00:00",
-    "last_seen_at": "2026-12-11T07:48:33.135301+00:00"
+    "last_seen_at": "2026-12-12T00:52:05.472163+00:00"
   }
 ]

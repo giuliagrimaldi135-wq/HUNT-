@@ -13,6 +13,19 @@
     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQaEowVk1VRGhtbUU4VHF2YXIzOUM1MDh1eDdYNlY3MHQtVEFMX3drVDdTdHlIYXJ5MUxpM0x6MUJaY2lRb1QwTGFZNDJSNmYybUdIeURYaldWU3ozR2hMVVBsazNkUF9hcUhGVlBSMEk0NndBdDNrXzlhalQ2QjNzbEJYN3A1ZVJmX2w4aWd1dWJwWkd1SFFNYy1rWFVmUQ?oc=5"
   },
   {
+    "key": "3020724b216fbd226ca8",
+    "brand": "Dior",
+    "headline": "Dior sfila a Dublino, tributo di Anderson all'Irlanda - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-12T00:53:08.946926+00:00",
+    "published_at": "2026-12-09T17:26:54+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPaHU5dXZ0MnhhMU53MmhRS1RYU0F6V1dncW5fODZ3X1FtQzdaVjFCNXV0REVIdjVQLWRnY2E0YjZSdVRDblJtQ2VzNjBjY3JXbGZ2T2VkaGxFQ25Rb285MEs3S0R4YXJsRjFVa0RBdFpvR1JLbVdQWVJhMzNIangwUTVFRmFGWUplcjBBbkdXS25VOXZwRWhQVmFyWHU4ZGt4Umc?oc=5"
+  },
+  {
     "key": "5d49a37e5c597dd53969",
     "brand": "Versace",
     "headline": "Donatella Versace, 71 anni: dalla Medusa al nuovo brand con Revolve - ELLE",
@@ -362,6 +375,19 @@
     "published_at": "2026-11-25T08:39:09+00:00",
     "source": "Tatler Asia",
     "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE15cjVFNTVWOEdRdkQ2bE1Ta3pDMDZDdEo2c0FoZHN4UGJEb3RhcDZEUFpnTF85WFp0MHR4YlBzQUw3Z1ZZT19BSC05ZEFNdHQydV9XX2JRVjRqbkNSVmFCLThQMjRHc0V0ZmxKYkk3ZHZ6QWFBN2c?oc=5"
+  },
+  {
+    "key": "a867f288df7d82baf7e2",
+    "brand": "Bottega Veneta",
+    "headline": "Bottega Veneta apre uno store a Williamsburg, New York - nss magazine",
+    "signal_type": "store_opening",
+    "score": 80,
+    "confidence": "public-signal correlation",
+    "reason": "Il brand sta aprendo, riaprendo o facendo debuttare uno spazio retail. Per te conta perché un'apertura richiede lavoro su assortimento, stock, merchandising, visual e operations e può creare bisogno di nuove persone.",
+    "detected_at": "2026-12-12T00:53:08.946926+00:00",
+    "published_at": "2026-11-25T08:00:00+00:00",
+    "source": "nss magazine",
+    "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQb0pkTmx1QW5IU0hidDNobW5USzBVNkZhV21kV3lzU0Q2bFU5UUhZRWEzS3FneEhDSjhjT1RFbUZEY0FDUUhCYTJZSUlBUWVsZEY1OUEzalN6LVdrMjNkWl84OGZoYkQxV0o3UzljNTJtRzlpZzktcmxNSVh3WUhNZy0zcVdDalBQZGxuS1N3?oc=5"
   },
   {
     "key": "6c54513b243a4f16e95a",
