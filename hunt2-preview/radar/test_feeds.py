@@ -95,7 +95,10 @@ class PublicFeedReader(unittest.TestCase):
 
     def test_feed_job_is_labelled_as_official_feed(self):
         row = refresh.parse_feed(RL, RSS)[0]
-        item = refresh.public_job(row, RL, None, refresh.now())
+        # Fixed "today" right after the sample feed date: refresh.now() made this
+        # test fail by itself once the sample became older than the 20-day window.
+        today = refresh.dt.datetime(2026, 11, 25, 12, tzinfo=refresh.dt.timezone.utc)
+        item = refresh.public_job(row, RL, None, today)
         self.assertEqual(item["origin"], "official_feed")
         self.assertEqual(item["ats"], "feed_public")
         self.assertEqual(item["level"], "internship")
