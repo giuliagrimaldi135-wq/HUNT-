@@ -2377,31 +2377,5 @@
     "published_at": "2026-10-29T07:00:00+00:00",
     "source": "Tatler Asia",
     "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBfQ0FvbHdFVzZDc29tOFdkY3JUdWpBMF9ka0trR0pseG1xUUNwMUU4d2xlWUV3d1pvTjEyenJOWDU4cXBscHp1WjNUU0FWb2dROGw3RVpINGQxSnR2QWF4WWNtWnhLLW5xdS0xQ3dCTXpmWURGT0QyRGln?oc=5"
-  },
-  {
-    "key": "68e6eaf7ab202c26dd6c",
-    "brand": "Loro Piana",
-    "headline": "Loro Piana inaugura un nuovo store a Tokyo - d la Repubblica",
-    "signal_type": "store_opening",
-    "score": 80,
-    "confidence": "public-signal correlation",
-    "reason": "Il brand sta aprendo, riaprendo o facendo debuttare uno spazio retail. Per te conta perché un'apertura richiede lavoro su assortimento, stock, merchandising, visual e operations e può creare bisogno di nuove persone.",
-    "detected_at": "2026-11-07T09:01:00.400809+00:00",
-    "published_at": "2026-10-29T02:54:00+00:00",
-    "source": "d la Repubblica",
-    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQXzRkTFUtazlTa2paTG1EalNFM0VHeUNrV2JkOG5CT2p3VUo0cFJ4WjA5ZWROcVBmMFNVdXFBM2ZDOC1UQ2ViUEhRUTN1UGtsUGtkZ2xKS0JjVmREQlhIelRFNmJzMHhvSzZTZVU0Z2FLTUNrblpaVm40ZWM1R2pfRkhWNzJRS2FScEJYeXd6OWc2elhfZDVpOVhqMy1WN0FieGptY1RrZENCdw?oc=5"
-  },
-  {
-    "key": "b62b41880b938271b0c2",
-    "brand": "Bottega Veneta",
-    "headline": "Il ritorno di Bottega Veneta su Instagram e il valore degli archivi social per i brand - d la Repubblica",
-    "signal_type": "social_signal",
-    "score": 75,
-    "confidence": "public-signal correlation",
-    "reason": "Il brand sta avendo un movimento social rilevante. Da solo non basta per candidarsi: HUNT lo usa solo se può essere collegato a prodotto, retail, lancio o crescita.",
-    "detected_at": "2026-11-06T07:51:44.847598+00:00",
-    "published_at": "2026-10-28T16:14:00+00:00",
-    "source": "d la Repubblica",
-    "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNZGhjYk1rUzhXYTJsZDQ4WnJyeHNacGhqeThPSmY2bXZzMzF0R3hVZWI0d1k1Z3hGZDh1UDNZR3hQc1Z4ckt4VDhXT09zY1RaOXNlaTVodmp3dkZqSHNia1R0cG5jSDZBcm5fM2pVT2RpVzhDbTlwTjJWeEVCQVI2aVdHMnBxSkdTZWd1QmlWbHNzUXlOdEswa1VSYUhtR3Zjejh0djVEZklZNXhUbG0tY3htc3FCTG5uRFRZSVExdWxLMUJNQzRn?oc=5"
   }
 ]
