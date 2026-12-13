@@ -273,6 +273,19 @@
     "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQYldzV2FaelRzTnJ0SnBOMGxYRmxWcktRelRaWFFJSTR1WUZHSkJOaHZDc3oxNy1jSzhhWHdfX2lhTDlsMFRGazdxNHRqSGxKWWtaZVUyd2xQZ0t5RlBFdnB5WU9taDZ0eXQzZzl4cDhZcjBlZlRka2YtbFg4MGZYSjBidDM5TlJYQkE1R3JLRUNIbFVzb2RSVUNuNS1NcTg?oc=5"
   },
   {
+    "key": "ccb7da22a63c0ddb6faa",
+    "brand": "N°21",
+    "headline": "La mappa della Milano Women Fashion Week SS24 - nss magazine",
+    "signal_type": "industry_news",
+    "score": 78,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-13T21:01:36.467577+00:00",
+    "published_at": "2026-11-30T08:00:00+00:00",
+    "source": "nss magazine",
+    "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNcF9fRG9XSlJzN1hIaXdCRXFwcWdIc3kyQV95clhfUWN0UDdHYmo1ZGh1M0E5VjlfMEF4QVA2Xy1YSWowbG45WHdNR0hrRkpPRnlBVzZYdnhIdkxzaTBFSmlWc3BXZ3JDcldIRzV6ZFh0Sk42MlZmdjRVdnNvMnBwaTUtUnVadEIxLU9n?oc=5"
+  },
+  {
     "key": "a64f0602867fc4da8191",
     "brand": "Etro",
     "headline": "Off The Menu: il ritorno di Veronica Etro, con Cieffe come partner produttivo - Fashion Times",
@@ -1064,6 +1077,19 @@
     "published_at": "2026-11-16T08:00:00+00:00",
     "source": "Tatler Asia",
     "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQZWppMHFGeGZRVm9ZRnViNHlPVzc2YUdxenpfckpYWjQzTEtwcURGVXJyaS1CaU92Q2ZIdWJneTFoQnJncDdobmVjQWk0WlZEWW9GMVEtN1RZWThXNUFHeTBYTDFOUG9NX2ZmZk11MTVmbTZCLXpKWVBOSkRidzJqTnhNcHlZUzVKckFKMVF4QlBJTG04UFZ4TA?oc=5"
+  },
+  {
+    "key": "523ef4424e00477cda62",
+    "brand": "Gucci",
+    "headline": "La collezione adidas x Gucci ha una data di release - nss magazine",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-13T21:01:36.467577+00:00",
+    "published_at": "2026-11-16T08:00:00+00:00",
+    "source": "nss magazine",
+    "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1rM0RhNEp6NkplQlpacEZISExKME5mRU5hNzFBdnFucExDRmJLdVAxVXgyczI0TkUzX1YxWkxDTDM3cjBONlItNnVUdDhHZ3hKblZyNFRGTWxxS0xCX1U5ZTZ2SUo?oc=5"
   },
   {
     "key": "0e4dba326d2633e1311e",
@@ -2364,18 +2390,5 @@
     "published_at": "2026-10-30T07:00:00+00:00",
     "source": "Gazzetta dell'Emilia & Dintorni",
     "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOWkNOV25hQ0xqMGhsQS1UQnFERHV2UndQNjJMVHdjNFlCQ0tKcVBROFhGbWZsdDlnU0wxRl96RjRUMTJULUdUUW96MzRBM0otWWNiYW9NSWxLMXllRF96VXpJejNybnZkbjAxSFk0OVJlM0pPWi1JV1FJVjlBV1JWaGNSTTlzWnRhZERHZWpBT3UyVUpycFNvQUF6cTdlekhVN2EwZFRHUC0xbDNuMC1RZVlOdFZ3VkNDWFg0M1M2MktBX2UxWFZxTDJuU3JSWWhEM05EdzhZeVRNcWdfaGxpeDNCZUl1RFR0ZC0wbUVnYmJudXBPeUthVWRCX2NoQUxpZFdELXJLcw?oc=5"
-  },
-  {
-    "key": "b7e291c693705e8ef529",
-    "brand": "Fendi",
-    "headline": "Bang Chan degli Stray Kids e Fendi: lo stile di lusso della star del K-pop - Tatler Asia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-17T18:27:54.926175+00:00",
-    "published_at": "2026-10-29T07:00:00+00:00",
-    "source": "Tatler Asia",
-    "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBfQ0FvbHdFVzZDc29tOFdkY3JUdWpBMF9ka0trR0pseG1xUUNwMUU4d2xlWUV3d1pvTjEyenJOWDU4cXBscHp1WjNUU0FWb2dROGw3RVpINGQxSnR2QWF4WWNtWnhLLW5xdS0xQ3dCTXpmWURGT0QyRGln?oc=5"
   }
 ]
