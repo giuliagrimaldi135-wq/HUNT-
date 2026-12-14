@@ -1,5 +1,18 @@
 [
   {
+    "key": "ba7e6ede83d6ffb5a663",
+    "brand": "Zegna",
+    "headline": "Zegna: \"Il Made in Italy è il migliore, ma sul lusso serve più experience\" - TaorminaNews24",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-14T09:28:19.726558+00:00",
+    "published_at": "2026-12-13T00:00:43+00:00",
+    "source": "TaorminaNews24",
+    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPbHdvWGd1YTR3YjZHNWJRZmREN01wUUFCMlVQckpOWkRGRUdSREIyMHFmNkgxMFd4b2MtbHo4UUNmQTdqZ1Zub2pMVzFmNkhwMV95SThHb29RTDRDV0luVnZmWXV3N2MtRmdDcTFzWGhNQktfVE90WWFyNUJ2blBtM181QmZSV3Jndy1HaXRrVzFUUFRDdWdIY2NOd3RmNmc?oc=5"
+  },
+  {
     "key": "660191a0447dcd84c397",
     "brand": "Ferragamo",
     "headline": "Ferragamo punta sull’alta profumeria con Interparfums e celebra 20 anni negli orologi con Timex - FashionNetwork Italia",
@@ -2338,57 +2351,5 @@
     "published_at": "2026-10-30T10:07:00+00:00",
     "source": "Milano Finanza",
     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNbmNPaDJLaURJWE1PSkxGRE1EaXJKNWRPNHRvVmJJdGVZUlV0akRKR184SHB6U1pJYTFkNEpEMHFKMUl4Z0dMcUtmYmx1bWNxYU0xa2FIQVg1MXVHZlRZQ1A4dHNORVlQdXU4UV9aS3paSlJJZGNMZlprZ3drOW44WGFPbTV4Qm5hcHJRQ250NDRpRmJsUWw4eXRWY0V3RW9sc1N0WUY2QS1IQVUzUkNqNTdxZTRDMkx4WHlN?oc=5"
-  },
-  {
-    "key": "79eb5b54d07ae37bc49b",
-    "brand": "Fendi",
-    "headline": "Fendi casa firma una branded residence a Tokyo - Milano Finanza",
-    "signal_type": "industry_news",
-    "score": 78,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-14T16:58:36.855015+00:00",
-    "published_at": "2026-10-30T07:00:00+00:00",
-    "source": "Milano Finanza",
-    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOZUtXVGlNSk1CQ3V1RndaTThWY3RXQ3lPbFZpNGdka2dXVWRSaHpYYmJEV056dDR6M3c1dVBFbkVEaEVZQzNOYkctamdfc1lkMWpiU2JuLV9zWWlTM2d4MkNqLXktX01CeWF3M0F0NnIwekU4RG5ZdUxJTXROUVZ5VVJxWEFBX250QjZ3bUt5emhmUWNkaXFIQWxod1R1a2RHNml2ejRuYzJ1dw?oc=5"
-  },
-  {
-    "key": "f5016bbdf4c388a41360",
-    "brand": "Gucci",
-    "headline": "Gucci apre il flagship store di Parigi: quasi 1.500 mq su quattro livelli - ItaliaOggi",
-    "signal_type": "store_opening",
-    "score": 80,
-    "confidence": "public-signal correlation",
-    "reason": "Il brand sta aprendo, riaprendo o facendo debuttare uno spazio retail. Per te conta perché un'apertura richiede lavoro su assortimento, stock, merchandising, visual e operations e può creare bisogno di nuove persone.",
-    "detected_at": "2026-11-15T00:15:55.732222+00:00",
-    "published_at": "2026-10-30T07:00:00+00:00",
-    "source": "ItaliaOggi",
-    "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNRVVEaU5uOXFOLXdaS3VTa0txZXpFUkozSDd3SGpKdUlBeGp2S1R4WU0ydmdXMWVXOV9VUm41MVRCSV8ydEJod2JBSFdERHpoSHBKR0VIbFN1WmU0a0R1UjdmazlHRTA5TFRqU2QzMzJQdkNTbW01UHd6M2poZ0c4Q2haMWtGYTlJS0Z5MFc4QUNJUXF0YkE2bjNXQklmaVktTkR0S1lTQmVxRW5LdnJfYVFmVm93QkRXdWJGMVFQTmtmNkktUFZlLTlVWDZFRzg?oc=5"
-  },
-  {
-    "key": "368964656fa7640ea7f1",
-    "brand": "Gucci",
-    "headline": "Gucci svela a Parigi il nuovo modello retail: il rilancio partendo da Avenue Montaigne - Montenapo Daily",
-    "signal_type": "category_launch",
-    "score": 75,
-    "confidence": "public-signal correlation",
-    "reason": "Il brand sta lanciando una nuova categoria, capsule o collaborazione. Per te conta perché aumenta il lavoro su assortment, pricing, buying, merchandising e go-to-market.",
-    "detected_at": "2026-11-16T05:15:30.616910+00:00",
-    "published_at": "2026-10-30T07:00:00+00:00",
-    "source": "Montenapo Daily",
-    "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQQkFic25oSHFqWlBuZWlxWkRZMGhaZ1dhQXQ1OEdMY1pVMHJmZWwzY3hsdmItZkJ3M1hjYlhPa1Y0VmdhbWROVVM1WHplSEg3bGE4ZDFIdFpDa2pyaG5sV3pjTWpkVUFfQ0c2Wk1YeGhnU3daMEt2SzJYSjdtS0xaRy1wTVRWTmRJRWFCbTNHZHFBNEc0MGhBbjhtZFJoWF9JOVZIekplR01DOC1rMF83OHo0TGhOMUFVdG5fMXpJUmtqdw?oc=5"
-  },
-  {
-    "key": "8ab819eedfec2fb1b8dc",
-    "brand": "Federico Cina",
-    "headline": "Federico Cina e Villani Salumi: una capsule collection tra sartoria, gusto e memoria italiana - Gazzetta dell'Emilia & Dintorni",
-    "signal_type": "category_launch",
-    "score": 75,
-    "confidence": "public-signal correlation",
-    "reason": "Il brand sta lanciando una nuova categoria, capsule o collaborazione. Per te conta perché aumenta il lavoro su assortment, pricing, buying, merchandising e go-to-market.",
-    "detected_at": "2026-12-01T15:52:54.345932+00:00",
-    "published_at": "2026-10-30T07:00:00+00:00",
-    "source": "Gazzetta dell'Emilia & Dintorni",
-    "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOWkNOV25hQ0xqMGhsQS1UQnFERHV2UndQNjJMVHdjNFlCQ0tKcVBROFhGbWZsdDlnU0wxRl96RjRUMTJULUdUUW96MzRBM0otWWNiYW9NSWxLMXllRF96VXpJejNybnZkbjAxSFk0OVJlM0pPWi1JV1FJVjlBV1JWaGNSTTlzWnRhZERHZWpBT3UyVUpycFNvQUF6cTdlekhVN2EwZFRHUC0xbDNuMC1RZVlOdFZ3VkNDWFg0M1M2MktBX2UxWFZxTDJuU3JSWWhEM05EdzhZeVRNcWdfaGxpeDNCZUl1RFR0ZC0wbUVnYmJudXBPeUthVWRCX2NoQUxpZFdELXJLcw?oc=5"
   }
 ]
