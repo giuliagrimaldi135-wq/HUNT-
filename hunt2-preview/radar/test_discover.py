@@ -37,7 +37,7 @@ class Discover(unittest.TestCase):
                     r.pages_read += 1
                 return found.get(s["brand"], [])
             discover.SEEDS.write_text(json.dumps({"brands": json.loads(discover.SEEDS.read_text())["brands"] + [{"brand": "Closed", "website": "https://closed.com"}]}))
-            added = discover.discover(find=find, count=lambda b: 5 if b["board"] == "alpha" else 0)
+            added = discover.discover(find=find, count=lambda b: 5 if b["board"] == "alpha" else 0, sites=lambda s, r, l: [])
             self.assertEqual([a["brand"] for a in added], ["Alpha"])
             self.assertIn("sito ufficiale https://alpha.com/careers", added[0]["note"])
             state = json.loads(discover.STATE.read_text())
@@ -46,8 +46,75 @@ class Discover(unittest.TestCase):
             # A site that answered nothing is recorded as unreadable, not as "no link".
             self.assertEqual(state["Closed"]["result"], "site_unreadable")
             # Checked brands are not re-read for 3 weeks.
-            again = discover.discover(find=lambda s, r: self.fail("re-read too early"), count=lambda b: 0)
+            again = discover.discover(find=lambda s, r: self.fail("re-read too early"), count=lambda b: 0, sites=lambda s, r, l: [])
             self.assertEqual(again, [])
+
+
+class FakeRobots:
+    def __init__(self, sitemaps=None, blocked=()):
+        self.maps, self.blocked = sitemaps or {}, blocked
+
+    def allowed(self, url):
+        return not any(url.startswith(b) for b in self.blocked)
+
+    def sitemaps(self, origin):
+        return self.maps.get(origin, [])
+
+
+JOB_PAGE = '<html><script type="application/ld+json">{"@type":"JobPosting","title":"Buyer Intern","datePosted":"2026-12-10"}</script></html>'
+
+
+class CareerSites(unittest.TestCase):
+    def test_origins_from_links_and_own_career_subdomains(self):
+        seed = {"brand": "Alpha", "website": "https://www.alpha.com"}
+        links = ["https://career5.successfactors.eu/career?company=alpha", "https://www.instagram.com/alpha",
+                 "https://careers.alpha.com/it", "https://www.alpha.com/it/lavora-con-noi", "http://jobs.old.com"]
+        origins = list(discover.career_origins(seed, links))
+        self.assertEqual(origins[:2], ["https://career5.successfactors.eu", "https://careers.alpha.com"])
+        self.assertIn("https://jobs.alpha.com", origins)
+        self.assertNotIn("https://www.instagram.com", origins)
+        self.assertNotIn("https://www.alpha.com", origins)
+
+    def test_site_kept_only_when_its_sitemap_pages_declare_job_postings(self):
+        seed = {"brand": "Alpha", "website": "https://www.alpha.com"}
+        sitemap = ('<urlset><url><loc>https://jobs.alpha.com/about</loc></url>'
+                   '<url><loc>https://jobs.alpha.com/job/Milano-Buyer/1234</loc></url>'
+                   '<url><loc>https://jobs.alpha.com/job/Paris-PR/5678</loc></url>'
+                   '<url><loc>https://other.com/job/1</loc></url></urlset>')
+        pages = {"https://jobs.alpha.com/sitemap.xml": sitemap, "https://jobs.alpha.com/job/Milano-Buyer/1234": JOB_PAGE}
+        read = lambda url, robots, accept="": pages.get(url, "")
+        robots = FakeRobots({"https://jobs.alpha.com": ["https://jobs.alpha.com/sitemap.xml"]})
+        board = discover.probe_career_site(seed, "https://jobs.alpha.com", robots, read)
+        self.assertEqual(board["family"], "sitemap_jsonld")
+        self.assertEqual(board["sitemap_urls"], ["https://jobs.alpha.com/sitemap.xml"])
+        self.assertEqual(board["link_hosts"], ["jobs.alpha.com"])
+        self.assertRegex("https://jobs.alpha.com/job/Paris-PR/5678", board["job_url_regex"])
+        self.assertNotRegex("https://jobs.alpha.com/about", board["job_url_regex"])
+        self.assertEqual(board["_listed"], 2)
+        # Pages without a JobPosting, or a site closed by robots.txt, give nothing.
+        self.assertIsNone(discover.probe_career_site(seed, "https://jobs.alpha.com", robots, lambda u, r, a="": sitemap if u.endswith(".xml") else "<html></html>"))
+        self.assertIsNone(discover.probe_career_site(seed, "https://jobs.alpha.com", FakeRobots(blocked=["https://jobs.alpha.com"]), read))
+
+    def test_group_brands_and_new_career_sites_in_discover(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            discover.SEEDS, discover.BOARDS, discover.STATE = d / "s.json", d / "b.json", d / "st.json"
+            discover.SEEDS.write_text(json.dumps({"brands": [{"brand": "Diesel", "website": "https://www.diesel.com"},
+                                                             {"brand": "Gamma", "website": "https://www.gamma.com"},
+                                                             {"brand": "Delta", "website": "https://www.delta.com"}]}))
+            discover.BOARDS.write_text(json.dumps({"boards": [{"family": "sitemap_jsonld", "brand": "OTB", "link_hosts": ["careers.otb.net"], "brands_from_hiring_org": ["Diesel"]}]}))
+            site = lambda s, r, l: ([{"family": "sitemap_jsonld", "brand": "Gamma", "sitemap_urls": ["https://jobs.gamma.com/sitemap.xml"],
+                                      "link_hosts": ["jobs.gamma.com"], "job_url_regex": "^https://jobs\\.gamma\\.com/job/", "_listed": 7,
+                                      "found_on": "https://jobs.gamma.com"}] if s["brand"] == "Gamma" else
+                                    [{"family": "sitemap_jsonld", "brand": "Delta", "link_hosts": ["careers.otb.net"], "found_on": "x"}])
+            added = discover.discover(find=lambda s, r: [], count=lambda b: 0, sites=site)
+            self.assertEqual([a["brand"] for a in added], ["Gamma"])
+            self.assertIn("7 pagine", added[0]["note"])
+            self.assertNotIn("_listed", added[0])
+            state = json.loads(discover.STATE.read_text())
+            self.assertEqual(state["Diesel"], {"checked": state["Diesel"]["checked"], "result": "covered_by_group", "group": "OTB"})
+            self.assertEqual(state["Gamma"]["result"], "added_career_site")
+            self.assertEqual(state["Delta"]["result"], "already_known")
 
 
 if __name__ == "__main__":
