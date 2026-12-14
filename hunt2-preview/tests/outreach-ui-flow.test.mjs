@@ -25,7 +25,7 @@ test("Drafts are private per user and persist which CV produced the letter",()=>
 });
 test("Per-user personalization and source-backed press appear in folder",()=>{
  assert.match(app,/from\("user_personalization"\)/);
- assert.match(app,/preferences:preferencesRes.data\|\|\{\}/);
+ assert.match(app,/preferences:\{\.\.\.\(preferencesRes.data\|\|\{\}\),availability:/);
  assert.match(app,/composeOutreachEmail\(lead,selectedById\(id\),person,preferences\)/);
  assert.match(outreach,/brandGlobalNewsList/);
  assert.match(outreach,/data-outreach-news-filter="press"/);

@@ -26,3 +26,21 @@ begin
   if not has_function_privilege('authenticated', 'public.hunt_vapid_public_key()', 'execute') then raise exception 'users cannot read the public key'; end if;
 end
 $t$;
+
+-- «Elimina il mio account»: only the caller's own account, everything cascades.
+do $t$
+declare u uuid := gen_random_uuid(); other uuid := gen_random_uuid(); n int;
+begin
+  insert into auth.users(id) values (u), (other);
+  insert into public.notification_log(user_id, key) values (u, 'k'), (other, 'k');
+  perform set_config('request.jwt.claim.sub', u::text, true);
+  perform public.hunt_delete_my_account();
+  select count(*) into n from auth.users where id = u;
+  if n <> 0 then raise exception 'account not deleted'; end if;
+  select count(*) into n from public.notification_log where user_id = u;
+  if n <> 0 then raise exception 'data not deleted with the account'; end if;
+  select count(*) into n from auth.users where id = other;
+  if n <> 1 then raise exception 'another account was touched'; end if;
+  if has_function_privilege('anon', 'public.hunt_delete_my_account()', 'execute') then raise exception 'anon can delete'; end if;
+end
+$t$;

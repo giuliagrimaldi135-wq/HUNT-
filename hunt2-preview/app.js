@@ -5,10 +5,11 @@ import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261211-lettera2";
+import {CONTRACT_OPTIONS,STUDY_OPTIONS,LANGUAGE_OPTIONS,LEVEL_OPTIONS,parseBrands,brandMatches,allowedByPreferences,preferredBoost,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261214-1";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
-import {prepareCoverLetter} from "./cover-letter.mjs?v=20261211-cv";
+import {prepareCoverLetter} from "./cover-letter.mjs?v=20261214-1";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
-import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261211-cv";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261214-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
 import {safeWithoutCvJob,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261211-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
@@ -335,13 +336,17 @@ async function saveOnboarding(e,preferredLocations=[],relocationLocations=[],exi
  }
 }
 
-async function personalizationView(profile,personalization){
+async function personalizationView(profile,personalization,editing=false){
  const [prefRes,cvRes]=await Promise.all([
    supabase.from("career_preferences").select("*").eq("user_id",currentUser.id).maybeSingle(),
    supabase.from("user_cvs").select("id,name,is_default,active").eq("user_id",currentUser.id).eq("active",true)
  ]);
  const pref=prefRes.data||{};
  const cvs=cvRes.data||[];
+ const saved=personalization||{},extra=pref.preferences||{};
+ const has=(list,v)=>Array.isArray(list)&&list.includes(v);
+ const contracts=Array.isArray(pref.employment_types)&&pref.employment_types.some(t=>CONTRACT_OPTIONS.some(([k])=>k===t))?pref.employment_types:["internship"];
+ const langs=new Map((extra.languages||[]).map(l=>[l.name,l.level]));
  const targets=Array.isArray(pref.primary_role_families)?pref.primary_role_families:[];
  const cities=Array.isArray(pref.preferred_locations)?pref.preferred_locations:[];
 
@@ -397,24 +402,24 @@ async function personalizationView(profile,personalization){
     <div class="eyebrow">1 · Cosa ti interessa</div>
     <h2>Quale parte del lavoro ti attira di più?</h2>
     <p class="lead">Scegli tutte quelle che ti rappresentano.</p>
-    <div class="choiceGrid">${interestOptions.map(([value,label])=>`<label class="choice"><input type="checkbox" name="interest_area" value="${value}"><span>${label}</span></label>`).join("")}</div>
+    <div class="choiceGrid">${interestOptions.map(([value,label])=>`<label class="choice"><input type="checkbox" name="interest_area" value="${value}" ${has(saved.interest_areas,value)?"checked":""}><span>${label}</span></label>`).join("")}</div>
    </section>
 
    <section class="card">
     <div class="eyebrow">2 · Prossima esperienza</div>
     <h2>Cosa vorresti trovare soprattutto nel tuo prossimo lavoro?</h2>
     <p class="lead">Scegli tutte quelle che per te contano davvero.</p>
-    <div class="choiceGrid">${driverOptions.map(([value,label])=>`<label class="choice"><input type="checkbox" name="next_driver" value="${value}"><span>${label}</span></label>`).join("")}</div>
+    <div class="choiceGrid">${driverOptions.map(([value,label])=>`<label class="choice"><input type="checkbox" name="next_driver" value="${value}" ${has(saved.next_experience_drivers,value)?"checked":""}><span>${label}</span></label>`).join("")}</div>
    </section>
 
    <section class="card">
     <div class="eyebrow">3 · Tipo di azienda</div>
     <h2>Che tipo di realtà ti incuriosisce di più?</h2>
     <div class="radarGrid">
-     <label class="radarOption"><input type="radio" name="company_preference" value="both" checked><span><strong>Entrambe</strong><small>Mi interessano sia grandi maison sia brand indipendenti, se il ruolo è giusto.</small></span></label>
-     <label class="radarOption"><input type="radio" name="company_preference" value="large"><span><strong>Maison e gruppi strutturati</strong><small>Mi attira di più un ambiente grande e organizzato.</small></span></label>
-     <label class="radarOption"><input type="radio" name="company_preference" value="independent"><span><strong>Brand indipendenti o emergenti</strong><small>Mi attira di più una realtà piccola o in crescita.</small></span></label>
-     <label class="radarOption"><input type="radio" name="company_preference" value="no_preference"><span><strong>Non ho preferenze</strong><small>Per me conta soprattutto l'opportunità.</small></span></label>
+     <label class="radarOption"><input type="radio" name="company_preference" value="both" ${(saved.company_preference||"both")==="both"?"checked":""}><span><strong>Entrambe</strong><small>Mi interessano sia grandi maison sia brand indipendenti, se il ruolo è giusto.</small></span></label>
+     <label class="radarOption"><input type="radio" name="company_preference" value="large" ${(saved.company_preference||"both")==="large"?"checked":""}><span><strong>Maison e gruppi strutturati</strong><small>Mi attira di più un ambiente grande e organizzato.</small></span></label>
+     <label class="radarOption"><input type="radio" name="company_preference" value="independent" ${(saved.company_preference||"both")==="independent"?"checked":""}><span><strong>Brand indipendenti o emergenti</strong><small>Mi attira di più una realtà piccola o in crescita.</small></span></label>
+     <label class="radarOption"><input type="radio" name="company_preference" value="no_preference" ${(saved.company_preference||"both")==="no_preference"?"checked":""}><span><strong>Non ho preferenze</strong><small>Per me conta soprattutto l'opportunità.</small></span></label>
     </div>
    </section>
 
@@ -422,19 +427,52 @@ async function personalizationView(profile,personalization){
     <div class="eyebrow">4 · Cosa vuoi evitare</div>
     <h2>Ci sono tipi di ruolo che sai già che non fanno per te?</h2>
     <p class="lead">Puoi sceglierne più di uno oppure non escludere niente.</p>
-    <div class="choiceGrid">${avoidOptions.map(([value,label])=>`<label class="choice"><input type="checkbox" name="avoid_trait" value="${value}"><span>${label}</span></label>`).join("")}</div>
+    <div class="choiceGrid">${avoidOptions.map(([value,label])=>`<label class="choice"><input type="checkbox" name="avoid_trait" value="${value}" ${has(saved.avoid_role_traits,value)?"checked":""}><span>${label}</span></label>`).join("")}</div>
+   </section>
+
+   <section class="card">
+    <div class="eyebrow">5 · Situazione</div>
+    <h2>A che punto sei con gli studi?</h2>
+    <p class="lead">Serve per mostrarti solo gli stage che puoi davvero fare: lo stage curricolare richiede l’iscrizione all’università.</p>
+    <div class="radarGrid">${STUDY_OPTIONS.map(([v,t,d])=>`<label class="radarOption"><input type="radio" name="study_status" value="${v}" ${extra.study_status===v?"checked":""} required><span><strong>${t}</strong><small>${d}</small></span></label>`).join("")}</div>
+   </section>
+
+   <section class="card">
+    <div class="eyebrow">6 · Contratto e inizio</div>
+    <h2>Che tipo di contratto cerchi?</h2>
+    <div class="choiceGrid">${CONTRACT_OPTIONS.map(([v,l])=>`<label class="choice"><input type="checkbox" name="contract" value="${v}" ${contracts.includes(v)?"checked":""}><span>${l}</span></label>`).join("")}</div>
+    <label style="display:block;margin-top:14px"><div class="eyebrow">Quando puoi iniziare?</div><select class="input" name="available_from"><option value="now" ${!extra.available_from||extra.available_from==="now"?"selected":""}>Da subito</option>${startMonths().map(([v,l])=>`<option value="${v}" ${extra.available_from===v?"selected":""}>Da ${l}</option>`).join("")}</select></label>
+   </section>
+
+   <section class="card">
+    <div class="eyebrow">7 · Lingue</div>
+    <h2>Quali lingue parli, oltre all’italiano?</h2>
+    <p class="lead">Molte offerte chiedono inglese o francese: così HUNT sa quali sono alla tua portata.</p>
+    <div class="langGrid">${LANGUAGE_OPTIONS.map(n=>`<label class="langRow"><span>${n}</span><select class="input" name="lang_${n}"><option value="">—</option>${LEVEL_OPTIONS.map(([v,l])=>`<option value="${v}" ${langs.get(n)===v?"selected":""}>${l}</option>`).join("")}</select></label>`).join("")}</div>
+   </section>
+
+   <section class="card">
+    <div class="eyebrow">8 · Brand</div>
+    <h2>Ci sono brand che ami o che preferisci evitare?</h2>
+    <p class="lead">Scrivili separati da una virgola. I brand che ami compaiono per primi; quelli da evitare non te li mostriamo.</p>
+    <div class="grid2" style="margin-top:12px">
+     <label><div class="eyebrow">Brand che ami</div><input class="input" name="preferred_brands" placeholder="Es. Prada, Loro Piana, Jacquemus" value="${esc((pref.preferred_brands||[]).join(", "))}"></label>
+     <label><div class="eyebrow">Brand da evitare</div><input class="input" name="excluded_brands" placeholder="Es. un brand per cui hai già lavorato" value="${esc((pref.excluded_brands||[]).join(", "))}"></label>
+    </div>
    </section>
 
    <div id="personalizationMsg"></div>
-   <div class="actions"><button class="btn green" type="submit">Continua</button></div>
+   <div class="actions"><button class="btn green" type="submit">${editing?"Salva le modifiche":"Continua"}</button>${editing?'<button class="btn" type="button" id="personalizationCancel">Annulla</button>':""}</div>
   </form>
  </div>`;
 
  const form=document.getElementById("personalizationForm");
- form.onsubmit=savePersonalization;
+ form.onsubmit=e=>savePersonalization(e,pref,editing);
+ const cancel=document.getElementById("personalizationCancel");
+ if(cancel)cancel.onclick=()=>renderProfile();
 }
 
-async function savePersonalization(e){
+async function savePersonalization(e,pref={},editing=false){
  e.preventDefault();
  const fd=new FormData(e.currentTarget);
  const msg=document.getElementById("personalizationMsg");
@@ -454,9 +492,22 @@ async function savePersonalization(e){
    completed:true,
    updated_at:new Date().toISOString()
  };
+ const contracts=fd.getAll("contract");
+ if(!contracts.length){msg.innerHTML='<div class="msg bad">Scegli almeno un tipo di contratto.</div>';return}
+ const languages=LANGUAGE_OPTIONS.map(n=>({name:n,level:String(fd.get("lang_"+n)||"")})).filter(l=>l.level);
  msg.innerHTML='<div class="msg good">Salvataggio…</div>';
  const {error}=await supabase.from("user_personalization").upsert(payload);
  if(error){msg.innerHTML='<div class="msg bad">'+esc(error.message)+'</div>';return}
+ // The answers that change what HUNT shows live with the other career choices.
+ const {error:prefError}=await supabase.from("career_preferences").update({
+   employment_types:contracts,
+   preferred_brands:parseBrands(fd.get("preferred_brands")),
+   excluded_brands:parseBrands(fd.get("excluded_brands")),
+   preferences:{...(pref.preferences||{}),study_status:String(fd.get("study_status")||""),available_from:String(fd.get("available_from")||"now"),languages},
+   updated_at:new Date().toISOString()
+ }).eq("user_id",currentUser.id);
+ if(prefError){msg.innerHTML='<div class="msg bad">'+esc(prefError.message)+'</div>';return}
+ if(editing){await renderProfile(null,"Preferenze salvate: offerte, brand e lettere si adattano alle nuove risposte.");return}
  renderShell();
 }
 
@@ -480,7 +531,7 @@ async function getOpportunityFeed(limit=100){
   supabase.from("user_job_matches").select("job_id,match_score,priority_score,reasons,gaps").eq("user_id",currentUser.id).order("priority_score",{ascending:false}).limit(limit),
   supabase.from("user_job_feedback").select("job_id").eq("user_id",currentUser.id).eq("feedback_type","hide"),
   supabase.from("applications").select("job_id,status").eq("user_id",currentUser.id),
-  supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferences").eq("user_id",currentUser.id).maybeSingle(),
+  supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferences,employment_types,preferred_brands,excluded_brands").eq("user_id",currentUser.id).maybeSingle(),
   supabase.from("user_cvs").select("id").eq("user_id",currentUser.id).eq("active",true).limit(1),
   supabase.from("profiles").select("seniority").eq("user_id",currentUser.id).maybeSingle()
  ]);
@@ -528,12 +579,15 @@ async function getOpportunityFeed(limit=100){
    const valid=(jobs||[]).filter(job=>isActionablePreviewJob(job,cutoff.getTime())&&cityAllowed(job)
     &&(storeFloorOk||!isStoreFloorRole(job.canonical_title))
     &&!(early&&requiresSeniorExperience(job.canonical_title,job.seniority))
+    &&allowedByPreferences(job,job.companies?.name,pref)
     &&(!noCv||safeWithoutCvJob(job,selectedRoles,profileRes.data?.seniority)));
    const byId=new Map(valid.map(job=>[job.id,job]));
    rows=matches.map(match=>({...match,job:byId.get(match.job_id),noCv,
      placeKind:byId.get(match.job_id)?(inHome(byId.get(match.job_id))?"home":"relocation"):null,
      applicationStatus:applications.get(match.job_id)||null}))
-     .filter(x=>x.job&&!excluded.has(x.job_id)&&x.match_score>=minMatch);
+     .filter(x=>x.job&&!excluded.has(x.job_id)&&x.match_score>=minMatch)
+     // Brands the person loves come first among equally good matches.
+     .sort((a,b)=>preferredBoost(b.job.companies?.name,pref)-preferredBoost(a.job.companies?.name,pref));
   }
  }
  // A CV-less profile still deserves to browse REAL junior vacancies selected
@@ -550,6 +604,7 @@ async function getOpportunityFeed(limit=100){
    const suggested=(jobs||[]).filter(job=>!excluded.has(job.id)&&!existing.has(job.id)
      &&isActionablePreviewJob(job,cutoff.getTime())
      &&safeWithoutCvJob(job,selectedRoles,profileRes.data?.seniority)
+     &&allowedByPreferences(job,job.companies?.name,pref)
      &&(wantsStoreFloor({},selectedRoles)||!isStoreFloorRole(job.canonical_title)));
    const rank=(a,b)=>Number(b.seniority==="internship")-Number(a.seniority==="internship")||
      new Date(b.published_at||b.first_seen_at)-new Date(a.published_at||a.first_seen_at);
@@ -766,7 +821,8 @@ function accountRadarRows(feed,payload,max=12){
   .map(x=>String(x.job?.primary_apply_url||"").split("?")[0]).filter(Boolean));
  const storeFloorOk=wantsStoreFloor({},pref.primary_role_families||[]);
  return publicRecommendations(payload,{profile})
-  .filter(r=>!shown.has(String(r.job.url||"").split("?")[0])&&(storeFloorOk||!isStoreFloorRole(r.job.title||r.job.canonical_title||""))).slice(0,max);
+  .filter(r=>!shown.has(String(r.job.url||"").split("?")[0])&&(storeFloorOk||!isStoreFloorRole(r.job.title||r.job.canonical_title||""))
+   &&allowedByPreferences(r.job,r.job.company||r.job.brand||"",pref)).slice(0,max);
 }
 let publicMemoryPrefs=null; // Used when the browser blocks local storage.
 function storageOrNull(){try{return window.localStorage}catch{return null}}
@@ -995,11 +1051,12 @@ function bindLetter(row,cv){
  let generated=null;
  const redraw=state=>{box.outerHTML=letterSection(state);bindLetter(row,cv,generated)};
  const write=async()=>{
-   const name=(await getProfile())?.display_name||"";
+   const [person,{data:career}]=await Promise.all([getProfile(),supabase.from("career_preferences").select("preferences").eq("user_id",currentUser.id).maybeSingle()]);
+   const name=person?.display_name||"";
    // Recent company news (official signals and press) for the opening of the letter.
    const news=[...(row.signals||[]).map(x=>({title:x.title,summary:x.summary,source:x.source_name||"",date:x.published_at})),
      ...(row.brandMedia||[]).map(x=>({title:x.title,summary:x.summary,source:x.evidence?.original_publisher||x.world_news_sources?.publisher||"",date:x.published_at}))];
-   const r=prepareCoverLetter({job:row.job,cv,name,news});
+   const r=prepareCoverLetter({job:row.job,cv,name,news,availability:availabilitySentence(career||{})});
    if(r.reason){redraw({reason:r.reason,canGenerate:false});return}
    generated=r.text;
    redraw({text:r.text,subject:r.subject,evidence:r.evidence,canGenerate:true});
@@ -1774,10 +1831,11 @@ async function renderOutreach(){
    supabase.from("user_cvs").select("id,name,is_default,parsed_profile,target_role_families").eq("user_id",currentUser.id).eq("active",true),
    supabase.from("profiles").select("display_name,first_name,last_name").eq("user_id",currentUser.id).maybeSingle(),
    supabase.from("user_personalization").select("career_goal,communication_style,interest_areas").eq("user_id",currentUser.id).maybeSingle(),
-  supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations").eq("user_id",currentUser.id).maybeSingle()
+  supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferred_brands,excluded_brands,preferences").eq("user_id",currentUser.id).maybeSingle()
  ]);
  const baseLeads=rankOutreachByPlaces(
-   filterOutreachForMember(buildOutreachLeads(curatedRes,signalsRes.data||[]),careerRes.data?.primary_role_families||[]),
+   filterOutreachForMember(buildOutreachLeads(curatedRes,signalsRes.data||[]),careerRes.data?.primary_role_families||[])
+    .filter(l=>!brandMatches(l.brand,careerRes.data?.excluded_brands||[])),
    careerRes.data?.preferred_locations||[],careerRes.data?.relocation_locations||[]);
  // A small brand can be buried among thousands of general news results. Search for each named brand.
  const newsMatches=await Promise.all(baseLeads.map(async lead=>{
@@ -1794,7 +1852,7 @@ async function renderOutreach(){
  }),brandSourcesRes||{});
  const leads=allLeads;
  const drafts=Object.fromEntries((draftsRes.data||[]).map(d=>[d.outreach_key,d]));
- outreachCache={leads,drafts,cvs:cvsRes.data||[],person:personRes.data||{},preferences:preferencesRes.data||{},career:careerRes.data||{},selectedCv:{}};
+ outreachCache={leads,drafts,cvs:cvsRes.data||[],person:personRes.data||{},preferences:{...(preferencesRes.data||{}),availability:availabilitySentence(careerRes.data||{})},career:careerRes.data||{},selectedCv:{}};
  const errors=[signalsRes.error,draftsRes.error,cvsRes.error,careerRes.error].filter(Boolean).map(e=>e.message);
  app.innerHTML=shell('<div class="outPage"><div class="eyebrow">HUNT / Ricerca brand</div>'+
  '<header class="outPageHeader"><h1>Brand da contattare</h1><p>HUNT individua occasioni concrete per presentarti a marchi indipendenti ed emergenti, anche quando non pubblicano un annuncio.</p></header>'+
@@ -2052,15 +2110,48 @@ async function renderProfile(fromJobId=null,notice=""){
   <div class="profileAccountStrip"><span><strong>${esc(p?.display_name||"Profilo personale")}</strong><small>${esc(currentUser.email||"")}</small></span>
    <span><small>Aree di interesse</small><strong>${esc(Array.isArray(roles)&&roles.length?roles.slice(0,3).join(" · ")+(roles.length>3?" +"+(roles.length-3):""):"Da definire")}</strong></span>
    <span><small>Città</small><strong>${esc(homes.length?homes.join(" · "):"Da definire")}${moves.length?'</strong><small>Trasferimento: '+esc(moves.join(" · "))+'</small>':"</strong>"}</span>
-   <button class="profileEditChoices" id="editChoices" type="button">Modifica aree e città</button></div>
+   <button class="profileEditChoices" id="editChoices" type="button">Modifica aree e città</button>
+   <button class="profileEditChoices" id="editPreferences" type="button">Modifica preferenze</button></div>
   ${notice?'<div class="msg good">'+esc(notice)+'</div>':""}
   <section class="pushBox" id="pushBox" aria-label="Notifiche sul telefono"></section>
   <div id="cvManagerRoot"><p class="lead">Apertura del tuo archivio CV…</p></div>
+  <section class="deleteBox" aria-label="Elimina il mio account">
+   <h2>Elimina il mio account</h2>
+   <p>Cancella per sempre account, CV caricati, candidature, lettere, preferenze e notifiche. Non si può annullare.</p>
+   <button type="button" class="deleteOpen" id="deleteOpen">Elimina il mio account</button>
+   <div class="deleteConfirm" id="deleteConfirm" hidden>
+    <label>Per confermare scrivi <strong>ELIMINA</strong><input class="input" id="deleteWord" autocomplete="off"></label>
+    <div class="pushActions"><button type="button" class="agSecondary" id="deleteCancel">Annulla</button><button type="button" class="deleteFinal" id="deleteFinal" disabled>Elimina definitivamente</button></div>
+    <span class="pushMsg" id="deleteMsg"></span>
+   </div>
+  </section>
  </div>`);
  bindNav();
  document.getElementById("logoutBtn").onclick=logout;
  document.getElementById("editChoices").onclick=()=>onboardingView(p,pref.data||{});
  mountPushBox(pref.data||{}).catch(()=>{});
+ document.getElementById("editPreferences").onclick=async()=>personalizationView(p,await getPersonalization().catch(()=>null),true);
+ const delBox=document.getElementById("deleteConfirm"),delWord=document.getElementById("deleteWord"),delFinal=document.getElementById("deleteFinal");
+ document.getElementById("deleteOpen").onclick=()=>{delBox.hidden=false;delWord.focus()};
+ document.getElementById("deleteCancel").onclick=()=>{delBox.hidden=true;delWord.value="";delFinal.disabled=true};
+ delWord.oninput=()=>{delFinal.disabled=delWord.value.trim().toUpperCase()!=="ELIMINA"};
+ delFinal.onclick=async()=>{
+   const out=document.getElementById("deleteMsg");
+   delFinal.disabled=true;out.textContent="Eliminazione in corso…";
+   try{
+     // 1. CV files (only the app, with this session, can remove them from Storage).
+     const {data:files}=await supabase.from("user_cvs").select("storage_path").eq("user_id",currentUser.id);
+     const paths=(files||[]).map(f=>f.storage_path).filter(Boolean);
+     if(paths.length){const {error:se}=await supabase.storage.from("cvs").remove(paths);if(se)throw se}
+     // 2. This device's notifications, then the account and all its data.
+     await disablePush(supabase).catch(()=>{});
+     const {error}=await supabase.rpc("hunt_delete_my_account");
+     if(error)throw error;
+     await supabase.auth.signOut().catch(()=>{});
+     currentUser=null;
+     authView("Il tuo account è stato eliminato. Puoi crearne uno nuovo quando vuoi.");
+   }catch(e){out.textContent="Non eliminato: "+(e.message||String(e));delFinal.disabled=false}
+ };
  const backToJob=document.getElementById("profileBackToJob");
  if(backToJob&&fromJobId)backToJob.onclick=()=>openOpportunityFolder(fromJobId,false);
  try{
@@ -2085,7 +2176,7 @@ async function mountPushBox(prefRow){
   :support.state==="denied"?'<p class="pushHelp">Le notifiche sono bloccate per questo sito: riattivale dalle impostazioni del browser (icona del lucchetto accanto all’indirizzo), poi ricarica la pagina.</p>'
   :sub?'<p class="pushOn">Notifiche attive su questo dispositivo.</p><div class="pushActions"><button type="button" class="agSecondary" id="pushTest">Invia una notifica di prova</button><button type="button" class="agLink" id="pushOff">Disattiva su questo dispositivo</button></div>'
   :'<div class="pushActions"><button type="button" class="agPrimary" id="pushOn">Attiva le notifiche</button></div>';
- box.innerHTML='<div class="pushHead"><h2>Notifiche sul telefono</h2><p>HUNT ti avvisa al mattino, a pranzo e la sera, solo quando c’è qualcosa di nuovo per te.</p></div>'+status+
+ box.innerHTML='<div class="pushHead"><h2>Notifiche sul telefono</h2><p>Un avviso solo quando serve davvero: un colloquio domani, un sollecito da mandare, nuove offerte adatte a te, una notizia o un brand nelle tue città.</p></div>'+status+
   '<div class="pushKinds">'+kinds+'</div><span class="pushMsg" id="pushMsg"></span>';
  const msg=t=>{const m=document.getElementById("pushMsg");if(m)m.textContent=t};
  const on=document.getElementById("pushOn");
