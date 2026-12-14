@@ -28,3 +28,10 @@ test("helpers and merge", () => {
   ], now);
   assert.equal(l.length, 1); assert.equal(l[0].signals.length, 2);
 });
+
+test("noise found on the first real run is filtered", () => {
+  const d = "2026-12-09", u = "https://x.com/a";
+  assert.equal(leadFromNews({ title: "Sustainable fashion label Omnes opens first permanent store on London's Carnaby Street", url: u, published_at: d }, now).brand, "Omnes");
+  for (const t of ["Kylie Jenner's Khy opens pop-up in Los Angeles", "Zalando Visionary award lands in Milan", "Arcus Real Estate apre a Roma", "Loro Piana opens in Tokyo", "TAG Heuer opens flagship in Tokyo", "New Balance opens London flagship", "Britain’s Oldest Luxury House opens in Paris"])
+    assert.equal(leadFromNews({ title: t, url: u, published_at: d }, now), null, t);
+});

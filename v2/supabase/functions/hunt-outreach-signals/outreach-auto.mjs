@@ -15,7 +15,8 @@ const CITIES = [
   ["Shanghai", ["shanghai"]], ["Hong Kong", ["hong kong"]], ["Singapore", ["singapore"]],
 ];
 // Big groups and their houses: not "brand da contattare" (they have HR portals).
-const BIG = /^(lvmh|kering|richemont|otb|prada|gucci|louis vuitton|dior|chanel|herm[eè]s|fendi|celine|loewe|givenchy|bulgari|tiffany|saint laurent|balenciaga|bottega veneta|valentino|armani|giorgio armani|dolce\s*&?\s*gabbana|versace|burberry|moncler|max mara|ferragamo|zegna|miu miu|cartier|rolex|zara|inditex|h&m|cos|arket|uniqlo|nike|adidas|puma|primark|mango|benetton|calzedonia|intimissimi|ovs|sephora|l[’']or[eé]al|est[eé]e lauder|apple|amazon|walmart|target|ikea|diesel|tod[’']s|golden goose|stone island|marni|jil sander|pandora|swatch|omega|the rows?|jacquemus|ralph lauren|tommy hilfiger|calvin klein|hugo boss|boss|levi[’']?s|lacoste|coach|michael kors|kate spade|asos|zalando|shein|temu|ebay|depop|vinted|farfetch|ynap|yoox|mytheresa|luisaviaroma|rinascente|harrods|selfridges|galeries lafayette|printemps)$/i;
+const BIG = /^(lvmh|kering|richemont|otb|prada|gucci|louis vuitton|dior|chanel|herm[eè]s|fendi|celine|loewe|givenchy|bulgari|tiffany|saint laurent|balenciaga|bottega veneta|valentino|armani|giorgio armani|dolce\s*&?\s*gabbana|versace|burberry|moncler|max mara|ferragamo|zegna|miu miu|cartier|rolex|zara|inditex|h&m|cos|arket|uniqlo|nike|adidas|puma|primark|mango|benetton|calzedonia|intimissimi|ovs|sephora|l[’']or[eé]al|est[eé]e lauder|apple|amazon|walmart|target|ikea|diesel|tod[’']s|golden goose|stone island|marni|jil sander|pandora|swatch|omega|loro piana|tag heuer|hublot|zenith|sephora|rimowa|berluti|kenzo|marc jacobs|moynat|new balance|fila|superdry|ferrari|zalando|the frankie shop|reformation|ganni|acne studios|cos|weekday|massimo dutti|bershka|stradivarius|pull&bear|oysho|lululemon|on running|hoka|skims|kylie|the rows?|jacquemus|ralph lauren|tommy hilfiger|calvin klein|hugo boss|boss|levi[’']?s|lacoste|coach|michael kors|kate spade|asos|zalando|shein|temu|ebay|depop|vinted|farfetch|ynap|yoox|mytheresa|luisaviaroma|rinascente|harrods|selfridges|galeries lafayette|printemps)$/i;
+const NOT_A_BRAND_WORD = /\b(award|awards|real estate|group|gruppo|holding|house|maison|mall|outlet|centre|center|museum|museo|fair|fiera|week|council|fund|show|hotel|airport|aeroporto|university|school)\b/i;
 const NOT_BRAND = /^(il|la|lo|le|i|gli|un|una|the|a|new|nuovo|nuova|milano|roma|londra|parigi|london|paris|milan|rome|italia|italy|fashion|moda|retail|lusso|luxury|brand|marchio|store|negozio|pop[- ]?up|exclusive|esclusiva|in pictures|watch|video|week|report)$/i;
 
 export function cityOf(text = "") {
@@ -43,7 +44,9 @@ export function brandOf(title = "") {
   t = t.replace(/^(il|la|lo|l[’'])\s*(brand|marchio|label|maison|designer|etichetta)\s+(\w+\s+)?(?=[A-ZÀ-Ý0-9])/i, "").replace(/^(the\s+)?(\w+\s+)?(brand|label|designer|retailer)\s+/i, (m) => (/^the\s/i.test(m) || /brand|label|designer|retailer/i.test(m) ? "" : m));
   const m = t.match(/^(.{2,48}?)\s+(?:ha\s+aperto|apre|aprirà|inaugura|debutta|sbarca|arriva|approda|lancia|raccoglie|porta|sceglie|opens|launches|debuts|makes|unveils|expands|enters|lands|brings|raises|signals|takes|heads|returns|plans)\b/i);
   if (!m) return "";
-  const b = m[1].replace(/[’']s$/i, "").replace(/[,:;]+$/, "").trim();
+  // «Sustainable fashion label Omnes» → «Omnes»; «Kylie Jenner’s Khy» is skipped.
+  const b = m[1].replace(/^(?:[A-Z][a-z]+\s+){0,3}(?:fashion\s+|luxury\s+|design\s+)?(?:label|brand|designer|retailer|marchio)\s+/, "").replace(/[,:;]+$/, "").trim();
+  if (/[’']s\b/.test(b) || NOT_A_BRAND_WORD.test(b)) return "";
   const words = b.split(/\s+/);
   if (words.length > 4 || NOT_BRAND.test(b) || !/^[A-ZÀ-Ý0-9&]/.test(b)) return "";
   if (/\b(il|la|gli|le|di|del|della|per|con|che|nel|nella|and|of|for|with|to|in)\b/i.test(words.slice(-1)[0])) return "";
