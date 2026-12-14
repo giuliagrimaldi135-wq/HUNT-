@@ -35,7 +35,9 @@ Deno.serve(meterUsage("hunt-outreach-signals",async req=>{
   const {error:we}=await client.from("outreach_auto_signals").upsert(rows,{onConflict:"key"});
   if(we)return Response.json({error:we.message},{status:500});
  }
- // Older than 45 days: no longer a reason to write now.
- await client.from("outreach_auto_signals").delete().lt("latest_at",new Date(now-45*86400000).toISOString().slice(0,10));
+ // The list is rebuilt each run: brands no longer found (older than 45 days,
+ // or excluded by improved rules) disappear.
+ const keep=leads.map(l=>l.key);
+ if(keep.length)await client.from("outreach_auto_signals").delete().not("key","in","("+keep.map(k=>'"'+k+'"').join(",")+")");
  return Response.json({ok:true,news:(news||[]).length,leads:leads.length});
 }));
