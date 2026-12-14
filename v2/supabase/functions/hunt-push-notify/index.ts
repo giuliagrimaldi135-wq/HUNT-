@@ -46,10 +46,12 @@ Deno.serve(meterUsage("hunt-push-notify",async req=>{
  const now=Date.now();
  const since=new Date(now-30*3600000).toISOString();
  // Shared data, read once: today's news and the public list of brands to contact.
- const [{data:news},brands]=await Promise.all([
+ const [{data:news},curated,{data:auto}]=await Promise.all([
   client.from("world_news_items").select("id,title,published_at").gte("published_at",since).order("published_at",{ascending:false}).limit(60),
-  fetch(BRANDS_URL,{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():[]).catch(()=>[])
+  fetch(BRANDS_URL,{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():[]).catch(()=>[]),
+  client.from("outreach_auto_signals").select("lead").gte("latest_at",new Date(now-5*86400000).toISOString().slice(0,10)).limit(100)
  ]);
+ const brands=[...(Array.isArray(curated)?curated:[]),...(auto||[]).map((x:any)=>x.lead).filter(Boolean)];
  let sent=0,failed=0;
  for(const userId of users){
   const [{data:pref},{data:apps},{data:matches},{data:log}]=await Promise.all([
@@ -62,7 +64,7 @@ Deno.serve(meterUsage("hunt-push-notify",async req=>{
   const plan=planNotifications({
    apps:(apps||[]).map((a:any)=>({...a,brand:a.jobs?.companies?.name||a.metadata?.brand||"",role:a.jobs?.canonical_title||a.metadata?.role||""})),
    matches:(matches||[]).map((m:any)=>({job_id:m.job_id,match_score:m.match_score,priority_score:m.priority_score,title:m.jobs?.canonical_title||"",brand:m.jobs?.companies?.name||""})),
-   news:news||[],brands:Array.isArray(brands)?brands:[],prefs,
+   news:news||[],brands,prefs,
    cities:[...(pref?.preferred_locations||[]),...(pref?.relocation_locations||[])],
    sent:new Set((log||[]).map((x:any)=>x.key)),now
   });
