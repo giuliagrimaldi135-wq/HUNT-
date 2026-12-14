@@ -208,7 +208,7 @@ async function newMemberJourney(browser,base){
   await page.waitForSelector("#personalizationForm",{timeout:20000});await healthy(page,errors,"Onboarding");
  });
  await step(page,"Personalizzazione",async()=>{
-  await page.check('input[name="interest_area"] >> nth=0');await page.check('input[name="next_driver"] >> nth=0');await page.check('input[name="study_status"][value="recent_graduate"]');await page.selectOption('[name="lang_Inglese"]',"fluent");await page.fill('[name="preferred_brands"]',"Prada");
+  await page.check('input[name="interest_area"] >> nth=0');await page.check('input[name="study_status"][value="recent_graduate"]');await page.selectOption('[name="lang_Inglese"]',"fluent");await page.fill('[name="preferred_brands"]',"Prada");
   await page.click('#personalizationForm [type="submit"]');
   await page.waitForSelector(".shell .main h1",{timeout:20000});await healthy(page,errors,"Primo accesso");
  });

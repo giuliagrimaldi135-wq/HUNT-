@@ -44,9 +44,41 @@ export function brandMatches(company = "", brands = []) {
 const isInternship = (job = {}) => job.seniority === "internship" || /\b(intern|internship|stage|stagiaire|tirocin|praktik)/i.test(String(job.canonical_title || job.title || ""));
 const isCurricular = (job = {}) => /curricular|curricolare|curriculare/i.test(String(job.canonical_title || job.title || "") + " " + String(job.description || "").slice(0, 4000));
 
+// «Cosa vuoi evitare»: each answer hides the job titles that are mostly that work.
+export const AVOID_RULES = {
+  store_sales: /\b(sales assistant|sales associate|sales advisor|sales consultant|sales specialist|client advisor|style advisor|beauty advisor|store manager|addett[oa] (alle )?vendit|commess[oa])\b/i,
+  social_content: /\b(social media|content (creator|editor|manager|specialist|producer)|community manager|influencer|copywriter|tiktok|instagram)\b/i,
+  pure_commercial: /\b(sales representative|business development|account executive|area sales manager|field sales|agente di commercio)\b/i,
+  backoffice_admin: /\b(back[ -]?office|administrative assistant|data entry|invoice (entry|processing)|segreteria|impiegat[oa] amministrativ)/i,
+  operations_logistics: /\b(warehouse|magazzin|logistics (associate|operator|assistant)|stock (associate|controller)|inventory (associate|specialist)|picking|shipping|spedizion|operai[oa]|carrellista)/i,
+  constant_customer_contact: /\b(customer (service|care|support)|client advisor|sales advisor|call center|receptionist)\b/i,
+  technical_it: /\b(software|developer|engineer|devops|sviluppator|programmat|it (support|specialist|manager)|sap consultant|data engineer)\b/i,
+};
+
+export function avoidedByTraits(job = {}, traits = []) {
+  const text = String(job.canonical_title || job.title || "");
+  return (traits || []).some((t) => AVOID_RULES[t] && AVOID_RULES[t].test(text))
+    || ((traits || []).includes("technical_it") && job.role_family === "Technology");
+}
+
+// «Che tipo di realtà ti incuriosisce di più?»: maison, big groups and big retailers.
+const LARGE_HOUSES = /\b(lvmh|kering|richemont|otb|prada|1913 group|capri|tapestry|pvh|essilorluxottica|luxottica|puig|l ?oreal|estee lauder|coty|h ?m group|h ?m|inditex|zara|moncler|tod s|max ?mara|hermes|chanel|armani|dolce ?gabbana|valentino|versace|burberry|ferragamo|zegna|ralph lauren|hugo boss|gucci|louis vuitton|dior|fendi|celine|loewe|givenchy|bulgari|bvlgari|tiffany|saint laurent|balenciaga|bottega veneta|cartier|rolex|audemars piguet|miu miu|loro piana|sephora|zalando|farfetch|yoox|ynap|mytheresa|primark|uniqlo|nike|adidas|calzedonia|benetton|ovs|swatch|tommy hilfiger|calvin klein|michael kors|coach|smcp|missoni|etro|moschino|aeffe|furla|golden goose|brunello cucinelli|ermenegildo zegna|pandora|rinascente|la rinascente|luisaviaroma)\b/;
+
+export const isLargeHouse = (company = "") => LARGE_HOUSES.test(norm(company));
+
+// Order among equally good matches: brands the person loves first, then the
+// kind of company they prefer («both» / «no_preference» change nothing).
+export function rankBoost(company = "", prefs = {}) {
+  let score = brandMatches(company, prefs.preferred_brands) ? 2 : 0;
+  const kind = prefs.company_preference;
+  if (company && (kind === "large" || kind === "independent") && isLargeHouse(company) === (kind === "large")) score += 1;
+  return score;
+}
+
 // Hide what the person said they do not want. Unknown answers never hide anything.
 export function allowedByPreferences(job = {}, company = "", prefs = {}) {
   if (brandMatches(company, prefs.excluded_brands)) return false;
+  if (avoidedByTraits(job, prefs.avoid_role_traits)) return false;
   const status = prefs.preferences?.study_status;
   // A curricular internship needs an active university enrolment.
   if (status && status !== "studying" && isCurricular(job)) return false;
