@@ -1321,3 +1321,15 @@ a.agSecondary{text-decoration:none;display:inline-flex;align-items:center}
 .pushKind small{display:block;color:#5b655e;font-size:12px;line-height:1.45}
 .pushMsg{display:block;margin-top:10px;font-size:12.5px;color:#2f6a43}
 @media (max-width:760px){.pushKinds{grid-template-columns:1fr}}
+/* Profilo: preferenze ed eliminazione account */
+.langGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.langRow{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:650}
+.deleteBox{border:1px solid #ead6d2;background:#fffaf9;border-radius:10px;padding:18px 22px;margin:28px 0 10px}
+.deleteBox h2{margin:0 0 4px;font-size:16px;color:#7a2b20}
+.deleteBox p{margin:0 0 12px;font-size:13px;color:#5b4a47}
+.deleteOpen{background:#fff;color:#7a2b20;border:1px solid #d9b3ab;border-radius:4px;padding:9px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.deleteConfirm{margin-top:12px}
+.deleteConfirm label{display:block;font-size:13px;margin-bottom:10px}
+.deleteFinal{background:#9b2c1f;color:#fff;border:0;border-radius:4px;padding:10px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.deleteFinal:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:760px){.langGrid{grid-template-columns:1fr 1fr}}

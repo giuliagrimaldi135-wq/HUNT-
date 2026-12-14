@@ -169,6 +169,11 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
   await openView(page,mobile,"profile");
   await page.waitForSelector(".pushBox h2",{timeout:15000});
   if(await page.$$eval("[data-push-kind]",x=>x.length)!==4)throw new Error("mancano le 4 scelte delle notifiche");
+  if(!await page.$("#editPreferences"))throw new Error("manca «Modifica preferenze»");
+  await page.click("#deleteOpen");if(!await page.isDisabled("#deleteFinal"))throw new Error("«Elimina definitivamente» attivo senza conferma");await page.click("#deleteCancel");
+  await page.click("#editPreferences");await page.waitForSelector('[name="study_status"]',{timeout:15000});
+  if(!await page.$('[name="available_from"]')||!await page.$('[name="excluded_brands"]'))throw new Error("mancano le nuove domande");
+  await page.click("#personalizationCancel");await page.waitForSelector(".pushBox h2",{timeout:15000});
   await page.click("#editChoices");
   await page.waitForSelector("#onboarding",{timeout:15000});
   const tags=await page.$$eval("#preferredLocationsList .locationTag",x=>x.length);
@@ -238,7 +243,7 @@ async function newMemberJourney(browser,base){
   await page.waitForSelector("#personalizationForm",{timeout:20000});await healthy(page,errors,"Onboarding");
  });
  await step(page,"Personalizzazione",async()=>{
-  await page.check('input[name="interest_area"] >> nth=0');await page.check('input[name="next_driver"] >> nth=0');
+  await page.check('input[name="interest_area"] >> nth=0');await page.check('input[name="next_driver"] >> nth=0');await page.check('input[name="study_status"][value="recent_graduate"]');await page.selectOption('[name="lang_Inglese"]',"fluent");await page.fill('[name="preferred_brands"]',"Prada");
   await page.click('#personalizationForm [type="submit"]');
   await page.waitForSelector(".shell .main h1",{timeout:20000});await healthy(page,errors,"Primo accesso");
  });

@@ -228,8 +228,9 @@ export function composeOutreachEmail(lead,cv={},person={},preferences={}){
  const paragraph=proof?proof+(skills?" "+capital(skills)+".":""):
    "Il mio interesse professionale è rivolto alle attività di "+goal+".";
  const bridge=normalizeContent(lead.emailBridge);
- const end=short?"Vi allego il mio CV: se il profilo può esservi utile, sarei felice di conoscervi.":
-  "Se pensate che il mio profilo possa esservi utile, mi farebbe piacere presentarmi con una breve chiamata. Vi allego il mio CV.";
+ const when=normalizeContent(preferences?.availability);
+ const end=(when?when+" ":"")+(short?"Vi allego il mio CV: se il profilo può esservi utile, sarei felice di conoscervi.":
+  "Se pensate che il mio profilo possa esservi utile, mi farebbe piacere presentarmi con una breve chiamata. Vi allego il mio CV.");
  const body="Buongiorno,\n\n"+intro+(now?" "+now:"")+"\n\n"+paragraph+(bridge?" "+bridge:"")+"\n\n"+end+
   "\n\nGrazie per l’attenzione.\nCordiali saluti"+(name?",\n"+name:"");
  return {subject,body,verifiedCv:evidence.verified,cvId:cv?.id||null,focus:focus.label,proof:evidence.proof};

@@ -40,7 +40,7 @@ export function pickCompanyNews(news = [], now = Date.now()) {
 // Returns {text, subject, evidence, news} or {reason} (an honest Italian sentence).
 // The text is a solid base built only from the confirmed CV and the vacancy:
 // the person can then edit it. No AI, no sources or parentheses in the text.
-export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], now = Date.now() } = {}) {
+export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], now = Date.now(), availability = "" } = {}) {
   const company = String(job.companies?.name || job.company || "").trim();
   const role = String(job.canonical_title || "").trim();
   const person = String(name || "").trim();
@@ -79,7 +79,8 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   const area = areaOf(role);
   const next = "Lavorare nel team " + (area ? area + " " : "") + "di " + company + " sarebbe per me il passo naturale dopo queste esperienze.";
   const fit = [skills.text ? capital(skills.text) + ", come richiesto nell’annuncio." : "", next].filter(Boolean).join(" ");
-  const close = "Vi ringrazio per l’attenzione e sarei felice di raccontarvi meglio il mio percorso in un colloquio. In allegato trovate il mio CV.";
+  // The start date the person gave at sign-up, when known ("Posso iniziare da subito.").
+  const close = (availability ? availability + " " : "") + "Vi ringrazio per l’attenzione e sarei felice di raccontarvi meglio il mio percorso in un colloquio. In allegato trovate il mio CV.";
 
   const text = ["Gentile team di " + company + ",", opening + why, proof, fit, close, "Cordiali saluti,\n" + person].filter(Boolean).join("\n\n");
   const quote = (x) => (list(x.r.evidence).length ? x.r.evidence : list(x.r.bullets)).slice(0, 3);
