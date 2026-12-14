@@ -652,6 +652,34 @@
       "brand": "LVMH (lvmh.com)",
       "job_url_regex": "^https://www\\.lvmh\\.com/(?:[a-z]{2}/)?(?:join-us/our-job-offers|opportunita-di-lavoro/le-nostre-posizioni|nous-rejoindre/nos-offres)/[A-Z0-9]+/?$",
       "note": "Offerte di Louis Vuitton, Dior, Fendi, Bulgari, Loro Piana e delle altre Maison che pubblicano solo su lvmh.com. lvmh.com risponde 404 a ogni lettore automatico (anche per offerte aperte): le offerte vengono trovate con la ricerca web a ogni giro autonomo e scritte in curated.json con 'last_seen'. Nessuna pagina viene aperta; la card dice «Trovata con ricerca web · verifica sul sito ufficiale». Autorizzato dall'utente l'11/12/2026."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Yoox Net-a-Porter",
+      "sitemap_urls": [
+        "https://career.luxexperience.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "career.luxexperience.com"
+      ],
+      "job_url_regex": "^https://career\\.luxexperience\\.com/open\\-positions/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-14: sito carriere ufficiale (https://career.luxexperience.com/) con sitemap pubblica; 49 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Pandora",
+      "sitemap_urls": [
+        "https://careers.pandoragroup.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.pandoragroup.com"
+      ],
+      "job_url_regex": "^https://careers\\.pandoragroup\\.com/es\\-es/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-14: sito carriere ufficiale (https://careers.pandoragroup.com/) con sitemap pubblica; 676 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."
