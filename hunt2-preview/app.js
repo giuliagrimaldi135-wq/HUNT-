@@ -98,13 +98,10 @@ function authView(message="",bad=false){
      ${message?`<div class="msg ${bad?"bad":"good"}">${esc(message)}</div>`:""}
      <div class="actions"><button class="btn primary" id="loginBtn" type="button">Accedi</button><button class="btn" id="signupBtn" type="button">Crea account</button></div>
    </form>
-   <p class="muted" style="font-size:12px;margin-top:14px">Beta preview HUNT 2 · i CV sono salvati nel bucket privato del tuo account.</p>
-   <div class="actions"><button class="btn green" id="publicBtn" type="button">Esplora le opportunità senza account</button></div>
-   <p class="muted" style="font-size:11px;margin-top:6px">Annunci da fonti ufficiali, scelti in base alle aree e alle città che indichi. Nessun CV e nessun dato personale.</p>
+   <p class="muted" style="font-size:12px;margin-top:14px">HUNT · versione beta. I tuoi CV sono privati: li vedi solo tu.</p>
  </div></section>`;
  document.getElementById("loginBtn").onclick=login;
  document.getElementById("signupBtn").onclick=signup;
- document.getElementById("publicBtn").onclick=()=>renderPublicOpportunities();
 }
 
 async function login(){
