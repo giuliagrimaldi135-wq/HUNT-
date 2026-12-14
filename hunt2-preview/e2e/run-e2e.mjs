@@ -114,7 +114,7 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
  const page=await context.newPage();
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  console.log(`\n${label}`);
- await step(page,"Pagina di accesso",async()=>{await page.goto(base,{waitUntil:"domcontentloaded"});await page.waitForSelector("#authForm",{timeout:20000})});
+ await step(page,"Pagina di accesso",async()=>{await page.goto(base,{waitUntil:"domcontentloaded"});await page.waitForSelector("#authForm",{timeout:20000});if(await page.$("#publicBtn"))throw new Error("la pagina di accesso mostra ancora «senza account»")});
  await step(page,"Accesso con l'account",async()=>{
   await page.fill("#email",email);await page.fill("#password",password);await page.click("#loginBtn");
   await page.waitForSelector(".shell .main h1, #onboarding, #personalizationForm, .msg.bad",{timeout:30000});
@@ -189,41 +189,6 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
  await context.close();
 }
 
-// The no-account mode of the official HUNT (used while Supabase is blocked):
-// pick areas and cities, see real offers from the public radar, keep them after reload.
-async function publicJourney(browser,base){
- const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
- await prepare(context);
- const page=await context.newPage();
- const errors=[];page.on("pageerror",e=>errors.push(e.message));
- console.log("\nSenza account (telefono, radar di prova)");
- await step(page,"Apertura senza account",async()=>{
-  await page.goto(base,{waitUntil:"domcontentloaded"});await page.waitForSelector("#publicBtn",{timeout:20000});
-  await page.click("#publicBtn");await page.waitForSelector("#publicPrefs",{timeout:20000});await healthy(page,errors,"Preferenze");
- });
- await step(page,"Scelta di aree e città",async()=>{
-  await page.check('input[name="publicRole"][value="Merchandising"]');await page.check('input[name="publicRole"][value="Buying"]');
-  await page.fill("#publicCity","Milano");await page.press("#publicCity","Enter");
-  await page.fill("#publicReloc","Parigi");await page.press("#publicReloc","Enter");
-  await page.click('#publicPrefs [type="submit"]');await page.waitForSelector(".opportunityList",{timeout:20000});
-  await healthy(page,errors,"Offerte senza account");
-  const cards=await page.$$eval(".opportunityList .jobCard",x=>x.length);
-  if(cards<2)throw new Error("attese almeno 2 offerte del radar, trovate "+cards);
-  if(await page.$(".opportunityList .matchPill:text-matches('%')"))throw new Error("senza account compare una percentuale");
-  return cards+" offerte";
- });
- await step(page,"Preferenze ricordate dopo il ricaricamento",async()=>{
-  await page.goto(base+"?view=public",{waitUntil:"domcontentloaded"});await page.waitForSelector(".feedToolbar",{timeout:20000});
-  const t=await page.textContent(".feedToolbar");
-  if(!/Merchandising/.test(t)||!/Milano/.test(t))throw new Error("preferenze perse: "+t.trim().slice(0,120));
-  await healthy(page,errors,"Ricaricamento");
- });
- await step(page,"Le sezioni con account chiedono l'accesso",async()=>{
-  await page.click('.mobileNav [data-view="applications"]');await page.waitForSelector("#authForm",{timeout:15000});
- });
- await context.close();
-}
-
 async function newMemberJourney(browser,base){
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  await prepare(context);
@@ -279,7 +244,6 @@ async function main(){
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true});
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,label:"Iscritta con CV (telefono, dati finti)",expectJobs:true});
    await newMemberJourney(browser,base);
-   await publicJourney(browser,base);
    prepare=fakeWith(seedData({staleDb:true}));
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,expectCvNotes:true,
     label:"Giorno dello sblocco: offerte del database scadute (telefono, dati finti)",expectJobs:false});
