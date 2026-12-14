@@ -32,12 +32,19 @@ class Discover(unittest.TestCase):
             discover.BOARDS.write_text(json.dumps({"boards": [{"family": "ats_lever", "board": "known", "brand": "Known"}]}))
             found = {"Alpha": [{"family": "ats_greenhouse", "board": "alpha", "brand": "Alpha", "found_on": "https://alpha.com/careers"}],
                      "Beta": [{"family": "ats_lever", "board": "beta", "brand": "Beta", "found_on": "https://beta.com/"}]}
-            added = discover.discover(find=lambda s, r: found.get(s["brand"], []), count=lambda b: 5 if b["board"] == "alpha" else 0)
+            def find(s, r):
+                if s["brand"] == "Alpha":
+                    r.pages_read += 1
+                return found.get(s["brand"], [])
+            discover.SEEDS.write_text(json.dumps({"brands": json.loads(discover.SEEDS.read_text())["brands"] + [{"brand": "Closed", "website": "https://closed.com"}]}))
+            added = discover.discover(find=find, count=lambda b: 5 if b["board"] == "alpha" else 0)
             self.assertEqual([a["brand"] for a in added], ["Alpha"])
             self.assertIn("sito ufficiale https://alpha.com/careers", added[0]["note"])
             state = json.loads(discover.STATE.read_text())
             self.assertEqual(state["Beta"]["result"], "board_without_jobs")
             self.assertNotIn("Known", state)
+            # A site that answered nothing is recorded as unreadable, not as "no link".
+            self.assertEqual(state["Closed"]["result"], "site_unreadable")
             # Checked brands are not re-read for 3 weeks.
             again = discover.discover(find=lambda s, r: self.fail("re-read too early"), count=lambda b: 0)
             self.assertEqual(again, [])
