@@ -18,6 +18,8 @@ import datetime as dt
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.robotparser
 from pathlib import Path
@@ -38,6 +40,15 @@ ATS_LINK = re.compile(
     r"|((?:jobs|careers)\.smartrecruiters\.com)/([A-Za-z0-9_-]{2,90})"
     r"|(apply\.workable\.com)/([A-Za-z0-9_-]{2,90})"
     r"|([a-z0-9-]{2,60})\.teamtailor\.com)", re.I)
+# Career sites that are not one of the platforms above (SAP SuccessFactors,
+# Workday, inRecruiting, Teamtailor career domains, the brand's own jobs site...):
+# they are read through their official sitemap + the JobPosting each page declares.
+CAREER_HOST = re.compile(r"successfactors|sapsf|myworkdayjobs|inrecruiting|altamira|teamtailor|recruitee|personio|phenompeople|avature|taleo|oraclecloud|icims|jobvite|softgarden|zohorecruit|(?:^|\.)(?:jobs?|careers?|carriere|karriere|lavoraconnoi|talent)[.-]", re.I)
+CAREER_SUBDOMAINS = ["jobs", "careers", "career", "carriere", "lavoraconnoi"]
+JOB_SEGMENT = re.compile(r"job|offert|posizion|vacanc|position|annunc|opportunit|career|carrier|stellen|empleo|emploi|requisition|lavor", re.I)
+MAX_ORIGINS = 8
+MAX_SITEMAPS = 6
+MAX_SAMPLE_PAGES = 6
 SKIP_SLUGS = {"embed", "api", "v1", "jobs", "j", "o", "careers", "en", "it", "fr", "de", "share", "widget", "oneclick-ui", "search"}
 
 
@@ -81,6 +92,11 @@ class Robots:
     def __init__(self):
         self.cache = {}
         self.pages_read = 0  # Pages of the current brand that answered with content.
+        self.links = []  # Links seen on the current brand's pages.
+
+    def sitemaps(self, origin):
+        self.allowed(origin + "/")
+        return self.cache[origin].site_maps() or []
 
     def allowed(self, url):
         p = urllib.parse.urlparse(url)
@@ -88,9 +104,11 @@ class Robots:
         if origin not in self.cache:
             rp = urllib.robotparser.RobotFileParser()
             try:
-                rp.parse(refresh.fetch(origin + "/robots.txt", "text/plain").decode("utf-8", "replace").splitlines())
-            except Exception:
+                rp.parse(refresh._fetch_once(origin + "/robots.txt", "text/plain").decode("utf-8", "replace").splitlines())
+            except (urllib.error.HTTPError, refresh.AntiBotChallenge, RuntimeError):
                 rp.parse([])  # No readable robots.txt: the standard says everything is allowed.
+            except Exception:
+                rp.disallow_all = True  # Site not reachable (no such host, timeout): nothing to read.
             self.cache[origin] = rp
         return self.cache[origin].can_fetch(refresh.USER_AGENT, url)
 
@@ -123,12 +141,110 @@ def find_boards(seed, robots, read=read_page):
                 continue
             seen.add(where)
             html = read(where, robots)
-        for link in links_in(html, where):
+        page_links = links_in(html, where)
+        if hasattr(robots, "links"):
+            robots.links += page_links
+        for link in page_links:
             b = board_from_link(link)
             if b:
                 key = refresh.source_key({**b, "brand": seed["brand"]})
                 found.setdefault(key, {**b, "brand": seed["brand"], "found_on": where})
     return list(found.values())
+
+
+def registered_root(host):
+    return ".".join((host or "").split(".")[-2:])
+
+
+def career_origins(seed, links):
+    """Official career sites of the brand: hosts it links to from its own pages,
+    plus the usual career subdomains of its own domain (same owner by definition)."""
+    out = {}
+    website = seed["website"]
+    for link in links:
+        p = urllib.parse.urlparse(link)
+        host = (p.hostname or "").lower()
+        if p.scheme != "https" or not host:
+            continue
+        own = same_site(link, website)
+        if CAREER_HOST.search(host) or (own and host != (urllib.parse.urlparse(website).hostname or "") and CAREER_WORDS.search(host)):
+            out.setdefault(f"https://{host}", link)
+    root = registered_root(urllib.parse.urlparse(website).hostname)
+    for sub in CAREER_SUBDOMAINS:
+        out.setdefault(f"https://{sub}.{root}", f"https://{sub}.{root}")
+    return out
+
+
+def read_text(url, robots, accept="text/html,application/xhtml+xml"):
+    if not robots.allowed(url):
+        return ""
+    try:
+        return refresh.fetch(url, accept, 8_000_000).decode("utf-8", "replace")
+    except Exception:
+        return ""
+
+
+def sitemap_pages(origin, robots, read=read_text):
+    """Pages listed in the sitemaps the site declares (robots.txt or /sitemap.xml)."""
+    host = urllib.parse.urlparse(origin).hostname
+    maps = [m for m in robots.sitemaps(origin) if urllib.parse.urlparse(m).hostname == host] or [origin + "/sitemap.xml"]
+    queue, seen, pages = list(maps), set(), []
+    while queue and len(seen) < MAX_SITEMAPS:
+        url = queue.pop(0)
+        if url in seen:
+            continue
+        seen.add(url)
+        text = read(url, robots, "application/xml, text/xml;q=0.9")
+        try:
+            kind, locs = refresh.sitemap_locs(text.encode("utf-8"))
+        except Exception:
+            continue
+        for loc, _ in locs:
+            loc = loc.strip()
+            if urllib.parse.urlparse(loc).hostname != host:
+                continue
+            (queue if kind == "index" else pages).append(loc)
+    used = [m for m in maps if m in seen]
+    return used, pages
+
+
+def probe_career_site(seed, origin, robots, read=read_text):
+    """A board in the radar's sitemap format if the site's own sitemap lists
+    pages that declare a schema.org JobPosting; otherwise None."""
+    if not robots.allowed(origin + "/"):
+        return None
+    maps, pages = sitemap_pages(origin, robots, read)
+    groups = {}
+    for url in pages:
+        seg = urllib.parse.urlparse(url).path.strip("/").split("/")[0]
+        if seg:
+            groups.setdefault(seg, []).append(url)
+    ordered = sorted(groups, key=lambda g: (not JOB_SEGMENT.search(g), -len(groups[g])))[:3]
+    opened = 0
+    for seg in ordered:
+        sample = sorted(groups[seg], key=lambda u: not re.search(r"\d{3,}", u))[:2]
+        for url in sample:
+            if opened >= MAX_SAMPLE_PAGES:
+                return None
+            if opened:
+                time.sleep(1)
+            opened += 1
+            html = read(url, robots)
+            if html and refresh.job_posting_from_html(html):
+                host = urllib.parse.urlparse(origin).hostname
+                return {"family": refresh.SITEMAP_FAMILY, "brand": seed["brand"], "sitemap_urls": maps,
+                        "link_hosts": [host], "job_url_regex": "^https://" + re.escape(host) + "/" + re.escape(seg) + "/",
+                        "brands_from_hiring_org": [], "max_pages_per_run": 30, "_listed": len(groups[seg])}
+    return None
+
+
+def find_career_sites(seed, robots, links, read=read_text):
+    for origin, found_on in list(career_origins(seed, links).items())[:MAX_ORIGINS]:
+        board = probe_career_site(seed, origin, robots, read)
+        if board:
+            board["found_on"] = found_on
+            return [board]
+    return []
 
 
 def has_jobs(board):
@@ -145,7 +261,16 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", str(s).lower())
 
 
-def discover(limit=40, today=None, find=find_boards, count=has_jobs):
+def group_coverage(boards):
+    """Brands already read through their group's official site (OTB → Diesel...)."""
+    out = {}
+    for b in boards:
+        for name in b.get("brands_from_hiring_org") or []:
+            out.setdefault(norm(name), b.get("brand"))
+    return out
+
+
+def discover(limit=40, today=None, find=find_boards, count=has_jobs, sites=find_career_sites):
     today = today or dt.date.today()
     seeds = json.loads(SEEDS.read_text(encoding="utf-8"))["brands"]
     data = json.loads(BOARDS.read_text(encoding="utf-8"))
@@ -154,10 +279,16 @@ def discover(limit=40, today=None, find=find_boards, count=has_jobs):
     known_keys = {refresh.source_key(b) for b in data["boards"]}
     due = [s for s in seeds if norm(s["brand"]) not in known_brands
            and (s["brand"] not in state or dt.date.fromisoformat(state[s["brand"]]["checked"]) <= today - dt.timedelta(days=RETRY_DAYS))]
+    covered = group_coverage(data["boards"])
+    known_hosts = {h.lower() for b in data["boards"] for h in b.get("link_hosts") or []}
     robots = Robots()
     added = []
     for seed in due[:limit]:
+        if norm(seed["brand"]) in covered:
+            state[seed["brand"]] = {"checked": today.isoformat(), "result": "covered_by_group", "group": covered[norm(seed["brand"])]}
+            continue
         robots.pages_read = 0
+        robots.links = []
         boards = find(seed, robots)
         # A site that answered nothing (blocked, anti-bot, error) is not a site without links.
         result = "no_board_link" if robots.pages_read or boards else "site_unreadable"
@@ -176,6 +307,19 @@ def discover(limit=40, today=None, find=find_boards, count=has_jobs):
             known_keys.add(key)
             added.append(entry)
             result = "added"
+        if result != "added":
+            for board in sites(seed, robots, list(robots.links)):
+                if refresh.source_key(board) in known_keys or set(board["link_hosts"]) & known_hosts:
+                    result = "already_known"
+                    continue
+                listed = board.pop("_listed", 0)
+                entry = {k: v for k, v in board.items() if k != "found_on"}
+                entry["note"] = (f"Trovato automaticamente il {today.isoformat()}: sito carriere ufficiale ({board['found_on']}) "
+                                 f"con sitemap pubblica; {listed} pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina.")
+                data["boards"].append(entry)
+                known_keys.add(refresh.source_key(entry))
+                added.append(entry)
+                result = "added_career_site"
         state[seed["brand"]] = {"checked": today.isoformat(), "result": result}
     BOARDS.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -190,6 +334,6 @@ if __name__ == "__main__":
     st = json.loads(STATE.read_text(encoding="utf-8"))
     for name, v in sorted(st.items()):
         if v["checked"] == today:
-            print(f"   {name}: {v['result']}")
+            print(f"   {name}: {v['result']}" + (f" ({v['group']})" if v.get("group") else ""))
     for b in new:
-        print(" -", b["brand"], b["family"], b.get("board") or b.get("feed_url"))
+        print(" -", b["brand"], b["family"], b.get("board") or b.get("feed_url") or b.get("sitemap_urls"))
