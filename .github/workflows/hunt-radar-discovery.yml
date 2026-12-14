@@ -1,0 +1,38 @@
+name: HUNT Radar Discovery (official boards)
+# Every day: read the official websites of the brands in brand-seeds.json
+# (robots.txt respected) and add the job boards they link to. A change of
+# boards.json then starts the normal radar refresh (push trigger).
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hunt-radar-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test discovery and radar rules
+        run: python -m unittest discover -s hunt2-preview/radar -p "test_*.py"
+      - name: Find official boards linked from brand websites
+        run: cd hunt2-preview/radar && python discover.py --limit 40
+      - name: Publish new boards
+        run: |
+          git config user.name "hunt-radar-discovery"
+          git config user.email "hunt-radar-discovery@users.noreply.github.com"
+          git add hunt2-preview/radar/boards.json hunt2-preview/radar/discovery-state.json
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Radar: bacheche ufficiali trovate dai siti dei brand"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 10; done
