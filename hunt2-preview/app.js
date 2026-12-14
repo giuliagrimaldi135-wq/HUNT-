@@ -1823,7 +1823,7 @@ async function renderApplications(){
 let outreachCache={leads:[],drafts:{},cvs:[],person:{},preferences:{},selectedCv:{}};
 async function renderOutreach(){
  currentView="outreach";
- const [curatedRes,brandSourcesRes,signalsRes,draftsRes,cvsRes,personRes,preferencesRes,careerRes]=await Promise.all([
+ const [curatedRes,brandSourcesRes,signalsRes,draftsRes,cvsRes,personRes,preferencesRes,careerRes,autoRes]=await Promise.all([
    fetch("../data/outreach_signals_public.json?v=20261211-contatti",{cache:"no-store"}).then(async r=>r.ok?await r.json():[]).catch(()=>[]),
    fetch("../data/outreach_brand_sources.json?v=20261211-fresh",{cache:"no-store"}).then(async r=>r.ok?await r.json():{}).catch(()=>({})),
    supabase.from("company_signals").select("id,signal_type,title,summary,source_url,published_at,detected_at,companies(name,is_independent,size_band,careers_url)").order("published_at",{ascending:false,nullsFirst:false}).limit(200),
@@ -1831,10 +1831,14 @@ async function renderOutreach(){
    supabase.from("user_cvs").select("id,name,is_default,parsed_profile,target_role_families").eq("user_id",currentUser.id).eq("active",true),
    supabase.from("profiles").select("display_name,first_name,last_name").eq("user_id",currentUser.id).maybeSingle(),
    supabase.from("user_personalization").select("career_goal,communication_style,interest_areas").eq("user_id",currentUser.id).maybeSingle(),
-  supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferred_brands,excluded_brands,preferences").eq("user_id",currentUser.id).maybeSingle()
+  supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferred_brands,excluded_brands,preferences").eq("user_id",currentUser.id).maybeSingle(),
+  // Found automatically every 6 hours in the Fashion News (public data).
+  supabase.from("outreach_auto_signals").select("lead").order("latest_at",{ascending:false}).limit(150)
  ]);
+ // Hand-checked brands come last so they win over an automatic entry of the same brand.
+ const allCurated=[...(autoRes.data||[]).map(x=>x.lead).filter(Boolean),...(Array.isArray(curatedRes)?curatedRes:[])];
  const baseLeads=rankOutreachByPlaces(
-   filterOutreachForMember(buildOutreachLeads(curatedRes,signalsRes.data||[]),careerRes.data?.primary_role_families||[])
+   filterOutreachForMember(buildOutreachLeads(allCurated,signalsRes.data||[]),careerRes.data?.primary_role_families||[])
     .filter(l=>!brandMatches(l.brand,careerRes.data?.excluded_brands||[])),
    careerRes.data?.preferred_locations||[],careerRes.data?.relocation_locations||[]);
  // A small brand can be buried among thousands of general news results. Search for each named brand.
