@@ -1,0 +1,20 @@
+name: HUNT Radar Diagnose (manual)
+# Read-only report on the brands that still have no radar source: where their
+# official websites publish jobs. Prints to the log; changes nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Report
+        run: cd hunt2-preview/radar && python diagnose.py
