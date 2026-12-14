@@ -80,6 +80,7 @@ def same_site(url, website):
 class Robots:
     def __init__(self):
         self.cache = {}
+        self.pages_read = 0  # Pages of the current brand that answered with content.
 
     def allowed(self, url):
         p = urllib.parse.urlparse(url)
@@ -98,9 +99,12 @@ def read_page(url, robots):
     if not url.startswith("https://") or not robots.allowed(url):
         return ""
     try:
-        return refresh.fetch(url, "text/html,application/xhtml+xml", 3_000_000).decode("utf-8", "replace")
+        html = refresh.fetch(url, "text/html,application/xhtml+xml", 3_000_000).decode("utf-8", "replace")
     except Exception:
         return ""
+    if html.strip():
+        robots.pages_read += 1
+    return html
 
 
 def find_boards(seed, robots, read=read_page):
@@ -153,8 +157,11 @@ def discover(limit=40, today=None, find=find_boards, count=has_jobs):
     robots = Robots()
     added = []
     for seed in due[:limit]:
-        result = "no_board_link"
-        for board in find(seed, robots):
+        robots.pages_read = 0
+        boards = find(seed, robots)
+        # A site that answered nothing (blocked, anti-bot, error) is not a site without links.
+        result = "no_board_link" if robots.pages_read or boards else "site_unreadable"
+        for board in boards:
             key = refresh.source_key(board)
             if key in known_keys:
                 result = "already_known"
@@ -179,5 +186,10 @@ if __name__ == "__main__":
     lim = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 40
     new = discover(lim)
     print(f"Nuove bacheche ufficiali: {len(new)}")
+    today = dt.date.today().isoformat()
+    st = json.loads(STATE.read_text(encoding="utf-8"))
+    for name, v in sorted(st.items()):
+        if v["checked"] == today:
+            print(f"   {name}: {v['result']}")
     for b in new:
         print(" -", b["brand"], b["family"], b.get("board") or b.get("feed_url"))
