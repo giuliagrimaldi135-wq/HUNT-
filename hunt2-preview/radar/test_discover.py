@@ -18,6 +18,11 @@ class BoardLinks(unittest.TestCase):
         self.assertIsNone(discover.board_from_link("https://www.linkedin.com/company/x/jobs"))
         self.assertIsNone(discover.board_from_link("https://boards.greenhouse.io/embed/job_board"))
 
+    def test_malformed_links_are_skipped(self):
+        links = discover.links_in('<a href="https://ok.example.com/careers">x</a> https://[bad]+/x', "https://www.example.com/")
+        self.assertIn("https://ok.example.com/careers", links)
+        self.assertFalse(any("[bad]" in l for l in links))
+
     def test_same_site(self):
         self.assertTrue(discover.same_site("https://careers.example.com/x", "https://www.example.com"))
         self.assertFalse(discover.same_site("https://other.com/careers", "https://www.example.com"))

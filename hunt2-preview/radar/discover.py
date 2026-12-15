@@ -78,7 +78,14 @@ def links_in(html, base):
             continue
     # Platform links also appear inside scripts and iframes.
     out += re.findall(r"https?://[^\s\"'<>\\)]+", html.replace("\\/", "/"))
-    return out
+    # A malformed link on a brand's page (e.g. "https://[x]+") must not stop the run.
+    def parses(u):
+        try:
+            urllib.parse.urlparse(u).hostname
+            return True
+        except ValueError:
+            return False
+    return [u for u in out if parses(u)]
 
 
 def same_site(url, website):
