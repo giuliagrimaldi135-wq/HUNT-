@@ -2,7 +2,7 @@
 // the vacancy text: only confirmed CV experiences, projects, studies, tools and
 // languages that match what the vacancy asks; nothing is invented. When that
 // evidence is missing, it says why instead of writing.
-import { englishLetter, isEnglish, BANNED_EN } from "./letter-en.mjs?v=20261215-1";
+import { englishLetter, isEnglish, BANNED_EN, roleWithoutBrand } from "./letter-en.mjs?v=20261215-2";
 import { itClause, studyAreas, cleanPlace, titleCase } from "./letter-it.mjs?v=20261215-1";
 import { topicsIn, bestRecords, recordClauses, bulletClause, activitiesSentence, studySentence, experienceSentence, projectSentence, skillsSentence, areaOf, joinIt, capital } from "./cv-story.mjs?v=20261215-1";
 
@@ -89,7 +89,7 @@ const lower1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 // the person can then edit it. No AI.
 export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], now = Date.now(), availability = "", email = "" } = {}) {
   const company = String(job.companies?.name || job.company || "").trim();
-  const role = titleCase(String(job.canonical_title || "").trim());
+  const role = roleWithoutBrand(titleCase(String(job.canonical_title || "").trim()), company);
   const person = String(name || "").trim();
   if (!cv) return { reason: "Carica un CV dal Profilo: la lettera nasce dalle tue esperienze reali." };
   if (!confirmed(cv)) return { reason: "Conferma prima esperienze e progetti di questo CV nel Profilo: HUNT non scrive competenze non verificate.", needsVerification: true };
@@ -116,7 +116,10 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
     while (words(textEn) > 300 && paras.length > 2) { paras = paras.filter((_, i) => i !== 1); textEn = build(paras); }
     textEn = textEn.replace(/\s*[—–]\s*/g, ", ");
     const evidenceEn = [...list(p.experience), ...list(p.projects)].flatMap((r) => (list(r.evidence).length ? r.evidence : list(r.bullets)).slice(0, 3).map((value) => ({ origin: clean(r.company || r.name || r.role), value })));
-    return { text: textEn, subject: en.subject, evidence: evidenceEn, news: storyEn, header: en.header, file: fileName.replace(/^Lettera di presentazione/, "Cover letter"), lang: "en" };
+    // An Italian CV gives no English sentences: say so, and how to get a full letter.
+    const italianCv = ![...list(p.experience), ...list(p.projects)].some((r) => (list(r.evidence).length ? r.evidence : list(r.bullets)).some((b) => isEnglish(" " + b + " the ")));
+    const notice = italianCv ? "Il tuo CV è in italiano: in una lettera in inglese HUNT può usare solo ruoli, date e studi, non le tue frasi. Per una lettera completa carica nel Profilo anche la versione inglese del CV e sceglila qui sopra." : "";
+    return { notice, text: textEn, subject: en.subject, evidence: evidenceEn, news: storyEn, header: en.header, file: fileName.replace(/^Lettera di presentazione/, "Cover letter"), lang: "en" };
   }
 
   const cvText = [experience, project].filter(Boolean).flatMap((x) => list(x.r.evidence).length ? x.r.evidence : list(x.r.bullets)).join(" ");

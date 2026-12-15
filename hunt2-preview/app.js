@@ -1,15 +1,15 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { checkRequirements, assessDossier, applicationInsight, newsTeaser } from "./dossier-intelligence.js?v=20261109-145";
-import { interpretCvText } from "./cv-interpreter.js?v=20261215-2";
+import { interpretCvText } from "./cv-interpreter.js?v=20261215-3";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
-import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-word";
+import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-controllo";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-5";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
 import {relevanceBoost,cvTextOf} from "./rank-fit.mjs?v=20261215-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
-import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-cvit";
+import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-controllo";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261214-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
@@ -465,7 +465,7 @@ async function getOpportunityFeed(limit=100){
   supabase.from("user_job_feedback").select("job_id,feedback_type,details,created_at,jobs(canonical_title,role_family,city,seniority,companies(name))").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(400),
   supabase.from("applications").select("job_id,status").eq("user_id",currentUser.id),
   supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferences,employment_types,preferred_brands,excluded_brands").eq("user_id",currentUser.id).maybeSingle(),
-  supabase.from("user_cvs").select("id,is_default,languages:parsed_profile->languages,education:parsed_profile->education,experience:parsed_profile->experience,projects:parsed_profile->projects").eq("user_id",currentUser.id).eq("active",true).order("is_default",{ascending:false}).limit(1),
+  supabase.from("user_cvs").select("id,is_default,languages:parsed_profile->languages,education:parsed_profile->education,experience:parsed_profile->experience,projects:parsed_profile->projects,raw_text:parsed_profile->>raw_text").eq("user_id",currentUser.id).eq("active",true).order("is_default",{ascending:false}).limit(1),
   supabase.from("profiles").select("seniority").eq("user_id",currentUser.id).maybeSingle(),
   supabase.from("user_personalization").select("avoid_role_traits,company_preference").eq("user_id",currentUser.id).maybeSingle()
  ]);
@@ -476,9 +476,14 @@ async function getOpportunityFeed(limit=100){
  // «Cosa vuoi evitare» and «Tipo di azienda» travel with the other choices.
  // Languages come from the CV (no CV or no language section: nothing is assumed).
  const basePref=prefRes.data||{};
- const pref={...basePref,preferences:{...(basePref.preferences||{}),languages:cvLanguages(cvsRes.data?.[0]?.languages),
+ // A CV not yet confirmed still says languages, studies and experience: read its text
+ // (found in the full check of 15/12/2026: a finished student saw curricular internships).
+ const cv0=cvsRes.data?.[0]||{};
+ const cvDraft=(!cv0.education&&!cv0.experience&&cv0.raw_text)?interpretCvText(cv0.raw_text):{};
+ const cvInfo={languages:cv0.languages||cvDraft.languages,education:cv0.education||cvDraft.education,experience:cv0.experience||cvDraft.experience,projects:cv0.projects||cvDraft.projects};
+ const pref={...basePref,preferences:{...(basePref.preferences||{}),languages:cvLanguages(cvInfo.languages),
    // Still enrolled? Old answers first, otherwise the study dates written in the CV.
-   study_status:basePref.preferences?.study_status||cvStudyStatus(cvsRes.data?.[0]?.education)},
+   study_status:basePref.preferences?.study_status||cvStudyStatus(cvInfo.education)},
    avoid_role_traits:personalRes.data?.avoid_role_traits||[],company_preference:personalRes.data?.company_preference||"both"};
  const selectedRoles=Array.isArray(pref.primary_role_families)?pref.primary_role_families:[];
  const cities=[...(pref.preferred_locations||[]),...(pref.relocation_locations||[])].map(x=>String(x).toLowerCase());
@@ -489,7 +494,7 @@ async function getOpportunityFeed(limit=100){
  // What HUNT learned from this member (saved, applied, ignored with a reason): order only.
  const learned=learnFromFeedback(hiddenRes.data||[]);
  // How well each offer fits this member: areas in the title, first-job titles, CV activities.
- const fitCtx={roles:Array.isArray(prefRes.data?.primary_role_families)?prefRes.data.primary_role_families:[],seniority:profileRes.data?.seniority||"",cvText:cvTextOf(cvsRes.data?.[0]||{})};
+ const fitCtx={roles:Array.isArray(prefRes.data?.primary_role_families)?prefRes.data.primary_role_families:[],seniority:profileRes.data?.seniority||"",cvText:cvTextOf(cvInfo)};
  const keyOf=(job,company)=>orderScore(job,company,pref)+learnedBoost({...job,company},learned)+relevanceBoost(job,fitCtx);
  const excluded=new Set([...(hiddenRes.data||[]).filter(x=>x.feedback_type==="hide").map(x=>x.job_id),...(applicationsRes.data||[]).filter(x=>completed.has(x.status)).map(x=>x.job_id).filter(Boolean)]);
  const applications=new Map((applicationsRes.data||[]).map(x=>[x.job_id,x.status]));
@@ -564,8 +569,11 @@ async function getOpportunityFeed(limit=100){
      Number(b.seniority==="internship")-Number(a.seniority==="internship")||
      new Date(b.published_at||b.first_seen_at)-new Date(a.published_at||a.first_seen_at);
    const convert=(job,outsideSelected)=>({job_id:job.id,job,match_score:null,priority_score:null,
-      noCv,exploratory:true,outsideSelected,applicationStatus:applications.get(job.id)||null,missingLanguages:missingLanguages(job,pref)});
-   explore=suggested.filter(cityAllowed).sort(rank).slice(0,noCv?Math.max(0,6-rows.length):12).map(j=>convert(j,false));
+      noCv,exploratory:true,outsideSelected,placeKind:inHome(job)?"home":"relocation",applicationStatus:applications.get(job.id)||null,missingLanguages:missingLanguages(job,pref)});
+   // Own cities and relocation cities are filled separately: a Paris offer must
+   // never appear in the «Milano» list (found in the full check of 15/12/2026).
+   const inCities=suggested.filter(cityAllowed).sort(rank);
+   explore=[...inCities.filter(inHome).slice(0,noCv?Math.max(0,6-rows.length):12),...inCities.filter(j=>!inHome(j)).slice(0,noCv?3:6)].map(j=>convert(j,false));
    // Different cities are NEVER labeled "personal matches".
    if(noCv&&rows.length+explore.length<3)
     exploreOutside=suggested.filter(j=>!cityAllowed(j)).sort(rank).slice(0,4).map(j=>convert(j,true));
@@ -924,7 +932,8 @@ async function renderOpportunities(){
    :"Nessuna nuova posizione dall’ultima visita ("+lastVisitText(lastVisit)+"). HUNT continua a cercare per te.";
  if(!feed.error)writeLastVisit(new Date().toISOString());
  // Own cities first; relocation cities in their own section below.
- const homeRows=rows.filter(x=>x.placeKind!=="relocation"),moveRows=rows.filter(x=>x.placeKind==="relocation");
+ const homeRows=rows.filter(x=>x.placeKind!=="relocation"),moveRows=[...rows,...explore].filter(x=>x.placeKind==="relocation");
+ const exploreHome=explore.filter(x=>x.placeKind!=="relocation");
  const moveCities=[...new Set((feed.pref?.relocation_locations||[]).map(String))];
  const homeCityNames=(feed.pref?.preferred_locations||[]).map(String);
  const moveSection=moveRows.length?'<section class="section relocationSection"><div class="relocationHead"><div><div class="eyebrow">Città per un trasferimento</div><h2>'+esc(moveCities.join(" · ")||"Altre città scelte")+'</h2>'+
@@ -939,7 +948,7 @@ async function renderOpportunities(){
  ${feed.noCv?'<p class="locationHint">Non hai ancora caricato un CV? Puoi comunque esplorare annunci reali per interessi, livello e località. HUNT non attribuisce compatibilità con esperienze che non conosce. Potrai aggiungere il CV dal Profilo.</p>':""}
   <button type="button" class="outreachJump" data-view="outreach">Scopri i brand da contattare <span aria-hidden="true">↗</span></button>
  <div class="feedToolbar section">
-   <strong>${homeRows.length+explore.length} ${feed.noCv?"posizioni nelle città selezionate":"posizioni"+(homeCityNames.length?" a "+esc(homeCityNames.join(", ")):"")}</strong>
+   <strong>${homeRows.length+exploreHome.length} ${feed.noCv?"posizioni nelle città selezionate":"posizioni"+(homeCityNames.length?" a "+esc(homeCityNames.join(", ")):"")}</strong>
    <label class="sortControl"><span>Ordina per</span>
      <select id="opportunitySort">
        <option value="priority" ${opportunitySort==="priority"?"selected":""}>Più adatte a me</option>
@@ -947,7 +956,7 @@ async function renderOpportunities(){
      </select>
    </label>
  </div>
- <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(homeRows.length+explore.length?homeRows.concat(explore).map(x=>opportunityCard(x,fresh.has(String(x.job.id)))).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle tue città in questo momento.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${moveSection}${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">'+(radarCvRanked?'Annunci pubblici dei siti carriere ufficiali, scelti in base alle aree e alle città del tuo profilo e messi in ordine confrontandoli con i tuoi CV: prima quelli collegati alle tue esperienze. Non hanno ancora un dossier né una percentuale di compatibilità: apri l\'annuncio originale per candidarti.':'Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Carica un CV dal Profilo per metterli in ordine in base alle tue esperienze. Apri l\'annuncio originale per candidarti.')+'</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
+ <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(homeRows.length+exploreHome.length?homeRows.concat(exploreHome).map(x=>opportunityCard(x,fresh.has(String(x.job.id)))).join(""):`<div class="emptyState"><h3>Nessuna posizione coerente nelle tue città in questo momento.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${moveSection}${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">'+(radarCvRanked?'Annunci pubblici dei siti carriere ufficiali, scelti in base alle aree e alle città del tuo profilo e messi in ordine confrontandoli con i tuoi CV: prima quelli collegati alle tue esperienze. Non hanno ancora un dossier né una percentuale di compatibilità: apri l\'annuncio originale per candidarti.':'Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Carica un CV dal Profilo per metterli in ordine in base alle tue esperienze. Apri l\'annuncio originale per candidarti.')+'</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
  bindNav();bindOpportunityActions();
  const more=document.getElementById("relocationMore");
  if(more)more.onclick=()=>{relocationExpanded=true;renderOpportunities()};
@@ -1026,7 +1035,7 @@ function bindLetter(row,cv){
    const r=prepareCoverLetter({job:row.job,cv:cvWithLanguages,name,news,availability:availabilitySentence(career||{}),email:currentUser?.email||""});
    if(r.reason){redraw({reason:r.reason,canGenerate:false});return}
    generated=r.text;
-   redraw({text:r.text,subject:r.subject,evidence:r.evidence,canGenerate:true});
+   redraw({text:r.text,subject:r.subject,evidence:r.evidence,notice:r.notice||"",canGenerate:true});
    const area=document.getElementById("letterText");if(area)area.dataset.generated=r.text;
  };
  const gen=document.getElementById("letterGenerate");
@@ -1045,7 +1054,7 @@ function bindLetter(row,cv){
    const {letterDocx}=await import("./docx-letter.mjs?v=20261215-2");
    const person=(await getProfile())?.display_name||"";
    const company=String(row.job?.companies?.name||"").trim();
-   const file=("Lettera di presentazione "+company+" "+(person.split(/\s+/).slice(-1)[0]||"")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()+".docx";
+   const file=((/^Dear\b/m.test(text)?"Cover letter ":"Lettera di presentazione ")+company+" "+(person.split(/\s+/).slice(-1)[0]||"")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()+".docx";
    const blob=new Blob([letterDocx(text,person)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
    const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=file;document.body.appendChild(link);link.click();
    setTimeout(()=>{URL.revokeObjectURL(link.href);link.remove()},1000);
@@ -1534,7 +1543,7 @@ async function renderOpportunityFolder(jobId){
    if(profileButton.textContent.includes("Verifica")){
      const cvId=dossierCvSelector?.value;
      if(cvId){
-       const {requestCvVerification}=await import("./cv-profile.js?v=20261215-2");
+       const {requestCvVerification}=await import("./cv-profile.js?v=20261215-3");
        requestCvVerification(cvId);
      }
    }
@@ -2142,7 +2151,7 @@ async function renderProfile(fromJobId=null,notice=""){
  const backToJob=document.getElementById("profileBackToJob");
  if(backToJob&&fromJobId)backToJob.onclick=()=>openOpportunityFolder(fromJobId,false);
  try{
-   const {mountCvManager}=await import("./cv-profile.js?v=20261215-2");
+   const {mountCvManager}=await import("./cv-profile.js?v=20261215-3");
    const root=document.getElementById("cvManagerRoot");
    if(currentView==="profile"&&root)await mountCvManager(root,{supabase,user:currentUser,refresh:()=>renderProfile(fromJobId),roleFamilies:macroAreas});
  }catch(e){
