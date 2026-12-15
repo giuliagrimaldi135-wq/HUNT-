@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseBrands, brandMatches, allowedByPreferences, preferredBoost, rankBoost, orderScore, requiredLanguages, missingLanguages, withDeclaredLanguages, cvLanguages, cvStudyStatus, avoidedSector, SECTOR_OPTIONS, SECTOR_RULES, ROLE_AVOID_OPTIONS, isLargeHouse, avoidedByTraits, AVOID_RULES, availabilitySentence, startMonths, STUDY_OPTIONS } from "../member-preferences.mjs";
+import { parseBrands, brandMatches, allowedByPreferences, preferredBoost, rankBoost, orderScore, requiredLanguages, missingLanguages, withDeclaredLanguages, cvLanguages, cvStudyStatus, avoidedSector, AVOID_DESCRIPTION_RULES, SECTOR_OPTIONS, SECTOR_RULES, ROLE_AVOID_OPTIONS, isLargeHouse, avoidedByTraits, AVOID_RULES, availabilitySentence, startMonths, STUDY_OPTIONS } from "../member-preferences.mjs";
 
 test("brands typed by the person", () => {
   assert.deepEqual(parseBrands("Prada, Loro Piana;prada\nJacquemus"), ["Prada", "Loro Piana", "Jacquemus"]);
@@ -42,7 +42,7 @@ test("«Cosa vuoi evitare»: every answer hides something", () => {
     assert.ok(!allowedByPreferences({ canonical_title: title }, "X", { avoid_role_traits: [trait] }), trait);
   }
   // Every option of the question has a rule ("none" excluded).
-  assert.deepEqual(Object.keys(AVOID_RULES).sort(), Object.keys(titles).sort());
+  for (const k of Object.keys(titles)) assert.ok(AVOID_RULES[k], k);
   assert.ok(!avoidedByTraits({ canonical_title: "Merchandising Intern" }, Object.keys(titles)));
   assert.ok(avoidedByTraits({ canonical_title: "Digital Intern", role_family: "Technology" }, ["technical_it"]));
   assert.ok(allowedByPreferences({ canonical_title: "Social Media Intern" }, "X", { avoid_role_traits: ["none"] }));
@@ -86,7 +86,15 @@ test("«Settori» hide the offers of the sectors chosen", () => {
   assert.ok(avoidedSector({ canonical_title: "Fine Jewellery Merchandiser" }, "Mulberry", ["jewelry_watches"]));
   assert.ok(!avoidedSector({ canonical_title: "Gap analysis intern" }, "Moncler", ["fast_fashion"]));
   // Every kind of work in the question has a rule.
-  assert.deepEqual(ROLE_AVOID_OPTIONS.map(([k]) => k).sort(), Object.keys(AVOID_RULES).sort());
+  assert.deepEqual(ROLE_AVOID_OPTIONS.map(([k]) => k).sort(), [...Object.keys(AVOID_RULES), ...Object.keys(AVOID_DESCRIPTION_RULES)].sort());
+  const cases = { finance_accounting: "Accounting Intern", hr: "HR Intern", events_pr: "Events Coordinator", visual_merchandising: "Visual Merchandiser", design_creative: "Junior Graphic Designer", production_quality: "Stage Controllo Qualità" };
+  for (const [trait, title] of Object.entries(cases)) {
+    assert.ok(avoidedByTraits({ canonical_title: title }, [trait]), trait);
+    assert.ok(!avoidedByTraits({ canonical_title: "Merchandising Intern" }, [trait]), trait + " on merchandising");
+  }
+  assert.ok(avoidedByTraits({ canonical_title: "Retail Coordinator", description: "Frequent travel across the region." }, ["travel"]));
+  assert.ok(avoidedByTraits({ canonical_title: "Store Operations Intern", description: "Disponibilità a lavorare nel weekend." }, ["shifts_weekend"]));
+  assert.ok(!avoidedByTraits({ canonical_title: "Buying Intern", description: "Office based in Milan." }, ["travel", "shifts_weekend"]));
 });
 
 test("studies and languages come from the CV", () => {
