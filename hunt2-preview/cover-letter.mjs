@@ -37,10 +37,43 @@ export function pickCompanyNews(news = [], now = Date.now()) {
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0] || null;
 }
 
-// Returns {text, subject, evidence, news} or {reason} (an honest Italian sentence).
+// Rules taken from the prompt the user chose (15/12/2026), applied without AI:
+// nothing invented; opening with a real detail of the posting or of the company;
+// up to 3 activities of the posting in its own words, linked to the CV; the CV's
+// own numbers when written in Italian; a confident close; under 300 words;
+// no long dashes and no stock phrases; header with name, email, phone and city
+// taken from the CV (a missing detail is left out, never a placeholder).
+export const BANNED = /vi scrivo per|esprimere il mio interesse|appassionat[oaie]|team player|orientat[oaie] ai risultati|comprovat[oaie] esperienza|perfett[oaie] per (questo|il) ruolo|sarebbe un onore|mettermi in gioco|opportunità unica|fin da subito operativ|[—–]/i;
+
+const CITIES = ["Milano", "Roma", "Torino", "Firenze", "Bologna", "Napoli", "Venezia", "Verona", "Padova", "Bergamo", "Brescia", "Genova", "Bari", "Palermo", "Treviso", "Vicenza", "Como", "Monza", "Lugano", "Parigi", "Paris", "Londra", "London", "Milan", "Rome", "Florence"];
+const CITY_IT = { Milan: "Milano", Rome: "Roma", Florence: "Firenze", Paris: "Parigi", London: "Londra" };
+
+// Email, phone and city written at the top of the CV (first 15 lines).
+export function cvContacts(raw = "", accountEmail = "") {
+  const top = String(raw || "").split(/\r?\n/).slice(0, 15).join("\n");
+  const email = (top.match(/[\w.+-]+@[\w-]+\.[\w.-]+/) || [])[0] || String(accountEmail || "").trim();
+  const phone = ((top.match(/(?:\+\d{1,3}[\s.]?)?(?:\d[\s.]?){8,12}\d/) || [])[0] || "").replace(/\s+/g, " ").trim();
+  const city = CITIES.find((c) => new RegExp("\\b" + c + "\\b", "i").test(top)) || "";
+  return { email, phone: phone.replace(/[\s.]/g, "").length >= 9 ? phone : "", city: CITY_IT[city] || city };
+}
+
+const MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+export const italianDate = (now = Date.now()) => { const d = new Date(now); return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); };
+
+// Results with numbers, written in Italian in the CV, quoted as they are.
+function cvNumbers(p) {
+  const lines = [...list(p.experience), ...list(p.projects)].flatMap((x) => [...list(x.evidence), ...list(x.bullets)]).map(clean);
+  const it = /\b(ho|abbiamo|gestit|analisi|vendit|negoz|clienti|aument|ridott|riduzione|crescit|ordini|fatturato|del|della|dei|delle|per|con)\b/i;
+  return [...new Set(lines.filter((l) => /\d/.test(l) && /(\d\s?%|€|\d{2,}|\b\d+\s?(negozi|clienti|ordini|referenze|sku|prodotti|persone|brand|mercati))/i.test(l) && it.test(l)))].slice(0, 2);
+}
+
+const words = (t) => String(t).split(/\s+/).filter(Boolean).length;
+const lower1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+
+// Returns {text, subject, evidence, news, header, file} or {reason} (an honest Italian sentence).
 // The text is a solid base built only from the confirmed CV and the vacancy:
-// the person can then edit it. No AI, no sources or parentheses in the text.
-export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], now = Date.now(), availability = "" } = {}) {
+// the person can then edit it. No AI.
+export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], now = Date.now(), availability = "", email = "" } = {}) {
   const company = String(job.companies?.name || job.company || "").trim();
   const role = String(job.canonical_title || "").trim();
   const person = String(name || "").trim();
@@ -55,9 +88,11 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   const { experience, project } = bestRecords(p, wanted);
   if (!experience && !project) return { reason: "Nel CV scelto non ci sono esperienze o progetti collegati alle attività di questo annuncio. Prova un altro CV o aggiungi le esperienze pertinenti nel Profilo." };
 
-  // Topics of the vacancy that the CV really covers (for the "why this role" line).
   const cvText = [experience, project].filter(Boolean).flatMap((x) => list(x.r.evidence).length ? x.r.evidence : list(x.r.bullets)).join(" ");
-  const covered = wanted.filter((t) => t.re.test(cvText)).map((t) => t.it).slice(0, 2);
+  const coveredTopics = wanted.filter((t) => t.re.test(cvText));
+  const covered = coveredTopics.map((t) => t.it).slice(0, 2);
+  // The posting's own words for up to 3 activities, covered ones first.
+  const terms = [...new Set([...coveredTopics, ...wanted].map((t) => clean((description.match(t.re) || [""])[0]).toLowerCase()).filter(Boolean))].slice(0, 3);
   const city = String(job.city || "").split(",")[0].trim();
   const story = pickCompanyNews(news, now);
   const moment = story ? (/(apre|apertura|inaugur|flagship|negoz|boutique|opens|opening)/i.test(story.title) ? company + " sta aprendo nuovi spazi"
@@ -65,29 +100,43 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
     : /(collection|collezion|launch|lancia)/i.test(story.title) ? company + " sta lanciando nuove collezioni"
     : /(acquis|investe|partnership|collabora)/i.test(story.title) ? company + " sta avviando nuovi progetti" : "") : "";
 
-  // 1. The role and why it fits, in plain words.
-  const opening = "vi scrivo per candidarmi alla posizione di " + role + (city ? " a " + city : "") + ".";
-  const why = covered.length
-    ? " È un ruolo molto vicino al percorso che ho fatto finora, soprattutto per " + joinIt(covered) + (moment ? ", e lo trovo ancora più interessante ora che " + moment + "." : ".")
-    : moment ? " Lo trovo particolarmente interessante ora che " + moment + "." : "";
+  // 1. Hook: a real detail of the company (recent news) or of the posting.
+  const where = city ? " a " + city : "";
+  const hook = (moment ? capital(moment) + " e ho visto che cercate una persona per il ruolo di " + role + where + "."
+    : "Ho letto il vostro annuncio per il ruolo di " + role + where + ".")
+    + (terms.length ? " Parlate di " + joinIt(terms) + (covered.length ? ": sono attività su cui ho già lavorato, soprattutto " + joinIt(covered) + "." : ".") : "");
 
-  // 2. Proof: study, the most relevant job and university projects, in the CV's own words.
-  const proof = [studySentence(p), experienceSentence(experience), projectSentence(project, Boolean(experience))].filter(Boolean).map((x) => x + ".").join(" ");
+  // 2. Proof from the CV, then its own numbers.
+  const numbers = cvNumbers(p);
+  let proofParts = [studySentence(p), experienceSentence(experience), projectSentence(project, Boolean(experience))].filter(Boolean).map((x) => x + ".");
+  const asSentence = (x) => { const t = lower1(x).replace(/[.;]+$/, ""); return /^(gestit|analizzat|supportat|coordinat|creat|sviluppat|aumentat|ridott|realizzat|seguit|preparat|curat|organizzat|lanciat|portat|ottenut)/i.test(t) ? "ho " + t : t; };
+  const results = numbers.length ? "In numeri: " + numbers.map(asSentence).join("; ") + "." : "";
 
-  // 3. Requirements of the vacancy that the CV states, then where the person wants to grow.
+  // 3. What the posting asks that the CV states, and the next step.
   const skills = skillsSentence(p, description);
   const area = areaOf(role);
-  const next = "Lavorare nel team " + (area ? area + " " : "") + "di " + company + " sarebbe per me il passo naturale dopo queste esperienze.";
+  const next = "Nel team " + (area ? area + " " : "") + "di " + company + " posso mettere subito queste esperienze al lavoro e crescere su attività come " + joinIt(terms.length ? terms.slice(0, 2) : covered) + ".";
   const fit = [skills.text ? capital(skills.text) + ", come richiesto nell’annuncio." : "", next].filter(Boolean).join(" ");
-  // The start date the person gave at sign-up, when known ("Posso iniziare da subito.").
-  const close = (availability ? availability + " " : "") + "Vi ringrazio per l’attenzione e sarei felice di raccontarvi meglio il mio percorso in un colloquio. In allegato trovate il mio CV.";
 
-  const text = ["Gentile team di " + company + ",", opening + why, proof, fit, close, "Cordiali saluti,\n" + person].filter(Boolean).join("\n\n");
+  // 4. Confident close, no begging.
+  const close = (availability ? availability + " " : "") + "Possiamo parlarne in un colloquio quando vi è più comodo. In allegato trovate il mio CV.";
+
+  const contacts = cvContacts(p.raw_text, email);
+  const header = { name: person, contact: [contacts.email, contacts.phone, contacts.city].filter(Boolean).join(" · "), date: (contacts.city ? contacts.city + ", " : "") + italianDate(now), recipient: "Alla cortese attenzione del team di " + company };
+  const build = (proof) => [header.name + (header.contact ? "\n" + header.contact : ""), header.date + "\n" + header.recipient, "Gentile team di " + company + ",", hook, [proof.join(" "), results].filter(Boolean).join(" "), fit, close, "Cordiali saluti,\n" + person].filter(Boolean).join("\n\n");
+  let text = build(proofParts);
+  // Under 300 words: drop the university project first, then the study line.
+  while (words(text) > 300 && proofParts.length > 1) { proofParts = proofParts.slice(0, -1); text = build(proofParts); }
+  text = text.replace(/\s*[—–]\s*/g, ", ");
+
   const quote = (x) => (list(x.r.evidence).length ? x.r.evidence : list(x.r.bullets)).slice(0, 3);
   const evidence = [
     ...(experience ? quote(experience).map((value) => ({ origin: clean(experience.r.company || experience.r.role), value })) : []),
     ...(project ? quote(project).map((value) => ({ origin: clean(project.r.name).replace(/\s+academic project$/i, ""), value })) : []),
+    ...numbers.map((value) => ({ origin: "Risultato scritto nel CV", value })),
     ...(story ? [{ origin: "Notizia su " + company, value: story.title + (story.source ? " · " + story.source : "") }] : []),
   ];
-  return { text, subject: "Candidatura " + role + " — " + person, evidence, news: story };
+  const last = person.split(/\s+/).slice(-1)[0] || person;
+  return { text, subject: "Candidatura " + role + ", " + person, evidence, news: story, header,
+    file: ("Lettera di presentazione " + company + " " + last).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() + ".docx" };
 }
