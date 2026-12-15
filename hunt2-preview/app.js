@@ -4,10 +4,10 @@ import { interpretCvText } from "./cv-interpreter.js?v=20261215-1";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
-import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261211-lettera2";
+import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-word";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-3";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
-import {prepareCoverLetter} from "./cover-letter.mjs?v=20261214-1";
+import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-prompt";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261214-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
@@ -1002,7 +1002,7 @@ function bindLetter(row,cv){
      ...(row.brandMedia||[]).map(x=>({title:x.title,summary:x.summary,source:x.evidence?.original_publisher||x.world_news_sources?.publisher||"",date:x.published_at}))];
    // Languages declared in «Conosciamoci» count even when the CV does not list them.
    const cvWithLanguages=cv?{...cv,parsed_profile:withDeclaredLanguages(cv.parsed_profile||{},career||{})}:cv;
-   const r=prepareCoverLetter({job:row.job,cv:cvWithLanguages,name,news,availability:availabilitySentence(career||{})});
+   const r=prepareCoverLetter({job:row.job,cv:cvWithLanguages,name,news,availability:availabilitySentence(career||{}),email:currentUser?.email||""});
    if(r.reason){redraw({reason:r.reason,canGenerate:false});return}
    generated=r.text;
    redraw({text:r.text,subject:r.subject,evidence:r.evidence,canGenerate:true});
@@ -1016,6 +1016,20 @@ function bindLetter(row,cv){
  const dirty=()=>{if(status)status.textContent="Modifiche non salvate"};
  if(area)area.oninput=dirty;
  if(subject)subject.oninput=dirty;
+ // Word document with the layout the user chose (Calibri 11, name 16 bold, 1-inch margins).
+ const word=document.getElementById("letterWord");
+ if(word)word.onclick=async()=>{
+   const text=String(area?.value||"").trim();
+   if(!text){if(status)status.textContent="La lettera è vuota";return}
+   const {letterDocx}=await import("./docx-letter.mjs?v=20261215-1");
+   const person=(await getProfile())?.display_name||"";
+   const company=String(row.job?.companies?.name||"").trim();
+   const file=("Lettera di presentazione "+company+" "+(person.split(/\s+/).slice(-1)[0]||"")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()+".docx";
+   const blob=new Blob([letterDocx(text,person)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+   const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=file;document.body.appendChild(link);link.click();
+   setTimeout(()=>{URL.revokeObjectURL(link.href);link.remove()},1000);
+   if(status)status.textContent="Scaricata: "+file;
+ };
  const copy=document.getElementById("letterCopy");
  if(copy)copy.onclick=async()=>{
    try{await navigator.clipboard.writeText((subject?.value?subject.value+"\n\n":"")+(area?.value||""));if(status)status.textContent="Copiata negli appunti"}
