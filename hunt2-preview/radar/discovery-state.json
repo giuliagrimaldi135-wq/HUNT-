@@ -1,4 +1,8 @@
 {
+ "A.P.C.": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
  "Acne Studios": {
   "checked": "2026-12-14",
   "result": "no_board_link"
@@ -7,16 +11,52 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Akris": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Alexander McQueen": {
+  "checked": "2026-12-15",
+  "result": "site_unreadable"
+ },
+ "All Saints": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Ami Paris": {
+  "checked": "2026-12-15",
+  "result": "added_career_site"
+ },
  "Antonia": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Arket": {
+  "checked": "2026-12-15",
+  "result": "site_unreadable"
+ },
+ "Axel Arigato": {
+  "checked": "2026-12-15",
   "result": "no_board_link"
  },
  "Bally": {
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Bally Group": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Balmain": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
  "Benetton Group": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Bogner": {
+  "checked": "2026-12-15",
   "result": "no_board_link"
  },
  "Borbonese": {
@@ -27,9 +67,27 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "By Malene Birger": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
  "Calzedonia Group": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
+ },
+ "Chanel": {
+  "checked": "2026-12-15",
+  "result": "site_unreadable"
+ },
+ "Charlotte Tilbury": {
+  "checked": "2026-12-15",
+  "group": "Puig",
+  "result": "covered_by_group"
+ },
+ "Chloé": {
+  "checked": "2026-12-15",
+  "group": "Richemont",
+  "result": "covered_by_group"
  },
  "Damiani": {
   "checked": "2026-12-14",
@@ -76,22 +134,54 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Isabel Marant": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
  "Jacquemus": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
+ },
+ "Lanvin": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Lemaire": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
  },
  "Liu Jo": {
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Longchamp": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Loulou de Saison": {
+  "checked": "2026-12-15",
+  "result": "site_unreadable"
+ },
  "LuisaViaRoma": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
+ },
+ "Maison Kitsuné": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
  },
  "Marni": {
   "checked": "2026-12-14",
   "group": "OTB",
   "result": "covered_by_group"
+ },
+ "Matches": {
+  "checked": "2026-12-15",
+  "result": "site_unreadable"
+ },
+ "Me+Em": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
  },
  "Missoni": {
   "checked": "2026-12-14",
@@ -106,8 +196,24 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Nanushka": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Net-a-Porter": {
+  "checked": "2026-12-15",
+  "result": "added_career_site"
+ },
  "OVS": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "On Holding": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Our Legacy": {
+  "checked": "2026-12-15",
   "result": "no_board_link"
  },
  "Pandora": {
@@ -118,6 +224,10 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Paul Smith": {
+  "checked": "2026-12-15",
+  "result": "site_unreadable"
+ },
  "Pinko": {
   "checked": "2026-12-14",
   "result": "no_board_link"
@@ -127,18 +237,62 @@
   "group": "Kering",
   "result": "covered_by_group"
  },
+ "Reiss": {
+  "checked": "2026-12-15",
+  "result": "added_career_site"
+ },
+ "Rixo": {
+  "checked": "2026-12-15",
+  "result": "added"
+ },
+ "Rotate": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Rouje": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "SSENSE": {
+  "checked": "2026-12-15",
+  "result": "added_career_site"
+ },
  "Sandro Ferrone": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
  },
+ "Self-Portrait": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
  "Slam Jam": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Stella McCartney": {
+  "checked": "2026-12-15",
   "result": "no_board_link"
  },
  "Stone Island": {
   "checked": "2026-12-14",
   "group": "Moncler Group",
   "result": "covered_by_group"
+ },
+ "Sézane": {
+  "checked": "2026-12-15",
+  "result": "site_unreadable"
+ },
+ "Ted Baker": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "The Frankie Shop": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Tiffany & Co.": {
+  "checked": "2026-12-15",
+  "result": "site_unreadable"
  },
  "Tod's": {
   "checked": "2026-12-14",
@@ -158,6 +312,14 @@
   "checked": "2026-12-14",
   "group": "Richemont",
   "result": "covered_by_group"
+ },
+ "Victoria Beckham": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Whistles": {
+  "checked": "2026-12-15",
+  "result": "no_board_link"
  },
  "Yoox Net-a-Porter": {
   "checked": "2026-12-14",
