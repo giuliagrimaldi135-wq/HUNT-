@@ -17,6 +17,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +28,7 @@ jobs:
       - name: Test discovery and radar rules
         run: python -m unittest discover -s hunt2-preview/radar -p "test_*.py"
       - name: Find official boards linked from brand websites
-        run: cd hunt2-preview/radar && python discover.py --limit 40
+        run: cd hunt2-preview/radar && python discover.py --limit 60
       - name: Publish new boards
         run: |
           git config user.name "hunt-radar-discovery"
