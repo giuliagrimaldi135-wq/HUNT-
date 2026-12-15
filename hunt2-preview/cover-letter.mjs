@@ -3,6 +3,7 @@
 // languages that match what the vacancy asks; nothing is invented. When that
 // evidence is missing, it says why instead of writing.
 import { englishLetter, isEnglish, BANNED_EN } from "./letter-en.mjs?v=20261215-1";
+import { itClause, studyAreas, cleanPlace, titleCase } from "./letter-it.mjs?v=20261215-1";
 import { topicsIn, bestRecords, recordClauses, bulletClause, activitiesSentence, studySentence, experienceSentence, projectSentence, skillsSentence, areaOf, joinIt, capital } from "./cv-story.mjs?v=20261215-1";
 
 // Same rules as vacancyHighlights() in hunt-application-dossier/index.ts.
@@ -88,7 +89,7 @@ const lower1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 // the person can then edit it. No AI.
 export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], now = Date.now(), availability = "", email = "" } = {}) {
   const company = String(job.companies?.name || job.company || "").trim();
-  const role = String(job.canonical_title || "").trim();
+  const role = titleCase(String(job.canonical_title || "").trim());
   const person = String(name || "").trim();
   if (!cv) return { reason: "Carica un CV dal Profilo: la lettera nasce dalle tue esperienze reali." };
   if (!confirmed(cv)) return { reason: "Conferma prima esperienze e progetti di questo CV nel Profilo: HUNT non scrive competenze non verificate.", needsVerification: true };
@@ -99,7 +100,8 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   if (!wanted.length || !vacancyHighlights(description).length) return { reason: "Nell’annuncio non ho trovato attività abbastanza precise da collegare al tuo CV: una lettera ora sarebbe generica." };
   const p = cv.parsed_profile || {};
   const { experience, project } = bestRecords(p, wanted);
-  if (!experience && !project) return { reason: "Nel CV scelto non ci sono esperienze o progetti collegati alle attività di questo annuncio. Prova un altro CV o aggiungi le esperienze pertinenti nel Profilo." };
+  const tellable = [...list(p.experience), ...list(p.projects)].some((r) => (list(r.evidence).length ? r.evidence : list(r.bullets)).some((b) => itClause(b)));
+  if (!experience && !project && (isEnglish(description) || !tellable)) return { reason: "Nel CV scelto non ci sono esperienze o progetti collegati alle attività di questo annuncio. Prova un altro CV o aggiungi le esperienze pertinenti nel Profilo." };
 
   const contactsAll = cvContacts(p.raw_text, email);
   const lastName = person.split(/\s+/).slice(-1)[0] || person;
@@ -130,54 +132,75 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
     : /(acquis|investe|partnership|collabora)/i.test(story.title) ? company + " sta avviando nuovi progetti" : "") : "";
 
   // 1. Hook: a real detail of the company (recent news) or of the posting.
+  // Layout of the letter the user showed as an example (15/12/2026):
+  // 1 the role, why, the studies; 2 studies and projects; 3 work with dates;
+  // 4 languages and tools, start date, thanks. The CV's own words, turned into
+  // "ho …" sentences by itClause; nothing else.
   const where = city ? " a " + city : "";
+  const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+  const meseAnno = (v) => { const t = clean(v); let m = t.match(/^(\d{4})-(\d{1,2})$/); if (m) return MESI[Number(m[2]) - 1] + " " + m[1]; m = t.match(/^(\d{1,2})[\/.-](\d{4})$/); if (m) return MESI[Number(m[1]) - 1] + " " + m[2]; return /^\d{4}$/.test(t) ? t : ""; };
+  const bullets = (r) => (list(r?.evidence).length ? r.evidence : list(r?.bullets)).map(clean).filter(Boolean);
+  const onTopic = (r) => bullets(r).filter((b) => wanted.some((t) => t.re.test(b))).length;
+
+  // 1. Hook, why this role, the main studies with their end.
   const hook = (moment ? capital(moment) + " e ho visto che cercate una persona per il ruolo di " + role + where + "."
     : "Ho letto il vostro annuncio per il ruolo di " + role + where + ".")
     + (terms.length ? " Parlate di " + joinIt(terms) + "." : "");
-
-  // Same layout as the English letter the user chose: why this role and the
-  // studies; the studies and projects; the work experience with dates; close.
-  const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
-  const meseAnno = (v) => { const t = clean(v); let m = t.match(/^(\d{4})-(\d{1,2})$/); if (m) return MESI[Number(m[2]) - 1] + " " + m[1]; m = t.match(/^(\d{1,2})[\/.-](\d{4})$/); if (m) return MESI[Number(m[1]) - 1] + " " + m[2]; return /^\d{4}$/.test(t) ? t : ""; };
+  const why = covered.length ? (covered.length === 1 ? "Mi candido perché al centro di questo ruolo c’è " : "Mi candido perché al centro di questo ruolo ci sono ") + joinIt(covered) + ": è il lavoro su cui si è concentrato il mio percorso." : "";
   const edu = list(p.education).find((x) => x && (x.program || x.degree || x.school));
   const eduEnd = clean(edu?.end).toLowerCase();
   const eduEndMs = /^\d{1,2}\/\d{4}$/.test(eduEnd) ? Date.parse(eduEnd.split("/")[1] + "-" + eduEnd.split("/")[0].padStart(2, "0") + "-28") : /^\d{4}$/.test(eduEnd) ? Date.parse(eduEnd + "-12-31") : NaN;
   const studyEnd = /in corso|present|current/.test(eduEnd) ? ", che sto ancora frequentando" : meseAnno(eduEnd) ? (eduEndMs > now ? ", che concluderò a " : ", che ho concluso a ") + meseAnno(eduEnd) : "";
-  const study = studySentence(p);
-  const p1 = [hook, covered.length ? "Mi candido perché al centro di questo ruolo ci sono " + joinIt(covered) + ": è il lavoro su cui si è concentrato il mio percorso." : "", study ? study + studyEnd + "." : ""].filter(Boolean).join(" ");
+  const study = edu ? studySentence({ education: [{ ...edu, school: cleanPlace(edu.school) }] }).replace(/\b(diploma|laurea|master) (Triennale|Magistrale|Specialistica|Biennale|Universitario|Universitaria)\b/g, (m, a, b) => a + " " + b.toLowerCase()) : "";
+  const p1 = [hook, why, study ? study + studyEnd + "." : ""].filter(Boolean).join(" ");
 
-  const label = project ? clean(project.r.name).replace(/\s*academic project$/i, "").replace(/\s*project$/i, "").replace(/^progetto\s+/i, "") : "";
-  const projectText = project ? projectSentence(project, false).replace(/^Nei miei progetti universitari/, label ? "In un progetto universitario su " + label : "In un progetto universitario") + "." : "";
-  const coreTopic = project ? wanted.find((t) => (list(project.r.evidence).length ? project.r.evidence : list(project.r.bullets)).some((b) => t.re.test(b))) : null;
-  const p2 = [coreTopic && projectText ? capital(coreTopic.it) + " è stato il centro dei miei studi." : "", projectText].filter(Boolean).join(" ");
+  // 2. Studies and projects: the areas the CV names, then up to two projects (most on topic first).
+  const areas = studyAreas(p.projects).slice(0, 4).map((a) => a.toLowerCase());
+  const projects = list(p.projects).map((r, i) => ({ r, i, n: onTopic(r), c: bullets(r).map(itClause).filter(Boolean) })).filter((x) => x.c.length)
+    .sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 2);
+  const label = (r) => clean(r.name).replace(/\s*[-–]\s*(retail|thesis|brand strategy|digital experience|academic)?\s*project$/i, "").replace(/\s*(academic |thesis )?project$/i, "").replace(/\s*[-–]\s*$/, "");
+  const thesis = (r) => /thesis|tesi/i.test(String(r.name));
+  const projectLines = projects.map((x, k) => (thesis(x.r) ? "Con la tesi" + (label(x.r) ? " su " + label(x.r) : "") : k ? "In un altro progetto" + (label(x.r) ? ", su " + label(x.r) + "," : "") : "In un progetto universitario" + (label(x.r) ? " su " + label(x.r) : "")) + " " + (x.c[1] && (x.c[0] + x.c[1]).length < 200 ? x.c[0] + " e " + x.c[1].replace(/^ho /, "") : x.c[0]) + ".");
+  const p2 = [areas.length ? capital(joinIt(areas)) + (areas.length > 1 ? " sono stati" : " è stato") + " al centro dei miei studi." : (projects.length && coveredTopics[0] ? capital(coveredTopics[0].it) + " è stato al centro dei miei studi." : ""), ...projectLines].filter(Boolean).join(" ");
 
+  // 3. Work: the most relevant job with its dates and up to three activities, then the one before.
+  const jobs = list(p.experience).map((r, i) => ({ r, i, n: onTopic(r), c: bullets(r).map(itClause).filter(Boolean) })).filter((x) => x.c.length)
+    .sort((a, b) => b.n - a.n || a.i - b.i);
   const numbers = cvNumbers(p);
-  const asSentence = (x) => { const t = lower1(x).replace(/[.;]+$/, ""); return /^(gestit|analizzat|supportat|coordinat|creat|sviluppat|aumentat|ridott|realizzat|seguit|preparat|curat|organizzat|lanciat|portat|ottenut)/i.test(t) ? "ho " + t : t; };
-  const results = numbers.length ? "In numeri: " + numbers.map(asSentence).join("; ") + "." : "";
   let p3 = "";
-  if (experience) {
-    const from = meseAnno(experience.r.start), to = experience.r.end === "present" ? "" : meseAnno(experience.r.end);
-    let sent = experienceSentence(experience);
-    if (from) sent = (to ? "Da " + from + " a " + to : "Da " + from) + ", " + sent.charAt(0).toLowerCase() + sent.slice(1).replace(/ ho /, ", ho ");
-    const others = list(p.experience).filter((r) => r !== experience.r);
-    // The job before: its own Italian bullets, whatever the topic.
-    const prev = others.map((r) => ({ r, clauses: (list(r.evidence).length ? r.evidence : list(r.bullets)).map(bulletClause).filter((c) => c && /[àèéìòù]|zione|ment|ito\b|ato\b|\b(di|del|della|e|per|con)\b/i.test(c.text)).slice(0, 2) })).find((x) => x.clauses.length);
-    p3 = [sent + ".", results, prev ? "In precedenza, " + experienceSentence(prev).replace(/^Come /, "come ").replace(/^Presso /, "presso ").replace(/ ho /, ", ho ") + "." : ""].filter(Boolean).join(" ");
+  if (jobs.length) {
+    const main = jobs[0].r;
+    const from = meseAnno(main.start), to = main.end === "present" ? "" : meseAnno(main.end);
+    const what = (clean(main.role) ? "come " + clean(main.role) + " presso " : "presso ") + cleanPlace(main.company);
+    const when = from && to ? "Da " + from + " a " + to + " ho lavorato " + what + "." : from ? "Da " + from + " lavoro " + what + "." : "Ho lavorato " + what + ".";
+    const acts = jobs[0].c.slice(0, 3);
+    const prev = jobs.slice(1).find((x) => x.r !== main);
+    p3 = [when, capital(joinIt(acts)) + ".",
+      numbers.length && !acts.some((a) => numbers.some((n) => a.includes(clean(n).slice(0, 12).toLowerCase()))) ? "In numeri: " + numbers.map(lower1).map((x) => x.replace(/[.;]+$/, "")).join("; ") + "." : "",
+      prev ? "In precedenza, " + (clean(prev.r.role) ? "come " + clean(prev.r.role) + " presso " : "presso ") + cleanPlace(prev.r.company) + ", " + prev.c.slice(0, 2).join(" e ") + "." : ""].filter(Boolean).join(" ");
   }
 
-  const skills = skillsSentence(p, description);
+  // 4. Languages and tools from the CV, start date, thanks and next step.
+  const langs = list(p.languages).map((x) => clean(typeof x === "string" ? x : [x?.name, x?.language, x?.level].filter(Boolean).join(" ")));
+  const native = langs.find((l) => /madrelingua|native/i.test(l));
+  const others = langs.filter((l) => l !== native).map((l) => { const name = (l.match(/^[A-Za-zÀ-ÿ]+/) || [""])[0].toLowerCase(); const lvl = /avanzat|advanced|c1|c2|fluent|fluente|ottim/i.test(l) ? " a livello avanzato" : /intermedi|b1|b2|buon/i.test(l) ? " a livello intermedio" : ""; return name ? name + lvl : ""; }).filter(Boolean);
+  const nativeName = native ? (native.match(/^[A-Za-zÀ-ÿ]+/) || [""])[0].toLowerCase() : "";
+  const langText = nativeName || others.length ? "Parlo " + joinIt([...(nativeName ? [nativeName + " come madrelingua"] : []), ...others]) + "." : "";
+  const tools = list(p.tools).map((x) => clean(typeof x === "string" ? x : x?.name));
+  const advanced = tools.filter((t) => /avanzat|advanced|ottim|expert/i.test(t)).map((t) => t.replace(/\s*\(.*?\)\s*|\s+(avanzato|advanced|ottimo|expert)\b/gi, "").trim()).slice(0, 3);
+  const toolText = advanced.length ? "Uso " + joinIt(advanced) + " a livello avanzato." : "";
   const area = areaOf(role);
-  const p4 = [skills.text ? capital(skills.text) + ", come richiesto nell’annuncio." : "", availability,
-    "Grazie per il vostro tempo. Possiamo parlarne in un colloquio quando vi è più comodo: mi piacerebbe capire come posso contribuire al team " + (area ? area + " " : "") + "di " + company + "."].filter(Boolean).join(" ");
+  const p4 = [langText, toolText, availability, "Grazie per il vostro tempo: sarei felice di parlarne in un colloquio e di capire come posso contribuire al team " + (area ? area + " " : "") + "di " + company + "."].filter(Boolean).join(" ");
 
   const contacts = cvContacts(p.raw_text, email);
   const header = { name: person, contact: [contacts.email, contacts.phone, contacts.city].filter(Boolean).join(" | "), date: italianDate(now), recipient: "Team di selezione\n" + company };
   const build = (paras) => [header.name + (header.contact ? "\n" + header.contact : ""), header.date, header.recipient, "Gentile team di selezione,", ...paras.filter(Boolean), "Cordiali saluti,\n" + person].join("\n\n");
   let paras = [p1, p2, p3, p4];
   let text = build(paras);
-  // Under 300 words: shorten the projects paragraph first, then drop it.
-  if (words(text) > 300) { paras = [p1, projectText, p3, p4]; text = build(paras); }
-  if (words(text) > 300) { paras = [p1, "", p3, p4]; text = build(paras); }
+  // Under 300 words: one project, then no "before" job, then no projects.
+  if (words(text) > 300 && projectLines.length > 1) { paras = [p1, p2.replace(" " + projectLines[1], ""), p3, p4]; text = build(paras); }
+  if (words(text) > 300) { paras = [p1, paras[1], p3.replace(/ In precedenza, .*$/, ""), p4]; text = build(paras); }
+  if (words(text) > 300) { paras = [p1, "", paras[2], p4]; text = build(paras); }
   text = text.replace(/\s*[—–]\s*/g, ", ");
 
   const quote = (x) => (list(x.r.evidence).length ? x.r.evidence : list(x.r.bullets)).slice(0, 3);

@@ -51,11 +51,11 @@ test("Italian posting → Italian letter, same layout, the CV's own words and nu
   assert.match(r.text, /Parlate di assortimento, stock e allocazioni\./);
   assert.match(r.text, /Mi candido perché al centro di questo ruolo ci sono l’assortimento e la gestione dello stock/);
   assert.match(r.text, /presso l’Istituto Example Milano, che ho concluso a giugno 2026\./);
-  assert.match(r.text, /In un progetto universitario su Gucci ho lavorato/);
-  assert.match(r.text, /Da novembre 2025 a febbraio 2026, come Sales Intern presso Showroom Example, ho seguito/);
-  assert.match(r.text, /In numeri: ho gestito 120 ordini della campagna vendite\./);
-  assert.match(r.text, /In precedenza, come Segretaria presso Studio Rossi S\.r\.l\., ho gestito fatture e archivio/);
-  assert.match(r.text, /Uso Excel a livello avanzato e parlo inglese fluente, come richiesto nell’annuncio\./);
+  // CV bullets written as nouns or results become "ho …" sentences.
+  assert.match(r.text, /In un progetto universitario su Gucci ho analizzato le collezioni e i competitor e definito l'assortimento e il piano di merchandising\./);
+  assert.match(r.text, /Da novembre 2025 a febbraio 2026 ho lavorato come Sales Intern presso Showroom Example\. Ho gestito lo stock e le allocazioni e ho gestito 120 ordini della campagna vendite\./);
+  assert.match(r.text, /In precedenza, come Segretaria presso Studio Rossi S\.r\.l\., ho gestito fatture e archivio e ho organizzato l'agenda dell'ufficio\./);
+  assert.match(r.text, /Parlo italiano come madrelingua e inglese a livello avanzato\. Uso Excel a livello avanzato\. Posso iniziare da subito\./);
   assert.match(r.text, /Cordiali saluti,\nAnna Prova$/);
   assert.doesNotMatch(r.text, BANNED);
   assert.doesNotMatch(r.text, /\[|\]|XXX/);
@@ -116,4 +116,17 @@ test("the Word file has the chosen layout", async () => {
   assert.doesNotMatch(x, /w:jc w:val="both"|<w:tbl|<w:numPr|w:headerReference/);
   const bytes = letterDocx("A\n\nB", "A");
   assert.equal(bytes[0], 0x50); assert.equal(bytes[1], 0x4b);
+});
+
+test("result-first and noun-first CV bullets become letter sentences", async () => {
+  const { itClause, cleanPlace, titleCase, studyAreas } = await import("../letter-it.mjs");
+  assert.equal(itClause("Ordini registrati e gestiti durante la campagna vendite, attraverso l'inserimento delle richieste."), "ho registrato e gestito gli ordini durante la campagna vendite");
+  assert.equal(itClause("Campionario organizzato e pronto per gli appuntamenti commerciali, attraverso il riordino dei capi."), "ho organizzato il campionario per gli appuntamenti commerciali");
+  assert.equal(itClause("Progettazione di un pop-up per un department store, traducendo posizionamento e assortimento in una proposta retail per valutarne le performance."), "ho progettato un pop-up per un department store, traducendo posizionamento e assortimento in una proposta retail");
+  assert.equal(itClause("Attività quotidiane dell'ufficio organizzate in autonomia, gestendo agenda e priorità."), "ho organizzato le attività quotidiane dell'ufficio in autonomia, gestendo agenda e priorità");
+  assert.equal(itClause("Bella esperienza"), null);
+  assert.equal(cleanPlace("Istituto Example Milano Milano, Italia"), "Istituto Example Milano");
+  assert.equal(cleanPlace("Studio Rossi S.r.l. Civitavecchia, Italia"), "Studio Rossi S.r.l.");
+  assert.equal(titleCase("STAGE STOCK SPECIALIST PART TIME"), "Stage Stock Specialist Part Time");
+  assert.deepEqual(studyAreas([{ evidence: ["Tesi. Principali aree di studio: Merchandising - Buying - Pricing"] }]), ["Merchandising", "Buying", "Pricing"]);
 });
