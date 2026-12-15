@@ -7,6 +7,7 @@ import { prioritizeRequirements, compareKeyRequirement } from "./requirement-pri
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-word";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-5";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
+import {relevanceBoost,cvTextOf} from "./rank-fit.mjs?v=20261215-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-cvit";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
@@ -464,7 +465,7 @@ async function getOpportunityFeed(limit=100){
   supabase.from("user_job_feedback").select("job_id,feedback_type,details,created_at,jobs(canonical_title,role_family,city,seniority,companies(name))").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(400),
   supabase.from("applications").select("job_id,status").eq("user_id",currentUser.id),
   supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferences,employment_types,preferred_brands,excluded_brands").eq("user_id",currentUser.id).maybeSingle(),
-  supabase.from("user_cvs").select("id,is_default,languages:parsed_profile->languages,education:parsed_profile->education").eq("user_id",currentUser.id).eq("active",true).order("is_default",{ascending:false}).limit(1),
+  supabase.from("user_cvs").select("id,is_default,languages:parsed_profile->languages,education:parsed_profile->education,experience:parsed_profile->experience,projects:parsed_profile->projects").eq("user_id",currentUser.id).eq("active",true).order("is_default",{ascending:false}).limit(1),
   supabase.from("profiles").select("seniority").eq("user_id",currentUser.id).maybeSingle(),
   supabase.from("user_personalization").select("avoid_role_traits,company_preference").eq("user_id",currentUser.id).maybeSingle()
  ]);
@@ -487,6 +488,9 @@ async function getOpportunityFeed(limit=100){
  const completed=new Set(["applied","interview","offer","accepted","rejected","withdrawn","declined"]);
  // What HUNT learned from this member (saved, applied, ignored with a reason): order only.
  const learned=learnFromFeedback(hiddenRes.data||[]);
+ // How well each offer fits this member: areas in the title, first-job titles, CV activities.
+ const fitCtx={roles:Array.isArray(prefRes.data?.primary_role_families)?prefRes.data.primary_role_families:[],seniority:profileRes.data?.seniority||"",cvText:cvTextOf(cvsRes.data?.[0]||{})};
+ const keyOf=(job,company)=>orderScore(job,company,pref)+learnedBoost({...job,company},learned)+relevanceBoost(job,fitCtx);
  const excluded=new Set([...(hiddenRes.data||[]).filter(x=>x.feedback_type==="hide").map(x=>x.job_id),...(applicationsRes.data||[]).filter(x=>completed.has(x.status)).map(x=>x.job_id).filter(Boolean)]);
  const applications=new Map((applicationsRes.data||[]).map(x=>[x.job_id,x.status]));
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-20);cutoff.setHours(0,0,0,0);
@@ -529,7 +533,7 @@ async function getOpportunityFeed(limit=100){
      .filter(x=>x.job&&!excluded.has(x.job_id)&&x.match_score>=minMatch)
      // Brands the person loves, then the kind of company they prefer, come first among equally good matches.
      .map(x=>({...x,missingLanguages:missingLanguages(x.job,pref)}))
-     .sort((a,b)=>orderScore(b.job,b.job.companies?.name,pref)+learnedBoost({...b.job,company:b.job.companies?.name},learned)-orderScore(a.job,a.job.companies?.name,pref)-learnedBoost({...a.job,company:a.job.companies?.name},learned)
+     .sort((a,b)=>keyOf(b.job,b.job.companies?.name)-keyOf(a.job,a.job.companies?.name)
        ||internshipFirst(b.job,profileRes.data?.seniority)-internshipFirst(a.job,profileRes.data?.seniority));
   }
  }
@@ -549,7 +553,7 @@ async function getOpportunityFeed(limit=100){
      &&safeWithoutCvJob(job,selectedRoles,profileRes.data?.seniority)
      &&allowedByPreferences(job,job.companies?.name,pref)
      &&(wantsStoreFloor({},selectedRoles)||!isStoreFloorRole(job.canonical_title)));
-   const rank=(a,b)=>orderScore(b,b.companies?.name,pref)+learnedBoost({...b,company:b.companies?.name},learned)-orderScore(a,a.companies?.name,pref)-learnedBoost({...a,company:a.companies?.name},learned)||
+   const rank=(a,b)=>keyOf(b,b.companies?.name)-keyOf(a,a.companies?.name)||
      Number(b.seniority==="internship")-Number(a.seniority==="internship")||
      new Date(b.published_at||b.first_seen_at)-new Date(a.published_at||a.first_seen_at);
    const convert=(job,outsideSelected)=>({job_id:job.id,job,match_score:null,priority_score:null,

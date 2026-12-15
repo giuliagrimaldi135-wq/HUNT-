@@ -35,7 +35,7 @@ export function safeWithoutCvJob(job,primaryRoles=[],userSeniority="entry_level"
 }
 // Career goals are user-declared. Curated global brand leads are not personally
 // relevant unless the area is explicitly in the member's professional targets.
-const areaKeys={
+export const areaKeys={
  "Merchandising":/\bmerchandis(?:e|ing)?\b/i,
  "Buying":/\bbuy(?:er|ing)?\b/i,
  "Planning & Allocation":/\b(planning|allocation)\b/i,
