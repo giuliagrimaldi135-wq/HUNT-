@@ -328,7 +328,7 @@ async function saveOnboarding(e,preferredLocations=[],relocationLocations=[],exi
    updated_at:now
  });
  if(pref.error){msg.innerHTML='<div class="msg bad">'+esc(pref.error.message)+'</div>';return}
- if(existing){await renderProfile(null,"Scelte salvate. Le nuove opportunità compatibili arrivano al prossimo aggiornamento del radar (entro qualche ora); brand da contattare e Fashion News si adattano subito.");return}
+ if(existing){currentView="opportunities";await renderOpportunities();return} // The new choices act at once on the offers.
  // Next: the second questionnaire; the CV comes last, at its end.
  await personalizationView({display_name:firstName+" "+lastName,seniority:fd.get("seniority")||"entry_level"},null);
 }
@@ -540,10 +540,17 @@ async function getOpportunityFeed(limit=100){
  // A CV-less profile still deserves to browse REAL junior vacancies selected
  // by its own role and cities. Do not manufacture a numeric CV-fit score.
  let explore=[],exploreOutside=[];
- if(noCv&&selectedRoles.length&&rows.length<4){
+ // Areas or cities changed a moment ago are not in the server's matches yet
+ // (recomputed every 3 hours): real offers for them are shown at once (user, 15/12/2026:
+ // «se cambio una preferenza non cambiano le offerte»).
+ const countBy=(test)=>rows.filter(x=>test(x.job)).length;
+ const gapRoles=selectedRoles.filter(r=>countBy(j=>j.role_family===r)<3);
+ const gapCities=homeCities.filter(c=>countBy(j=>normalize(j.city).includes(normalize(c))||normalize(c).includes(normalize(j.city||"-")))<3);
+ if(selectedRoles.length&&((noCv&&rows.length<4)||gapRoles.length||gapCities.length)){
+  const exploreRoles=noCv||!gapRoles.length?selectedRoles:gapRoles;
   const {data:jobs,error:exploreError}=await supabase.from("jobs")
    .select("id,company_id,canonical_title,role_family,seniority,city,remote_mode,vacancy_confidence,confidence_label,last_verified_at,published_at,first_seen_at,primary_apply_url,state,description,metadata,companies(name)")
-   .in("state",["active_verified","active_likely"]).in("role_family",selectedRoles)
+   .in("state",["active_verified","active_likely"]).in("role_family",exploreRoles)
    .gte("last_verified_at",new Date(Date.now()-7*86400000).toISOString())
    .order("last_verified_at",{ascending:false}).limit(400);
   if(!exploreError){
@@ -557,10 +564,10 @@ async function getOpportunityFeed(limit=100){
      Number(b.seniority==="internship")-Number(a.seniority==="internship")||
      new Date(b.published_at||b.first_seen_at)-new Date(a.published_at||a.first_seen_at);
    const convert=(job,outsideSelected)=>({job_id:job.id,job,match_score:null,priority_score:null,
-      noCv:true,exploratory:true,outsideSelected,applicationStatus:applications.get(job.id)||null,missingLanguages:missingLanguages(job,pref)});
-   explore=suggested.filter(cityAllowed).sort(rank).slice(0,Math.max(0,6-rows.length)).map(j=>convert(j,false));
+      noCv,exploratory:true,outsideSelected,applicationStatus:applications.get(job.id)||null,missingLanguages:missingLanguages(job,pref)});
+   explore=suggested.filter(cityAllowed).sort(rank).slice(0,noCv?Math.max(0,6-rows.length):12).map(j=>convert(j,false));
    // Different cities are NEVER labeled "personal matches".
-   if(rows.length+explore.length<3)
+   if(noCv&&rows.length+explore.length<3)
     exploreOutside=suggested.filter(j=>!cityAllowed(j)).sort(rank).slice(0,4).map(j=>convert(j,true));
   }
  }
@@ -656,7 +663,7 @@ function opportunityCard(row,isNew=false){
    <div class="jobMeta">${esc(job.city||"Località da verificare")} · ${esc(job.role_family||"Altro")}</div>
    ${(row.missingLanguages||[]).length?`<p class="jobLangNote">Chiede ${esc(row.missingLanguages.map(l=>l.toLowerCase()).join(" e "))}: non è tra le lingue del tuo CV.</p>`:""}
    <div class="humanBadges editorialMeta">
-    <span class="matchPill">${row.exploratory?(row.outsideSelected?"Altra città · Da esplorare":"In linea con i tuoi interessi · Da esplorare"):row.noCv?"In linea con interessi e città · CV facoltativo":partialJobSource(job)?"Match preliminare":row.match_score+"% compatibilità stimata"}</span>
+    <span class="matchPill">${row.exploratory?(row.outsideSelected?"Altra città · Da esplorare":row.noCv?"In linea con i tuoi interessi · Da esplorare":"Nuova per le tue scelte · compatibilità con il CV in arrivo"):row.noCv?"In linea con interessi e città · CV facoltativo":partialJobSource(job)?"Match preliminare":row.match_score+"% compatibilità stimata"}</span>
     ${row.applicationStatus==="preparing"?'<span class="jobPreparing">In preparazione</span>':""}
     <span>${esc(ageLabel(job.published_at,job.first_seen_at))}</span>
     <span>${esc(verifiedLabel(job))}</span>
