@@ -56,3 +56,11 @@ test("the end of the studies is kept (for curricular internships)", async () => 
   const r = interpretCvText("Giulia Prova\nFORMAZIONE\nUniversità Bocconi\nLaurea in Economia 09/2023 - 07/2026\nIstituto Marangoni\nMaster in Fashion Management 2026 - in corso\nCOMPETENZE\nExcel");
   assert.deepEqual(r.education.map((e) => [e.program, e.end]), [["Laurea in Economia", "07/2026"], ["Master in Fashion Management", "in corso"]]);
 });
+
+test("projects on their own line and a skills section are read", async () => {
+  const { interpretCvText } = await import("../cv-interpreter.js");
+  const r = interpretCvText("Anna Prova\nPROGETTI ACCADEMICI\n• Brand Esempio - Retail Project\nProgettazione di un pop-up per un department store, con OTB e KPI.\nCOMPETENZE\nExcel (avanzato), PowerPoint (avanzato)\nLINGUE\nInglese (Avanzato)");
+  assert.deepEqual(r.projects.map((p) => p.name), ["Brand Esempio - Retail Project"]);
+  assert.match(r.projects[0].evidence[0], /^Progettazione di un pop-up/);
+  assert.deepEqual(r.tools, ["Excel (avanzato)", "PowerPoint (avanzato)"]);
+});

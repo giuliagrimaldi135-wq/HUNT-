@@ -79,6 +79,7 @@ export function letterSection(letter){
  }
  const status=letter.savedAt?"Salvata il "+esc(letter.savedAt)+(letter.edited?" · con le tue modifiche":""):"Bozza non ancora salvata";
  return '<section class="hwLetter" id="huntLetter">'+head+
+  (letter.notice?'<p class="hwLetterReason">'+esc(letter.notice)+'</p>':"")+
   '<label class="hwLetterLabel" for="letterSubject">Oggetto</label><input id="letterSubject" class="hwLetterSubject" value="'+esc(letter.subject||"")+'">'+
   '<label class="hwLetterLabel" for="letterText">Testo</label><textarea id="letterText" class="hwLetterText" rows="18">'+esc(letter.text)+'</textarea>'+
   '<div class="hwLetterBar"><span class="hwLetterStatus" id="letterStatus">'+status+'</span><div class="hwLetterActions">'+

@@ -68,12 +68,18 @@ function getProjects(lines){
   if(m&&/\s[-–]\s/.test(m[1])){
    if(current)out.push(current);
    current={name:norm(m[1]),evidence:[norm(m[2])]};
+  }else if(/^\s*[+*•«▪–-]/.test(s)&&/\s[-–]\s/.test(body)&&body.length<=85&&!/[.:]$/.test(body)){
+   // "• Brand - Retail Project" on its own line, description on the next lines.
+   if(current)out.push(current);
+   current={name:norm(body),evidence:[""]};
+  }else if(current&&!current.evidence[current.evidence.length-1]&&s.length>15){
+   current.evidence[current.evidence.length-1]=norm(body);
   }else if(current&&s.length>15&&out.length<12){
    current.evidence[current.evidence.length-1]+=" "+body;
   }
  }
  if(current)out.push(current);
- return out.slice(0,10);
+ return out.filter(x=>x.evidence.some(Boolean)).slice(0,10);
 }
 function getEducation(lines){
  const i=findHeader(lines,headings.education);
@@ -94,9 +100,13 @@ function getEducation(lines){
 function getTools(lines){
  const annotated=[];
  // Read only clearly labelled digital-skills rows, not mentions in job descriptions.
+ // Also the lines of a «Competenze» / «Skills» section ("Excel (avanzato), PowerPoint (avanzato)").
+ const k=findHeader(lines,headings.skills);
+ const inSection=new Set(k<0?[]:lines.slice(k+1,nextHeader(lines,k)));
  for(const line of lines){
-  if(!/^(software|technical skills|digital skills|competenze informatiche|strumenti|tools)\s*:/i.test(line))continue;
-  const body=line.split(":").slice(1).join(":");
+  const labelled=/^(software|technical skills|digital skills|competenze informatiche|strumenti|tools)\s*:/i.test(line);
+  if(!labelled&&!inSection.has(line))continue;
+  const body=labelled?line.split(":").slice(1).join(":"):line;
   for(const [name,re] of tools){
    const m=re.exec(body);if(!m||annotated.some(x=>x.name===name))continue;
    const level=levelPart(body.slice(m.index+m[0].length));

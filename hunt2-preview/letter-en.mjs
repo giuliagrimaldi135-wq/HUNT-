@@ -101,7 +101,7 @@ export function studiesEn(edu, now = Date.now()) {
   const endText = monthYear(end.replace(/^(\d{1,2})\/(\d{4})$/, "$2-$1"));
   const endMs = /^\d{1,2}\/\d{4}$/.test(end) ? Date.parse(end.split("/")[1] + "-" + end.split("/")[0].padStart(2, "0") + "-28") : /^\d{4}$/.test(end) ? Date.parse(end + "-12-31") : NaN;
   const when = running ? ", where I'm currently studying" : endText ? (endMs > now ? ", which I'll finish in " + endText : ", which I finished in " + endText) : "";
-  return "my " + (program ? program : "studies") + (school ? " at " + school : "") + when;
+  return "my " + (program ? programEn(program) : "studies") + (school ? " at " + cleanPlace(school) : "") + when;
 }
 
 // Tools and languages written in the CV (no levels are invented).
@@ -131,7 +131,32 @@ function languagesEn(p) {
   return others.length ? "I speak " + joinEn(others) + "." : "";
 }
 
+import { cleanPlace } from "./letter-it.mjs?v=20261215-1";
+
+// Italian words of a CV that would sound wrong in an English letter.
+const ROLE_EN = [[/\bstagist[ae]\b/gi, "Intern"], [/\btirocinante\b/gi, "Intern"], [/\bassistente\b/gi, "Assistant"], [/\bsegretari[ao]\b/gi, "Secretary"],
+  [/\bcommess[ao]\b/gi, "Sales Assistant"], [/\bcamerier[ae]\b/gi, "Waiter"], [/\bcampagna vendite\b/gi, "Sales Campaign"], [/\baddett[ao] alle vendite\b/gi, "Sales Assistant"],
+  [/\bresponsabile\b/gi, "Manager"], [/\bmagazziniere\b/gi, "Warehouse Assistant"]];
+export const roleEn = (r = "") => ROLE_EN.reduce((t, [re, w]) => t.replace(re, w), clean(r)).replace(/^Stage\s+/i, "").replace(/\bIntern\s+(.+)$/i, "$1 Intern");
+const PROGRAM_EN = [[/^diploma triennale in\b/i, "three-year Diploma in"], [/^laurea triennale in\b/i, "Bachelor's degree in"], [/^laurea magistrale in\b/i, "Master's degree in"],
+  [/^laurea in\b/i, "degree in"], [/^master in\b/i, "Master in"], [/^diploma in\b/i, "Diploma in"]];
+export const programEn = (p = "") => PROGRAM_EN.reduce((t, [re, w]) => t.replace(re, w), clean(p));
+// "SAINT LAURENT Stage Assistant Retail Merchandising" → "Stage Assistant Retail Merchandising".
+export const roleWithoutBrand = (role = "", company = "") => {
+  const r = clean(role), c = clean(company);
+  return c && r.toLowerCase().startsWith(c.toLowerCase() + " ") ? r.slice(c.length + 1) : r;
+};
+
 const projectLabel = (name) => clean(name).replace(/\s*academic project$/i, "").replace(/\s*project$/i, "").replace(/^progetto\s+/i, "");
+
+// The company's recent news, said as a fact; nothing when it cannot be said plainly.
+function storyLine(story, company) {
+  const t = String(story?.title || "") + " " + String(story?.summary || "");
+  if (/(apre|apertura|inaugur|flagship|opens|opening|new store|boutique)/i.test(t)) return company + " is opening new stores, and the timing feels right to join.";
+  if (/(collection|collezion|launch|lancia)/i.test(t)) return company + " is launching new collections, and the timing feels right to join.";
+  if (/(cresc|growth|record|revenue|ricavi)/i.test(t)) return company + " is growing, and the timing feels right to join.";
+  return "";
+}
 
 export function englishLetter({ job, p, person, company, role, wanted, story, contacts, availabilityEn = "", now = Date.now() }) {
   const city = String(job.city || "").split(",")[0].trim();
@@ -143,7 +168,7 @@ export function englishLetter({ job, p, person, company, role, wanted, story, co
   const edu = list(p.education).find((x) => x && (x.program || x.degree || x.school));
   const p1 = [
     duty ? "At " + company + ", the " + role + " will " + duty + "." : "At " + company + ", you're looking for a " + role + (city ? " in " + city : "") + ".",
-    story ? "I've followed " + company + "'s recent news, and the timing feels right." : "",
+    story ? storyLine(story, company) : "",
     terms.length ? "I'm applying because this role puts " + joinEn(terms) + " at its center." : "",
     edu ? "That's the work I trained for in " + studiesEn(edu, now) + "." : "",
   ].filter(Boolean).join(" ");
@@ -167,11 +192,12 @@ export function englishLetter({ job, p, person, company, role, wanted, story, co
     const count = (t) => bulletsOf(main).filter((b) => t.re.test(b)).length;
     const side = [...wanted].sort((a, b) => count(b) - count(a))[0];
     const from = monthYear(main.start), to = main.end === "present" ? "" : monthYear(main.end);
-    const what = clean(main.role) ? "as " + (/^[aeiou]/i.test(main.role) ? "an " : "a ") + clean(main.role) + " at " + clean(main.company) : "at " + clean(main.company);
+    const mainRole = roleEn(main.role);
+    const what = mainRole ? "as " + (/^[aeiou]/i.test(mainRole) ? "an " : "a ") + mainRole + " at " + cleanPlace(main.company) : "at " + cleanPlace(main.company);
     p3 = [side ? "The " + (SIDE_EN[side.id] || side.id) + " side of the role is familiar ground." : "",
       (from && to ? "From " + from + " to " + to + ", I worked " : from ? "Since " + from + ", I've worked " : "I worked ") + what + ".",
       enSentence(recordClausesEn(main, wanted)),
-      before && recordClausesEn(before, []).length ? "Before that, " + (clean(before.role) ? "as " + (/^[aeiou]/i.test(before.role) ? "an " : "a ") + clean(before.role) + " at " + clean(before.company) : "at " + clean(before.company)) + ", " + enSentence(recordClausesEn(before, [], 2)) : "",
+      before && recordClausesEn(before, []).length ? "Before that, " + (roleEn(before.role) ? "as " + (/^[aeiou]/i.test(roleEn(before.role)) ? "an " : "a ") + roleEn(before.role) + " at " + cleanPlace(before.company) : "at " + cleanPlace(before.company)) + ", " + enSentence(recordClausesEn(before, [], 2)) : "",
     ].filter(Boolean).join(" ");
   }
 
