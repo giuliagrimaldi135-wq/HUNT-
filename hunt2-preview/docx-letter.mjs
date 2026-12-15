@@ -59,6 +59,8 @@ export function letterDocumentXml(text, name = "") {
       body.push(para([lines[0]], { size: 32, bold: true }));
       if (lines.length > 1) body.push(para(lines.slice(1), { size: 20 }));
     } else body.push(para(lines));
+    // One blank line between paragraphs, as in the letter the user chose.
+    if (i < blocks.length - 1) body.push(para([""]));
   });
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
     body.join("") + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
