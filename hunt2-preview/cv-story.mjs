@@ -53,7 +53,7 @@ export function withArticle(phrase) {
 
 // One bullet → a piece of sentence that follows "ho …": "seguito l’analisi …" or
 // "gestito l’inventario …" (bullets that already start with a past participle).
-function bulletClause(bullet) {
+export function bulletClause(bullet) {
   let b = clean(bullet).replace(/[.;:!]+$/, "").replace(/^[-•·–]\s*/, "");
   if (b.length < 6 || b.length > 95) return null;
   const first = b.split(" ")[0];

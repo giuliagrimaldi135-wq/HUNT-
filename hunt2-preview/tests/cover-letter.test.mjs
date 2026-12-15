@@ -1,112 +1,119 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareCoverLetter, vacancyHighlights, BANNED, cvContacts, italianDate } from "../cover-letter.mjs";
+import { prepareCoverLetter, vacancyHighlights, pickCompanyNews, BANNED, BANNED_EN, cvContacts, italianDate } from "../cover-letter.mjs";
+import { enClause, roleDuty, isEnglish } from "../letter-en.mjs";
 
-const description = "As Merchandising Intern you will support the team on assortment planning and product mix, prepare weekly sales analysis and sell-through reports, monitor stock levels and allocation across the store network, and collaborate with buying on collection reviews. Requirements: degree in fashion management, fluent English.";
-const job = { canonical_title: "Merchandising Intern", description, companies: { name: "Example Maison" } };
-const cv = { parsed_profile: { profile_confirmed_by_user: true,
-  experience: [{ company: "Showroom Example", role: "Sales intern", evidence: ["Entered sales campaign orders using product codes", "Stock allocation and inventory management"] }],
-  projects: [{ name: "Gucci academic project", evidence: ["Merchandising mix and assortment", "Capsule collection planning and product costing"] }],
-  education: [{ program: "Fashion Management", school: "Example School" }] } };
+// Invented person and CV: no real personal data in the repository.
+const now = Date.parse("2026-12-15T10:00:00Z");
+const enDescription = "As Merchandising Intern you will support the team on assortment planning and product mix, prepare weekly sales analysis and sell-through reports, monitor stock levels and allocation across the store network, and collaborate with buying on collection reviews. Requirements: degree in fashion management, fluent English.";
+const itDescription = "Il/la Merchandising Intern supporterà il team nella gestione dell'assortimento e nell'analisi delle vendite settimanali, monitorando lo stock e le allocazioni sulla rete dei negozi. Collaborerà con il buying nelle revisioni delle collezioni. Requisiti: laurea in fashion management, ottima conoscenza dell'inglese e di Excel.";
+const job = (description) => ({ canonical_title: "Merchandising Intern", city: "Milano", description, companies: { name: "Example Maison" } });
+const enCv = { parsed_profile: { profile_confirmed_by_user: true, raw_text: "Anna Prova\nanna@example.com | 333 1234567 | Milano (MI)",
+  experience: [
+    { company: "Showroom Example (Example Group)", role: "Sales Intern", start: "2025-11", end: "2026-02", evidence: ["Entered and managed client orders during the sales campaign", "Kept the sample collection in order and the showroom ready for appointments", "Stock allocation and inventory management"] },
+    { company: "Studio Rossi S.r.l.", role: "Secretary", evidence: ["Kept invoices and records up to date", "Handled the office agenda"] }],
+  projects: [{ name: "Gucci academic project", evidence: ["Analysed collections, stores, pricing and competitors", "Defined the assortment and the merchandising plan"] }],
+  education: [{ program: "Diploma in Fashion Management", school: "Istituto Example Milano", end: "06/2026" }],
+  tools: ["Excel avanzato", "PowerPoint avanzato"], languages: ["Italiano madrelingua", "Inglese avanzato C1"] } };
+const itCv = { parsed_profile: { profile_confirmed_by_user: true, raw_text: "Anna Prova\nanna@example.com | 333 1234567 | Milano (MI)",
+  experience: [
+    { company: "Showroom Example", role: "Sales Intern", start: "2025-11", end: "2026-02", evidence: ["Gestione dello stock e delle allocazioni", "Gestito 120 ordini della campagna vendite"] },
+    { company: "Studio Rossi S.r.l.", role: "Segretaria", evidence: ["Gestito fatture e archivio", "Organizzato l'agenda dell'ufficio"] }],
+  projects: [{ name: "Gucci academic project", evidence: ["Analisi delle collezioni e dei competitor", "Definizione dell'assortimento e del piano di merchandising"] }],
+  education: [{ program: "Diploma in Fashion Management", school: "Istituto Example Milano", end: "06/2026" }],
+  tools: ["Excel avanzato"], languages: ["Italiano madrelingua", "Inglese fluente"] } };
 
-test("letter uses only duties written in the vacancy and confirmed CV evidence", () => {
-  const r = prepareCoverLetter({ job, cv, name: "Giulia Prova" });
-  assert.ok(r.text, r.reason);
-  assert.match(r.text, /Example Maison/);
-  assert.match(r.text, /Merchandising Intern/);
-  assert.match(r.text, /Gucci|Showroom Example/);
-  assert.match(r.text, /Giulia Prova$/);
-  assert.match(r.subject, /^Candidatura Merchandising Intern, Giulia Prova$/);
-  assert.match(r.text, /^Giulia Prova\n/);
-  assert.match(r.text, /\n\nGentile team di Example Maison,\n/);
-  // Built from the CV, said plainly; the phrases the user rejected never come back.
-  // Prompt rules (15/12): a real detail of the posting in its own words, no stock phrases.
-  assert.match(r.text, /Ho letto il vostro annuncio per il ruolo di Merchandising Intern\. Parlate di assortment/);
+test("English posting → English letter with the layout of the user's example", () => {
+  const r = prepareCoverLetter({ job: job(enDescription), cv: enCv, name: "Anna Prova", availability: "Posso iniziare da subito.", now });
+  assert.equal(r.lang, "en");
+  assert.match(r.text, /^Anna Prova\nanna@example\.com \| 333 1234567 \| Milano \(MI\)\n\n15 December 2026\n\nHiring Team\nExample Maison\n\nDear Hiring Team,\n\n/);
+  // 1. The role in the company (the posting's words), why, the studies with the end date.
+  assert.match(r.text, /At Example Maison, the Merchandising Intern will support the team on assortment planning and product mix and prepare weekly sales analysis and sell-through reports\./);
+  assert.match(r.text, /I'm applying because this role puts assortment, sales analysis and stock at its center\./);
+  assert.match(r.text, /in my Diploma in Fashion Management at Istituto Example Milano, which I finished in June 2026\./);
+  // 2. Studies and projects, named; tools from the CV.
+  assert.match(r.text, /was the core of my studies\. In a project on Gucci, I defined the assortment and the merchandising plan/);
+  assert.match(r.text, /I work in Excel and PowerPoint at an advanced level\./);
+  // 3. Work experience with dates and concrete tasks, then the job before.
+  assert.match(r.text, /From November 2025 to February 2026, I worked as a Sales Intern at Showroom Example \(Example Group\)\. I entered and managed client orders/);
+  assert.match(r.text, /Before that, as a Secretary at Studio Rossi S\.r\.l\., I kept invoices and records up to date and handled the office agenda\./);
+  // 4. Languages, start date, thanks, next step.
+  assert.match(r.text, /I'm a native Italian speaker with advanced English\. I can start right away\. Thank you for your time\. I look forward to discussing how I can support the Example Maison team\.\n\nSincerely,\nAnna Prova$/);
+  assert.doesNotMatch(r.text, BANNED_EN);
+  assert.ok(r.text.split(/\s+/).length < 300);
+  assert.equal(r.file, "Cover letter Example Maison Prova.docx");
+});
+
+test("Italian posting → Italian letter, same layout, the CV's own words and numbers", () => {
+  const r = prepareCoverLetter({ job: job(itDescription), cv: itCv, name: "Anna Prova", availability: "Posso iniziare da subito.", now });
+  assert.notEqual(r.lang, "en");
+  assert.match(r.text, /^Anna Prova\nanna@example\.com \| 333 1234567 \| Milano \(MI\)\n\n15 dicembre 2026\n\nTeam di selezione\nExample Maison\n\nGentile team di selezione,\n\n/);
+  assert.match(r.text, /Parlate di assortimento, stock e allocazioni\./);
+  assert.match(r.text, /Mi candido perché al centro di questo ruolo ci sono l’assortimento e la gestione dello stock/);
+  assert.match(r.text, /presso l’Istituto Example Milano, che ho concluso a giugno 2026\./);
+  assert.match(r.text, /In un progetto universitario su Gucci ho lavorato/);
+  assert.match(r.text, /Da novembre 2025 a febbraio 2026, come Sales Intern presso Showroom Example, ho seguito/);
+  assert.match(r.text, /In numeri: ho gestito 120 ordini della campagna vendite\./);
+  assert.match(r.text, /In precedenza, come Segretaria presso Studio Rossi S\.r\.l\., ho gestito fatture e archivio/);
+  assert.match(r.text, /Uso Excel a livello avanzato e parlo inglese fluente, come richiesto nell’annuncio\./);
+  assert.match(r.text, /Cordiali saluti,\nAnna Prova$/);
   assert.doesNotMatch(r.text, BANNED);
-  assert.match(r.text, /Come Sales intern presso Showroom Example ho seguito la gestione dello stock e le allocazioni\./);
-  assert.match(r.text, /Nei miei progetti universitari ho lavorato anche sull’assortimento/);
-  assert.match(r.text, /Ho studiato Fashion Management presso Example School\./);
-  assert.doesNotMatch(r.text, /familiarità concreta|voglia di imparare|partire da zero|Mi ha colpito|metta al centro|Al team di/);
-  assert.doesNotMatch(r.text, /Gucci academic project|Nel progetto/);
-  assert.doesNotMatch(r.text, /\b(30%|leadership|C1|raddoppiat|portata)\b/i);
-  assert.ok(r.evidence.length > 0);
+  assert.doesNotMatch(r.text, /\[|\]|XXX/);
+  assert.equal(r.file, "Lettera di presentazione Example Maison Prova.docx");
 });
 
 test("no letter without confirmed CV, real vacancy text or linked evidence", () => {
-  assert.ok(prepareCoverLetter({ job, cv: null, name: "A B" }).reason);
-  assert.ok(prepareCoverLetter({ job, cv: { parsed_profile: { ...cv.parsed_profile, profile_confirmed_by_user: false } }, name: "A B" }).needsVerification);
-  assert.match(prepareCoverLetter({ job: { ...job, description: "Short." }, cv, name: "A B" }).reason, /troppo breve/);
+  const j = job(enDescription);
+  assert.ok(prepareCoverLetter({ job: j, cv: null, name: "A B" }).reason);
+  assert.ok(prepareCoverLetter({ job: j, cv: { parsed_profile: { ...enCv.parsed_profile, profile_confirmed_by_user: false } }, name: "A B" }).needsVerification);
+  assert.match(prepareCoverLetter({ job: { ...j, description: "Short." }, cv: enCv, name: "A B" }).reason, /troppo breve/);
   const unrelated = { parsed_profile: { profile_confirmed_by_user: true, experience: [{ company: "Bar", evidence: ["Served coffee to customers"] }], projects: [] } };
-  assert.match(prepareCoverLetter({ job, cv: unrelated, name: "A B" }).reason, /non ci sono esperienze/);
+  assert.match(prepareCoverLetter({ job: j, cv: unrelated, name: "A B" }).reason, /non ci sono esperienze/);
 });
 
-test("vacancy activities are recognised in English and Italian", () => {
+test("vacancy activities, language and duty of the posting", () => {
   assert.ok(vacancyHighlights("Analisi delle vendite e gestione delle giacenze").length >= 2);
   assert.deepEqual(vacancyHighlights("We are a great company"), []);
+  assert.ok(isEnglish(enDescription));
+  assert.ok(!isEnglish(itDescription));
+  assert.equal(roleDuty("You will support the buying team, manage samples, and prepare reports for the weekly meeting with the regional managers of the company."), "support the buying team, manage samples and prepare reports for the weekly meeting with the regional managers of the company");
+  assert.equal(enClause("Entered orders in SAP"), "entered orders in SAP");
+  assert.equal(enClause("Managing the sample collection"), "managed the sample collection");
+  assert.equal(enClause("Stock allocation and inventory management"), "worked on stock allocation and inventory management");
+  assert.equal(enClause("Gestito fatture e archivio"), null);
 });
 
-test("recent business news of the company opens the letter; old or gossip news does not", async () => {
-  const { pickCompanyNews } = await import("../cover-letter.mjs");
-  const now = Date.parse("2026-12-11");
+test("recent business news of the company; old or gossip news does not count", () => {
+  const n = Date.parse("2026-12-11");
   const news = [
     { title: "Example Maison apre un flagship a Milano", source: "FashionUnited", date: "2026-12-02" },
     { title: "Best dressed at the gala", source: "Mag", date: "2026-12-10" },
     { title: "Example Maison opens in Paris", source: "WWD", date: "2026-06-01" },
   ];
-  assert.equal(pickCompanyNews(news, now).source, "FashionUnited");
-  const r = prepareCoverLetter({ job, cv, name: "Giulia Prova", news, now });
-  // Said naturally: no article titles, sources or parentheses (user request).
+  assert.equal(pickCompanyNews(news, n).source, "FashionUnited");
+  const r = prepareCoverLetter({ job: job(itDescription), cv: itCv, name: "Anna Prova", news, now: n });
   assert.match(r.text, /Example Maison sta aprendo nuovi spazi e ho visto che cercate una persona per il ruolo di Merchandising Intern/);
-  assert.doesNotMatch(r.text, /«|\(|FashionUnited/);
+  assert.doesNotMatch(r.text, /«|FashionUnited/);
   assert.ok(r.evidence.some((e) => /Notizia su/.test(e.origin)));
 });
 
-test("two CVs give two different letters, quoting the person's own Italian words", () => {
-  const it = { parsed_profile: { profile_confirmed_by_user: true,
-    experience: [{ role: "Merchandising Intern", company: "Brand accessori", bullets: ["Analisi sell-out settimanale", "Gestito i riassortimenti dei negozi"] }],
-    education: [{ degree: "Laurea in Economia e Management della Moda", school: "Università di Milano" }],
-    tools: ["Excel avanzato"], languages: ["Italiano madrelingua", "Inglese fluente"] } };
-  const withReq = { ...job, description: job.description + " Excel avanzato e inglese fluente sono richiesti." };
-  const a = prepareCoverLetter({ job: withReq, cv, name: "Giulia Prova" }).text;
-  const b = prepareCoverLetter({ job: withReq, cv: it, name: "Sara Rossi" }).text;
-  assert.notEqual(a.replace("Giulia Prova", ""), b.replace("Sara Rossi", ""));
-  assert.match(b, /Ho conseguito la laurea in Economia e Management della Moda presso l’Università di Milano\./);
-  assert.match(b, /ho seguito l’analisi sell-out settimanale e ho gestito i riassortimenti dei negozi\./);
-  assert.match(b, /Uso Excel a livello avanzato e parlo inglese fluente, come richiesto nell’annuncio\./);
-  assert.doesNotMatch(b, /\(|\)|madrelingua/);
-  // Gender-neutral wording.
-  assert.doesNotMatch(a + b, /\b(portata|laureata|abituata|stata|interessata)\b/);
-});
-
-test("prompt rules: header from the CV, the CV's own numbers, under 300 words, no placeholders", () => {
-  const withHeader = { parsed_profile: { ...cv.parsed_profile, raw_text: "Giulia Prova\nMilano · giulia@example.com · +39 333 123 4567\nESPERIENZE",
-    experience: [{ ...cv.parsed_profile.experience[0], evidence: [...cv.parsed_profile.experience[0].evidence, "Gestito 120 ordini della campagna vendite"] }] } };
-  const now = Date.parse("2026-12-15T10:00:00Z");
-  const r = prepareCoverLetter({ job: { ...job, city: "Milano" }, cv: withHeader, name: "Giulia Prova", now, availability: "Posso iniziare da subito." });
-  assert.match(r.text, /^Giulia Prova\ngiulia@example\.com · \+39 333 123 4567 · Milano\n\nMilano, 15 dicembre 2026\nAlla cortese attenzione del team di Example Maison/);
-  assert.match(r.text, /In numeri: ho gestito 120 ordini della campagna vendite\./);
-  assert.match(r.text, /Possiamo parlarne in un colloquio quando vi è più comodo\./);
-  assert.doesNotMatch(r.text, BANNED);
-  assert.doesNotMatch(r.text, /\[|\]|XXX|segnaposto/);
-  assert.ok(r.text.split(/\s+/).length < 300);
-  assert.equal(r.file, "Lettera di presentazione Example Maison Prova.docx");
-  // Missing details are left out, never invented: only the account email here.
-  assert.deepEqual(cvContacts("Giulia Prova\nESPERIENZE", "a@b.it"), { email: "a@b.it", phone: "", city: "" });
+test("contacts and date: missing details are left out, never invented", () => {
+  assert.deepEqual(cvContacts("Anna Prova\nESPERIENZE", "a@b.it"), { email: "a@b.it", phone: "", city: "" });
+  assert.equal(cvContacts("Anna Prova\nMilano (MI) | anna@example.com").city, "Milano (MI)");
   assert.equal(italianDate(now), "15 dicembre 2026");
-  // A long CV is cut below 300 words.
-  const long = { parsed_profile: { ...withHeader.parsed_profile, education: [{ program: "Fashion Management ".repeat(60), school: "Example School" }] } };
-  assert.ok(prepareCoverLetter({ job, cv: long, name: "Giulia Prova", now }).text.split(/\s+/).length <= 300);
+  const long = { parsed_profile: { ...itCv.parsed_profile, education: [{ program: "Fashion Management ".repeat(60), school: "Example School" }] } };
+  assert.ok(prepareCoverLetter({ job: job(itDescription), cv: long, name: "Anna Prova", now }).text.split(/\s+/).length <= 300);
 });
 
 test("the Word file has the chosen layout", async () => {
   const { letterDocumentXml, letterDocx } = await import("../docx-letter.mjs");
-  const x = letterDocumentXml("Giulia Prova\ngiulia@example.com\n\nGentile team di X & Y,\n\nTesto.", "Giulia Prova");
-  assert.match(x, /<w:b\/><w:sz w:val="32"\/>.*Giulia Prova/);
-  assert.match(x, /<w:sz w:val="20"\/>.*giulia@example\.com/);
+  const x = letterDocumentXml("Anna Prova\nanna@example.com\n\nGentile team di X & Y,\n\nTesto.", "Anna Prova");
+  assert.match(x, /<w:b\/><w:sz w:val="32"\/>.*Anna Prova/);
+  assert.match(x, /<w:sz w:val="20"\/>.*anna@example\.com/);
   assert.match(x, /X &amp; Y/);
   assert.match(x, /w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/);
   assert.match(x, /w:after="120" w:line="276"/);
   assert.doesNotMatch(x, /w:jc w:val="both"|<w:tbl|<w:numPr|w:headerReference/);
   const bytes = letterDocx("A\n\nB", "A");
-  assert.equal(bytes[0], 0x50); assert.equal(bytes[1], 0x4b); // ZIP
+  assert.equal(bytes[0], 0x50); assert.equal(bytes[1], 0x4b);
 });

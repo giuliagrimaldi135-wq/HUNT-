@@ -1,6 +1,6 @@
 
 import {extractCvText} from "./cv-reader.js?v=20261109-60";
-import {interpretCvText} from "./cv-interpreter.js?v=20261215-1";
+import {interpretCvText} from "./cv-interpreter.js?v=20261215-2";
 import {evidenceForDisplay,projectNameForDisplay,cvProfessionalCategories,cvReviewSummary} from "./cv-display.js?v=20261109-145";
 import {renderCvLibrary,renderCvWorkspace} from "./cv-workspace.js?v=20261110-155";
 const esc=(s="")=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

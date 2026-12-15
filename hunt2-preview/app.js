@@ -1,13 +1,13 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { checkRequirements, assessDossier, applicationInsight, newsTeaser } from "./dossier-intelligence.js?v=20261109-145";
-import { interpretCvText } from "./cv-interpreter.js?v=20261215-1";
+import { interpretCvText } from "./cv-interpreter.js?v=20261215-2";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-word";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-3";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
-import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-prompt";
+import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-esempio";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261214-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
@@ -1021,7 +1021,7 @@ function bindLetter(row,cv){
  if(word)word.onclick=async()=>{
    const text=String(area?.value||"").trim();
    if(!text){if(status)status.textContent="La lettera è vuota";return}
-   const {letterDocx}=await import("./docx-letter.mjs?v=20261215-1");
+   const {letterDocx}=await import("./docx-letter.mjs?v=20261215-2");
    const person=(await getProfile())?.display_name||"";
    const company=String(row.job?.companies?.name||"").trim();
    const file=("Lettera di presentazione "+company+" "+(person.split(/\s+/).slice(-1)[0]||"")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()+".docx";
@@ -1513,7 +1513,7 @@ async function renderOpportunityFolder(jobId){
    if(profileButton.textContent.includes("Verifica")){
      const cvId=dossierCvSelector?.value;
      if(cvId){
-       const {requestCvVerification}=await import("./cv-profile.js?v=20261215-1");
+       const {requestCvVerification}=await import("./cv-profile.js?v=20261215-2");
        requestCvVerification(cvId);
      }
    }
@@ -2119,7 +2119,7 @@ async function renderProfile(fromJobId=null,notice=""){
  const backToJob=document.getElementById("profileBackToJob");
  if(backToJob&&fromJobId)backToJob.onclick=()=>openOpportunityFolder(fromJobId,false);
  try{
-   const {mountCvManager}=await import("./cv-profile.js?v=20261215-1");
+   const {mountCvManager}=await import("./cv-profile.js?v=20261215-2");
    const root=document.getElementById("cvManagerRoot");
    if(currentView==="profile"&&root)await mountCvManager(root,{supabase,user:currentUser,refresh:()=>renderProfile(fromJobId),roleFamilies:macroAreas});
  }catch(e){

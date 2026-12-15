@@ -20,7 +20,7 @@ const tools=[
  ["Illustrator",/\billustrator\b/i]
 ];
 const headings={
- experience:/^(esperienza lavorativa|esperienze professionali|esperienza professionale|work experience|professional experience|employment history)$/i,
+ experience:/^(esperienze|esperienza|esperienze lavorative|esperienza lavorativa|esperienze professionali|esperienza professionale|work experience|experience|professional experience|employment history)$/i,
  education:/^(formazione|istruzione|education|educational background)$/i,
  skills:/^(competenze|skills|software|technical skills|competenze informatiche)$/i,
  languages:/^(lingue|languages)$/i,
@@ -39,7 +39,10 @@ function getExperiences(lines){
   const line=section[j],next=section[j+1]||"";
   if(!isRoleLine(line)&&isRoleLine(next)&&line.length<140){
    if(record)out.push(record);
-   record={company:line,role:norm(next.replace(/\s*\d{2}\/\d{4}\s*[-–]\s*\d{2}\/\d{4}.*/,"")),evidence:[]};
+   // Start and end of the job when written ("11/2025 - 02/2026", "09/2024 - presente") → "2025-11".
+   const d=(next+" "+line).match(/(\d{2})\/(\d{4})\s*[-–]\s*(?:(\d{2})\/(\d{4})|(presente|present|oggi|in corso|current))/i);
+   const when=d?{start:d[2]+"-"+d[1],end:d[4]?d[4]+"-"+d[3]:"present"}:{};
+   record={company:line,role:norm(next.replace(/\s*\d{2}\/\d{4}\s*[-–]\s*(?:\d{2}\/\d{4}|presente|present|oggi|in corso|current).*/i,"")),...when,evidence:[]};
    j++;continue;
   }
   if(record&&/^[+*•«▪–-]\s*\S/.test(line)&&!isHeader(line)){
