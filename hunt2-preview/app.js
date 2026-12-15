@@ -5,7 +5,7 @@ import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-word";
-import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-4";
+import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-5";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-cvit";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
@@ -526,7 +526,8 @@ async function getOpportunityFeed(limit=100){
      .filter(x=>x.job&&!excluded.has(x.job_id)&&x.match_score>=minMatch)
      // Brands the person loves, then the kind of company they prefer, come first among equally good matches.
      .map(x=>({...x,missingLanguages:missingLanguages(x.job,pref)}))
-     .sort((a,b)=>orderScore(b.job,b.job.companies?.name,pref)-orderScore(a.job,a.job.companies?.name,pref));
+     .sort((a,b)=>orderScore(b.job,b.job.companies?.name,pref)-orderScore(a.job,a.job.companies?.name,pref)
+       ||internshipFirst(b.job,profileRes.data?.seniority)-internshipFirst(a.job,profileRes.data?.seniority));
   }
  }
  // A CV-less profile still deserves to browse REAL junior vacancies selected

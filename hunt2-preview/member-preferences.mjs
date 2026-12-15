@@ -130,24 +130,24 @@ export function rankBoost(company = "", prefs = {}) {
   return score;
 }
 
-// Hide what the person said they do not want. Unknown answers never hide anything.
-export function allowedByPreferences(job = {}, company = "", prefs = {}) {
-  if (brandMatches(company, prefs.excluded_brands)) return false;
-  if (avoidedByTraits(job, prefs.avoid_role_traits)) return false;
-  if (avoidedSector(job, company, prefs.preferences?.avoid_sectors)) return false;
+// Why an offer is hidden by the person's answers, or "" when it is shown.
+// Only answers to questions that exist today can hide something (15/12/2026:
+// a contract value left from a removed question hid every non-internship job).
+export function hiddenReason(job = {}, company = "", prefs = {}) {
+  if (brandMatches(company, prefs.excluded_brands)) return "brand da evitare";
+  if (avoidedByTraits(job, prefs.avoid_role_traits)) return "lavoro da evitare";
+  if (avoidedSector(job, company, prefs.preferences?.avoid_sectors)) return "settore da evitare";
   const status = prefs.preferences?.study_status;
   // A curricular internship needs an active university enrolment.
-  if (status && status !== "studying" && isCurricular(job)) return false;
-  const types = Array.isArray(prefs.employment_types) ? prefs.employment_types : [];
-  const known = types.filter((t) => CONTRACT_OPTIONS.some(([k]) => k === t));
-  if (known.length) {
-    // «Che contratto accetteresti?»: stage, apprenticeship, or a job contract.
-    if (isInternship(job)) { if (!known.includes("internship")) return false; }
-    else if (isApprenticeship(job)) { if (!known.includes("apprenticeship")) return false; }
-    else if (!known.includes("fixed_term") && !known.includes("permanent")) return false;
-  }
-  return true;
+  if (status && status !== "studying" && isCurricular(job)) return "stage curricolare senza iscrizione";
+  return "";
 }
+
+// Hide what the person said they do not want. Unknown answers never hide anything.
+export const allowedByPreferences = (job = {}, company = "", prefs = {}) => !hiddenReason(job, company, prefs);
+
+// Level «Cerco uno stage»: internships first, nothing hidden.
+export const internshipFirst = (job = {}, seniority = "") => (seniority === "internship" && isInternship(job) ? 1 : 0);
 
 // Brands the person loves come first (same match level).
 export const preferredBoost = (company = "", prefs = {}) => (brandMatches(company, prefs.preferred_brands) ? 1 : 0);
