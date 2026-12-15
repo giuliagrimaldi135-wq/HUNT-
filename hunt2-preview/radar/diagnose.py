@@ -92,7 +92,43 @@ def brand_report(seed, robots):
     return "\n".join(out)
 
 
+def probe(url, robots):
+    """Read-only look at one career page or site (e.g. a Workday site):
+    robots.txt, declared sitemaps, a sample of their pages, JobPosting on one page,
+    and the job-platform links the page shows."""
+    p = urllib.parse.urlparse(url)
+    origin = f"{p.scheme}://{p.netloc}"
+    out = [f"== PROBE {url}"]
+    out.append(f"  robots ok per la pagina: {robots.allowed(url)}; sitemap dichiarate: {robots.sitemaps(origin)[:6]}")
+    res, html = check(url, robots)
+    out.append(f"  pagina: {res}")
+    links = discover.links_in(html, url) if html else []
+    hosts = sorted({urllib.parse.urlparse(l).hostname or "" for l in links if discover.CAREER_HOST.search(urllib.parse.urlparse(l).hostname or "")})
+    out.append(f"  host di piattaforme carriere nella pagina: {hosts[:10]}")
+    candidates = list(robots.sitemaps(origin)) + [url.rstrip("/") + "/siteMap.xml", origin + "/sitemap.xml"]
+    for sm in list(dict.fromkeys(candidates))[:5]:
+        res, text = check(sm, robots)
+        locs = []
+        try:
+            kind, locs = refresh.sitemap_locs(text.encode("utf-8")) if text else ("", [])
+        except Exception as exc:  # noqa: BLE001
+            res += f" (non è una sitemap: {str(exc)[:40]})"
+        out.append(f"  sitemap {sm}: {res}; {len(locs)} indirizzi; es. {[l for l, _ in locs[:3]]}")
+        job = next((l for l, _ in locs if "/job/" in l or "/jobs/" in l), locs[0][0] if locs else "")
+        if job:
+            r2, h2 = check(job, robots)
+            posting = refresh.job_posting_from_html(h2) if h2 else None
+            out.append(f"    prova {job}: {r2}; JobPosting: {'SI ' + str((posting or {}).get('title', ''))[:60] if posting else 'no'}")
+    return "\n".join(out)
+
+
 if __name__ == "__main__":
+    import sys
+    if "--probe" in sys.argv:
+        robots = discover.Robots()
+        for u in sys.argv[sys.argv.index("--probe") + 1:]:
+            print(probe(u, robots), flush=True)
+        raise SystemExit(0)
     seeds = {s["brand"]: s for s in json.loads(discover.SEEDS.read_text(encoding="utf-8"))["brands"]}
     state = json.loads(discover.STATE.read_text(encoding="utf-8")) if discover.STATE.exists() else {}
     todo = [seeds[b] for b, v in sorted(state.items()) if v.get("result") in ("no_board_link", "site_unreadable") and b in seeds]
