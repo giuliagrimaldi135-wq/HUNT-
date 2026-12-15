@@ -54,11 +54,12 @@ Deno.serve(meterUsage("hunt-push-notify",async req=>{
  const brands=[...(Array.isArray(curated)?curated:[]),...(auto||[]).map((x:any)=>x.lead).filter(Boolean)];
  let sent=0,failed=0;
  for(const userId of users){
-  const [{data:pref},{data:apps},{data:matches},{data:log}]=await Promise.all([
+  const [{data:pref},{data:apps},{data:matches},{data:log},{data:personal}]=await Promise.all([
    client.from("career_preferences").select("preferred_locations,relocation_locations,preferences").eq("user_id",userId).maybeSingle(),
    client.from("applications").select("id,status,applied_at,next_action_at,metadata,jobs(canonical_title,companies(name))").eq("user_id",userId).not("next_action_at","is",null).limit(50),
    client.from("user_job_matches").select("job_id,match_score,priority_score,jobs(canonical_title,companies(name))").eq("user_id",userId).gte("match_score",70).order("priority_score",{ascending:false}).limit(25),
-   client.from("notification_log").select("key").eq("user_id",userId).gte("sent_at",new Date(now-60*86400000).toISOString()).limit(2000)
+   client.from("notification_log").select("key").eq("user_id",userId).gte("sent_at",new Date(now-60*86400000).toISOString()).limit(2000),
+   client.from("user_personalization").select("avoid_role_traits").eq("user_id",userId).maybeSingle()
   ]);
   const prefs=pref?.preferences?.notifications||{};
   const plan=planNotifications({
@@ -66,6 +67,7 @@ Deno.serve(meterUsage("hunt-push-notify",async req=>{
    matches:(matches||[]).map((m:any)=>({job_id:m.job_id,match_score:m.match_score,priority_score:m.priority_score,title:m.jobs?.canonical_title||"",brand:m.jobs?.companies?.name||""})),
    news:news||[],brands,prefs,
    cities:[...(pref?.preferred_locations||[]),...(pref?.relocation_locations||[])],
+   avoidSectors:pref?.preferences?.avoid_sectors||[],avoidTraits:personal?.avoid_role_traits||[],
    sent:new Set((log||[]).map((x:any)=>x.key)),now
   });
   if(!plan.length)continue;

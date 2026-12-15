@@ -43,3 +43,18 @@ test("helpers", () => {
   assert.equal(romeDay(Date.parse("2026-12-12T23:30:00Z")), "2026-12-13");
   assert.deepEqual(cityWords(["Parigi", "Lugano"]), ["parigi", "paris", "lugano"]);
 });
+
+test("sectors and kinds of work to avoid never reach the phone", () => {
+  const now = Date.parse("2026-12-15T09:00:00Z");
+  const matches = [
+    { job_id: "a", match_score: 90, priority_score: 90, title: "Retail Intern", brand: "Sephora" },
+    { job_id: "b", match_score: 88, priority_score: 80, title: "Sales Associate", brand: "Prada" },
+    { job_id: "c", match_score: 85, priority_score: 70, title: "Buying Intern", brand: "Prada" },
+  ];
+  const plan = planNotifications({ matches, avoidSectors: ["beauty"], avoidTraits: ["store_sales"], now });
+  const jobs = plan.find((n) => n.kind === "jobs");
+  assert.deepEqual(jobs.extraKeys, ["job:c"]);
+  const brands = [{ key: "k1", brand: "Glossier", cities: ["Milano"], signals: [{ date: "2026-12-14", description: "Primo negozio." }] }];
+  assert.ok(!planNotifications({ brands, cities: ["Milano"], avoidSectors: ["beauty"], now }).some((n) => n.kind === "brands"));
+  assert.ok(planNotifications({ brands, cities: ["Milano"], now }).some((n) => n.kind === "brands"));
+});
