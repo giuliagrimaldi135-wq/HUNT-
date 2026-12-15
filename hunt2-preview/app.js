@@ -5,7 +5,7 @@ import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-word";
-import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-3";
+import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-4";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-esempio";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
@@ -89,19 +89,17 @@ const areaDescriptions={
   "Sustainability":"Ridurre l'impatto ambientale e sociale di prodotti e filiera, con dati e certificazioni.",
   "Technology":"Sistemi informatici, software e strumenti digitali dell'azienda."
 };
+// Four levels in plain Italian (user, 15/12: "internship, entry level, assistant
+// sono uguali"). The stored values stay the ones the matching already knows.
 const seniorityLevels=[
-  ["internship","Internship / Stage"],
-  ["trainee","Trainee / Graduate Program"],
-  ["entry_level","Entry Level"],
-  ["assistant","Assistant"],
-  ["junior","Junior"],
-  ["associate","Associate"],
-  ["coordinator_specialist","Coordinator / Specialist"],
-  ["mid_level","Mid-level"],
-  ["manager","Manager"],
-  ["senior_manager","Senior Manager"],
-  ["head_director","Head / Director"]
+  ["internship","Cerco uno stage"],
+  ["junior","Primo lavoro (entry level, assistant, junior)"],
+  ["associate","Ho 1-3 anni di esperienza"],
+  ["manager","Ho più di 3 anni di esperienza"]
 ];
+// Old answers from the longer list are shown as the closest of the four.
+const seniorityGroup=v=>({internship:"internship",trainee:"junior",entry_level:"junior",assistant:"junior",junior:"junior",associate:"associate",coordinator_specialist:"associate",mid_level:"associate",manager:"manager",senior_manager:"manager",head_director:"manager"})[v]||"";
+const seniorityLabel=v=>(seniorityLevels.find(([k])=>k===seniorityGroup(v))||[])[1]||"";
 const radarScopes=[
   ["focused","Solo i miei target","Mostrami quasi esclusivamente i ruoli che scelgo come obiettivo."],
   ["smart","Allarga in modo intelligente","Consigliami anche ruoli vicini che possono essere un buon ponte verso il mio obiettivo."],
@@ -191,7 +189,7 @@ function onboardingView(profile,existing=null){
  const chosenRoles=new Set(existing?.primary_role_families||[]);
  const chosenScope=String(existing?.preferences?.radar_scope||"");
  const roleHtml=`<div class="choiceGrid">${macroAreas.map(r=>`<label class="choice areaChoice"><input type="checkbox" name="primary" value="${esc(r)}" ${chosenRoles.has(r)?"checked":""}><span><strong>${esc(r)}</strong>${areaDescriptions[r]?`<small>${esc(areaDescriptions[r])}</small>`:""}</span></label>`).join("")}</div>`;
- const seniorityHtml=seniorityLevels.map(([value,label])=>`<option value="${value}" ${editing&&profile?.seniority===value?"selected":""}>${label}</option>`).join("");
+ const seniorityHtml=seniorityLevels.map(([value,label])=>`<option value="${value}" ${editing&&seniorityGroup(profile?.seniority)===value?"selected":""}>${label}</option>`).join("");
  const radarHtml=radarScopes.map(([value,title,description],i)=>`<label class="radarOption"><input type="radio" name="radar_scope" value="${value}" ${(chosenScope?chosenScope===value:i===1)?"checked":""}><span><strong>${title}</strong><small>${description}</small></span></label>`).join("");
 
  app.innerHTML=`<div class="main" style="margin:auto"><div class="eyebrow">Personalizzazione</div><h1>${editing?"Le tue scelte.":"Costruiamo il tuo HUNT."}</h1>

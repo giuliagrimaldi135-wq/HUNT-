@@ -32,6 +32,14 @@ export const ROLE_AVOID_OPTIONS = [
   ["operations_logistics", "Magazzino e logistica"],
   ["constant_customer_contact", "Assistenza clienti e call center"],
   ["technical_it", "Informatica e sviluppo software"],
+  ["finance_accounting", "Contabilità, finanza e controllo di gestione"],
+  ["hr", "Risorse umane e selezione del personale"],
+  ["events_pr", "Eventi, PR e ufficio stampa"],
+  ["visual_merchandising", "Visual merchandising e allestimento vetrine"],
+  ["design_creative", "Design, grafica e stile"],
+  ["production_quality", "Produzione, laboratorio e controllo qualità"],
+  ["travel", "Lavori con molte trasferte"],
+  ["shifts_weekend", "Lavori su turni o nel weekend"],
 ];
 // Company names (and job titles) of each sector.
 export const SECTOR_RULES = {
@@ -88,11 +96,23 @@ export const AVOID_RULES = {
   operations_logistics: /\b(warehouse|magazzin|logistics (associate|operator|assistant)|stock (associate|controller)|inventory (associate|specialist)|picking|shipping|spedizion|operai[oa]|carrellista)/i,
   constant_customer_contact: /\b(customer (service|care|support)|client advisor|sales advisor|call center|receptionist)\b/i,
   technical_it: /\b(software|developer|engineer|devops|sviluppator|programmat|it (support|specialist|manager)|sap consultant|data engineer)\b/i,
+  finance_accounting: /\b(accounting|accountant|accounts (payable|receivable)|contabil\w*|finance|financial|controller|controlling|controllo di gestione|tax|fiscal\w*|payroll|audit\w*|treasury|tesoreria)\b/i,
+  hr: /\b(hr|human resources|risorse umane|recruit\w*|talent acquisition|selezione del personale|people (partner|operations)|payroll)\b/i,
+  events_pr: /\b(events?|eventi|public relations|pr (assistant|intern|coordinator|specialist|manager)|press office|ufficio stampa|celebrity|vip relations)\b/i,
+  visual_merchandising: /\b(visual merchandis\w*|vetrin\w*|window (display|dresser)|allestiment\w*|store design)\b/i,
+  design_creative: /\b(designer|fashion design|graphic|grafic\w*|stilist\w*|illustrat\w*|art director|creative (assistant|intern|director))\b/i,
+  production_quality: /\b(quality (control|assurance)|controllo qualit\w*|production (operator|worker)|operai\w*|sart[oaie]\b|modellist\w*|cutting|taglio|cucit\w*|laboratorio|prototip\w*)\b/i,
+};
+// Some answers are written in the body of the posting, not in the title.
+export const AVOID_DESCRIPTION_RULES = {
+  travel: /\b(frequent travel|extensive travel|travel(?:l)?ing (?:up to|required|frequently)|\d{2}\s?% travel|trasferte frequenti|frequenti trasferte|disponibilit\w* (?:a|alle) trasferte)\b/i,
+  shifts_weekend: /\b(weekends?|fine settimana|shift work|rotating shifts|turni|lavoro su turni|festivi|sabato e domenica)\b/i,
 };
 
 export function avoidedByTraits(job = {}, traits = []) {
   const text = String(job.canonical_title || job.title || "");
-  return (traits || []).some((t) => AVOID_RULES[t] && AVOID_RULES[t].test(text))
+  const body = String(job.description || "").slice(0, 8000);
+  return (traits || []).some((t) => (AVOID_RULES[t] && AVOID_RULES[t].test(text)) || (AVOID_DESCRIPTION_RULES[t] && AVOID_DESCRIPTION_RULES[t].test(text + " " + body)))
     || ((traits || []).includes("technical_it") && job.role_family === "Technology");
 }
 
