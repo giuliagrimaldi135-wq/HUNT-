@@ -519,7 +519,7 @@ async function getOpportunityFeed(limit=100){
    const storeFloorOk=wantsStoreFloor({},selectedRoles);
    const valid=(jobs||[]).filter(job=>isActionablePreviewJob(job,cutoff.getTime())&&cityAllowed(job)
     &&(storeFloorOk||!isStoreFloorRole(job.canonical_title))
-    &&!(early&&requiresSeniorExperience(job.canonical_title,job.seniority))
+    &&!(early&&requiresSeniorExperience(job.canonical_title,job.seniority,job.description))
     &&allowedByPreferences(job,job.companies?.name,pref)
     &&(!noCv||safeWithoutCvJob(job,selectedRoles,profileRes.data?.seniority)));
    const byId=new Map(valid.map(job=>[job.id,job]));

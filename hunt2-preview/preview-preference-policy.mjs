@@ -1,10 +1,23 @@
 // Preferences-only exploration is not a CV match. These checks deliberately
 // exclude senior/management roles even if the source incorrectly tagged entry_level.
-export function requiresSeniorExperience(title="",level=""){
+// Roles that need years of experience, whatever level the source wrote
+// ("Store Operations Business Process Owner" was stored as entry_level, 15/12/2026).
+export function requiresSeniorExperience(title="",level="",description=""){
  const t=String(title).toLowerCase();
- if(/\b(senior|sr\.?|principal|director|head of|chief|vice president|vp|lead|manager|responsabile)\b/i.test(t) &&
-   !/\b(internship|intern|stage|tirocinio|graduate trainee)\b/i.test(t))return true;
- return ["manager","senior_manager","head_director","mid_level"].includes(String(level));
+ const intern=/\b(internship|intern|stage|stagista|tirocinio|tirocinante|graduate trainee|trainee|apprendist\w*)\b/i.test(t);
+ if(/\b(senior|sr\.?|principal|director|direttore|head of|chief|vice president|vp|lead|leader|manager|responsabile|owner|expert|esperto|supervisor|business partner|architect|controller|consultant|coordinatore|coordinator)\b/i.test(t)&&!intern)return true;
+ if(["manager","senior_manager","head_director","mid_level"].includes(String(level)))return true;
+ // Years asked in the posting: 2 or more is not for a first job.
+ return !intern&&minYearsAsked(description)>=2;
+}
+export function minYearsAsked(text=""){
+ const s=String(text||"").slice(0,8000).toLowerCase();
+ let best=0;
+ const res=[/(?:at least|minimum(?: of)?|min\.?)\s*(\d{1,2})\s*\+?\s*years?/g,/(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?years?(?:'|’)?\s+(?:of\s+)?(?:relevant\s+|proven\s+|professional\s+|previous\s+|solid\s+)?(?:work\s+)?experience/g,
+  /(?:almeno|minimo|min\.?)\s*(\d{1,2})\s*ann[oi]/g,/(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?ann[oi]\s+(?:di\s+)?(?:esperienza|maturat|nel ruolo)/g,
+  /esperienza\s+(?:pregressa\s+|maturata\s+|consolidata\s+)?(?:di\s+)?(?:almeno\s+)?(\d{1,2})\s*ann[oi]/g];
+ for(const re of res)for(const m of s.matchAll(re)){const n=Number(m[1]);if(n>best&&n<=20)best=n}
+ return best;
 }
 export function safeWithoutCvJob(job,primaryRoles=[],userSeniority="entry_level"){
  if(!job||!Array.isArray(primaryRoles)||!primaryRoles.includes(job.role_family))return false;
