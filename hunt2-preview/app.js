@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { checkRequirements, assessDossier, applicationInsight, newsTeaser } from "./dossier-intelligence.js?v=20261109-145";
-import { interpretCvText } from "./cv-interpreter.js?v=20261215-3";
+import { interpretCvText, withCvGaps } from "./cv-interpreter.js?v=20261215-4";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
@@ -17,7 +17,7 @@ import {safeWithoutCvJob,requiresSeniorExperience,filterOutreachForMember,isStor
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
 import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
-import {newSinceLastVisit,lastVisitText,newsForYou} from "./personal-feed.mjs?v=20261211-1";
+import {newSinceLastVisit,lastVisitText,newsForYou} from "./personal-feed.mjs?v=20261215-1";
 import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,monthGrid,dayKey,icsFor,STEPS,STEP_LABEL,stepOf,statusForStep,isInterviewStep,visibleInAgenda,suggestedMessage,timelineOf,nowStep,quickChoices,manualApplication} from "./applications-agenda.mjs?v=20261212-1";
 import {thankYouMessage,followUpAfterApplication,followUpAfterInterview,mailtoLink} from "./agenda-messages.mjs?v=20261211-1";
 
@@ -1031,7 +1031,7 @@ function bindLetter(row,cv){
    const news=[...(row.signals||[]).map(x=>({title:x.title,summary:x.summary,source:x.source_name||"",date:x.published_at})),
      ...(row.brandMedia||[]).map(x=>({title:x.title,summary:x.summary,source:x.evidence?.original_publisher||x.world_news_sources?.publisher||"",date:x.published_at}))];
    // Languages declared in «Conosciamoci» count even when the CV does not list them.
-   const cvWithLanguages=cv?{...cv,parsed_profile:withDeclaredLanguages(cv.parsed_profile||{},career||{})}:cv;
+   const cvWithLanguages=cv?{...cv,parsed_profile:withDeclaredLanguages(withCvGaps(cv.parsed_profile||{}),career||{})}:cv;
    const r=prepareCoverLetter({job:row.job,cv:cvWithLanguages,name,news,availability:availabilitySentence(career||{}),email:currentUser?.email||""});
    if(r.reason){redraw({reason:r.reason,canGenerate:false});return}
    generated=r.text;
@@ -1846,7 +1846,7 @@ async function renderOutreach(){
  }),brandSourcesRes||{});
  const leads=allLeads;
  const drafts=Object.fromEntries((draftsRes.data||[]).map(d=>[d.outreach_key,d]));
- outreachCache={leads,drafts,cvs:(cvsRes.data||[]).map(cv=>({...cv,parsed_profile:withDeclaredLanguages(cv.parsed_profile||{},careerRes.data||{})})),person:personRes.data||{},preferences:{...(preferencesRes.data||{}),availability:availabilitySentence(careerRes.data||{})},career:careerRes.data||{},selectedCv:{}};
+ outreachCache={leads,drafts,cvs:(cvsRes.data||[]).map(cv=>({...cv,parsed_profile:withDeclaredLanguages(withCvGaps(cv.parsed_profile||{}),careerRes.data||{})})),person:personRes.data||{},preferences:{...(preferencesRes.data||{}),availability:availabilitySentence(careerRes.data||{})},career:careerRes.data||{},selectedCv:{}};
  const errors=[signalsRes.error,draftsRes.error,cvsRes.error,careerRes.error].filter(Boolean).map(e=>e.message);
  app.innerHTML=shell('<div class="outPage"><div class="eyebrow">HUNT / Ricerca brand</div>'+
  '<header class="outPageHeader"><h1>Brand da contattare</h1><p>HUNT individua occasioni concrete per presentarti a marchi indipendenti ed emergenti, anche quando non pubblicano un annuncio.</p></header>'+
@@ -1987,7 +1987,7 @@ async function renderWorldRadar(){
   const [companyRes,globalRes,prefRes,matchRes]=await Promise.all([
     supabase.from("company_signals").select("id,signal_type,title,summary,source_name,source_url,published_at,detected_at,relevance_score,companies(name)").order("published_at",{ascending:false,nullsFirst:false}).limit(120),
     supabase.from("world_news_items").select("id,theme,title,summary,url,published_at,detected_at,relevance_score,world_news_sources(publisher,region,language)").order("published_at",{ascending:false,nullsFirst:false}).limit(1000),
-    supabase.from("career_preferences").select("preferred_locations,relocation_locations,preferred_brands").eq("user_id",currentUser.id).maybeSingle(),
+    supabase.from("career_preferences").select("preferred_locations,relocation_locations,preferred_brands,preferences").eq("user_id",currentUser.id).maybeSingle(),
     // Brands of the positions HUNT recommends to this person.
     supabase.from("user_job_matches").select("jobs(companies(name))").eq("user_id",currentUser.id).limit(200)
   ]);
@@ -2015,7 +2015,8 @@ async function renderWorldRadar(){
   const wasRead=item=>readIds.has(item.kind+":"+item.id);
   const unread=all.filter(item=>!wasRead(item));
   const baseList=radarShowRead?all.filter(wasRead):unread;
-  const personal=newsForYou(baseList,{cities:myCities,brands:myBrands});
+  const avoidSectors=prefRes.data?.preferences?.avoid_sectors||[];
+  const personal=newsForYou(baseList,{cities:myCities,brands:myBrands,avoid:item=>avoidedSector({title:item.title+" "+(item.summary||"")},item.companies?.name||"",avoidSectors)});
   const available=radarForYou&&personal.length?personal:baseList;
   const brands=[...new Set(all.map(s=>s.companies?.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it"));
   const types=[...new Set(all.map(s=>s.signal_type||"news"))];

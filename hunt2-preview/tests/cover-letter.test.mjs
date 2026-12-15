@@ -130,3 +130,10 @@ test("result-first and noun-first CV bullets become letter sentences", async () 
   assert.equal(titleCase("STAGE STOCK SPECIALIST PART TIME"), "Stage Stock Specialist Part Time");
   assert.deepEqual(studyAreas([{ evidence: ["Tesi. Principali aree di studio: Merchandising - Buying - Pricing"] }]), ["Merchandising", "Buying", "Pricing"]);
 });
+
+test("cityIt gives the Italian name of a foreign city", async () => {
+  const { cityIt } = await import("../letter-it.mjs");
+  assert.equal(cityIt("Paris"), "Parigi");
+  assert.equal(cityIt("London"), "Londra");
+  assert.equal(cityIt("Bologna"), "Bologna");
+});

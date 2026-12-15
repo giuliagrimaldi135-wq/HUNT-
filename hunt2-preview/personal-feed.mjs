@@ -37,13 +37,29 @@ export function cityTerms(cities = []) {
   return [...out];
 }
 
-// News that mention one of the person's cities or brands (whole words only).
-export function newsForYou(items = [], { cities = [], brands = [] } = {}) {
+// A city name alone is not enough: "Emily in Paris" or a museum show are not
+// about working there. A city counts when the news is about a business moving
+// in it (a store, an opening, an office, hiring...).
+const BUSINESS = /\b(store|stores|boutique|flagship|opening|opens|opened|open|pop up|popup|launch|launches|expansion|expands|retail|showroom|headquarters|hq|office|offices|hiring|hires|jobs|appoint|appoints|appointed|acquires|acquisition|investment|market|debut|negozio|negozi|apre|apertura|inaugura|sede|assume|assunzioni|nomina|espansione|ouvre|ouverture|boutiques)\b/;
+
+// News that mention one of the person's cities or brands (whole words only),
+// each story once even when several outlets carry the same title.
+// A city counts when the TITLE says a business is moving there; a brand counts
+// in the title, or in the summary of a business story. `avoid` drops stories
+// about a sector the person chose to avoid.
+export function newsForYou(items = [], { cities = [], brands = [], avoid = () => false } = {}) {
   const places = cityTerms(cities);
   const names = [...new Set((brands || []).map((b) => fold(b).trim()).filter((b) => b.length >= 3))];
   if (!places.length && !names.length) return [];
+  const seen = new Set();
   return (items || []).filter((item) => {
+    const title = fold(item.title || "");
     const text = fold((item.title || "") + " " + (item.summary || ""));
-    return places.some((p) => text.includes(" " + p + " ")) || names.some((b) => text.includes(" " + b + " "));
+    const business = BUSINESS.test(title);
+    const hit = names.some((b) => title.includes(" " + b + " ") || (business && text.includes(" " + b + " ")))
+      || (business && places.some((p) => text.includes(" " + p + " ")));
+    if (!hit || seen.has(title) || avoid(item)) return false;
+    seen.add(title);
+    return true;
   });
 }

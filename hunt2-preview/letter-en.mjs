@@ -131,7 +131,7 @@ function languagesEn(p) {
   return others.length ? "I speak " + joinEn(others) + "." : "";
 }
 
-import { cleanPlace } from "./letter-it.mjs?v=20261215-1";
+import { cleanPlace } from "./letter-it.mjs?v=20261215-2";
 
 // Italian words of a CV that would sound wrong in an English letter.
 const ROLE_EN = [[/\bstagist[ae]\b/gi, "Intern"], [/\btirocinante\b/gi, "Intern"], [/\bassistente\b/gi, "Assistant"], [/\bsegretari[ao]\b/gi, "Secretary"],

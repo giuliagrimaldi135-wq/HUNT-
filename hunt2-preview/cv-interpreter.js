@@ -145,3 +145,16 @@ export function interpretCvText(text){
   interpretation_version:"source_evidence_v1"
  };
 }
+
+// A CV confirmed before the reader understood projects or tools keeps those
+// fields empty. Fill ONLY the empty ones from the CV's own text: nothing the
+// person wrote or corrected is replaced, nothing outside the CV is added.
+export function withCvGaps(profile){
+ const p=profile||{};
+ const raw=String(p.raw_text||"");
+ const empty=k=>!Array.isArray(p[k])||!p[k].length;
+ if(raw.length<40||!["projects","tools","education","experience"].some(empty))return p;
+ const read=interpretCvText(raw),out={...p};
+ for(const k of ["projects","tools","education","experience"])if(empty(k)&&Array.isArray(read[k])&&read[k].length)out[k]=read[k];
+ return out;
+}
