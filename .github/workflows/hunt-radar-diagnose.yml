@@ -3,6 +3,11 @@ name: HUNT Radar Diagnose (manual)
 # official websites publish jobs. Prints to the log; changes nothing.
 on:
   workflow_dispatch:
+    inputs:
+      probe:
+        description: "Indirizzi da esaminare (separati da spazi); vuoto = rapporto sui brand senza fonte"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -17,4 +22,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Report
-        run: cd hunt2-preview/radar && python diagnose.py
+        env:
+          PROBE: ${{ inputs.probe }}
+        run: |
+          cd hunt2-preview/radar
+          if [ -n "$PROBE" ]; then python diagnose.py --probe $PROBE; else python diagnose.py; fi
