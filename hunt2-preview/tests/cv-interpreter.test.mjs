@@ -50,3 +50,9 @@ test("English CV remains English, including software levels",()=>{
  assert.ok(x.tools.includes("Excel (intermediate)"));
  assert.ok(x.languages.some(l=>l==="English (C1)"));
 });
+
+test("the end of the studies is kept (for curricular internships)", async () => {
+  const { interpretCvText } = await import("../cv-interpreter.js");
+  const r = interpretCvText("Giulia Prova\nFORMAZIONE\nUniversità Bocconi\nLaurea in Economia 09/2023 - 07/2026\nIstituto Marangoni\nMaster in Fashion Management 2026 - in corso\nCOMPETENZE\nExcel");
+  assert.deepEqual(r.education.map((e) => [e.program, e.end]), [["Laurea in Economia", "07/2026"], ["Master in Fashion Management", "in corso"]]);
+});

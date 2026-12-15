@@ -171,8 +171,9 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
   if(await page.$$eval("[data-push-kind]",x=>x.length)!==4)throw new Error("mancano le 4 scelte delle notifiche");
   if(!await page.$("#editPreferences"))throw new Error("manca «Modifica preferenze»");
   await page.click("#deleteOpen");if(!await page.isDisabled("#deleteFinal"))throw new Error("«Elimina definitivamente» attivo senza conferma");await page.click("#deleteCancel");
-  await page.click("#editPreferences");await page.waitForSelector('[name="study_status"]',{timeout:15000});
-  if(!await page.$('[name="available_from"]')||!await page.$('[name="excluded_brands"]'))throw new Error("mancano le nuove domande");
+  await page.click("#editPreferences");await page.waitForSelector('[name="avoid_sector"]',{timeout:15000});
+  if(!await page.$('[name="available_from"]')||!await page.$('[name="avoid_trait"]'))throw new Error("mancano le domande di «Conosciamoci»");
+  if(await page.$('#personalizationForm input[name="cv"]'))throw new Error("il CV non va chiesto modificando le preferenze");
   await page.click("#personalizationCancel");await page.waitForSelector(".pushBox h2",{timeout:15000});
   await page.click("#editChoices");
   await page.waitForSelector("#onboarding",{timeout:15000});
@@ -209,11 +210,15 @@ async function newMemberJourney(browser,base){
   await page.waitForSelector("#personalizationForm",{timeout:20000});await healthy(page,errors,"Onboarding");
   const last=await page.$$eval("#personalizationForm section.card",x=>x.length?x[x.length-1].innerText:"");
   const nums=await page.$$eval("#personalizationForm section.card .eyebrow",x=>x.map(e=>e.textContent.trim().split(" ")[0]).filter(n=>/^\d+$/.test(n)).join(","));
-  if(nums!=="1,2,3,4,5,6,7,8")throw new Error("numeri delle domande non in ordine: "+nums);
+  if(nums!=="1,2,3,4")throw new Error("numeri delle domande non in ordine: "+nums);
   if(!/curriculum/i.test(last)||!await page.$('#personalizationForm input[name="cv"]'))throw new Error("il CV non è l'ultimo passo delle domande");
  });
  await step(page,"Personalizzazione",async()=>{
-  await page.check('input[name="interest_area"] >> nth=0');await page.check('input[name="study_status"][value="recent_graduate"]');await page.selectOption('[name="lang_Inglese"]',"fluent");await page.fill('[name="preferred_brands"]',"Prada");
+  // Only what the CV cannot say: sectors, kinds of work, start date, then the CV.
+  if(await page.$$eval('input[name="avoid_sector"]',x=>x.length)!==6)throw new Error("mancano le scelte dei settori da evitare");
+  for(const gone of ["contract","studying","company_preference","preferred_brands","interest_area"])
+   if(await page.$('#personalizationForm [name="'+gone+'"]'))throw new Error("domanda tolta ancora presente: "+gone);
+  await page.check('input[name="avoid_sector"][value="beauty"]');await page.check('input[name="avoid_trait"][value="store_sales"]');
   await page.click('#personalizationForm [type="submit"]');
   await page.waitForSelector(".shell .main h1",{timeout:20000});await healthy(page,errors,"Primo accesso");
  });

@@ -80,7 +80,9 @@ function getEducation(lines){
   const school=section[j],program=section[j+1];
   if(/(?:marangoni|universit|university|college|istituto|academy|liceo|school)/i.test(school)&&
     /\b(?:diploma|degree|fashion management|bachelor|laurea|master|msc|high school)/i.test(program)&&!/^\s*[+*•«▪–-]/.test(program)){
-   out.push({school,program:norm(program.replace(/\s*\d{2}\/\d{4}\s*[-–]\s*\d{2}\/\d{4}.*/,""))});
+   // The end of the studies, when written ("09/2023 - 07/2026", "2024 – in corso").
+   const dates=(program+" "+school).match(/(?:\d{2}\/)?\d{4}\s*[-–]\s*((?:\d{2}\/)?\d{4}|in corso|presente|present|oggi|current)/i)||(program+" "+school).match(/\b(?:expected|prevista|previsto)\s+((?:\d{2}\/)?\d{4})/i);
+   out.push({school,program:norm(program.replace(/\s*(?:\d{2}\/)?\d{4}\s*[-–]\s*(?:(?:\d{2}\/)?\d{4}|in corso|presente|present|oggi|current).*/i,"")),...(dates?{end:dates[1]}:{})});
    j++;
   }
  }

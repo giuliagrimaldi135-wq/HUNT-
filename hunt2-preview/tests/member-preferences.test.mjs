@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseBrands, brandMatches, allowedByPreferences, preferredBoost, rankBoost, orderScore, requiredLanguages, missingLanguages, withDeclaredLanguages, isLargeHouse, avoidedByTraits, AVOID_RULES, availabilitySentence, startMonths, STUDY_OPTIONS } from "../member-preferences.mjs";
+import { parseBrands, brandMatches, allowedByPreferences, preferredBoost, rankBoost, orderScore, requiredLanguages, missingLanguages, withDeclaredLanguages, cvLanguages, cvStudyStatus, avoidedSector, SECTOR_OPTIONS, SECTOR_RULES, ROLE_AVOID_OPTIONS, isLargeHouse, avoidedByTraits, AVOID_RULES, availabilitySentence, startMonths, STUDY_OPTIONS } from "../member-preferences.mjs";
 
 test("brands typed by the person", () => {
   assert.deepEqual(parseBrands("Prada, Loro Piana;prada\nJacquemus"), ["Prada", "Loro Piana", "Jacquemus"]);
@@ -74,4 +74,31 @@ test("«Quali lingue parli»: offers and letters use the answer", () => {
   // Declared languages fill the CV for the letter, without duplicates and without basic levels.
   assert.deepEqual(withDeclaredLanguages({ languages: [] }, prefs).languages, ["inglese fluente (C1)"]);
   assert.deepEqual(withDeclaredLanguages({ languages: ["English C1"] }, prefs).languages, ["English C1"]);
+});
+
+test("«Settori» hide the offers of the sectors chosen", () => {
+  assert.deepEqual(SECTOR_OPTIONS.map(([k]) => k).sort(), Object.keys(SECTOR_RULES).sort());
+  const prefs = { preferences: { avoid_sectors: ["beauty", "fast_fashion"] } };
+  assert.ok(!allowedByPreferences({ canonical_title: "Retail Intern" }, "Sephora Italia", prefs));
+  assert.ok(!allowedByPreferences({ canonical_title: "Buying Intern" }, "H&M Group", prefs));
+  assert.ok(!allowedByPreferences({ canonical_title: "Fragrance Marketing Intern" }, "Prada Group", prefs));
+  assert.ok(allowedByPreferences({ canonical_title: "Buying Intern" }, "Prada Group", prefs));
+  assert.ok(avoidedSector({ canonical_title: "Fine Jewellery Merchandiser" }, "Mulberry", ["jewelry_watches"]));
+  assert.ok(!avoidedSector({ canonical_title: "Gap analysis intern" }, "Moncler", ["fast_fashion"]));
+  // Every kind of work in the question has a rule.
+  assert.deepEqual(ROLE_AVOID_OPTIONS.map(([k]) => k).sort(), Object.keys(AVOID_RULES).sort());
+});
+
+test("studies and languages come from the CV", () => {
+  const now = Date.parse("2026-12-15T10:00:00Z");
+  assert.equal(cvStudyStatus([{ school: "Università Bocconi", end: "07/2027" }], now), "studying");
+  assert.equal(cvStudyStatus([{ school: "IED", end: "in corso" }], now), "studying");
+  assert.equal(cvStudyStatus([{ school: "IED", end: "2025" }, { school: "Liceo", end: "06/2021" }], now), "not_studying");
+  assert.equal(cvStudyStatus([{ school: "IED" }], now), undefined); // no dates: nothing assumed
+  assert.equal(cvStudyStatus(undefined, now), undefined);
+  const curricular = { canonical_title: "Stage curricolare Buying" };
+  assert.ok(!allowedByPreferences(curricular, "X", { preferences: { study_status: cvStudyStatus([{ end: "2024" }], now) } }));
+  assert.ok(allowedByPreferences(curricular, "X", { preferences: { study_status: cvStudyStatus([{ end: "2027" }], now) } }));
+  assert.deepEqual(cvLanguages(["English C1", "Francese base", "Italiano madrelingua"]), [{ name: "Inglese", level: "fluent" }, { name: "Francese", level: "base" }]);
+  assert.equal(cvLanguages([]), undefined);
 });

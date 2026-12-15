@@ -14,6 +14,40 @@ export const CONTRACT_OPTIONS = [
   ["fixed_term", "Contratto a tempo determinato"],
   ["permanent", "Contratto a tempo indeterminato"],
 ];
+// «Ci sono settori in cui non vuoi lavorare?» — what the CV cannot say.
+export const SECTOR_OPTIONS = [
+  ["fast_fashion", "Fast fashion e grandi catene"],
+  ["beauty", "Beauty, profumi e cosmetica"],
+  ["jewelry_watches", "Gioielli e orologi"],
+  ["sportswear", "Sportswear e outdoor"],
+  ["eyewear", "Occhiali e ottica"],
+  ["multibrand_online", "E-commerce multimarca e marketplace"],
+];
+// «Ci sono lavori che sai già di non voler fare?»
+export const ROLE_AVOID_OPTIONS = [
+  ["store_sales", "Vendita in negozio"],
+  ["social_content", "Social media e content"],
+  ["pure_commercial", "Vendita a clienti e agenti (commerciale)"],
+  ["backoffice_admin", "Amministrazione e back office"],
+  ["operations_logistics", "Magazzino e logistica"],
+  ["constant_customer_contact", "Assistenza clienti e call center"],
+  ["technical_it", "Informatica e sviluppo software"],
+];
+// Company names (and job titles) of each sector.
+export const SECTOR_RULES = {
+  fast_fashion: /\b(h ?m|h and m|zara|inditex|primark|ovs|mango|uniqlo|bershka|stradivarius|pull ?bear|calzedonia|intimissimi|tezenis|benetton|terranova|piazza italia|shein|cos|arket|weekday|reserved|kiabi)\b/,
+  beauty: /\b(l ?oreal|sephora|puig|estee lauder|coty|sisley|tatcha|glossier|perfumes|parfums|beaute|beauty|shiseido|kiko|douglas|rituals|fragrance|fragrances|profum\w*|cosmetic\w*|skincare|make ?up)\b/,
+  jewelry_watches: /\b(rolex|audemars piguet|pandora|pomellato|damiani|vhernier|cartier|bulgari|bvlgari|tiffany|mejuri|swatch|omega|chopard|van cleef|boucheron|qeelin|dodo|jewel\w*|jewellery|jewelry|gioiell\w*|watch|watches|orolog\w*|horolog\w*)\b/,
+  sportswear: /\b(on running|on ag|nike|adidas|puma|malbon|goldbergh|lululemon|new balance|colmar|hoka|asics|the north face|patagonia|sportswear|athletic)\b/,
+  eyewear: /\b(essilorluxottica|luxottica|kering eyewear|safilo|marcolin|eyewear|occhial\w*|optical|ottica)\b/,
+  multibrand_online: /\b(zalando|farfetch|mytheresa|yoox|ynap|net a porter|vestiaire|stockx|veepee|luisaviaroma|rent the runway|wolf badger|ssense|matchesfashion)\b/,
+};
+
+export function avoidedSector(job = {}, company = "", sectors = []) {
+  const text = norm(String(company || "") + " " + String(job.company || job.brand || "") + " " + String(job.canonical_title || job.title || ""));
+  return (sectors || []).some((k) => SECTOR_RULES[k] && SECTOR_RULES[k].test(text));
+}
+
 export const STUDY_OPTIONS = [
   ["studying", "Sto ancora studiando", "Posso fare anche uno stage curricolare con l’università."],
   ["recent_graduate", "Ho finito gli studi da meno di 12 mesi", "Posso fare stage extracurricolari e primi contratti."],
@@ -42,6 +76,7 @@ export function brandMatches(company = "", brands = []) {
 }
 
 const isInternship = (job = {}) => job.seniority === "internship" || /\b(intern|internship|stage|stagiaire|tirocin|praktik)/i.test(String(job.canonical_title || job.title || ""));
+const isApprenticeship = (job = {}) => /\b(apprendist\w*|apprentice\w*|apprenticeship|alternance|ausbildung)\b/i.test(String(job.canonical_title || job.title || ""));
 const isCurricular = (job = {}) => /curricular|curricolare|curriculare/i.test(String(job.canonical_title || job.title || "") + " " + String(job.description || "").slice(0, 4000));
 
 // «Cosa vuoi evitare»: each answer hides the job titles that are mostly that work.
@@ -79,12 +114,18 @@ export function rankBoost(company = "", prefs = {}) {
 export function allowedByPreferences(job = {}, company = "", prefs = {}) {
   if (brandMatches(company, prefs.excluded_brands)) return false;
   if (avoidedByTraits(job, prefs.avoid_role_traits)) return false;
+  if (avoidedSector(job, company, prefs.preferences?.avoid_sectors)) return false;
   const status = prefs.preferences?.study_status;
   // A curricular internship needs an active university enrolment.
   if (status && status !== "studying" && isCurricular(job)) return false;
   const types = Array.isArray(prefs.employment_types) ? prefs.employment_types : [];
   const known = types.filter((t) => CONTRACT_OPTIONS.some(([k]) => k === t));
-  if (known.length && !known.includes("internship") && isInternship(job)) return false;
+  if (known.length) {
+    // «Che contratto accetteresti?»: stage, apprenticeship, or a job contract.
+    if (isInternship(job)) { if (!known.includes("internship")) return false; }
+    else if (isApprenticeship(job)) { if (!known.includes("apprenticeship")) return false; }
+    else if (!known.includes("fixed_term") && !known.includes("permanent")) return false;
+  }
   return true;
 }
 
@@ -158,4 +199,42 @@ export function withDeclaredLanguages(profile = {}, prefs = {}) {
   const extra = declared.filter((l) => !new RegExp(LANG_WORDS[l.name] || l.name, "i").test(text))
     .map((l) => l.name.toLowerCase() + " " + LEVEL_TEXT[l.level]);
   return extra.length ? { ...(profile || {}), languages: [...current, ...extra] } : profile;
+}
+
+// Languages written in the CV, as {name, level}: «Quali lingue parli» is
+// answered by the CV. No CV or no language section: undefined (nothing assumed).
+export function cvLanguages(list) {
+  if (!Array.isArray(list) || !list.length) return undefined;
+  const out = [];
+  for (const raw of list) {
+    const t = typeof raw === "string" ? raw : [raw?.name, raw?.language, raw?.level].filter(Boolean).join(" ");
+    const name = Object.keys(LANG_WORDS).find((l) => new RegExp("\\b(?:" + LANG_WORDS[l] + ")", "i").test(t));
+    if (!name || out.some((x) => x.name === name)) continue;
+    const level = /madrelingua|native|mother/i.test(t) ? "native" : /\b(a1|a2)\b|base|basic|elementar|scolastic/i.test(t) ? "base"
+      : /\b(c1|c2)\b|fluent|fluente|ottim|advanced|avanzat|proficien/i.test(t) ? "fluent" : "intermediate";
+    out.push({ name, level });
+  }
+  return out.length ? out : undefined;
+}
+
+// «Sei ancora iscritta/o?» answered by the CV: the end of each study written
+// in the CV ("09/2023 - 07/2026", "2024 – in corso", "expected 2027").
+// "studying" if one is still running, "not_studying" if all ended, else undefined.
+export function cvStudyStatus(education, now = Date.now()) {
+  if (!Array.isArray(education) || !education.length) return undefined;
+  const today = new Date(now);
+  const ym = today.getFullYear() * 100 + today.getMonth() + 1;
+  let known = 0, running = false;
+  for (const e of education) {
+    const end = String(e?.end || "").trim().toLowerCase();
+    if (!end) continue;
+    known++;
+    if (/in corso|present|presente|oggi|current|ongoing|attual/.test(end)) { running = true; continue; }
+    const m = end.match(/(?:(\d{1,2})[\/.-])?(\d{4})/);
+    if (!m) { known--; continue; }
+    const when = Number(m[2]) * 100 + (m[1] ? Number(m[1]) : 12);
+    if (when >= ym) running = true;
+  }
+  if (running) return "studying";
+  return known ? "not_studying" : undefined;
 }
