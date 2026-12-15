@@ -7,6 +7,7 @@ import { prioritizeRequirements, compareKeyRequirement } from "./requirement-pri
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-word";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-5";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
+import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-cvit";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261214-1";
@@ -460,7 +461,7 @@ async function renderShell(){
 async function getOpportunityFeed(limit=100){
  const [matchesRes,hiddenRes,applicationsRes,prefRes,cvsRes,profileRes,personalRes]=await Promise.all([
   supabase.from("user_job_matches").select("job_id,match_score,priority_score,reasons,gaps").eq("user_id",currentUser.id).order("priority_score",{ascending:false}).limit(limit),
-  supabase.from("user_job_feedback").select("job_id").eq("user_id",currentUser.id).eq("feedback_type","hide"),
+  supabase.from("user_job_feedback").select("job_id,feedback_type,details,created_at,jobs(canonical_title,role_family,city,seniority,companies(name))").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(400),
   supabase.from("applications").select("job_id,status").eq("user_id",currentUser.id),
   supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferences,employment_types,preferred_brands,excluded_brands").eq("user_id",currentUser.id).maybeSingle(),
   supabase.from("user_cvs").select("id,is_default,languages:parsed_profile->languages,education:parsed_profile->education").eq("user_id",currentUser.id).eq("active",true).order("is_default",{ascending:false}).limit(1),
@@ -484,7 +485,9 @@ async function getOpportunityFeed(limit=100){
  const radar=String(pref.preferences?.radar_scope||"smart");
  const minMatch=radar==="explore"?60:radar==="focused"?75:70;
  const completed=new Set(["applied","interview","offer","accepted","rejected","withdrawn","declined"]);
- const excluded=new Set([...(hiddenRes.data||[]).map(x=>x.job_id),...(applicationsRes.data||[]).filter(x=>completed.has(x.status)).map(x=>x.job_id).filter(Boolean)]);
+ // What HUNT learned from this member (saved, applied, ignored with a reason): order only.
+ const learned=learnFromFeedback(hiddenRes.data||[]);
+ const excluded=new Set([...(hiddenRes.data||[]).filter(x=>x.feedback_type==="hide").map(x=>x.job_id),...(applicationsRes.data||[]).filter(x=>completed.has(x.status)).map(x=>x.job_id).filter(Boolean)]);
  const applications=new Map((applicationsRes.data||[]).map(x=>[x.job_id,x.status]));
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-20);cutoff.setHours(0,0,0,0);
  const normalize=v=>String(v||"").toLowerCase().trim()
@@ -526,7 +529,7 @@ async function getOpportunityFeed(limit=100){
      .filter(x=>x.job&&!excluded.has(x.job_id)&&x.match_score>=minMatch)
      // Brands the person loves, then the kind of company they prefer, come first among equally good matches.
      .map(x=>({...x,missingLanguages:missingLanguages(x.job,pref)}))
-     .sort((a,b)=>orderScore(b.job,b.job.companies?.name,pref)-orderScore(a.job,a.job.companies?.name,pref)
+     .sort((a,b)=>orderScore(b.job,b.job.companies?.name,pref)+learnedBoost({...b.job,company:b.job.companies?.name},learned)-orderScore(a.job,a.job.companies?.name,pref)-learnedBoost({...a.job,company:a.job.companies?.name},learned)
        ||internshipFirst(b.job,profileRes.data?.seniority)-internshipFirst(a.job,profileRes.data?.seniority));
   }
  }
@@ -546,7 +549,7 @@ async function getOpportunityFeed(limit=100){
      &&safeWithoutCvJob(job,selectedRoles,profileRes.data?.seniority)
      &&allowedByPreferences(job,job.companies?.name,pref)
      &&(wantsStoreFloor({},selectedRoles)||!isStoreFloorRole(job.canonical_title)));
-   const rank=(a,b)=>orderScore(b,b.companies?.name,pref)-orderScore(a,a.companies?.name,pref)||
+   const rank=(a,b)=>orderScore(b,b.companies?.name,pref)+learnedBoost({...b,company:b.companies?.name},learned)-orderScore(a,a.companies?.name,pref)-learnedBoost({...a,company:a.companies?.name},learned)||
      Number(b.seniority==="internship")-Number(a.seniority==="internship")||
      new Date(b.published_at||b.first_seen_at)-new Date(a.published_at||a.first_seen_at);
    const convert=(job,outsideSelected)=>({job_id:job.id,job,match_score:null,priority_score:null,
@@ -694,8 +697,16 @@ async function saveApplication(jobId,status){
  await renderApplications();
 }
 
-async function ignoreJob(jobId){
- const {error}=await supabase.from("user_job_feedback").insert({user_id:currentUser.id,job_id:jobId,feedback_type:"hide",details:{source:"opportunity_action"}});
+// «Ignora» asks why in one tap: HUNT learns from the answer (role, brand, city, level).
+function ignoreJob(jobId){
+ const button=document.querySelector('[data-ignore="'+jobId+'"]');
+ const box=button?.closest(".actions");
+ if(!box||box.querySelector(".ignoreWhy")){return saveIgnore(jobId,"")}
+ box.insertAdjacentHTML("beforeend",'<div class="ignoreWhy"><span>Perché non ti interessa?</span>'+REASONS.map(([k,l])=>'<button type="button" class="btn" data-why="'+k+'">'+esc(l)+'</button>').join("")+'</div>');
+ box.querySelectorAll("[data-why]").forEach(b=>b.onclick=()=>saveIgnore(jobId,b.dataset.why));
+}
+async function saveIgnore(jobId,reason){
+ const {error}=await supabase.from("user_job_feedback").insert({user_id:currentUser.id,job_id:jobId,feedback_type:"hide",details:{source:"opportunity_action",...(reason?{reason}:{})}});
  if(error){alert(error.message);return}
  currentView="opportunities";
  await renderOpportunities();
@@ -2076,6 +2087,7 @@ async function renderProfile(fromJobId=null,notice=""){
    <button class="profileEditChoices" id="editChoices" type="button">Modifica aree e città</button>
    <button class="profileEditChoices" id="editPreferences" type="button">Modifica preferenze</button></div>
   ${notice?'<div class="msg good">'+esc(notice)+'</div>':""}
+  <section class="learnedBox" id="learnedBox" aria-label="Cosa HUNT ha imparato da te"></section>
   <section class="pushBox" id="pushBox" aria-label="Notifiche sul telefono"></section>
   <div id="cvManagerRoot"><p class="lead">Apertura del tuo archivio CV…</p></div>
   <section class="deleteBox" aria-label="Elimina il mio account">
@@ -2093,6 +2105,7 @@ async function renderProfile(fromJobId=null,notice=""){
  document.getElementById("logoutBtn").onclick=logout;
  document.getElementById("editChoices").onclick=()=>onboardingView(p,pref.data||{});
  mountPushBox(pref.data||{}).catch(()=>{});
+ mountLearnedBox().catch(()=>{});
  document.getElementById("editPreferences").onclick=async()=>personalizationView(p,await getPersonalization().catch(()=>null),true);
  const delBox=document.getElementById("deleteConfirm"),delWord=document.getElementById("deleteWord"),delFinal=document.getElementById("deleteFinal");
  document.getElementById("deleteOpen").onclick=()=>{delBox.hidden=false;delWord.focus()};
@@ -2128,6 +2141,19 @@ async function renderProfile(fromJobId=null,notice=""){
 }
 
 // Profilo → «Notifiche sul telefono»: turn on/off on this device and choose what to receive.
+// Profile: what HUNT learned from the member, in plain words (transparency).
+async function mountLearnedBox(){
+ const box=document.getElementById("learnedBox");if(!box)return;
+ const {data}=await supabase.from("user_job_feedback").select("job_id,feedback_type,details,created_at,jobs(canonical_title,role_family,city,seniority,companies(name))").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(400);
+ const rows=data||[];
+ const s=learnedSummary(learnFromFeedback(rows),rows);
+ box.innerHTML='<h2>Cosa HUNT ha imparato da te</h2>'+(s.signals
+  ?'<p>Da '+s.signals+' tue scelte (offerte salvate, candidature e offerte ignorate con il motivo). Cambia solo l’ordine delle offerte, non ne nasconde nessuna.</p>'+
+   (s.likes.length?'<p><strong>Ti mostriamo prima:</strong> '+esc(s.likes.join(", "))+'</p>':"")+
+   (s.dislikes.length?'<p><strong>Ti mostriamo dopo:</strong> '+esc(s.dislikes.join(", "))+'</p>':"")
+  :'<p>Ancora niente. Quando salvi un’offerta, ti candidi o ne ignori una dicendo perché, HUNT impara cosa ti interessa e mette prima le offerte simili.</p>');
+}
+
 async function mountPushBox(prefRow){
  const box=document.getElementById("pushBox");if(!box)return;
  const support=pushSupport();
