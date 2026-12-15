@@ -25,3 +25,13 @@ test("curated brand contact lists are different for different selected careers",
  assert.equal(outreachLeadForTargets(leads[0],["HR & Talent"]),false);
  assert.deepEqual(filterOutreachForMember(leads,[]),[]);
 });
+test("roles needing experience are not shown to people looking for a first job",()=>{
+ for(const title of ["Store Operations Business Process Owner","Product Owner E-commerce","Merchandising Coordinator","Retail Business Partner","Supply Chain Expert"])
+  assert.equal(requiresSeniorExperience(title,"entry_level"),true,title);
+ assert.equal(requiresSeniorExperience("Stock Specialist","entry_level","We are looking for a candidate with at least 3 years of experience in retail."),true);
+ assert.equal(requiresSeniorExperience("Stock Specialist","entry_level","Richiesta esperienza pregressa di almeno 2 anni nel ruolo."),true);
+ assert.equal(requiresSeniorExperience("Stock Specialist","entry_level","1 year of experience is a plus."),false);
+ assert.equal(requiresSeniorExperience("Merchandising Intern","entry_level","Minimum 3 years of experience."),false);
+ assert.equal(requiresSeniorExperience("Stage Coordinatore Eventi","internship"),false);
+ assert.equal(requiresSeniorExperience("Junior Buyer","junior"),false);
+});
