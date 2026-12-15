@@ -3,6 +3,10 @@
 // Rules: only what the person chose in Profilo; never the same notification
 // twice (keys in notification_log); at most 3 per run; candidature first.
 
+// The same rules as the app (one source): sectors and kinds of work the person
+// chose to avoid in «Conosciamoci» never reach the phone either.
+import { avoidedSector, avoidedByTraits } from "../../../../hunt2-preview/member-preferences.mjs";
+
 export const KINDS = ["applications", "jobs", "news", "brands"];
 const DAY = 86400000, HOUR = 3600000;
 const INTERVIEW = new Set(["first_interview", "second_interview", "assessment", "final_interview"]);
@@ -49,14 +53,15 @@ function applicationNotices(apps, now) {
   return out;
 }
 
-export function planNotifications({ apps = [], matches = [], news = [], brands = [], prefs = {}, cities = [], sent = new Set(), now = Date.now(), max = 3 } = {}) {
+export function planNotifications({ apps = [], matches = [], news = [], brands = [], prefs = {}, cities = [], avoidSectors = [], avoidTraits = [], sent = new Set(), now = Date.now(), max = 3 } = {}) {
   const day = romeDay(now), out = [];
   const fresh = (n) => !sent.has(n.key);
   if (wants(prefs, "applications")) out.push(...applicationNotices(apps, now).filter(fresh));
 
   // New offers for you: once a day, the best matches never notified before.
   if (wants(prefs, "jobs") && !sent.has("jobs:" + day)) {
-    const top = (matches || []).filter((m) => m.match_score >= 70 && !sent.has("job:" + m.job_id))
+    const top = (matches || []).filter((m) => m.match_score >= 70 && !sent.has("job:" + m.job_id)
+        && !avoidedSector({ canonical_title: m.title }, m.brand, avoidSectors) && !avoidedByTraits({ canonical_title: m.title }, avoidTraits))
       .sort((a, b) => b.priority_score - a.priority_score || b.match_score - a.match_score).slice(0, 3);
     if (top.length) out.push({ key: "jobs:" + day, kind: "jobs", extraKeys: top.map((m) => "job:" + m.job_id),
       title: top.length === 1 ? "Una nuova offerta per te" : top.length + " nuove offerte per te",
@@ -79,7 +84,7 @@ export function planNotifications({ apps = [], matches = [], news = [], brands =
     for (const b of brands || []) {
       const last = Math.max(...(b.signals || []).map((s) => Date.parse(s.date)).filter(Number.isFinite), -Infinity);
       const inCity = (b.cities || []).some((c) => words.includes(String(c).toLowerCase()) || cityWords([c]).some((w) => words.includes(w)));
-      if (!inCity || !(now - last <= 4 * DAY) || sent.has("brand:" + b.key)) continue;
+      if (!inCity || !(now - last <= 4 * DAY) || sent.has("brand:" + b.key) || avoidedSector({}, b.brand, avoidSectors)) continue;
       const signal = (b.signals || []).find((s) => Date.parse(s.date) === last);
       out.push({ key: "brand:" + b.key, kind: "brands", title: "Un brand da contattare: " + b.brand, body: (signal?.description || "Un nuovo sviluppo commerciale") + " Apri HUNT per capire perché scrivergli.", view: "outreach" });
       break;
