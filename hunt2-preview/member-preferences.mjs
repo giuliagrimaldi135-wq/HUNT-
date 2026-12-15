@@ -113,3 +113,49 @@ export function startMonths(now = Date.now()) {
   }
   return out;
 }
+
+// «Quali lingue parli, oltre all'italiano?»
+// 1) An offer that asks for a language the person did not declare (or declared
+//    only at a basic level) goes after the others; nothing is hidden.
+// 2) Declared languages fill the CV's language list for letters and emails
+//    when the CV does not mention them (basic level excluded).
+const LANG_WORDS = {
+  Inglese: "english|inglese|anglais", Francese: "french|francese|fran[cç]ais", Spagnolo: "spanish|spagnolo|espa[nñ]ol",
+  Tedesco: "german|tedesco|deutsch", Cinese: "chinese|mandarin|cinese", Arabo: "arabic|arabo", Russo: "russian|russo",
+  Portoghese: "portuguese|portoghese", Giapponese: "japanese|giapponese",
+};
+const NEED_BEFORE = "(?:fluent|fluency in|fluently|proficien\\w*|excellent|strong|good|very good|advanced|native|business|working|perfect|ottim[ao]|buon[ao]|fluente|perfett[ao]|madrelingua|conoscenza|padronanza)";
+const NEED_AFTER = "(?:speaker|speaking|is (?:a )?must|required|mandatory|fluent|native|madrelingua|fluente|obbligatori[ao]|richiest[ao]|c1|c2|b2)";
+const asked = (lang, text) => {
+  const w = LANG_WORDS[lang];
+  return new RegExp("\\b" + NEED_BEFORE + "(?:\\s+\\w+){0,4}?\\s+(?:" + w + ")\\b", "i").test(text)
+    || new RegExp("\\b(?:" + w + ")(?:\\s+(?:language|lingua|is|level|livello))?\\s+" + NEED_AFTER + "\\b", "i").test(text);
+};
+
+export function requiredLanguages(job = {}) {
+  const text = String(job.canonical_title || job.title || "") + " " + String(job.description || "").slice(0, 6000);
+  return Object.keys(LANG_WORDS).filter((l) => asked(l, text));
+}
+
+export function missingLanguages(job = {}, prefs = {}) {
+  const declared = prefs.preferences?.languages;
+  if (!Array.isArray(declared)) return []; // Question never answered: nothing is assumed.
+  const ok = new Set(declared.filter((l) => l && l.level && l.level !== "base").map((l) => l.name));
+  return requiredLanguages(job).filter((l) => !ok.has(l));
+}
+
+// Full order among equally good matches: loved brands, kind of company,
+// then offers whose languages the person speaks.
+export const orderScore = (job = {}, company = "", prefs = {}) =>
+  rankBoost(company, prefs) - (missingLanguages(job, prefs).length ? 3 : 0);
+
+const LEVEL_TEXT = { intermediate: "intermedio", fluent: "fluente (C1)", native: "madrelingua" };
+export function withDeclaredLanguages(profile = {}, prefs = {}) {
+  const declared = (prefs.preferences?.languages || []).filter((l) => l && LEVEL_TEXT[l.level]);
+  if (!declared.length) return profile;
+  const current = Array.isArray(profile?.languages) ? profile.languages : [];
+  const text = JSON.stringify(current).toLowerCase();
+  const extra = declared.filter((l) => !new RegExp(LANG_WORDS[l.name] || l.name, "i").test(text))
+    .map((l) => l.name.toLowerCase() + " " + LEVEL_TEXT[l.level]);
+  return extra.length ? { ...(profile || {}), languages: [...current, ...extra] } : profile;
+}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseBrands, brandMatches, allowedByPreferences, preferredBoost, rankBoost, isLargeHouse, avoidedByTraits, AVOID_RULES, availabilitySentence, startMonths, STUDY_OPTIONS } from "../member-preferences.mjs";
+import { parseBrands, brandMatches, allowedByPreferences, preferredBoost, rankBoost, orderScore, requiredLanguages, missingLanguages, withDeclaredLanguages, isLargeHouse, avoidedByTraits, AVOID_RULES, availabilitySentence, startMonths, STUDY_OPTIONS } from "../member-preferences.mjs";
 
 test("brands typed by the person", () => {
   assert.deepEqual(parseBrands("Prada, Loro Piana;prada\nJacquemus"), ["Prada", "Loro Piana", "Jacquemus"]);
@@ -57,4 +57,21 @@ test("«Tipo di azienda» changes the order", () => {
   assert.equal(rankBoost("Khaite", { company_preference: "both" }), 0);
   // A brand the person loves still comes before the kind of company.
   assert.ok(rankBoost("Prada Group", { company_preference: "independent", preferred_brands: ["Prada"] }) > rankBoost("Khaite", { company_preference: "independent" }));
+});
+
+test("«Quali lingue parli»: offers and letters use the answer", () => {
+  const prefs = { preferences: { languages: [{ name: "Inglese", level: "fluent" }, { name: "Francese", level: "base" }] } };
+  const both = { canonical_title: "Merchandising Intern", description: "Fluent French and English required." };
+  const english = { canonical_title: "Buying Intern", description: "Excellent command of English." };
+  const plus = { canonical_title: "Stage Buying", description: "Ottima conoscenza della lingua inglese; il francese è un plus." };
+  assert.deepEqual(requiredLanguages(both), ["Inglese", "Francese"]);
+  assert.deepEqual(requiredLanguages(plus), ["Inglese"]);
+  assert.deepEqual(missingLanguages(both, prefs), ["Francese"]); // basic level does not count
+  assert.deepEqual(missingLanguages(english, prefs), []);
+  assert.deepEqual(missingLanguages(both, {}), []); // never answered: nothing assumed
+  assert.deepEqual(missingLanguages(english, { preferences: { languages: [] } }), ["Inglese"]); // only Italian
+  assert.ok(orderScore(english, "X", prefs) > orderScore(both, "X", prefs));
+  // Declared languages fill the CV for the letter, without duplicates and without basic levels.
+  assert.deepEqual(withDeclaredLanguages({ languages: [] }, prefs).languages, ["inglese fluente (C1)"]);
+  assert.deepEqual(withDeclaredLanguages({ languages: ["English C1"] }, prefs).languages, ["English C1"]);
 });

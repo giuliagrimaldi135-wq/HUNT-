@@ -203,9 +203,14 @@ async function newMemberJourney(browser,base){
  await step(page,"Onboarding senza CV",async()=>{
   await page.fill('input[name="first_name"]',"Anna");await page.fill('input[name="last_name"]',"Prova");
   await page.check('input[name="primary"][value="Merchandising"]');
+  if(await page.$('#onboarding input[name="cv"]'))throw new Error("il CV compare già nella prima schermata: deve essere l'ultimo passo");
   await page.fill("#preferredCity","Milano");await page.press("#preferredCity","Enter");
   await page.click('#onboarding [type="submit"]');
   await page.waitForSelector("#personalizationForm",{timeout:20000});await healthy(page,errors,"Onboarding");
+  const last=await page.$$eval("#personalizationForm section.card",x=>x.length?x[x.length-1].innerText:"");
+  const nums=await page.$$eval("#personalizationForm section.card .eyebrow",x=>x.map(e=>e.textContent.trim().split(" ")[0]).filter(n=>/^\d+$/.test(n)).join(","));
+  if(nums!=="1,2,3,4,5,6,7,8")throw new Error("numeri delle domande non in ordine: "+nums);
+  if(!/curriculum/i.test(last)||!await page.$('#personalizationForm input[name="cv"]'))throw new Error("il CV non è l'ultimo passo delle domande");
  });
  await step(page,"Personalizzazione",async()=>{
   await page.check('input[name="interest_area"] >> nth=0');await page.check('input[name="study_status"][value="recent_graduate"]');await page.selectOption('[name="lang_Inglese"]',"fluent");await page.fill('[name="preferred_brands"]',"Prada");

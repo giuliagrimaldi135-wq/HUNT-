@@ -5,7 +5,7 @@ import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261211-lettera2";
-import {CONTRACT_OPTIONS,STUDY_OPTIONS,LANGUAGE_OPTIONS,LEVEL_OPTIONS,parseBrands,brandMatches,allowedByPreferences,rankBoost,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261214-2";
+import {CONTRACT_OPTIONS,STUDY_OPTIONS,LANGUAGE_OPTIONS,LEVEL_OPTIONS,parseBrands,brandMatches,allowedByPreferences,orderScore,missingLanguages,withDeclaredLanguages,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-1";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261214-1";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
@@ -27,7 +27,6 @@ let currentUser=null;
 // Public mode: the official HUNT shows the public radar of official sources
 // without an account (no Supabase calls). Account features stay behind login.
 let publicMode=false;
-let pendingCvRead=null; // CV uploaded at sign-up, read after «Conosciamoci».
 let publicEditing=false;
 // ?view= opens a section directly (links in phone notifications).
 let currentView=(v=>["outreach","applications","radar","profile"].includes(v)?v:"opportunities")(new URLSearchParams(window.location.search).get("view"));
@@ -206,9 +205,9 @@ function onboardingView(profile,existing=null){
 
   <section class="card"><div class="eyebrow">2 · Obiettivo professionale</div><h2 style="margin:5px 0">Cosa vuoi davvero fare?</h2><p class="lead">Scegli una o più macro-aree. HUNT cercherà poi automaticamente tutti i ruoli e i titoli pertinenti dentro ogni area.</p>${roleHtml}</section>
 
-  <section class="card"><div class="eyebrow">2 · Ampiezza del radar</div><h2>Quanto vuoi che HUNT allarghi gli orizzonti?</h2><p class="lead">Non ti chiediamo di conoscere in anticipo tutti i “ruoli adiacenti”. Decidi solo quanto vuoi esplorare; sarà HUNT a proporre alternative sensate e a spiegarti il collegamento.</p><div class="radarGrid">${radarHtml}</div></section>
+  <section class="card"><div class="eyebrow">3 · Ampiezza del radar</div><h2>Quanto vuoi che HUNT allarghi gli orizzonti?</h2><p class="lead">Non ti chiediamo di conoscere in anticipo tutti i “ruoli adiacenti”. Decidi solo quanto vuoi esplorare; sarà HUNT a proporre alternative sensate e a spiegarti il collegamento.</p><div class="radarGrid">${radarHtml}</div></section>
 
-  <section class="card"><div class="eyebrow">3 · Dove</div><h2>Dove vorresti lavorare?</h2><p class="lead">Scegli una o più città in cui vuoi cercare lavoro, anche se ci vivi già. Tocca il campo per vedere le città suggerite oppure scrivi qualsiasi altra città e aggiungila.</p>
+  <section class="card"><div class="eyebrow">4 · Dove</div><h2>Dove vorresti lavorare?</h2><p class="lead">Scegli una o più città in cui vuoi cercare lavoro, anche se ci vivi già. Tocca il campo per vedere le città suggerite oppure scrivi qualsiasi altra città e aggiungila.</p>
    <div class="locationPicker"><label><div class="eyebrow">Città in cui vuoi lavorare</div><input class="input" id="preferredCity" placeholder="Cerca una città, es. Milano" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="preferredCityOptions"></label><div class="locationResults" id="preferredCityOptions" role="listbox" hidden></div></div>
    <div class="actions"><button class="btn" type="button" id="addPreferredLocation">+ Aggiungi città</button></div>
    <div id="preferredLocationsList" class="tagList"></div>
@@ -220,8 +219,7 @@ function onboardingView(profile,existing=null){
    <div class="actions"><button class="btn" type="button" id="addRelocationLocation">+ Aggiungi città</button></div>
    <div id="relocationLocationsList" class="tagList"></div>
   </section>
-  ${editing?"":`  <section class="card"><div class="eyebrow">4 · Curriculum</div><h2>Il CV è facoltativo.</h2><p class="lead">Puoi completare HUNT anche senza curriculum: le opportunità saranno selezionate inizialmente per città, livello e area professionale. Il confronto preciso con esperienze e requisiti inizierà quando aggiungerai e confermerai il CV nel Profilo.</p><div class="grid2" style="margin-top:12px"><label><div class="eyebrow">Nome CV</div><input class="input" name="cvname" placeholder="Es. Retail Merchandising"></label><label><div class="eyebrow">File</div><input class="input" name="cv" type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"></label></div></section>`}
-  <div id="onMsg"></div><div class="actions"><button class="btn green" type="submit">${editing?"Salva le modifiche":"Crea il mio HUNT"}</button><button class="btn" id="logoutOn" type="button">${editing?"Annulla":"Esci"}</button></div>
+  <div id="onMsg"></div><div class="actions"><button class="btn green" type="submit">${editing?"Salva le modifiche":"Continua"}</button><button class="btn" id="logoutOn" type="button">${editing?"Annulla":"Esci"}</button></div>
  </form></div>`;
  const preferredLocations=[...(existing?.preferred_locations||[])];
  const relocationLocations=[...(existing?.relocation_locations||[])];
@@ -331,22 +329,7 @@ async function saveOnboarding(e,preferredLocations=[],relocationLocations=[],exi
  });
  if(pref.error){msg.innerHTML='<div class="msg bad">'+esc(pref.error.message)+'</div>';return}
  if(existing){await renderProfile(null,"Scelte salvate. Le nuove opportunità compatibili arrivano al prossimo aggiornamento del radar (entro qualche ora); brand da contattare e Fashion News si adattano subito.");return}
- let newCvId=null;
- const file=fd.get("cv");
- if(file instanceof File && file.size){
-   if(file.size>8*1024*1024){msg.innerHTML='<div class="msg bad">CV troppo grande: massimo 8 MB.</div>';return}
-   const ext=(file.name.split(".").pop()||"pdf").toLowerCase();
-   const fileMimes={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",txt:"text/plain",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg"};
-   if(!fileMimes[ext]){msg.innerHTML='<div class="msg bad">Formato CV non supportato.</div>';return}
-   const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
-   const up=await supabase.storage.from("cvs").upload(path,file,{contentType:fileMimes[ext],upsert:false});
-   if(up.error){msg.innerHTML='<div class="msg bad">'+esc(up.error.message)+'</div>';return}
-   const row=await supabase.from("user_cvs").insert({user_id:currentUser.id,name:fd.get("cvname")||file.name,storage_path:path,target_role_families:primary,parsed_profile:{},is_default:true,active:true}).select("id").single();
-   if(row.error){await supabase.storage.from("cvs").remove([path]);msg.innerHTML='<div class="msg bad">'+esc(row.error.message)+'</div>';return}
-   newCvId=row.data.id;
- }
- // Always the second questionnaire next; a CV uploaded here is read right after it.
- pendingCvRead=newCvId;
+ // Next: the second questionnaire; the CV comes last, at its end.
  await personalizationView({display_name:firstName+" "+lastName,seniority:fd.get("seniority")||"entry_level"},null);
 }
 
@@ -409,7 +392,7 @@ async function personalizationView(profile,personalization,editing=false){
    </section>
 
    <section class="card">
-    <div class="eyebrow">3 · Tipo di azienda</div>
+    <div class="eyebrow">2 · Tipo di azienda</div>
     <h2>Che tipo di realtà ti incuriosisce di più?</h2>
     <p class="lead">A parità di compatibilità, HUNT ti mostra per prime le offerte del tipo di azienda che scegli.</p>
     <div class="radarGrid">
@@ -420,14 +403,14 @@ async function personalizationView(profile,personalization,editing=false){
    </section>
 
    <section class="card">
-    <div class="eyebrow">4 · Cosa vuoi evitare</div>
+    <div class="eyebrow">3 · Cosa vuoi evitare</div>
     <h2>Ci sono tipi di ruolo che sai già che non fanno per te?</h2>
     <p class="lead">Puoi sceglierne più di uno oppure non escludere niente.</p>
     <div class="choiceGrid">${avoidOptions.map(([value,label])=>`<label class="choice"><input type="checkbox" name="avoid_trait" value="${value}" ${has(saved.avoid_role_traits,value)?"checked":""}><span>${label}</span></label>`).join("")}</div>
    </section>
 
    <section class="card">
-    <div class="eyebrow">5 · Situazione</div>
+    <div class="eyebrow">4 · Situazione</div>
     <h2>A che punto sei con gli studi?</h2>
     <p class="lead">Serve per mostrarti solo gli stage che puoi davvero fare: lo stage curricolare richiede l’iscrizione all’università.</p>
     <div class="radarGrid">${STUDY_OPTIONS.map(([v,t,d])=>`<label class="radarOption"><input type="radio" name="study_status" value="${v}" ${extra.study_status===v?"checked":""} required><span><strong>${t}</strong><small>${d}</small></span></label>`).join("")}</div>
@@ -457,8 +440,14 @@ async function personalizationView(profile,personalization,editing=false){
     </div>
    </section>
 
+   ${!editing&&!cvs.length?`<section class="card">
+    <div class="eyebrow">8 · Curriculum</div>
+    <h2>Per ultimo, il tuo CV (facoltativo).</h2>
+    <p class="lead">Con il CV HUNT confronta le tue esperienze con i requisiti di ogni offerta e scrive lettere ed email partendo dal tuo percorso. Puoi anche saltarlo e aggiungerlo dopo dal Profilo: le risposte che hai dato vengono usate comunque.</p>
+    <div class="grid2" style="margin-top:12px"><label><div class="eyebrow">Nome CV</div><input class="input" name="cvname" placeholder="Es. Retail Merchandising"></label><label><div class="eyebrow">File</div><input class="input" name="cv" type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"></label></div>
+   </section>`:""}
    <div id="personalizationMsg"></div>
-   <div class="actions"><button class="btn green" type="submit">${editing?"Salva le modifiche":"Continua"}</button>${editing?'<button class="btn" type="button" id="personalizationCancel">Annulla</button>':""}</div>
+   <div class="actions"><button class="btn green" type="submit">${editing?"Salva le modifiche":"Crea il mio HUNT"}</button>${editing?'<button class="btn" type="button" id="personalizationCancel">Annulla</button>':""}</div>
   </form>
  </div>`;
 
@@ -466,6 +455,23 @@ async function personalizationView(profile,personalization,editing=false){
  form.onsubmit=e=>savePersonalization(e,pref,editing);
  const cancel=document.getElementById("personalizationCancel");
  if(cancel)cancel.onclick=()=>renderProfile();
+}
+
+// Optional CV given at the end of the first access (last question).
+// Returns the new CV id, null when no file was chosen, false on error.
+async function uploadSignupCv(fd,roles,msg){
+ const file=fd.get("cv");
+ if(!(file instanceof File)||!file.size)return null;
+ if(file.size>8*1024*1024){msg.innerHTML='<div class="msg bad">CV troppo grande: massimo 8 MB.</div>';return false}
+ const ext=(file.name.split(".").pop()||"pdf").toLowerCase();
+ const fileMimes={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",txt:"text/plain",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg"};
+ if(!fileMimes[ext]){msg.innerHTML='<div class="msg bad">Formato CV non supportato.</div>';return false}
+ const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+ const up=await supabase.storage.from("cvs").upload(path,file,{contentType:fileMimes[ext],upsert:false});
+ if(up.error){msg.innerHTML='<div class="msg bad">'+esc(up.error.message)+'</div>';return false}
+ const row=await supabase.from("user_cvs").insert({user_id:currentUser.id,name:fd.get("cvname")||file.name,storage_path:path,target_role_families:roles,parsed_profile:{},is_default:true,active:true}).select("id").single();
+ if(row.error){await supabase.storage.from("cvs").remove([path]);msg.innerHTML='<div class="msg bad">'+esc(row.error.message)+'</div>';return false}
+ return row.data.id;
 }
 
 async function savePersonalization(e,pref={},editing=false){
@@ -502,9 +508,10 @@ async function savePersonalization(e,pref={},editing=false){
  }).eq("user_id",currentUser.id);
  if(prefError){msg.innerHTML='<div class="msg bad">'+esc(prefError.message)+'</div>';return}
  if(editing){await renderProfile(null,"Preferenze salvate: offerte, brand e lettere si adattano alle nuove risposte.");return}
- if(pendingCvRead){
-   // The CV uploaded at sign-up is read right after the second questionnaire.
-   const cvId=pendingCvRead;pendingCvRead=null;
+ const cvId=await uploadSignupCv(fd,pref.primary_role_families||[],msg);
+ if(cvId===false)return;
+ if(cvId){
+   // The CV given as the last step is read right away in the private CV workspace.
    currentView="profile";
    await renderProfile();
    const reader=document.querySelector('#cvManagerRoot [data-cv-action="read"][data-cv-id="'+cvId+'"]');
@@ -592,7 +599,8 @@ async function getOpportunityFeed(limit=100){
      applicationStatus:applications.get(match.job_id)||null}))
      .filter(x=>x.job&&!excluded.has(x.job_id)&&x.match_score>=minMatch)
      // Brands the person loves, then the kind of company they prefer, come first among equally good matches.
-     .sort((a,b)=>rankBoost(b.job.companies?.name,pref)-rankBoost(a.job.companies?.name,pref));
+     .map(x=>({...x,missingLanguages:missingLanguages(x.job,pref)}))
+     .sort((a,b)=>orderScore(b.job,b.job.companies?.name,pref)-orderScore(a.job,a.job.companies?.name,pref));
   }
  }
  // A CV-less profile still deserves to browse REAL junior vacancies selected
@@ -611,11 +619,11 @@ async function getOpportunityFeed(limit=100){
      &&safeWithoutCvJob(job,selectedRoles,profileRes.data?.seniority)
      &&allowedByPreferences(job,job.companies?.name,pref)
      &&(wantsStoreFloor({},selectedRoles)||!isStoreFloorRole(job.canonical_title)));
-   const rank=(a,b)=>rankBoost(b.companies?.name,pref)-rankBoost(a.companies?.name,pref)||
+   const rank=(a,b)=>orderScore(b,b.companies?.name,pref)-orderScore(a,a.companies?.name,pref)||
      Number(b.seniority==="internship")-Number(a.seniority==="internship")||
      new Date(b.published_at||b.first_seen_at)-new Date(a.published_at||a.first_seen_at);
    const convert=(job,outsideSelected)=>({job_id:job.id,job,match_score:null,priority_score:null,
-      noCv:true,exploratory:true,outsideSelected,applicationStatus:applications.get(job.id)||null});
+      noCv:true,exploratory:true,outsideSelected,applicationStatus:applications.get(job.id)||null,missingLanguages:missingLanguages(job,pref)});
    explore=suggested.filter(cityAllowed).sort(rank).slice(0,Math.max(0,6-rows.length)).map(j=>convert(j,false));
    // Different cities are NEVER labeled "personal matches".
    if(rows.length+explore.length<3)
@@ -712,6 +720,7 @@ function opportunityCard(row,isNew=false){
    <div class="eyebrow">${esc(brand)}${isNew?'<span class="newBadge">Nuova</span>':""}</div>
    <h3>${esc(job.canonical_title)}</h3>
    <div class="jobMeta">${esc(job.city||"Località da verificare")} · ${esc(job.role_family||"Altro")}</div>
+   ${(row.missingLanguages||[]).length?`<p class="jobLangNote">Chiede ${esc(row.missingLanguages.map(l=>l.toLowerCase()).join(" e "))}: non è tra le lingue che hai indicato. Puoi aggiornarle dal Profilo.</p>`:""}
    <div class="humanBadges editorialMeta">
     <span class="matchPill">${row.exploratory?(row.outsideSelected?"Altra città · Da esplorare":"In linea con i tuoi interessi · Da esplorare"):row.noCv?"In linea con interessi e città · CV facoltativo":partialJobSource(job)?"Match preliminare":row.match_score+"% compatibilità stimata"}</span>
     ${row.applicationStatus==="preparing"?'<span class="jobPreparing">In preparazione</span>':""}
@@ -829,7 +838,7 @@ function accountRadarRows(feed,payload,max=12){
  return publicRecommendations(payload,{profile})
   .filter(r=>!shown.has(String(r.job.url||"").split("?")[0])&&(storeFloorOk||!isStoreFloorRole(r.job.title||r.job.canonical_title||""))
    &&allowedByPreferences(r.job,r.job.company||r.job.brand||"",pref))
-  .sort((a,b)=>rankBoost(b.job.company||b.job.brand||"",pref)-rankBoost(a.job.company||a.job.brand||"",pref)).slice(0,max);
+  .sort((a,b)=>orderScore(b.job,b.job.company||b.job.brand||"",pref)-orderScore(a.job,a.job.company||a.job.brand||"",pref)).slice(0,max);
 }
 let publicMemoryPrefs=null; // Used when the browser blocks local storage.
 function storageOrNull(){try{return window.localStorage}catch{return null}}
@@ -1063,7 +1072,9 @@ function bindLetter(row,cv){
    // Recent company news (official signals and press) for the opening of the letter.
    const news=[...(row.signals||[]).map(x=>({title:x.title,summary:x.summary,source:x.source_name||"",date:x.published_at})),
      ...(row.brandMedia||[]).map(x=>({title:x.title,summary:x.summary,source:x.evidence?.original_publisher||x.world_news_sources?.publisher||"",date:x.published_at}))];
-   const r=prepareCoverLetter({job:row.job,cv,name,news,availability:availabilitySentence(career||{})});
+   // Languages declared in «Conosciamoci» count even when the CV does not list them.
+   const cvWithLanguages=cv?{...cv,parsed_profile:withDeclaredLanguages(cv.parsed_profile||{},career||{})}:cv;
+   const r=prepareCoverLetter({job:row.job,cv:cvWithLanguages,name,news,availability:availabilitySentence(career||{})});
    if(r.reason){redraw({reason:r.reason,canGenerate:false});return}
    generated=r.text;
    redraw({text:r.text,subject:r.subject,evidence:r.evidence,canGenerate:true});
@@ -1863,7 +1874,7 @@ async function renderOutreach(){
  }),brandSourcesRes||{});
  const leads=allLeads;
  const drafts=Object.fromEntries((draftsRes.data||[]).map(d=>[d.outreach_key,d]));
- outreachCache={leads,drafts,cvs:cvsRes.data||[],person:personRes.data||{},preferences:{...(preferencesRes.data||{}),availability:availabilitySentence(careerRes.data||{})},career:careerRes.data||{},selectedCv:{}};
+ outreachCache={leads,drafts,cvs:(cvsRes.data||[]).map(cv=>({...cv,parsed_profile:withDeclaredLanguages(cv.parsed_profile||{},careerRes.data||{})})),person:personRes.data||{},preferences:{...(preferencesRes.data||{}),availability:availabilitySentence(careerRes.data||{})},career:careerRes.data||{},selectedCv:{}};
  const errors=[signalsRes.error,draftsRes.error,cvsRes.error,careerRes.error].filter(Boolean).map(e=>e.message);
  app.innerHTML=shell('<div class="outPage"><div class="eyebrow">HUNT / Ricerca brand</div>'+
  '<header class="outPageHeader"><h1>Brand da contattare</h1><p>HUNT individua occasioni concrete per presentarti a marchi indipendenti ed emergenti, anche quando non pubblicano un annuncio.</p></header>'+
