@@ -15,9 +15,11 @@ const CITIES = [
   ["Shanghai", ["shanghai"]], ["Hong Kong", ["hong kong"]], ["Singapore", ["singapore"]],
 ];
 // Big groups and their houses: not "brand da contattare" (they have HR portals).
-const BIG = /^(lvmh|kering|richemont|otb|prada|gucci|louis vuitton|dior|chanel|herm[eè]s|fendi|celine|loewe|givenchy|bulgari|tiffany|saint laurent|balenciaga|bottega veneta|valentino|armani|giorgio armani|dolce\s*&?\s*gabbana|versace|burberry|moncler|max mara|ferragamo|zegna|miu miu|cartier|rolex|zara|inditex|h&m|cos|arket|uniqlo|nike|adidas|puma|primark|mango|benetton|calzedonia|intimissimi|ovs|sephora|l[’']or[eé]al|est[eé]e lauder|apple|amazon|walmart|target|ikea|diesel|tod[’']s|golden goose|stone island|marni|jil sander|pandora|swatch|omega|loro piana|tag heuer|hublot|zenith|sephora|rimowa|berluti|kenzo|marc jacobs|moynat|new balance|fila|superdry|ferrari|zalando|the frankie shop|reformation|ganni|acne studios|cos|weekday|massimo dutti|bershka|stradivarius|pull&bear|oysho|lululemon|on running|hoka|skims|kylie|the rows?|jacquemus|ralph lauren|tommy hilfiger|calvin klein|hugo boss|boss|levi[’']?s|lacoste|coach|michael kors|kate spade|asos|zalando|shein|temu|ebay|depop|vinted|farfetch|ynap|yoox|mytheresa|luisaviaroma|rinascente|harrods|selfridges|galeries lafayette|printemps)$/i;
+const BIG = /^(superdry(?: & co)?|ferrari(?: style)?|vhernier|dune(?: london)?|tfg(?: london)?|palace(?: skateboards)?|wed2b|positive retail|lvmh|kering|richemont|otb|prada|gucci|louis vuitton|dior|chanel|herm[eè]s|fendi|celine|loewe|givenchy|bulgari|tiffany|saint laurent|balenciaga|bottega veneta|valentino|armani|giorgio armani|dolce\s*&?\s*gabbana|versace|burberry|moncler|max mara|ferragamo|zegna|miu miu|cartier|rolex|zara|inditex|h&m|cos|arket|uniqlo|nike|adidas|puma|primark|mango|benetton|calzedonia|intimissimi|ovs|sephora|l[’']or[eé]al|est[eé]e lauder|apple|amazon|walmart|target|ikea|diesel|tod[’']s|golden goose|stone island|marni|jil sander|pandora|swatch|omega|loro piana|tag heuer|hublot|zenith|sephora|rimowa|berluti|kenzo|marc jacobs|moynat|new balance|fila|superdry|ferrari|zalando|the frankie shop|reformation|ganni|acne studios|cos|weekday|massimo dutti|bershka|stradivarius|pull&bear|oysho|lululemon|on running|hoka|skims|kylie|the rows?|jacquemus|ralph lauren|tommy hilfiger|calvin klein|hugo boss|boss|levi[’']?s|lacoste|coach|michael kors|kate spade|asos|zalando|shein|temu|ebay|depop|vinted|farfetch|ynap|yoox|mytheresa|luisaviaroma|rinascente|harrods|selfridges|galeries lafayette|printemps)$/i;
 const NOT_A_BRAND_WORD = /\b(award|awards|real estate|group|gruppo|holding|house|maison|mall|outlet|centre|center|museum|museo|fair|fiera|week|council|fund|show|hotel|airport|aeroporto|university|school)\b/i;
 const NOT_BRAND = /^(il|la|lo|le|i|gli|un|una|the|a|new|nuovo|nuova|milano|roma|londra|parigi|london|paris|milan|rome|italia|italy|fashion|moda|retail|lusso|luxury|brand|marchio|store|negozio|pop[- ]?up|exclusive|esclusiva|in pictures|watch|video|week|report)$/i;
+
+export const isBigBrand = (brand = "") => BIG.test(String(brand).trim().replace(/\s+(group|gruppo)$/i, ""));
 
 export function cityOf(text = "") {
   const t = " " + String(text).toLowerCase().replace(/[^a-zà-ÿ ]+/g, " ") + " ";
@@ -72,7 +74,7 @@ export function leadFromNews(item = {}, now = Date.now()) {
   if (!title || !/^https:\/\//.test(url) || !date) return null;
   if (now - Date.parse(date) > 45 * 86400000 || Date.parse(date) - now > 86400000) return null;
   const type = moveOf(title), brand = brandOf(title), cities = cityOf(title);
-  if (!type || !brand || !cities.length || BIG.test(brand.replace(/\s+(group|gruppo)$/i, ""))) return null;
+  if (!type || !brand || !cities.length || isBigBrand(brand)) return null;
   return {
     key: "auto-" + slug(brand), brand, area: AREA[type] || "Retail / Merchandising / Buying", priority: type === "first_permanent_store" || type === "new_market" ? "alta" : "media",
     cities, why_now: WHY[type](brand, cities[0]), source_url: url, contact: "", contact_kind: "Canale ufficiale da individuare (sito del brand o LinkedIn); nessuna email HR verificata",

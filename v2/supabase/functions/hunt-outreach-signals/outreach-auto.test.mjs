@@ -35,3 +35,9 @@ test("noise found on the first real run is filtered", () => {
   for (const t of ["Kylie Jenner's Khy opens pop-up in Los Angeles", "Zalando Visionary award lands in Milan", "Arcus Real Estate apre a Roma", "Loro Piana opens in Tokyo", "TAG Heuer opens flagship in Tokyo", "New Balance opens London flagship", "Britain’s Oldest Luxury House opens in Paris"])
     assert.equal(leadFromNews({ title: t, url: u, published_at: d }, now), null, t);
 });
+
+test("chains, a car brand and a group house found on 15/12 are not brands to contact", async () => {
+  const { isBigBrand } = await import("./outreach-auto.mjs");
+  for (const b of ["Superdry & Co", "Ferrari Style", "Vhernier", "Dune London", "TFG London", "Palace Skateboards", "Wed2b", "Positive Retail"]) assert.ok(isBigBrand(b), b);
+  for (const b of ["Pierre-Louis Mascia", "Brave Kid", "Mithridate"]) assert.ok(!isBigBrand(b), b);
+});
