@@ -16,7 +16,9 @@ test("hide only what the person excluded", () => {
   assert.ok(!allowedByPreferences(intern, "Gucci", { excluded_brands: ["Gucci"] }));
   assert.ok(!allowedByPreferences(curricular, "X", { preferences: { study_status: "graduate" } }));
   assert.ok(allowedByPreferences(curricular, "X", { preferences: { study_status: "studying" } }));
-  assert.ok(!allowedByPreferences(intern, "X", { employment_types: ["permanent"] }));
+  // The contract question no longer exists: saved contract values never hide offers (bug of 15/12).
+  assert.ok(allowedByPreferences(intern, "X", { employment_types: ["permanent"] }));
+  assert.ok(allowedByPreferences({ canonical_title: "Store Operations Business Process Owner", seniority: "entry_level" }, "Prada Group", { employment_types: ["internship", "full_time"] }));
   // Old saved values ("full_time") are not a choice: nothing is hidden.
   assert.ok(allowedByPreferences(intern, "X", { employment_types: ["full_time"] }));
 });
@@ -109,4 +111,29 @@ test("studies and languages come from the CV", () => {
   assert.ok(allowedByPreferences(curricular, "X", { preferences: { study_status: cvStudyStatus([{ end: "2027" }], now) } }));
   assert.deepEqual(cvLanguages(["English C1", "Francese base", "Italiano madrelingua"]), [{ name: "Inglese", level: "fluent" }, { name: "Francese", level: "base" }]);
   assert.equal(cvLanguages([]), undefined);
+});
+
+test("guard: with every answer of today's questions empty or default, no offer is hidden", async () => {
+  const { hiddenReason, internshipFirst } = await import("../member-preferences.mjs");
+  // What the app saves for a new member who answers nothing in «Conosciamoci».
+  const defaults = { employment_types: ["internship", "full_time"], preferred_brands: [], excluded_brands: [], avoid_role_traits: [], company_preference: "both",
+    preferences: { radar_scope: "smart", avoid_sectors: [], available_from: "now" } };
+  const jobs = [["Store Operations Business Process Owner", "Prada Group"], ["Stock Specialist Milano", "Prada Group"], ["Junior Buyer", "Valentino"],
+    ["Merchandising Assistant", "Moncler Group"], ["E-commerce Specialist", "Zalando"], ["Stage Buying", "OTB"]];
+  for (const [title, company] of jobs) assert.equal(hiddenReason({ canonical_title: title }, company, defaults), "", title);
+  // The level only changes the order.
+  assert.equal(internshipFirst({ canonical_title: "Stage Buying" }, "internship"), 1);
+  assert.equal(internshipFirst({ canonical_title: "Junior Buyer" }, "internship"), 0);
+  // A hidden offer always says why.
+  assert.equal(hiddenReason({ canonical_title: "Sales Associate" }, "Prada", { avoid_role_traits: ["store_sales"] }), "lavoro da evitare");
+  assert.equal(hiddenReason({ canonical_title: "Retail Intern" }, "Sephora", { preferences: { avoid_sectors: ["beauty"] } }), "settore da evitare");
+});
+
+test("daily feed audit explains hidden offers and raises the alarm", async () => {
+  const { audit } = await import("../e2e/feed-audit.mjs");
+  const r = audit({ prefs: { avoid_role_traits: ["store_sales"], preferences: { avoid_sectors: ["beauty"] } },
+    jobs: [{ title: "Sales Associate", company: "Prada" }, { title: "Retail Intern", company: "Sephora" }, { title: "Junior Buyer", company: "Valentino" }] });
+  assert.equal(r.shown, 1);
+  assert.deepEqual(r.byReason, { "lavoro da evitare": 1, "settore da evitare": 1 });
+  assert.deepEqual(r.bigHidden, ["Prada · Sales Associate → lavoro da evitare"]);
 });
