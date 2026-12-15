@@ -1,6 +1,6 @@
 
 import {extractCvText} from "./cv-reader.js?v=20261109-60";
-import {interpretCvText} from "./cv-interpreter.js?v=20261109-60";
+import {interpretCvText} from "./cv-interpreter.js?v=20261215-1";
 import {evidenceForDisplay,projectNameForDisplay,cvProfessionalCategories,cvReviewSummary} from "./cv-display.js?v=20261109-145";
 import {renderCvLibrary,renderCvWorkspace} from "./cv-workspace.js?v=20261110-155";
 const esc=(s="")=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -24,7 +24,7 @@ function entry(type,p={}){
  let inner="";
  if(type==="experience")inner='<div class="cvFieldsTwo">'+input("Azienda","company",p.company)+input("Ruolo","role",p.role)+input("Inizio (YYYY-MM)","start",p.start)+input("Fine (YYYY-MM)","end",p.end)+'</div>'+area("Attività svolte — una per riga","evidence",p.evidence);
  if(type==="project")inner=input("Nome progetto","name",p.name)+area("Attività documentate — una per riga","evidence",p.evidence);
- if(type==="education")inner='<div class="cvFieldsTwo">'+input("Istituto","school",p.school)+input("Percorso","program",p.program)+'</div>';
+ if(type==="education")inner='<div class="cvFieldsTwo">'+input("Istituto","school",p.school)+input("Percorso","program",p.program)+'</div><div class="cvFieldsTwo">'+input("Fine degli studi (es. 07/2026 o in corso)","end",p.end)+'</div>';
  return '<div class="cvEvidenceCard" data-cv-entry="'+type+'"><div class="cvMiniHead"><strong>'+({experience:"Esperienza",project:"Progetto",education:"Formazione"}[type])+'</strong>'+remove+'</div>'+inner+'</div>';
 }
 function cvStatus(x){
@@ -66,7 +66,7 @@ function collect(root,original){
  const group=type=>[...root.querySelectorAll('[data-cv-entry="'+type+'"]')];
  const experience=group("experience").map(el=>({company:v(el,"company"),role:v(el,"role"),start:v(el,"start"),end:v(el,"end"),evidence:lines(v(el,"evidence"))})).filter(x=>x.company||x.role||x.evidence.length);
  const projects=group("project").map(el=>({name:v(el,"name"),evidence:lines(v(el,"evidence"))})).filter(x=>x.name||x.evidence.length);
- const education=group("education").map(el=>({school:v(el,"school"),program:v(el,"program")})).filter(x=>x.school||x.program);
+ const education=group("education").map(el=>({school:v(el,"school"),program:v(el,"program"),...(v(el,"end")?{end:v(el,"end")}:{})})).filter(x=>x.school||x.program);
  const relevant="";
  const result={...original,experience,projects,education,tools:lines(root.querySelector("#cvTools").value),languages:lines(root.querySelector("#cvLanguages").value),source:"user_confirmed_profile",profile_confirmed_by_user:true,profile_updated_at:new Date().toISOString()};
  // The user is not asked to estimate experience years; preserve only explicit CV dates.
