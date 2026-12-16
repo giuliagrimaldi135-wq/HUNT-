@@ -1,5 +1,18 @@
 [
   {
+    "key": "b89ce0160bfead7910a1",
+    "brand": "Valentino",
+    "headline": "Valentino smentisce l'addio di Alessandro Michele - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-16T21:58:07.612605+00:00",
+    "published_at": "2026-12-16T20:55:42+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNcURwZE8tT0JsdW5JTWt3QzZyOUJTdVdZcm1wXzA2TmpHeXppZmM3M0FNcDJJWmEyY1p6Qkt0Vm16Slg3TXR2Ympoei1PU2tDcmtGV2U2Sk5lQ0czcE5uNnFsWXlzV3Q1VW5pdnowQThIcUhjcGxGS0NLbVNSLVVUSG9sTDR0cElza19TWUZVb0szWFRrT244RkgtRGRqdw?oc=5"
+  },
+  {
     "key": "3b20d0d1d96d090cda7c",
     "brand": "Moncler",
     "headline": "Moncler Grenoble apre a Courchevel la sua prima boutique in Francia - FashionUnited",
@@ -63,6 +76,19 @@
     "published_at": "2026-12-15T00:40:54+00:00",
     "source": "Gazzetta di Reggio",
     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOUmxibU1URXBFalM0V0lTRFRYcjNLS2tTeVhORG1iTU84ZVppa3ZPWnl2U0U3alhURnE0aUVFMFFnU3hfRjJWM0JWU3FUWWRpbnRGSE1adkhBejI2aUNNOTRmQmJzU2JqQnJsZUtmNXd6Ymx6dUhDcEctVVp1ODBiWGFRdnNlVHZlTHdxS21ZVnkwSm1XRGFNT0xveDRFa21HQnc?oc=5"
+  },
+  {
+    "key": "11df4423a548956b068a",
+    "brand": "Zegna",
+    "headline": "Le leggende della Valanga Azzurra tornano nell'Oasi Zegna - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-16T21:58:07.612605+00:00",
+    "published_at": "2026-12-14T21:46:18+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOOFF0VFhDOVI5dTFMTS1XeFF3MWdGOHBQQXR4bjE0N0pjVnVXNFJVakxhc0hpbDdtZ29SRVJnZFNlbG1qalMwS3NNNDV1eTF2TjVzRWtTQldNV2dsSWR6ekRob1VicktNS0MxYUdSbmQwNzdpemxBbEFrTU1OODM1WUdRRkczZEFmV2pOOWExeDJza2hCMkxhUHpoMzI5cmJXUWc2d3BHM3o?oc=5"
   },
   {
     "key": "5975379c93f08d6405b9",
