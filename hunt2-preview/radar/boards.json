@@ -839,6 +839,62 @@
       "brands_from_hiring_org": [],
       "max_pages_per_run": 30,
       "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.missoma.com/) con sitemap pubblica; 9 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Monica Vinader",
+      "sitemap_urls": [
+        "https://careers.monicavinader.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.monicavinader.com"
+      ],
+      "job_url_regex": "^https://careers\\.monicavinader\\.com/jobs/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.monicavinader.com) con sitemap pubblica; 29 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Manolo Blahnik",
+      "sitemap_urls": [
+        "https://careers.manoloblahnik.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.manoloblahnik.com"
+      ],
+      "job_url_regex": "^https://careers\\.manoloblahnik\\.com/job/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.manoloblahnik.com) con sitemap pubblica; 3 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Represent",
+      "sitemap_urls": [
+        "https://careers.representclo.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.representclo.com"
+      ],
+      "job_url_regex": "^https://careers\\.representclo\\.com/jobs/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.representclo.com/) con sitemap pubblica; 4 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Rapha",
+      "sitemap_urls": [
+        "https://careers.rapha.cc/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.rapha.cc"
+      ],
+      "job_url_regex": "^https://careers\\.rapha\\.cc/jobs/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.rapha.cc/) con sitemap pubblica; 4 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."
