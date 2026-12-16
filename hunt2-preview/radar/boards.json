@@ -895,6 +895,29 @@
       "brands_from_hiring_org": [],
       "max_pages_per_run": 30,
       "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.rapha.cc/) con sitemap pubblica; 4 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Fiorella Rubino",
+      "sitemap_urls": [
+        "https://careers.miroglio.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.miroglio.com"
+      ],
+      "job_url_regex": "^https://careers\\.miroglio\\.com/jobs/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.miroglio.com/) con sitemap pubblica; 146 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "feed_public",
+      "feed_url": "https://oneractive.teamtailor.com/jobs.rss",
+      "link_hosts": [
+        "oneractive.teamtailor.com"
+      ],
+      "brand": "Oner Active",
+      "note": "Trovata automaticamente il 2026-12-16: link pubblicato dal sito ufficiale https://uk.oneractive.com/ (7 annunci al controllo)."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

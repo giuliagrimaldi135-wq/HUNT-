@@ -19,6 +19,10 @@
   "checked": "2026-12-16",
   "result": "no_board_link"
  },
+ "Alberta Ferretti": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Alexander McQueen": {
   "checked": "2026-12-15",
   "result": "site_unreadable"
@@ -75,8 +79,16 @@
   "checked": "2026-12-15",
   "result": "no_board_link"
  },
+ "Balzac Paris": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
  "Benetton Group": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Blazé Milano": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "Blumarine": {
@@ -95,13 +107,35 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Borsalino": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Bottega Veneta": {
+  "checked": "2026-12-16",
+  "group": "Kering",
+  "result": "covered_by_group"
+ },
+ "Brave Kid": {
+  "checked": "2026-12-16",
+  "result": "already_known"
+ },
  "Brunello Cucinelli": {
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Buccellati": {
+  "checked": "2026-12-16",
+  "group": "Richemont",
+  "result": "covered_by_group"
+ },
  "By Malene Birger": {
   "checked": "2026-12-15",
   "result": "no_board_link"
+ },
+ "Byan": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
  },
  "Calzedonia Group": {
   "checked": "2026-12-14",
@@ -116,6 +150,10 @@
   "result": "no_board_link"
  },
  "Casadei": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Cascinelli": {
   "checked": "2026-12-16",
   "result": "no_board_link"
  },
@@ -162,6 +200,10 @@
   "checked": "2026-12-16",
   "result": "no_board_link"
  },
+ "Elena Mirò": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Elisabetta Franchi": {
   "checked": "2026-12-14",
   "result": "no_board_link"
@@ -186,9 +228,17 @@
   "checked": "2026-12-16",
   "result": "no_board_link"
  },
+ "Falconeri": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Ferragamo": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
+ },
+ "Fiorella Rubino": {
+  "checked": "2026-12-16",
+  "result": "added_career_site"
  },
  "Fratelli Rossetti": {
   "checked": "2026-12-16",
@@ -251,6 +301,10 @@
   "checked": "2026-12-16",
   "result": "no_board_link"
  },
+ "Intimissimi": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Isabel Marant": {
   "checked": "2026-12-15",
   "result": "no_board_link"
@@ -262,6 +316,11 @@
  "Jacquemus": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
+ },
+ "Jil Sander": {
+  "checked": "2026-12-16",
+  "group": "OTB",
+  "result": "covered_by_group"
  },
  "K-Way": {
   "checked": "2026-12-16",
@@ -287,6 +346,10 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Livy": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Longchamp": {
   "checked": "2026-12-15",
   "result": "no_board_link"
@@ -307,6 +370,11 @@
   "checked": "2026-12-15",
   "result": "no_board_link"
  },
+ "Maison Margiela": {
+  "checked": "2026-12-16",
+  "group": "OTB",
+  "result": "covered_by_group"
+ },
  "Mango": {
   "checked": "2026-12-16",
   "result": "site_unreadable"
@@ -314,6 +382,10 @@
  "Manolo Blahnik": {
   "checked": "2026-12-16",
   "result": "added_career_site"
+ },
+ "Marella": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
  },
  "Marine Serre": {
   "checked": "2026-12-16",
@@ -326,6 +398,10 @@
  },
  "Matches": {
   "checked": "2026-12-15",
+  "result": "site_unreadable"
+ },
+ "Max&Co": {
+  "checked": "2026-12-16",
   "result": "site_unreadable"
  },
  "Me+Em": {
@@ -357,6 +433,10 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Motivi": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Nanushka": {
   "checked": "2026-12-15",
   "result": "no_board_link"
@@ -385,9 +465,17 @@
   "checked": "2026-12-16",
   "result": "no_board_link"
  },
+ "Omnes": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "On Holding": {
   "checked": "2026-12-15",
   "result": "no_board_link"
+ },
+ "Oner Active": {
+  "checked": "2026-12-16",
+  "result": "added"
  },
  "Our Legacy": {
   "checked": "2026-12-15",
@@ -413,6 +501,10 @@
   "checked": "2026-12-16",
   "result": "site_unreadable"
  },
+ "Pennyblack": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
  "Percival": {
   "checked": "2026-12-16",
   "result": "site_unreadable"
@@ -427,6 +519,10 @@
  },
  "Pinko": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Piquadro": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "Polène": {
@@ -510,6 +606,10 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Sportmax": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
  "Stella McCartney": {
   "checked": "2026-12-15",
   "result": "no_board_link"
@@ -541,6 +641,14 @@
  },
  "Ted Baker": {
   "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Tezenis": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "The Attico": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "The Frankie Shop": {
@@ -590,9 +698,17 @@
   "checked": "2026-12-15",
   "result": "no_board_link"
  },
+ "Vivetta": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Wales Bonner": {
   "checked": "2026-12-16",
   "result": "no_board_link"
+ },
+ "Weekend Max Mara": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
  },
  "Whistles": {
   "checked": "2026-12-15",

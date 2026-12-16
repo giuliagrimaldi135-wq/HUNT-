@@ -1,1 +1,645 @@
-{"brands": {}}
+{
+ "brands": {
+  "acnestudios": {
+   "brand": "Acne Studios",
+   "website": "https://www.acnestudios.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "aeffe": {
+   "brand": "Aeffe",
+   "website": "https://www.aeffe.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "akris": {
+   "brand": "Akris",
+   "website": "https://www.akris.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "alanui": {
+   "brand": "Alanui",
+   "website": "https://www.alanui.it",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "albertaferretti": {
+   "brand": "Alberta Ferretti",
+   "website": "https://www.albertaferretti.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "alexandermcqueen": {
+   "brand": "Alexander McQueen",
+   "website": "https://www.alexandermcqueen.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "alighieri": {
+   "brand": "Alighieri",
+   "website": "https://www.alighieri.co.uk",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "aliita": {
+   "brand": "aliita",
+   "website": "https://aliita.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "allsaints": {
+   "brand": "All Saints",
+   "website": "https://www.allsaints.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "amiparis": {
+   "brand": "Ami Paris",
+   "website": "https://www.amiparis.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "antonia": {
+   "brand": "Antonia",
+   "website": "https://www.antonia.it",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "anyahindmarch": {
+   "brand": "Anya Hindmarch",
+   "website": "https://www.anyahindmarch.com",
+   "checked": "2026-12-16",
+   "email": "recruitment@anyahindmarch.com",
+   "kind": "hr",
+   "source_url": "https://www.anyahindmarch.com/contact"
+  },
+  "apc": {
+   "brand": "A.P.C.",
+   "website": "https://www.apc.fr",
+   "checked": "2026-12-16",
+   "email": "info@apc.fr",
+   "kind": "general",
+   "source_url": "https://www.apc.fr/"
+  },
+  "aquazzura": {
+   "brand": "Aquazzura",
+   "website": "https://www.aquazzura.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "arket": {
+   "brand": "Arket",
+   "website": "https://www.arket.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "armarium": {
+   "brand": "armarium",
+   "website": "https://www.armariumbrand.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "aspesi": {
+   "brand": "Aspesi",
+   "website": "https://www.aspesi.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "aspinaloflondon": {
+   "brand": "Aspinal of London",
+   "website": "https://www.aspinaloflondon.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "axelarigato": {
+   "brand": "Axel Arigato",
+   "website": "https://www.axelarigato.com",
+   "checked": "2026-12-16",
+   "email": "info@axelarigato.com",
+   "kind": "general",
+   "source_url": "https://www.axelarigato.com/"
+  },
+  "bally": {
+   "brand": "Bally",
+   "website": "https://www.bally.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "ballygroup": {
+   "brand": "Bally Group",
+   "website": "https://www.bally.ch",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "balmain": {
+   "brand": "Balmain",
+   "website": "https://www.balmain.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "balzacparis": {
+   "brand": "Balzac Paris",
+   "website": "https://balzac-paris.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "bash": {
+   "brand": "ba&sh",
+   "website": "https://ba-sh.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "benettongroup": {
+   "brand": "Benetton Group",
+   "website": "https://www.benettongroup.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "blazemilano": {
+   "brand": "blaze-milano",
+   "website": "https://www.blaze-milano.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "blazmilano": {
+   "brand": "Blazé Milano",
+   "website": "https://www.blaze-milano.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "blumarine": {
+   "brand": "Blumarine",
+   "website": "https://www.blumarine.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "boggimilano": {
+   "brand": "Boggi Milano",
+   "website": "https://www.boggi.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "bogner": {
+   "brand": "Bogner",
+   "website": "https://www.bogner.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "borbonese": {
+   "brand": "Borbonese",
+   "website": "https://www.borbonese.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "borsalino": {
+   "brand": "Borsalino",
+   "website": "https://www.borsalino.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "bottegaveneta": {
+   "brand": "Bottega Veneta",
+   "website": "https://www.bottegaveneta.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "bravekid": {
+   "brand": "Brave Kid",
+   "website": "https://bravekid.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "brunellocucinelli": {
+   "brand": "Brunello Cucinelli",
+   "website": "https://www.brunellocucinelli.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "buccellati": {
+   "brand": "Buccellati",
+   "website": "https://www.buccellati.com",
+   "checked": "2026-12-16",
+   "email": "info@buccellati.com",
+   "kind": "general",
+   "source_url": "https://www.buccellati.com/"
+  },
+  "burberry": {
+   "brand": "Burberry",
+   "website": "https://www.burberryplc.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "byan": {
+   "brand": "Byan",
+   "website": "https://byan.es",
+   "checked": "2026-12-16",
+   "email": "info@byan.es",
+   "kind": "general",
+   "source_url": "https://byan.es/pages/contact"
+  },
+  "bymalenebirger": {
+   "brand": "By Malene Birger",
+   "website": "https://www.bymalenebirger.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "calzedoniagroup": {
+   "brand": "Calzedonia Group",
+   "website": "https://www.calzedoniagroup.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "canali": {
+   "brand": "Canali",
+   "website": "https://www.canali.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "casablanca": {
+   "brand": "Casablanca",
+   "website": "https://casablancaparis.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "casadei": {
+   "brand": "Casadei",
+   "website": "https://www.casadei.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "cascinelli": {
+   "brand": "Cascinelli",
+   "website": "https://www.cascinelli.com",
+   "checked": "2026-12-16",
+   "email": "info@cascinelli.com",
+   "kind": "general",
+   "source_url": "https://www.cascinelli.com/"
+  },
+  "chanel": {
+   "brand": "Chanel",
+   "website": "https://www.chanel.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "charlottetilbury": {
+   "brand": "Charlotte Tilbury",
+   "website": "https://www.charlottetilbury.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "chlo": {
+   "brand": "Chloé",
+   "website": "https://www.chloe.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "coccinelle": {
+   "brand": "Coccinelle",
+   "website": "https://www.coccinelle.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "coperni": {
+   "brand": "Coperni",
+   "website": "https://coperniparis.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "damiani": {
+   "brand": "Damiani",
+   "website": "https://www.damiani.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "diadora": {
+   "brand": "Diadora",
+   "website": "https://www.diadora.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "diesel": {
+   "brand": "Diesel",
+   "website": "https://www.diesel.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "dolcegabbana": {
+   "brand": "Dolce&Gabbana",
+   "website": "https://www.dolcegabbana.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "dsquared2": {
+   "brand": "Dsquared2",
+   "website": "https://www.dsquared2.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "durazzimilano": {
+   "brand": "durazzi-milano",
+   "website": "https://www.durazzimilano.com",
+   "checked": "2026-12-16",
+   "email": "info@durazzimilano.com",
+   "kind": "general",
+   "source_url": "https://www.durazzimilano.com/"
+  },
+  "ecoalf": {
+   "brand": "Ecoalf",
+   "website": "https://ecoalf.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "elenamir": {
+   "brand": "Elena Mirò",
+   "website": "https://www.elenamiro.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "elisabettafranchi": {
+   "brand": "Elisabetta Franchi",
+   "website": "https://www.elisabettafranchi.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "erdem": {
+   "brand": "Erdem",
+   "website": "https://www.erdem.com",
+   "checked": "2026-12-16",
+   "email": "cv@erdem.com",
+   "kind": "hr",
+   "source_url": "https://www.erdem.com/pages/contact"
+  },
+  "ermannoscervino": {
+   "brand": "Ermanno Scervino",
+   "website": "https://www.ermannoscervino.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "estelauder": {
+   "brand": "Estée Lauder",
+   "website": "https://www.elcompanies.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "etro": {
+   "brand": "Etro",
+   "website": "https://www.etro.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "fabianafilippi": {
+   "brand": "Fabiana Filippi",
+   "website": "https://www.fabianafilippi.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "falconeri": {
+   "brand": "Falconeri",
+   "website": "https://www.falconeri.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "ferragamo": {
+   "brand": "Ferragamo",
+   "website": "https://www.ferragamo.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "finisterre": {
+   "brand": "Finisterre",
+   "website": "https://finisterre.com",
+   "checked": "2026-12-16",
+   "email": "hello@finisterre.com",
+   "kind": "general",
+   "source_url": "https://finisterre.com/"
+  },
+  "fiorellarubino": {
+   "brand": "Fiorella Rubino",
+   "website": "https://www.fiorellarubino.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "fivefourfive": {
+   "brand": "fivefourfive",
+   "website": "https://fivefourfive.it",
+   "checked": "2026-12-16",
+   "email": "info@fivefourfive.it",
+   "kind": "general",
+   "source_url": "https://fivefourfive.it/pages/contatti"
+  },
+  "francescorusso": {
+   "brand": "francesco-russo",
+   "website": "https://francescorusso.fr",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "fratellirossetti": {
+   "brand": "Fratelli Rossetti",
+   "website": "https://www.fratellirossetti.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "furla": {
+   "brand": "Furla",
+   "website": "https://www.furla.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "ganni": {
+   "brand": "Ganni",
+   "website": "https://www.ganni.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "gcds": {
+   "brand": "GCDS",
+   "website": "https://gcds.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "geox": {
+   "brand": "Geox",
+   "website": "https://www.geox.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "gianvitorossi": {
+   "brand": "Gianvito Rossi",
+   "website": "https://www.gianvitorossi.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "giorgioarmani": {
+   "brand": "Giorgio Armani",
+   "website": "https://www.armani.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "giuseppedimorabito": {
+   "brand": "giuseppe-di-morabito",
+   "website": "https://www.giuseppedimorabito.com",
+   "checked": "2026-12-16",
+   "email": "info@giuseppedimorabito.com",
+   "kind": "general",
+   "source_url": "https://www.giuseppedimorabito.com/it/contatti"
+  },
+  "giuseppezanotti": {
+   "brand": "Giuseppe Zanotti",
+   "website": "https://www.giuseppezanotti.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "goldengoose": {
+   "brand": "Golden Goose",
+   "website": "https://www.goldengoose.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "herms": {
+   "brand": "Hermès",
+   "website": "https://www.hermes.com",
+   "checked": "2026-12-16",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  }
+ },
+ "description": "Email scritte sui siti ufficiali dei brand (pagine contatti e carriere, robots.txt rispettato), solo del dominio del brand, con la pagina dove compaiono. kind=hr: indirizzo per candidature; kind=general: indirizzo generale, non HR. Nessun indirizzo è dedotto o inventato."
+}
