@@ -3,7 +3,7 @@
 // languages that match what the vacancy asks; nothing is invented. When that
 // evidence is missing, it says why instead of writing.
 import { englishLetter, isEnglish, BANNED_EN, roleWithoutBrand } from "./letter-en.mjs?v=20261215-2";
-import { itClause, studyAreas, cleanPlace, titleCase } from "./letter-it.mjs?v=20261215-1";
+import { itClause, studyAreas, cleanPlace, titleCase, cityIt } from "./letter-it.mjs?v=20261215-2";
 import { topicsIn, bestRecords, recordClauses, bulletClause, activitiesSentence, studySentence, experienceSentence, projectSentence, skillsSentence, areaOf, joinIt, capital } from "./cv-story.mjs?v=20261215-1";
 
 // Same rules as vacancyHighlights() in hunt-application-dossier/index.ts.
@@ -127,7 +127,7 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   const covered = coveredTopics.map((t) => t.it).slice(0, 2);
   // The posting's own words for up to 3 activities, covered ones first.
   const terms = [...new Set([...coveredTopics, ...wanted].map((t) => wordAt(description, t.re)).filter(Boolean))].slice(0, 3);
-  const city = String(job.city || "").split(",")[0].trim();
+  const city = cityIt(String(job.city || "").split(",")[0].trim());
   const story = pickCompanyNews(news, now);
   const moment = story ? (/(apre|apertura|inaugur|flagship|negoz|boutique|opens|opening)/i.test(story.title) ? company + " sta aprendo nuovi spazi"
     : /(cresc|growth|record|aumento|rialzo)/i.test(story.title + " " + (story.summary || "")) ? company + " sta vivendo una fase di crescita"

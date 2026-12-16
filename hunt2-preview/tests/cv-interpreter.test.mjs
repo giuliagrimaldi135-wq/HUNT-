@@ -64,3 +64,15 @@ test("projects on their own line and a skills section are read", async () => {
   assert.match(r.projects[0].evidence[0], /^Progettazione di un pop-up/);
   assert.deepEqual(r.tools, ["Excel (avanzato)", "PowerPoint (avanzato)"]);
 });
+
+test("withCvGaps fills only the empty fields of an old confirmed CV from its own text", async () => {
+  const { withCvGaps, interpretCvText } = await import("../cv-interpreter.js");
+  const raw = "PROGETTI ACCADEMICI\n• Analisi assortimento - Progetto retail\nAnalizzato l'assortimento di tre negozi e proposto un riordino.\nCOMPETENZE\nExcel (avanzato), Canva";
+  const read = interpretCvText(raw);
+  const old = { raw_text: raw, projects: [], tools: [], experience: [{ role: "Scelta mia" }], profile_confirmed_by_user: true };
+  const out = withCvGaps(old);
+  assert.deepEqual(out.experience, [{ role: "Scelta mia" }]);
+  assert.deepEqual(out.projects, read.projects);
+  assert.deepEqual(out.tools, read.tools);
+  assert.equal(withCvGaps({ projects: [] }).projects.length, 0);
+});

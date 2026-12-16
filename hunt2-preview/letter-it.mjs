@@ -103,3 +103,10 @@ export function titleCase(t = "") {
   if (s !== s.toUpperCase() || !/[A-Z]/.test(s)) return s;
   return s.toLowerCase().replace(/(^|[\s/-])([a-zà-ù])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b(Di|Del|Della|E|A|In|Per)\b/g, (x) => x.toLowerCase());
 }
+
+// Italian name of a city written in another language in the posting ("Paris" → "Parigi").
+const CITY_IT = { paris: "Parigi", london: "Londra", milan: "Milano", rome: "Roma", florence: "Firenze", venice: "Venezia", naples: "Napoli", turin: "Torino", geneva: "Ginevra", "genève": "Ginevra", zurich: "Zurigo", "zürich": "Zurigo", munich: "Monaco di Baviera", "münchen": "Monaco di Baviera", berlin: "Berlino", lisbon: "Lisbona", lisboa: "Lisbona", brussels: "Bruxelles", vienna: "Vienna", wien: "Vienna", copenhagen: "Copenaghen", "københavn": "Copenaghen", stockholm: "Stoccolma", athens: "Atene", barcelona: "Barcellona", seville: "Siviglia", "new york": "New York", "hong kong": "Hong Kong", tokyo: "Tokyo", "the hague": "L'Aia", antwerp: "Anversa", marseille: "Marsiglia", lyon: "Lione", padua: "Padova", genoa: "Genova", mantua: "Mantova" };
+export function cityIt(city = "") {
+  const c = clean(city);
+  return CITY_IT[c.toLowerCase()] || c;
+}

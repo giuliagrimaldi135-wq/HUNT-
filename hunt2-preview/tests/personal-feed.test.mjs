@@ -28,3 +28,24 @@ test("news about the person's cities (Italian or English) and brands", () => {
   assert.deepEqual(mine, ["Brave Kid Opens First Flagship in Milan", "ViBi Venezia apre a Roma", "Prada results"]);
   assert.deepEqual(newsForYou(items, {}), []);
 });
+
+test("a city alone is not news for the person, and each story appears once", () => {
+  const items = [
+    { title: "Emily in Paris Season 6 Is Set to Bring Its Boldest Fashion Yet" },
+    { title: "Paris Museum Details 2027 Exhibition Around Diana's Revenge Dress" },
+    { title: "Pierre-Louis Mascia Opens First Paris Store at Palais-Royal", url: "a" },
+    { title: "Pierre-Louis Mascia Opens First Paris Store at Palais-Royal", url: "b" },
+  ];
+  assert.deepEqual(newsForYou(items, { cities: ["Parigi"] }).map((x) => x.url), ["a"]);
+});
+
+test("brand news need the brand in the title or a business story; avoided sectors are dropped", () => {
+  const items = [
+    { title: "Super-stylist Law Roach on fame and burnout", summary: "He dressed stars in Prada." },
+    { title: "Prada opens a new store in Milan", summary: "" },
+    { title: "Beauty Briefing: Yuka introduces customer reviews", summary: "Prada Beauty is rated" },
+    { title: "Paris Museum Details 2027 Exhibition", summary: "The show opens in March" },
+  ];
+  const mine = newsForYou(items, { cities: ["Parigi"], brands: ["Prada"], avoid: (x) => /beauty/i.test(x.title) }).map((x) => x.title);
+  assert.deepEqual(mine, ["Prada opens a new store in Milan"]);
+});
