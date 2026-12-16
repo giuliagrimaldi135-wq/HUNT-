@@ -1827,9 +1827,11 @@ async function renderApplications(){
 let outreachCache={leads:[],drafts:{},cvs:[],person:{},preferences:{},selectedCv:{}};
 async function renderOutreach(){
  currentView="outreach";
- const [curatedRes,brandSourcesRes,signalsRes,draftsRes,cvsRes,personRes,preferencesRes,careerRes,autoRes]=await Promise.all([
+ const [curatedRes,brandSourcesRes,contactsRes,signalsRes,draftsRes,cvsRes,personRes,preferencesRes,careerRes,autoRes]=await Promise.all([
    fetch("../data/outreach_signals_public.json?v=20261211-contatti",{cache:"no-store"}).then(async r=>r.ok?await r.json():[]).catch(()=>[]),
    fetch("../data/outreach_brand_sources.json?v=20261211-fresh",{cache:"no-store"}).then(async r=>r.ok?await r.json():{}).catch(()=>({})),
+   // Emails written on the brands' official sites (radar/contacts.py, daily).
+   fetch("../data/outreach_contacts.json",{cache:"no-store"}).then(async r=>r.ok?await r.json():{}).catch(()=>({})),
    supabase.from("company_signals").select("id,signal_type,title,summary,source_url,published_at,detected_at,companies(name,is_independent,size_band,careers_url)").order("published_at",{ascending:false,nullsFirst:false}).limit(200),
    supabase.from("user_outreach_drafts").select("outreach_key,brand_name,subject,email_body,status,updated_at,cv_id").eq("user_id",currentUser.id),
    supabase.from("user_cvs").select("id,name,is_default,parsed_profile,target_role_families").eq("user_id",currentUser.id).eq("active",true),
@@ -1858,6 +1860,13 @@ async function renderOutreach(){
    const match=newsMatches.find(x=>x.key===lead.key);
    return attachBrandNews([lead],match?.data||[])[0];
  }),brandSourcesRes||{});
+ const siteEmails=contactsRes?.brands||{};
+ for(const lead of allLeads){
+   const found=siteEmails[String(lead.brand||"").toLowerCase().replace(/[^a-z0-9]+/g,"")];
+   if(lead.contactEmail||!found?.email||!found.source_url)continue;
+   lead.contactEmail=found.email;lead.contactSourceUrl=found.source_url;
+   lead.contactKind=found.kind==="hr"?"Email per le candidature, scritta sul sito ufficiale":"Email generale del brand, scritta sul sito ufficiale (non è un indirizzo HR)";
+ }
  const drafts=Object.fromEntries((draftsRes.data||[]).map(d=>[d.outreach_key,d]));
  // «Ignora» (user, 16/12/2026): an ignored brand is stored as an archived draft
  // (nothing is deleted) and leaves the list; «Mostra di nuovo» brings it back.
