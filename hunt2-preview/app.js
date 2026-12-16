@@ -42,6 +42,9 @@ let radarShowRead=false;
 let radarForYou=true;
 let relocationExpanded=false; // Fashion News: first the ones about the person's cities and brands.
 // Per-device memory of the previous visit to Opportunità (a convenience only).
+// Offers older than this (publication date, or first seen) are not shown
+// (user, 16/12/2026: «max 15» giorni, prima 20).
+const MAX_OFFER_AGE_DAYS=15;
 function readLastVisit(){try{return localStorage.getItem("hunt_last_opps_visit_"+currentUser?.id)}catch{return null}}
 function writeLastVisit(iso){try{localStorage.setItem("hunt_last_opps_visit_"+currentUser?.id,iso)}catch{}}
 const pendingDossiers=new Set();
@@ -498,7 +501,7 @@ async function getOpportunityFeed(limit=100){
  const keyOf=(job,company)=>orderScore(job,company,pref)+learnedBoost({...job,company},learned)+relevanceBoost(job,fitCtx)+freshnessBoost(job);
  const excluded=new Set([...(hiddenRes.data||[]).filter(x=>x.feedback_type==="hide").map(x=>x.job_id),...(applicationsRes.data||[]).filter(x=>completed.has(x.status)).map(x=>x.job_id).filter(Boolean)]);
  const applications=new Map((applicationsRes.data||[]).map(x=>[x.job_id,x.status]));
- const cutoff=new Date();cutoff.setDate(cutoff.getDate()-20);cutoff.setHours(0,0,0,0);
+ const cutoff=new Date();cutoff.setDate(cutoff.getDate()-MAX_OFFER_AGE_DAYS);cutoff.setHours(0,0,0,0);
  const normalize=v=>String(v||"").toLowerCase().trim()
   .replace(/milano\b/g,"milan").replace(/parigi\b/g,"paris").replace(/londra\b/g,"london").replace(/roma\b/g,"rome")
   .replace(/ginevra\b/g,"geneva").replace(/zurigo\b/g,"zurich").replace(/bruxelles\b/g,"brussels");
@@ -619,7 +622,7 @@ async function getOpportunityDetail(jobId){
      .in("jobs.state",["active_verified","active_likely"])
      .order("priority_score",{ascending:false}).limit(40)
  ]);
- const cutoff=new Date();cutoff.setDate(cutoff.getDate()-20);cutoff.setHours(0,0,0,0);
+ const cutoff=new Date();cutoff.setDate(cutoff.getDate()-MAX_OFFER_AGE_DAYS);cutoff.setHours(0,0,0,0);
  const sameJobs=(relatedMatches||[])
    .map(x=>({...x.jobs,match_score:x.match_score,priority_score:x.priority_score}))
    .filter(x=>isActionablePreviewJob(x,cutoff.getTime()));
