@@ -11,3 +11,13 @@ test("a merchandising assistant comes before a process owner for a merchandising
   assert.ok(relevanceBoost(merch, me) > relevanceBoost(owner, me));
   assert.equal(relevanceBoost(owner, { roles: [], seniority: "manager" }), 0);
 });
+
+test("new offers come first among equally good ones", async () => {
+  const { freshnessBoost } = await import("../rank-fit.mjs");
+  const now = Date.parse("2026-12-16T12:00:00Z");
+  assert.equal(freshnessBoost({ published_at: "2026-12-15T00:00:00Z" }, now), 2);
+  assert.equal(freshnessBoost({ first_seen_at: "2026-12-11T00:00:00Z" }, now), 1);
+  assert.equal(freshnessBoost({ published_at: "2026-12-06T00:00:00Z" }, now), 0);
+  assert.equal(freshnessBoost({ published_at: "2026-11-20T00:00:00Z" }, now), -1);
+  assert.equal(freshnessBoost({}, now), 0);
+});

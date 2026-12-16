@@ -128,8 +128,17 @@ class SitemapJsonLd(unittest.TestCase):
 
     def test_urls_dropped_from_sitemap_are_forgotten(self):
         state = {BASE + "R0/Removed": {"status": "ok", "checked_at": "2026-11-23T00:00:00Z"}}
-        refresh.scan_sitemap_board(PVH, state, NOW)
+        listed = set()
+        _, gone, _ = refresh.scan_sitemap_board(PVH, state, NOW, listed)
         self.assertNotIn(BASE + "R0/Removed", state)
+        # Removed from the official sitemap = closed (Prada page "position has been filled", 16/12).
+        self.assertIn(BASE + "R0/Removed", gone)
+        self.assertIn(BASE + "R1/Merchandising-Intern", listed)
+        key = refresh.source_key(PVH)
+        by_url = {BASE + "R0/Removed": {"source_key": key}, BASE + "R1/Merchandising-Intern": {"source_key": key},
+                  "https://other.example.com/job/1": {"source_key": "ats_lever:other"}}
+        self.assertEqual(refresh.drop_closed(by_url, key, listed), 1)
+        self.assertEqual(set(by_url), {BASE + "R1/Merchandising-Intern", "https://other.example.com/job/1"})
 
     def test_expired_valid_through_and_missing_posting(self):
         expired = page("Buyer Calvin Klein", "2026-11-20", extra={"validThrough": "2026-11-01"})

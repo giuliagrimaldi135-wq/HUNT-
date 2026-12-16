@@ -489,8 +489,10 @@ def rss_listing_locs(content, board):
     return "urlset", out
 
 
-def sitemap_job_urls(board):
-    """Official job URLs listed in the brand's declared sitemaps."""
+def sitemap_job_urls(board, listed_out=None):
+    """Official job URLs listed in the brand's declared sitemaps. `listed_out`
+    (a set) receives EVERY job URL the sitemap lists, also the ones not opened
+    (stale lastmod, language duplicates): what is not there has been removed."""
     pattern = re.compile(board["job_url_regex"])
     # Optional: the same posting listed once per language (".../jobs/123?lang=it-it"
     # and "?lang=en-gb") is kept once, by the posting number the regex group captures.
@@ -525,6 +527,8 @@ def sitemap_job_urls(board):
             loc = public_url(encode_url(loc))
             if kind != "index" and loc and pattern.search(loc) and _on_hosts(loc, board):
                 listed += 1
+                if listed_out is not None:
+                    listed_out.add(loc)
             # Opt-in per board: a page not modified for more than 20 days cannot
             # hold a posting published in the last 20 days, so it is not opened.
             if (kind != "index" and board.get("skip_stale_lastmod") and parse_date(lastmod)
@@ -752,14 +756,16 @@ def pick_pages(urls, state, current, limit, newest_last=False):
     return (fresh + recheck)[:max(0, int(limit))]
 
 
-def scan_sitemap_board(board, state, current):
-    """Returns (entries, gone_urls, opened). Updates `state` in place."""
-    urls = sitemap_job_urls(board)
-    listed = set(urls)
+def scan_sitemap_board(board, state, current, listed_out=None):
+    """Returns (entries, gone_urls, opened). Updates `state` in place.
+    `listed_out` (a set) receives every job URL the official sitemap lists."""
+    listed = set() if listed_out is None else listed_out
+    urls = sitemap_job_urls(board, listed)
+    entries, gone, opened, errors_in_row = [], [], 0, 0
     for url in list(state):
         if url not in listed:
-            del state[url]  # No longer in the official sitemap.
-    entries, gone, opened, errors_in_row = [], [], 0, 0
+            del state[url]  # Removed from the official sitemap: the job is closed.
+            gone.append(url)
     for url in pick_pages(urls, state, current, board.get("max_pages_per_run", DEFAULT_PAGES_PER_RUN),
                           newest_last=bool(board.get("newest_last"))):
         if opened:
@@ -1094,10 +1100,14 @@ def refresh():
             if board["family"] == SITEMAP_FAMILY:
                 state_used = True
                 board_state = sitemap_state.setdefault(board["brand"], {})
-                all_entries, gone, opened = scan_sitemap_board(board, board_state, current)
+                listed = set()
+                all_entries, gone, opened = scan_sitemap_board(board, board_state, current, listed)
                 for url in gone:
                     by_url.pop(url, None)  # Official page closed: remove at once.
-                print(f"{board['brand']}: {opened} official job pages opened, {len(gone)} closed")
+                # A job no longer in the official sitemap is closed, even if its
+                # page still answers ("this position has been filled", Prada 16/12).
+                removed = drop_closed(by_url, source_key(board), listed)
+                print(f"{board['brand']}: {opened} official job pages opened, {len(gone) + removed} closed")
             seen_at = {}
             if board["family"] == SEARCH_FAMILY:
                 all_entries, keep, seen_at = search_listing_entries(board, current=current)
