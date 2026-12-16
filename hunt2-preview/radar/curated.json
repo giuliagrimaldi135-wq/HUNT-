@@ -144,7 +144,7 @@
    "country": "",
    "published_at": null,
    "found_at": "2026-12-11",
-   "last_seen": "2026-12-11",
+   "last_seen": "2026-12-16",
    "found_via": "ricerca web"
   },
   {
@@ -192,7 +192,7 @@
    "country": "BE",
    "published_at": null,
    "found_at": "2026-12-11",
-   "last_seen": "2026-12-11",
+   "last_seen": "2026-12-16",
    "found_via": "ricerca web"
   },
   {
@@ -228,7 +228,7 @@
    "country": "HK",
    "published_at": null,
    "found_at": "2026-12-11",
-   "last_seen": "2026-12-12",
+   "last_seen": "2026-12-16",
    "found_via": "ricerca web"
   },
   {
@@ -252,7 +252,7 @@
    "country": "FR",
    "published_at": null,
    "found_at": "2026-12-11",
-   "last_seen": "2026-12-11",
+   "last_seen": "2026-12-16",
    "found_via": "ricerca web"
   },
   {
@@ -264,7 +264,7 @@
    "country": "FR",
    "published_at": null,
    "found_at": "2026-12-11",
-   "last_seen": "2026-12-11",
+   "last_seen": "2026-12-16",
    "found_via": "ricerca web"
   },
   {
@@ -288,7 +288,7 @@
    "country": "ES",
    "published_at": null,
    "found_at": "2026-12-11",
-   "last_seen": "2026-12-11",
+   "last_seen": "2026-12-16",
    "found_via": "ricerca web"
   },
   {
@@ -324,7 +324,7 @@
    "country": "",
    "published_at": null,
    "found_at": "2026-12-11",
-   "last_seen": "2026-12-11",
+   "last_seen": "2026-12-16",
    "found_via": "ricerca web"
   },
   {
@@ -386,6 +386,30 @@
    "found_via": "ricerca web",
    "url": "https://cc.wd3.myworkdayjobs.com/en-US/ChanelCareers/job/Internship---CRM-Campaign-Project-Management--CHANEL-Europe---January-2027---M-F-D_JOBREQ00115628",
    "title": "Internship - CRM Campaign Project Management - CHANEL Europe - January 2027"
+  },
+  {
+   "source": "Chanel",
+   "brand": "Chanel",
+   "city": "Milano",
+   "country": "IT",
+   "published_at": null,
+   "found_at": "2026-12-16",
+   "last_seen": "2026-12-16",
+   "found_via": "ricerca web",
+   "url": "https://cc.wd3.myworkdayjobs.com/en-US/ChanelCareers/job/Milano/Fashion---WFJ-Training---INTERNSHIP_JOBREQ00115257",
+   "title": "Fashion & WFJ Training - INTERNSHIP"
+  },
+  {
+   "source": "Chanel",
+   "brand": "Chanel",
+   "city": "Milano",
+   "country": "IT",
+   "published_at": null,
+   "found_at": "2026-12-16",
+   "last_seen": "2026-12-16",
+   "found_via": "ricerca web",
+   "url": "https://cc.wd3.myworkdayjobs.com/en-US/ChanelCareers/job/Fashion-Advisor-TEMPORARY-CONTRACT---BOUTIQUE-MILANO-MONTENAPOLEONE_JOBREQ00118909",
+   "title": "Fashion Advisor TEMPORARY CONTRACT - BOUTIQUE MILANO MONTENAPOLEONE"
   }
  ]
 }
