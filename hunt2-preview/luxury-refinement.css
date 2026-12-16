@@ -1342,3 +1342,11 @@ a.agSecondary{text-decoration:none;display:inline-flex;align-items:center}
 /* «Arrivate negli ultimi 3 giorni» / «Le altre posizioni» (16/12/2026) */
 .feedGroupHead{margin:18px 0 4px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink,#1d1a16);display:flex;gap:8px;align-items:baseline}
 .feedGroupHead span{font-weight:400;opacity:.6}
+
+/* Brand da contattare: «Ignora» e brand ignorati (16/12/2026) */
+.outEditorialAction{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.outIgnore{background:none;border:0;padding:4px 0;font-size:.8rem;text-decoration:underline;color:var(--muted,#6b645b);cursor:pointer}
+.outIgnored{margin:24px 0;font-size:.85rem;color:var(--muted,#6b645b)}
+.outIgnored summary{cursor:pointer}
+.outIgnoredRow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.outIgnoredRow button{background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit}

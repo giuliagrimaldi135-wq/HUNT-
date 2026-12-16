@@ -367,11 +367,12 @@ export function renderOutreachCards(leads=[],drafts={}){
   for(const x of sources)if(!unique.some(a=>a.url===x.url))unique.push({url:x.url,publisher:x.publisher||sourceHost(x.url)});
   return '<article class="outEditorialRow"><div class="outEditorialIdentity">'+
    '<span class="outEditorialKicker">'+(lead.place?esc(String(lead.place).toUpperCase())+(lead.placeKind==="relocation"?" · CITTÀ PER UN TRASFERIMENTO":" · LA TUA CITTÀ"):"BRAND DA CONTATTARE")+'</span><h2>'+esc(lead.brand)+'</h2>'+
-   (status?'<span class="outDraftStatus">'+esc(status==="applied"?"Contattato":status==="preparing"?"In preparazione":"Archiviato")+'</span>':"")+'</div>'+
+   (status==="applied"||(status==="preparing"&&drafts[lead.key]?.email_body)?'<span class="outDraftStatus">'+esc(status==="applied"?"Contattato":"In preparazione")+'</span>':"")+'</div>'+
    '<div class="outEditorialSignal"><span class="outEditorialKicker">DAL MONDO DEL BRAND · '+esc(dateText(date))+'</span>'+
    '<h3>'+esc(headline)+'</h3><p>'+esc(summary)+'</p>'+
    '<div class="outEditorialSources">'+unique.slice(0,2).map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.publisher)+' ↗</a>').join("")+'</div></div>'+
-   '<div class="outEditorialAction"><button type="button" data-outreach-open="'+esc(lead.key)+'">Apri analisi <span aria-hidden="true">↗</span></button></div></article>';
+   '<div class="outEditorialAction"><button type="button" data-outreach-open="'+esc(lead.key)+'">Apri analisi <span aria-hidden="true">↗</span></button>'+
+   (status!=="applied"?'<button type="button" class="outIgnore" data-outreach-ignore="'+esc(lead.key)+'">Ignora</button>':"")+'</div></article>';
  }).join("")+'</div>';
 }
 export function renderOutreachBrandEvidence(lead,cv){
