@@ -1,5 +1,44 @@
 [
   {
+    "key": "3b20d0d1d96d090cda7c",
+    "brand": "Moncler",
+    "headline": "Moncler Grenoble apre a Courchevel la sua prima boutique in Francia - FashionUnited",
+    "signal_type": "store_opening",
+    "score": 80,
+    "confidence": "public-signal correlation",
+    "reason": "Il brand sta aprendo, riaprendo o facendo debuttare uno spazio retail. Per te conta perché un'apertura richiede lavoro su assortimento, stock, merchandising, visual e operations e può creare bisogno di nuove persone.",
+    "detected_at": "2026-12-16T13:47:28.250872+00:00",
+    "published_at": "2026-12-16T11:02:35+00:00",
+    "source": "FashionUnited",
+    "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPM0VKVjFzODd0V1Fnd3N4LXRTUEhPN2RkYlZLbHhIVHdidjYtS2VyOF9xZzQ4XzVLZ3E4eC1WLW1wQzdnWjdTdzBmX3p3Rkl6cE55SVVFN2llOF9DdzdfN1I2U0ZrdFRCQXNLMVBOTVpyd2haYW9OZDlYN1RINkJUWEdrTTljVWN4ay0xVW5rNkF2bzJkMGIxdFpyLV9NcHFNNHBBdTVsU3JEem4wcU5tT0JkOXhEak54VkE?oc=5"
+  },
+  {
+    "key": "f255bf97990a781510cf",
+    "brand": "Moncler",
+    "headline": "Moncler Grenoble apre una boutique a Courchevel - Milano Finanza",
+    "signal_type": "store_opening",
+    "score": 90,
+    "confidence": "public-signal correlation",
+    "reason": "Il brand sta aprendo, riaprendo o facendo debuttare uno spazio retail. Per te conta perché un'apertura richiede lavoro su assortimento, stock, merchandising, visual e operations e può creare bisogno di nuove persone.",
+    "detected_at": "2026-12-16T13:47:28.250872+00:00",
+    "published_at": "2026-12-16T10:33:00+00:00",
+    "source": "Milano Finanza",
+    "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQZTQ4Q1dlaTBFd0c3eEFQYVhBeGo4SGVBM0VzMVZlVVBORG9Fb0V3bDVKUFhZcERwRGRsSkFjRjlGdWtPWExsM2ZTVEltbDVnQU5mcXNkelJfR0o2ZzVoN2RSZjk5ZTJFLWsxTkhYQ3Y0M2RjZXdERDVQSUp4NEJNMzRoVE5xcElHemhoT2J2cjI2ZFQyVThMOUtyR29jNU95U3Q1RWt3?oc=5"
+  },
+  {
+    "key": "6d6fe1d048b0df1093b3",
+    "brand": "Brunello Cucinelli",
+    "headline": "Brunello Cucinelli, il titolo cede quasi il 7% a Piazza Affari e trascina in rosso il lusso - Milano Finanza",
+    "signal_type": "industry_news",
+    "score": 78,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-16T13:47:28.250872+00:00",
+    "published_at": "2026-12-16T09:54:00+00:00",
+    "source": "Milano Finanza",
+    "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQVnFJTkE3bDZnajYxaTdFclJhS0pyZkhzSE1qTjFFYy03OHhuTUxHOC1wZFEtTkRIRzlwbTRtWXFuWk1lUW1idzg4NGwzVHoyT3o0ZDFoLVI3dVNfdDd3c0FobjZkUTF1TDNLaGNMSl9ab3Y5TGtCUkhWNHRxbDNFYXhiZ0p0Zk84MGJWNU1oQXJPS29XdmFxS0RlTGdWV3dQd2VfVkI2dlozU1RzajR3SmIwbmNOUGZ3TDJQekpWdU15VFc2RV9tRTI5UFBwYjFMOWRCbHMxSGVFMU40a2c?oc=5"
+  },
+  {
     "key": "86b6ed580beb92df6dd3",
     "brand": "Pucci",
     "headline": "Pucci sfilerà a Napoli la prossima primavera - FashionNetwork Italia",
@@ -52,6 +91,19 @@
     "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxObXo0RklfQjNhdjhsVkRndGdNcklNdlQ0enU4LXlSZERieG1LUnQzbGN5SU5qTHBfNXZxRFoyd05UU0E5RmhKSEttWGtFVVZMSjNhYm1hbDZSLWRmYUlRUzBKZExGS05MOXdGU19IZVIwU2tEMlRKMXRyZWtTYWRHTUlERXd5eU1PbmQtOGlHV1pSbXUwWThjQ3J2LTF6ZkV6S3pTUXdZTFdKdVNUZE5zaUV3WEdhNGxNbnprY0ZvU0c2VFZnQ2FJUnh6ZmtlUkdo0gHWAUFVX3lxTE5wcVppQ3llcE9sNFJuSlNwMGFWbFdubHdHZk9vQURTVUFHMU9ibUNCWkRBYmdPUE11QUhZOXlTcGZySVBoSUNRN05FX0xFa1RQUEZveHk5Q0ktbnJVeUktU0hQenJFVC1saE1HeE9JMHNTLTRjN0hBY2NxUGtBUkFNOHRqZDVZaDRQaG5GOFkxRFIybElnS1BrU0FuVGpsa0F3WXNOWUpVQWlVRlhxWW9taE9BN0lsZTRGLWQ0d0lzSFpoNHN5eXRRQzdOaF9vck1IY0Ryc0E?oc=5"
   },
   {
+    "key": "9bf6378734670b656a7b",
+    "brand": "Louis Vuitton",
+    "headline": "AMERICA'S CUP APRE IL PRIMO FLAGSHIP STORE UFFICIALE A NAPOLI - Louis Vuitton 38th America’s Cup",
+    "signal_type": "store_opening",
+    "score": 80,
+    "confidence": "public-signal correlation",
+    "reason": "Il brand sta aprendo, riaprendo o facendo debuttare uno spazio retail. Per te conta perché un'apertura richiede lavoro su assortimento, stock, merchandising, visual e operations e può creare bisogno di nuove persone.",
+    "detected_at": "2026-12-16T13:47:28.250872+00:00",
+    "published_at": "2026-12-14T07:14:00+00:00",
+    "source": "Louis Vuitton 38th America’s Cup",
+    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOWTlCZXVDTS1TUG1YM0xVQ0pUTkEtUFNWd1ppaTdkVldvcktVRDdCUDl0X1h4cVUwVE9RMWFPWWJTMXJRXzVrWEdzTllNMzkwemhJekppOTR4UXI5WjM5cHZ3RHBPYk5OeXJnWXZrNlJScjgyeFlyTGRxTnZrbXdqaWJCYlNxM0w0MWZBcHRwSkgtcFNBTzd2RGJ1a3lRYlRndU5GZg?oc=5"
+  },
+  {
     "key": "ba7e6ede83d6ffb5a663",
     "brand": "Zegna",
     "headline": "Zegna: \"Il Made in Italy è il migliore, ma sul lusso serve più experience\" - TaorminaNews24",
@@ -63,6 +115,32 @@
     "published_at": "2026-12-13T00:00:43+00:00",
     "source": "TaorminaNews24",
     "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPbHdvWGd1YTR3YjZHNWJRZmREN01wUUFCMlVQckpOWkRGRUdSREIyMHFmNkgxMFd4b2MtbHo4UUNmQTdqZ1Zub2pMVzFmNkhwMV95SThHb29RTDRDV0luVnZmWXV3N2MtRmdDcTFzWGhNQktfVE90WWFyNUJ2blBtM181QmZSV3Jndy1HaXRrVzFUUFRDdWdIY2NOd3RmNmc?oc=5"
+  },
+  {
+    "key": "2192a5696984ad505c86",
+    "brand": "Kering",
+    "headline": "Dopo oltre 12 mesi di mandato da Kering, Luca de Meo fatica a ottenere risultati concreti con Gucci - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-16T13:47:28.250872+00:00",
+    "published_at": "2026-12-11T18:21:09+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQYU9lMGdSakk4T19EOUJhNmw2STJkSG9iRFQtLS1uYjZzaHY2MGhPSUJtY2txWjR0OE16TElpWlFYd0hMUjV0OWtnUHIzMDFqTko4UFZJOGR2UXB4NmpGaHUzY3hselVhNTlVbmZQUnpPSXBTS2V0NkpYR1hXa0hxZENBVUZRMFNVeUpyWG5TYVZvRnVhLUh6SDlWSFRLTW9MM0Q1dFhtUXRJdHZpMnZZS1A1MS1OTGpJSWNZNzJEM29LMTdyLUxlQ0xWelNWdXZuazVzQXlTYXBzVHJpWTFV?oc=5"
+  },
+  {
+    "key": "b33602f283e085cdca83",
+    "brand": "Gucci",
+    "headline": "Dopo oltre 12 mesi di mandato da Kering, Luca de Meo fatica a ottenere risultati concreti con Gucci - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-16T13:47:28.250872+00:00",
+    "published_at": "2026-12-11T18:21:09+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQYU9lMGdSakk4T19EOUJhNmw2STJkSG9iRFQtLS1uYjZzaHY2MGhPSUJtY2txWjR0OE16TElpWlFYd0hMUjV0OWtnUHIzMDFqTko4UFZJOGR2UXB4NmpGaHUzY3hselVhNTlVbmZQUnpPSXBTS2V0NkpYR1hXa0hxZENBVUZRMFNVeUpyWG5TYVZvRnVhLUh6SDlWSFRLTW9MM0Q1dFhtUXRJdHZpMnZZS1A1MS1OTGpJSWNZNzJEM29LMTdyLUxlQ0xWelNWdXZuazVzQXlTYXBzVHJpWTFV?oc=5"
   },
   {
     "key": "660191a0447dcd84c397",
@@ -2403,18 +2481,5 @@
     "published_at": "2026-11-02T08:00:00+00:00",
     "source": "Fashion Times",
     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNcGx4MXV4RTFORXdlUmVxVTZxR0hCVWpWd08yU1VvOXk2R2dKNGZ3ZHJRVEdtNzM1UktBR2cxbW1vNnIwaWVTdEZfRlBIc1l2TldpbXV2SkQzVTFxN2VXNUI0MXJ3aFVkTmZGVVQ4Z0sxdUtnZlpMWU9veVFzczY3eklLdXJqZkdYSnQwdnlOcFhCSHJfQ0JEVllNQ1pqVkh0WE1v?oc=5"
-  },
-  {
-    "key": "2fdc259411e20ca67f9b",
-    "brand": "N°21",
-    "headline": "Dans l’ombre – Dietro le quinte della moda Il ruolo dello showroom director - Harper's BAZAAR",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-07T09:01:00.400809+00:00",
-    "published_at": "2026-11-01T13:39:03+00:00",
-    "source": "Harper's BAZAAR",
-    "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPODZQU2VHWXFIejRWdVhVX3JKRFE5SXVGZU5Fbnk4VTNNeVFBdHMwc2tYQWwxNGM0QUc1VVp2cGRnUFdYb3R0T2dKRzJyNmJNdnIyemxEWEd1bGx3TDVPMmJPQU4xSmdLMmlTN1lwX3FNMzVJcFR2VEVSQzQyLVNLY1VOT1dnN3pFNUNHMXhCSW5GV1U3Tnd6SQ?oc=5"
   }
 ]
