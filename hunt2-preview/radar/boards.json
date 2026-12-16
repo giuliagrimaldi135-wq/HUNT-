@@ -763,6 +763,82 @@
       "brand": "Golden Goose",
       "job_url_regex": "^https://iaagmj\\.fa\\.ocs\\.oraclecloud\\.com/hcmUI/CandidateExperience/[a-z]{2}(?:-[A-Z]{2})?/sites/[A-Za-z0-9_]+/job/\\d+/?$",
       "note": "careers.goldengoose.com rimanda a Oracle Recruiting Cloud, leggibile solo dall'applicazione tramite API interna, che non usiamo (controllo del 15/12/2026). Offerte trovate con la ricerca web e negli avvisi email, 'last_seen', verifica sul sito ufficiale."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Canali",
+      "sitemap_urls": [
+        "https://careers.canali.it/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.canali.it"
+      ],
+      "job_url_regex": "^https://careers\\.canali\\.it/job/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.canali.it) con sitemap pubblica; 9 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "The Kooples",
+      "sitemap_urls": [
+        "https://careers.thekooples.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.thekooples.com"
+      ],
+      "job_url_regex": "^https://careers\\.thekooples\\.com/fr/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.thekooples.com) con sitemap pubblica; 42 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "ats_ashby",
+      "board": "polene-paris",
+      "brand": "Polène",
+      "note": "Trovata automaticamente il 2026-12-16: link pubblicato dal sito ufficiale https://www.polene-paris.com/blogs/rh/careers (82 annunci al controllo)."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Nudie Jeans",
+      "sitemap_urls": [
+        "https://careers.nudiejeans.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.nudiejeans.com"
+      ],
+      "job_url_regex": "^https://careers\\.nudiejeans\\.com/jobs/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.nudiejeans.com/) con sitemap pubblica; 8 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Alighieri",
+      "sitemap_urls": [
+        "https://jobs.co.uk/sitemap.xml"
+      ],
+      "link_hosts": [
+        "jobs.co.uk"
+      ],
+      "job_url_regex": "^https://jobs\\.co\\.uk/job/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://jobs.co.uk) con sitemap pubblica; 1773 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Missoma",
+      "sitemap_urls": [
+        "https://careers.missoma.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.missoma.com"
+      ],
+      "job_url_regex": "^https://careers\\.missoma\\.com/jobs/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://careers.missoma.com/) con sitemap pubblica; 9 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

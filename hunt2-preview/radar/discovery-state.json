@@ -15,9 +15,17 @@
   "checked": "2026-12-15",
   "result": "no_board_link"
  },
+ "Alanui": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Alexander McQueen": {
   "checked": "2026-12-15",
   "result": "site_unreadable"
+ },
+ "Alighieri": {
+  "checked": "2026-12-16",
+  "result": "added_career_site"
  },
  "All Saints": {
   "checked": "2026-12-15",
@@ -31,9 +39,17 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Aquazzura": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Arket": {
   "checked": "2026-12-15",
   "result": "site_unreadable"
+ },
+ "Aspesi": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
  },
  "Axel Arigato": {
   "checked": "2026-12-15",
@@ -55,6 +71,14 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Blumarine": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Boggi Milano": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
  "Bogner": {
   "checked": "2026-12-15",
   "result": "no_board_link"
@@ -75,6 +99,18 @@
   "checked": "2026-12-14",
   "result": "site_unreadable"
  },
+ "Canali": {
+  "checked": "2026-12-16",
+  "result": "added_career_site"
+ },
+ "Casablanca": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Casadei": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Chanel": {
   "checked": "2026-12-15",
   "result": "site_unreadable"
@@ -89,30 +125,70 @@
   "group": "Richemont",
   "result": "covered_by_group"
  },
+ "Coccinelle": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Coperni": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
  "Damiani": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
+ },
+ "Diadora": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
  },
  "Diesel": {
   "checked": "2026-12-14",
   "group": "OTB",
   "result": "covered_by_group"
  },
+ "Dsquared2": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Ecoalf": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Elisabetta Franchi": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Ermanno Scervino": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Estée Lauder": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "Etro": {
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Fabiana Filippi": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Ferragamo": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
  },
+ "Fratelli Rossetti": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Furla": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
+ },
+ "GCDS": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
  },
  "Ganni": {
   "checked": "2026-12-14",
@@ -122,8 +198,17 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Gianvito Rossi": {
+  "checked": "2026-12-16",
+  "group": "Richemont",
+  "result": "covered_by_group"
+ },
  "Giorgio Armani": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Giuseppe Zanotti": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "Golden Goose": {
@@ -134,13 +219,41 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Holzweiler": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "House of Dagmar": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Iceberg": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Inditex": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Isabel Marant": {
   "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Isaia": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "Jacquemus": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
+ },
+ "K-Way": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Kiton": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
  },
  "Lanvin": {
   "checked": "2026-12-15",
@@ -166,8 +279,20 @@
   "checked": "2026-12-14",
   "result": "site_unreadable"
  },
+ "MSGM": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
  "Maison Kitsuné": {
   "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Mango": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
+ "Marine Serre": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "Marni": {
@@ -182,6 +307,14 @@
  "Me+Em": {
   "checked": "2026-12-15",
   "result": "no_board_link"
+ },
+ "Michael Kors (Capri)": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Missoma": {
+  "checked": "2026-12-16",
+  "result": "added_career_site"
  },
  "Missoni": {
   "checked": "2026-12-14",
@@ -204,8 +337,24 @@
   "checked": "2026-12-15",
   "result": "added_career_site"
  },
+ "Norse Projects": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Nudie Jeans": {
+  "checked": "2026-12-16",
+  "result": "added_career_site"
+ },
+ "N°21": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "OVS": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Officine Générale": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "On Holding": {
@@ -214,6 +363,10 @@
  },
  "Our Legacy": {
   "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Palm Angels": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "Pandora": {
@@ -228,14 +381,34 @@
   "checked": "2026-12-15",
   "result": "site_unreadable"
  },
+ "Paul&Shark": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
+ "Peserico": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Philipp Plein": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
  "Pinko": {
   "checked": "2026-12-14",
   "result": "no_board_link"
+ },
+ "Polène": {
+  "checked": "2026-12-16",
+  "result": "added"
  },
  "Pomellato": {
   "checked": "2026-12-14",
   "group": "Kering",
   "result": "covered_by_group"
+ },
+ "Rains": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
  },
  "Reiss": {
   "checked": "2026-12-15",
@@ -257,12 +430,32 @@
   "checked": "2026-12-15",
   "result": "added_career_site"
  },
+ "Samsøe Samsøe": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Sandro Ferrone": {
   "checked": "2026-12-14",
   "result": "site_unreadable"
  },
+ "Santoni": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
+ "Save The Duck": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Self-Portrait": {
   "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Sergio Rossi": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Sessùn": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "Slam Jam": {
@@ -273,10 +466,22 @@
   "checked": "2026-12-15",
   "result": "no_board_link"
  },
+ "Stine Goya": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Stone Island": {
   "checked": "2026-12-14",
   "group": "Moncler Group",
   "result": "covered_by_group"
+ },
+ "Sunnei": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
+ },
+ "Swatch Group": {
+  "checked": "2026-12-16",
+  "result": "site_unreadable"
  },
  "Sézane": {
   "checked": "2026-12-15",
@@ -290,6 +495,10 @@
   "checked": "2026-12-15",
   "result": "no_board_link"
  },
+ "The Kooples": {
+  "checked": "2026-12-16",
+  "result": "added_career_site"
+ },
  "Tiffany & Co.": {
   "checked": "2026-12-15",
   "result": "site_unreadable"
@@ -301,6 +510,18 @@
  },
  "Twinset": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Valextra": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Vanessa Bruno": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Veja": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  },
  "Versace": {
@@ -321,12 +542,32 @@
   "checked": "2026-12-15",
   "result": "no_board_link"
  },
+ "Wood Wood": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Woolrich": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Yamamay": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Yoox Net-a-Porter": {
   "checked": "2026-12-14",
   "result": "added_career_site"
  },
+ "Zadig & Voltaire": {
+  "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
  "Zegna": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "ba&sh": {
+  "checked": "2026-12-16",
   "result": "no_board_link"
  }
 }
