@@ -1338,3 +1338,7 @@ a.agSecondary{text-decoration:none;display:inline-flex;align-items:center}
 .choice.areaChoice{align-items:flex-start}.areaChoice input{margin-top:3px}.areaChoice span{display:grid;gap:3px}.areaChoice small{color:var(--muted);font-size:12px;line-height:1.4}
 .jobLangNote{margin:6px 0 0;font-size:12px;line-height:1.4;color:#765822}
 .ignoreWhy{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:8px;font-size:13px}.ignoreWhy span{color:var(--muted);margin-right:4px}.learnedBox{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0;background:#fff}.learnedBox h2{font-size:20px;margin:0 0 8px}.learnedBox p{margin:6px 0;color:#4d4a45;line-height:1.5}
+
+/* «Arrivate negli ultimi 3 giorni» / «Le altre posizioni» (16/12/2026) */
+.feedGroupHead{margin:18px 0 4px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink,#1d1a16);display:flex;gap:8px;align-items:baseline}
+.feedGroupHead span{font-weight:400;opacity:.6}
