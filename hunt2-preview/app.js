@@ -11,7 +11,7 @@ import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261216-
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-controllo";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
-import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261214-1";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261216-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
 import {safeWithoutCvJob,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261211-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
@@ -1858,17 +1858,29 @@ async function renderOutreach(){
    const match=newsMatches.find(x=>x.key===lead.key);
    return attachBrandNews([lead],match?.data||[])[0];
  }),brandSourcesRes||{});
- const leads=allLeads;
  const drafts=Object.fromEntries((draftsRes.data||[]).map(d=>[d.outreach_key,d]));
+ // «Ignora» (user, 16/12/2026): an ignored brand is stored as an archived draft
+ // (nothing is deleted) and leaves the list; «Mostra di nuovo» brings it back.
+ const ignored=allLeads.filter(l=>drafts[l.key]?.status==="archived");
+ const leads=allLeads.filter(l=>drafts[l.key]?.status!=="archived");
  outreachCache={leads,drafts,cvs:(cvsRes.data||[]).map(cv=>({...cv,parsed_profile:withDeclaredLanguages(withCvGaps(cv.parsed_profile||{}),careerRes.data||{})})),person:personRes.data||{},preferences:{...(preferencesRes.data||{}),availability:availabilitySentence(careerRes.data||{})},career:careerRes.data||{},selectedCv:{}};
  const errors=[signalsRes.error,draftsRes.error,cvsRes.error,careerRes.error].filter(Boolean).map(e=>e.message);
+ const ignoredBox=list=>list.length?'<details class="outIgnored"><summary>'+(list.length===1?"1 brand ignorato":list.length+" brand ignorati")+'</summary>'+list.map(l=>'<div class="outIgnoredRow"><span>'+esc(l.brand)+'</span><button type="button" data-outreach-restore="'+esc(l.key)+'">Mostra di nuovo</button></div>').join("")+'</details>':"";
  app.innerHTML=shell('<div class="outPage"><div class="eyebrow">HUNT / Ricerca brand</div>'+
  '<header class="outPageHeader"><h1>Brand da contattare</h1><p>HUNT individua occasioni concrete per presentarti a marchi indipendenti ed emergenti, anche quando non pubblicano un annuncio.</p></header>'+
  '<div class="outAbout">I brand seguono le aree professionali e le città che hai scelto (prima le tue città, poi quelle per un trasferimento; puoi cambiarle dal Profilo) e compaiono solo con una notizia degli ultimi 45 giorni. I segnali non confermano assunzioni: verifica sempre le fonti e il canale ufficiale. '+(!(cvsRes.data||[]).length?'Puoi esplorare anche senza CV, ma una candidatura personale richiede esperienze documentate.':'')+'</div>'+
  (errors.length?'<div class="msg bad">Alcuni dati non sono disponibili: '+esc(errors.join(" · "))+'</div>':"")+
- (leads.length?renderOutreachCards(leads,drafts):'<section class="outEmpty"><h2>Nessun brand con notizie recenti per le tue aree e città.</h2><p>HUNT mostra solo brand con uno sviluppo concreto negli ultimi 45 giorni (un negozio, un pop-up, un nuovo mercato): una notizia di mesi fa non è più un buon motivo per scrivere. La lista si aggiorna ogni giorno.</p></section>')+'</div>');
+ (leads.length?renderOutreachCards(leads,drafts)+ignoredBox(ignored):ignored.length?ignoredBox(ignored):'<section class="outEmpty"><h2>Nessun brand con notizie recenti per le tue aree e città.</h2><p>HUNT mostra solo brand con uno sviluppo concreto negli ultimi 45 giorni (un negozio, un pop-up, un nuovo mercato): una notizia di mesi fa non è più un buon motivo per scrivere. La lista si aggiorna ogni giorno.</p></section>')+'</div>');
  bindNav();
  document.querySelectorAll("[data-outreach-open]").forEach(button=>button.onclick=()=>openOutreachFolder(button.dataset.outreachOpen));
+ const setOutreachStatus=async(key,status)=>{
+   const lead=allLeads.find(l=>l.key===key);if(!lead)return;
+   const {error}=await supabase.from("user_outreach_drafts").upsert({user_id:currentUser.id,outreach_key:key,brand_name:lead.brand,status,updated_at:new Date().toISOString()},{onConflict:"user_id,outreach_key"});
+   if(error){alert("Non riesco a salvare: "+error.message);return}
+   renderOutreach();
+ };
+ document.querySelectorAll("[data-outreach-ignore]").forEach(b=>b.onclick=()=>{b.disabled=true;setOutreachStatus(b.dataset.outreachIgnore,"archived")});
+ document.querySelectorAll("[data-outreach-restore]").forEach(b=>b.onclick=()=>{b.disabled=true;setOutreachStatus(b.dataset.outreachRestore,"preparing")});
 }
 function openOutreachFolder(key){
  currentView="outreach";
