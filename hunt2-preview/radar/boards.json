@@ -946,6 +946,12 @@
       ],
       "max_pages_per_run": 80,
       "note": "Sito carriere ufficiale Zegna (Altamira), verificato il 17/12/2026: la sitemap.xml elenca annunci chiusi (404), quindi si legge l'elenco pubblico in home (75 annunci su 8 pagine, robots.txt consente). Le pagine annuncio non hanno JSON-LD: titolo, luogo («Italy/Lombardia/Milano») e marchio dalle celle della tabella (field_cells). Nessuna data: l'offerta compare come rilevata."
+    },
+    {
+      "family": "ats_greenhouse",
+      "board": "smcp",
+      "brand": "SMCP (Sandro, Maje, Claudie Pierlot)",
+      "note": "Bacheca ufficiale Greenhouse di SMCP per Stati Uniti e Canada (30 offerte il 17/12/2026, 9 a New York); l'Europa resta su SmartRecruiters."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."
