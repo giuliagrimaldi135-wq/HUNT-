@@ -273,6 +273,19 @@
     "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQbTZPcEI0T3ppckdzRE5BTGpUNVRLNnhpWjZKSWt4TXhuSzBKcUh3eFp1WlMxU0RXU1hDY1owZzFneFB1T2RZa3lzMHpZdUxHSHdLbkpzUXpON1RjYnNDcEt2NTlkRDFWNVd4OUQ5LUIxSklyczhZZGpaM2cyeHJKN25jeGVXVkIzN0k3V0RvX0NoeTZFZHg0Ul9kZW4?oc=5"
   },
   {
+    "key": "37b6b71b5c0ccd9508f1",
+    "brand": "SUNNEI",
+    "headline": "Sunnei - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-17T15:14:32.272028+00:00",
+    "published_at": "2026-12-05T07:15:57+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBjYnZKMDJKc0NfT2Z1em45UmRvaVRSbmNXMXpmbENFYnhtTmJFTU1hZlFTQ21yTFVqZ3lzSVlDdUxPWDE5OW9NYjNsYlZnOUdYTXd5R1JCUEdyQlpwU3gyb0tJalpYcWhvSWFScXg4STR6TThqUFE?oc=5"
+  },
+  {
     "key": "4c532a1a3e08bc210722",
     "brand": "Saint Laurent",
     "headline": "Saint Laurent - FashionNetwork Italia",
@@ -2533,18 +2546,5 @@
     "published_at": "2026-11-02T16:53:05+00:00",
     "source": "Fashion Times",
     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNcGkxLUJtWS1PSDlwVVZ0OFJwTFVzYllhNVZVRzNOQ3FFTGQ2RUtqOHdaaHlZRWxySXh1allnWWQ4bmdjcmVuNW10aUJWNnZoVEFMVXVVRXhLR1ozZ2FkMzk0ZDhoOE5ZbDhLZ2pxbW50cFZSUE1HU3pwa2poRVdiWjkyZXpEUGhSdTQyOXQzZjc?oc=5"
-  },
-  {
-    "key": "b138c1fa8926ffbe5323",
-    "brand": "N°21",
-    "headline": "Style Capital si assicura il controllo di N°21 - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-07T09:01:00.400809+00:00",
-    "published_at": "2026-11-02T12:34:46+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOQnoxWXZTY2V0Sk1meXhITDZheTRUZlNPOXU4dzBlMzh4VW1YNnFmRE9Dc05YQXd6MEY3SHgtTWZIZVFuaEdpd21hTE5LWThfRXNRejZBUHo4amZ6X0RKZmFFeGhRSHFvblhkSUxuUXBwNjBiVlJGVXdJNXpVWHRHY0xGUTF6Z21DbjZVOTd0dzBXdTh3UFVNbEVR?oc=5"
   }
 ]
