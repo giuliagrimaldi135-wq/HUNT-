@@ -639,6 +639,646 @@
    "email": "",
    "kind": "",
    "source_url": ""
+  },
+  "herno": {
+   "brand": "Herno",
+   "website": "https://www.herno.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "holzweiler": {
+   "brand": "Holzweiler",
+   "website": "https://holzweiler.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "houseofdagmar": {
+   "brand": "House of Dagmar",
+   "website": "https://houseofdagmar.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "hugoboss": {
+   "brand": "Hugo Boss",
+   "website": "https://group.hugoboss.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "hush": {
+   "brand": "Hush",
+   "website": "https://www.hush-uk.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "iceberg": {
+   "brand": "Iceberg",
+   "website": "https://www.iceberg.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "inditex": {
+   "brand": "Inditex",
+   "website": "https://www.inditex.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "intimissimi": {
+   "brand": "Intimissimi",
+   "website": "https://www.intimissimi.com",
+   "checked": "2026-12-17",
+   "email": "hello@intimissimi.com",
+   "kind": "general",
+   "source_url": "https://www.intimissimi.com/"
+  },
+  "isabelmarant": {
+   "brand": "Isabel Marant",
+   "website": "https://www.isabelmarant.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "isaia": {
+   "brand": "Isaia",
+   "website": "https://www.isaia.it",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "jacquemus": {
+   "brand": "Jacquemus",
+   "website": "https://www.jacquemus.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "jilsander": {
+   "brand": "Jil Sander",
+   "website": "https://www.jilsander.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "kering": {
+   "brand": "Kering",
+   "website": "https://www.kering.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "kiton": {
+   "brand": "Kiton",
+   "website": "https://www.kiton.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "kurtgeiger": {
+   "brand": "Kurt Geiger",
+   "website": "https://www.kurtgeiger.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "kway": {
+   "brand": "K-Way",
+   "website": "https://www.k-way.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "ladypipa": {
+   "brand": "Lady Pipa",
+   "website": "https://ladypipa.com",
+   "checked": "2026-12-17",
+   "email": "info@ladypipa.com",
+   "kind": "general",
+   "source_url": "https://ladypipa.com/pages/contact"
+  },
+  "lanvin": {
+   "brand": "Lanvin",
+   "website": "https://www.lanvin.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "lemaire": {
+   "brand": "Lemaire",
+   "website": "https://www.lemaire.fr",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "liujo": {
+   "brand": "Liu Jo",
+   "website": "https://www.liujo.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "livy": {
+   "brand": "Livy",
+   "website": "https://www.li-vy.com",
+   "checked": "2026-12-17",
+   "email": "bonjour@li-vy.com",
+   "kind": "general",
+   "source_url": "https://www.li-vy.com/"
+  },
+  "longchamp": {
+   "brand": "Longchamp",
+   "website": "https://www.longchamp.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "louloudesaison": {
+   "brand": "Loulou de Saison",
+   "website": "https://loulou-de-saison.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "luisaviaroma": {
+   "brand": "LuisaViaRoma",
+   "website": "https://www.luisaviaroma.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "maisonkitsun": {
+   "brand": "Maison Kitsuné",
+   "website": "https://maisonkitsune.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "maisonmargiela": {
+   "brand": "Maison Margiela",
+   "website": "https://www.maisonmargiela.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "mango": {
+   "brand": "Mango",
+   "website": "https://www.mango.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "manoloblahnik": {
+   "brand": "Manolo Blahnik",
+   "website": "https://www.manoloblahnik.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "marella": {
+   "brand": "Marella",
+   "website": "https://www.marella.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "marineserre": {
+   "brand": "Marine Serre",
+   "website": "https://www.marineserre.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "marni": {
+   "brand": "Marni",
+   "website": "https://www.marni.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "matches": {
+   "brand": "Matches",
+   "website": "https://www.matches.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "maxco": {
+   "brand": "Max&Co",
+   "website": "https://www.maxandco.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "meem": {
+   "brand": "Me+Em",
+   "website": "https://www.meandem.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "michaelkorscapri": {
+   "brand": "Michael Kors (Capri)",
+   "website": "https://www.capriholdings.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "missoma": {
+   "brand": "Missoma",
+   "website": "https://www.missoma.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "missoni": {
+   "brand": "Missoni",
+   "website": "https://www.missoni.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "moncler": {
+   "brand": "Moncler",
+   "website": "https://www.monclergroup.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "monicavinader": {
+   "brand": "Monica Vinader",
+   "website": "https://www.monicavinader.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "moschino": {
+   "brand": "Moschino",
+   "website": "https://www.moschino.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "motivi": {
+   "brand": "Motivi",
+   "website": "https://www.motivi.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "msgm": {
+   "brand": "MSGM",
+   "website": "https://www.msgm.it",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "mulberry": {
+   "brand": "Mulberry",
+   "website": "https://www.mulberry.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "mytheresa": {
+   "brand": "Mytheresa",
+   "website": "https://www.mytheresa.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "n21": {
+   "brand": "N°21",
+   "website": "https://www.numeroventuno.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "nanushka": {
+   "brand": "Nanushka",
+   "website": "https://www.nanushka.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "netaporter": {
+   "brand": "Net-a-Porter",
+   "website": "https://www.net-a-porter.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "norseprojects": {
+   "brand": "Norse Projects",
+   "website": "https://www.norseprojects.com",
+   "checked": "2026-12-17",
+   "email": "jobs@norseprojects.com",
+   "kind": "hr",
+   "source_url": "https://www.norseprojects.com/pages/careers"
+  },
+  "nudiejeans": {
+   "brand": "Nudie Jeans",
+   "website": "https://www.nudiejeans.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "officinegnrale": {
+   "brand": "Officine Générale",
+   "website": "https://www.officinegenerale.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "omnes": {
+   "brand": "Omnes",
+   "website": "https://www.omnes.com",
+   "checked": "2026-12-17",
+   "email": "hello@omnes.com",
+   "kind": "general",
+   "source_url": "https://www.omnes.com/pages/contact"
+  },
+  "oneractive": {
+   "brand": "Oner Active",
+   "website": "https://uk.oneractive.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "onholding": {
+   "brand": "On Holding",
+   "website": "https://www.on.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "otb": {
+   "brand": "OTB",
+   "website": "https://www.otb.net",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "ourlegacy": {
+   "brand": "Our Legacy",
+   "website": "https://www.ourlegacy.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "ovs": {
+   "brand": "OVS",
+   "website": "https://www.ovscorporate.it",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "palmangels": {
+   "brand": "Palm Angels",
+   "website": "https://www.palmangels.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "pandora": {
+   "brand": "Pandora",
+   "website": "https://pandoragroup.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "patriziapepe": {
+   "brand": "Patrizia Pepe",
+   "website": "https://www.patriziapepe.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "paulshark": {
+   "brand": "Paul&Shark",
+   "website": "https://www.paulshark.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "paulsmith": {
+   "brand": "Paul Smith",
+   "website": "https://www.paulsmith.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "pennyblack": {
+   "brand": "Pennyblack",
+   "website": "https://www.pennyblack.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "percival": {
+   "brand": "Percival",
+   "website": "https://percivalclo.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "peserico": {
+   "brand": "Peserico",
+   "website": "https://www.peserico.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "philippplein": {
+   "brand": "Philipp Plein",
+   "website": "https://www.plein.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "pinko": {
+   "brand": "Pinko",
+   "website": "https://www.pinko.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "piquadro": {
+   "brand": "Piquadro",
+   "website": "https://www.piquadro.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "planc": {
+   "brand": "plan-c",
+   "website": "https://plan-c.com",
+   "checked": "2026-12-17",
+   "email": "info@plan-c.com",
+   "kind": "general",
+   "source_url": "https://plan-c.com/pages/contact"
+  },
+  "polne": {
+   "brand": "Polène",
+   "website": "https://www.polene-paris.com",
+   "checked": "2026-12-17",
+   "email": "contact@polene-paris.com",
+   "kind": "general",
+   "source_url": "https://www.polene-paris.com/"
+  },
+  "pomellato": {
+   "brand": "Pomellato",
+   "website": "https://www.pomellato.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "pvh": {
+   "brand": "PVH",
+   "website": "https://www.pvh.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "rains": {
+   "brand": "Rains",
+   "website": "https://www.rains.com",
+   "checked": "2026-12-17",
+   "email": "mail@rains.com",
+   "kind": "general",
+   "source_url": "https://www.rains.com/"
+  },
+  "ralphlauren": {
+   "brand": "Ralph Lauren",
+   "website": "https://corporate.ralphlauren.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "rapha": {
+   "brand": "Rapha",
+   "website": "https://www.rapha.cc",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "reiss": {
+   "brand": "Reiss",
+   "website": "https://www.reiss.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "represent": {
+   "brand": "Represent",
+   "website": "https://representclo.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "rixo": {
+   "brand": "Rixo",
+   "website": "https://www.rixo.co.uk",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "roksanda": {
+   "brand": "Roksanda",
+   "website": "https://www.roksanda.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "rotate": {
+   "brand": "Rotate",
+   "website": "https://www.rotatebirgerchristensen.com",
+   "checked": "2026-12-17",
+   "email": "mail@rotatebirgerchristensen.com",
+   "kind": "general",
+   "source_url": "https://www.rotatebirgerchristensen.com/contact-us"
+  },
+  "rouje": {
+   "brand": "Rouje",
+   "website": "https://www.rouje.com",
+   "checked": "2026-12-17",
+   "email": "",
+   "kind": "",
+   "source_url": ""
   }
  },
  "description": "Email scritte sui siti ufficiali dei brand (pagine contatti e carriere, robots.txt rispettato), solo del dominio del brand, con la pagina dove compaiono. kind=hr: indirizzo per candidature; kind=general: indirizzo generale, non HR. Nessun indirizzo è dedotto o inventato."
