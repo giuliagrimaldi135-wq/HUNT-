@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { newSinceLastVisit, lastVisitText, newsForYou, cityTerms } from "../personal-feed.mjs";
 
 test("only positions first seen after the last visit are new", () => {
-  const rows = [{ job: { id: "a", first_seen_at: "2026-12-11T10:00:00Z" } }, { job: { id: "b", first_seen_at: "2026-12-09T10:00:00Z" } }];
+  const rows = [{ job: { id: "a", published_at: "2026-12-11T00:00:00Z", first_seen_at: "2026-12-11T10:00:00Z" } },
+    { job: { id: "b", published_at: "2026-12-08T00:00:00Z", first_seen_at: "2026-12-09T10:00:00Z" } },
+    { job: { id: "c", first_seen_at: "2026-12-11T10:00:00Z" } }]; // no date on the page: not «Nuova»
   assert.deepEqual([...newSinceLastVisit(rows, "2026-12-10T00:00:00Z")], ["a"]);
   assert.equal(newSinceLastVisit(rows, null).size, 0);
 });

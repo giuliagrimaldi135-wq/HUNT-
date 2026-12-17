@@ -637,6 +637,9 @@ def visible_fields_posting(text, board):
     the job is shown as "rilevata"."""
     if isinstance(text, (bytes, bytearray)):
         text = text.decode("utf-8", "replace")
+    cells = board.get("field_cells")
+    if cells:
+        return cell_fields_posting(text, board, cells)
     label = board.get("location_label")
     if not label:
         return None
@@ -651,6 +654,27 @@ def visible_fields_posting(text, board):
         country, city = "", where
     return {"title": title, "jobLocation": {"address": {"addressLocality": city.strip(),
                                                           "addressCountry": country.strip()}}}
+
+
+def cell_fields_posting(text, board, cells):
+    """Official job pages that show their fields in a table, each cell named by a
+    visible 'data-title' (Altamira career sites, e.g. careers.zegnagroup.com:
+    Title, Locations "Italy/Lombardia/Milano", Brand). No date is read."""
+    def cell(name):
+        if not name:
+            return ""
+        m = re.search(r'data-title="' + re.escape(name) + r'"[^>]*>(.*?)</td>', text or "", re.S | re.I)
+        return clean(html.unescape(re.sub(r"<[^>]+>", " ", m.group(1))), 160) if m else ""
+    title, where = cell(cells.get("title")), cell(cells.get("location"))
+    if not title or not where:
+        return None  # Not a job page any more.
+    parts = [p.strip() for p in where.split(board.get("location_separator", "/")) if p.strip()]
+    country, city = (parts[0], parts[-1]) if len(parts) > 1 else ("", parts[0] if parts else "")
+    posting = {"title": title, "jobLocation": {"address": {"addressLocality": city, "addressCountry": country}}}
+    org = cell(cells.get("brand"))
+    if org:
+        posting["hiringOrganization"] = {"name": org}
+    return posting
 
 
 PLACEHOLDERS = {"unavailable", "n/a", "na", "null", "none", "undefined", "-",

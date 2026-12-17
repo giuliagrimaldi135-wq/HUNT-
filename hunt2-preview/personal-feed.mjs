@@ -5,7 +5,9 @@
 export function newSinceLastVisit(rows = [], lastVisitIso = null) {
   const last = Date.parse(lastVisitIso || "");
   if (!Number.isFinite(last)) return new Set();
-  return new Set(rows.filter((r) => Date.parse(r?.job?.first_seen_at || "") > last).map((r) => String(r.job.id)));
+  // A page without its own date (Zegna, Mytheresa) seen for the first time may
+  // be months old: it is not called «Nuova» (17/12/2026).
+  return new Set(rows.filter((r) => r?.job?.published_at && Date.parse(r.job.first_seen_at || "") > last).map((r) => String(r.job.id)));
 }
 
 export function lastVisitText(lastVisitIso, now = Date.now()) {

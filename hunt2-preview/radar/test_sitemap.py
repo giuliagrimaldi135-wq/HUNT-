@@ -447,3 +447,25 @@ class VisibleFields(unittest.TestCase):
     def test_page_without_label_is_not_a_job(self):
         self.assertIsNone(refresh.visible_fields_posting("<h1>Jobs</h1>", self.BOARD))
         self.assertIsNone(refresh.visible_fields_posting("<h1>Jobs</h1><dt>Location</dt><dd>X</dd>", {"brand": "A"}))
+
+
+class CellFields(unittest.TestCase):
+    """Altamira career sites (Zegna): fields in table cells named by data-title."""
+    BOARD = {"brand": "Zegna", "field_cells": {"title": "Title", "location": "Locations", "brand": "Brand"},
+             "brands_from_hiring_org": ["Thom Browne"], "group_names": ["Ermenegildo Zegna Group"]}
+
+    def page(self, title="Product Manager Intern", where="Italy/Lombardia/Milano", brand="Ermenegildo Zegna Group"):
+        return (f'<h1><td data-title="Title"><span>{title}</span></td><td data-title="CompanyID">1</td></h1>'
+                f'<td class="FORMFIELD" data-title="Locations"><span>{where}</span></td>'
+                f'<td data-title="Brand"><span>{brand}</span></td>')
+
+    def test_title_city_country_and_brand(self):
+        posting = refresh.visible_fields_posting(self.page(), self.BOARD)
+        entry = refresh.posting_entry(self.BOARD, "https://careers.zegnagroup.com/jobs/job-details?JobID=1&Team=2", posting)
+        self.assertEqual((entry["title"], entry["city"], entry["country"], entry["brand"], entry["published_at"]),
+                         ("Product Manager Intern", "Milano", "IT", "Zegna", None))
+        other = refresh.visible_fields_posting(self.page(brand="Thom Browne"), self.BOARD)
+        self.assertEqual(refresh.posting_entry(self.BOARD, "https://x.example/1", other)["brand"], "Thom Browne")
+
+    def test_closed_page_without_cells_is_not_a_job(self):
+        self.assertIsNone(refresh.visible_fields_posting("<h1>The vacancy is not longer published</h1>", self.BOARD))
