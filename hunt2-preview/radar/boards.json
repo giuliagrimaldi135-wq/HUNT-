@@ -918,6 +918,34 @@
       ],
       "brand": "Oner Active",
       "note": "Trovata automaticamente il 2026-12-16: link pubblicato dal sito ufficiale https://uk.oneractive.com/ (7 annunci al controllo)."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Zegna",
+      "sitemap_urls": [
+        "https://careers.zegnagroup.com/"
+      ],
+      "listing_format": "html",
+      "next_page_regex": "^https://careers\\.zegnagroup\\.com/\\?ctl\\d+=\\d+&StartupViewID=TableView&RunDefaultAction=true&PagerAnnunci=\\d+$",
+      "link_hosts": [
+        "careers.zegnagroup.com"
+      ],
+      "job_url_regex": "^https://careers\\.zegnagroup\\.com/jobs/job-details\\?JobID=\\d+&Team=\\d+$",
+      "field_cells": {
+        "title": "Title",
+        "location": "Locations",
+        "brand": "Brand"
+      },
+      "brands_from_hiring_org": [
+        "Thom Browne",
+        "Tom Ford"
+      ],
+      "group_names": [
+        "Ermenegildo Zegna Group",
+        "Ermenegildo Zegna N.V."
+      ],
+      "max_pages_per_run": 80,
+      "note": "Sito carriere ufficiale Zegna (Altamira), verificato il 17/12/2026: la sitemap.xml elenca annunci chiusi (404), quindi si legge l'elenco pubblico in home (75 annunci su 8 pagine, robots.txt consente). Le pagine annuncio non hanno JSON-LD: titolo, luogo («Italy/Lombardia/Milano») e marchio dalle celle della tabella (field_cells). Nessuna data: l'offerta compare come rilevata."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

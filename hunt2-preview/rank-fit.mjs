@@ -32,10 +32,12 @@ export function relevanceBoost(job = {}, { roles = [], seniority = "", cvText = 
 }
 
 // New offers first among equally good ones (user, 16/12/2026: «sono troppo
-// vecchie le offerte… non vedo niente di nuovo»). Date of the posting, or the
-// day HUNT first saw it: up to 3 days +2, up to 7 days +1, over 14 days −1.
+// vecchie le offerte… non vedo niente di nuovo»). Only the posting's own date
+// counts: a page without a date (Zegna, Mytheresa) seen for the first time may
+// be months old, so it is never called «new». Up to 3 days +2, up to 7 +1,
+// over 14 −1.
 export function freshnessBoost(job = {}, now = Date.now()) {
-  const t = Date.parse(job.published_at || job.first_seen_at || "");
+  const t = Date.parse(job.published_at || "");
   if (!Number.isFinite(t)) return 0;
   const days = (now - t) / 86400000;
   return days <= 3 ? 2 : days <= 7 ? 1 : days > 14 ? -1 : 0;
