@@ -28,7 +28,7 @@ RECHECK_DAYS = 30
 
 PATHS = ["/", "/contact", "/contacts", "/contact-us", "/contatti", "/pages/contact", "/pages/contact-us",
          "/pages/contatti", "/careers", "/jobs", "/lavora-con-noi", "/work-with-us", "/join-us",
-         "/it/contatti", "/en/contact", "/it/lavora-con-noi", "/en/careers", "/pages/careers"]
+         "/it/contatti", "/en/contact", "/it/lavora-con-noi", "/en/careers", "/pages/careers", "/pages/work-with-us"]
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 HR_WORDS = re.compile(r"^(hr|jobs?|careers?|career|recruit\w*|recruiting|talent\w*|lavora\w*|lavoro|cv|curricul\w*|"
                       r"personale|risorseumane|risorse\.umane|humanresources|people|join\w*|work\w*|candidature|"
