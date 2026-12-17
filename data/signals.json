@@ -1,5 +1,18 @@
 [
   {
+    "key": "d0734b126014a1bd692b",
+    "brand": "Kering",
+    "headline": "Kering Italia: Marita Spera nuova Senior Director Public Affairs e Corporate Communication - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-17T19:48:21.017242+00:00",
+    "published_at": "2026-12-16T21:15:13+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQMy0wRjlrOVFHNm4yeDdzb3RNV1JNZ3NRRkxRb3AtQWlocW5FQTNmbUY1Y2FLNkhVMzkta01WYzFydlo2eXZGSDQwRC1EUzR6OVlPVjFoSEw2M0dlU3lYM082Sl9MeFdGWlJ4dTN5RmpLM25xdjV3Uy1PTjlOS3VxbFpJY3hSRlZnb0JkcjdzaUhBanZWWTVRR2lFekR5X3ZxN2ZzTzVLNVVOdE5kR0hLVklCWnZHMDVOTC1iaFVzc3h5bGJWNUpCaGJDUzkxbTlpSURF?oc=5"
+  },
+  {
     "key": "b89ce0160bfead7910a1",
     "brand": "Valentino",
     "headline": "Valentino smentisce l'addio di Alessandro Michele - FashionNetwork Italia",
@@ -11,6 +24,19 @@
     "published_at": "2026-12-16T20:55:42+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNcURwZE8tT0JsdW5JTWt3QzZyOUJTdVdZcm1wXzA2TmpHeXppZmM3M0FNcDJJWmEyY1p6Qkt0Vm16Slg3TXR2Ympoei1PU2tDcmtGV2U2Sk5lQ0czcE5uNnFsWXlzV3Q1VW5pdnowQThIcUhjcGxGS0NLbVNSLVVUSG9sTDR0cElza19TWUZVb0szWFRrT244RkgtRGRqdw?oc=5"
+  },
+  {
+    "key": "edd4e4efcd341e507e35",
+    "brand": "Moncler",
+    "headline": "Nuove vetrine tra montagna e città: Moncler Grenoble, Alo, Brioni e Alexander McQueen - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-17T19:48:21.017242+00:00",
+    "published_at": "2026-12-16T17:11:50+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPRVB6R1pCME9PaXJuU2RsaUxscW5rSHQzUVNZUGNtUWsyS1RJbmRfaUZQV0ItNldtaTB1QlNBS19uLWVqNEQ5SE5RZkVmZTEyanhnblRzdHlmZ0NqbUwydjlJUTBVejQyaTdITmExQURRTGhERGhCVXhQZHVBVklhclhNOUlnZWhhWF91RWhEUmhEVkMwWTlhRi1nN3dpQk5iMGNOMm9kLUFsYnZ4Q2diY3FFZEoxOUhIN1l3VUN4TjZIMm5FaVRzR1FR?oc=5"
   },
   {
     "key": "bff3f5b40394a673b38f",
@@ -2520,31 +2546,5 @@
     "published_at": "2026-11-03T08:00:00+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNUTZoVEFMbGdrODhPNjdQcDVNV3k0R1VhREFDRWRSeUM2RnB3ZTJQd09ZajNSMEVIRG5WU3h4blFHZFVxQVRib0E3VW43R2MzMVlBMmxLQmpCRzNLa3ZVbUhJTUVwS204VFl6dVdNWUxFMEF5aE1IUmNkVVVBYUxYTUtsZWFBYm9fZEF2SHIxdnBWZ1FBQUNsZ0gzTFl3NlAta1E?oc=5"
-  },
-  {
-    "key": "72680eeb639a14169bca",
-    "brand": "Kering",
-    "headline": "Kering promuove il Water Resilience Lab per salvare il Bacino dell’Arno - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-10T20:15:38.564161+00:00",
-    "published_at": "2026-11-02T18:30:06+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPSjE1Zk44ek9waUVPY2pvLURlTkpCTFgzbGpzVmhGUkdlZG95R0o1ODVoSW16ZzhNZ1JOczZIUFBXc2JnbmkyZDJZR05EeGo1amZOVkZTVGhoSk9NOWs4WG5vZjlWSWk0TnZWbmhLRFdrbmI5cXhjMDgwamthdXczODRvdUJJdHEzcnkzdk1DZWJBdkJ2N3E2UnBwWDdHY2dBdkdzSXhrVzdKN0Z2M1hFd0EtSVhkRkV6RFJz?oc=5"
-  },
-  {
-    "key": "5e319fa60d1088911039",
-    "brand": "Gucci",
-    "headline": "Mariah Carey è la Queen del Natale anche per Gucci - Fashion Times",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-11T08:48:06.363928+00:00",
-    "published_at": "2026-11-02T16:53:05+00:00",
-    "source": "Fashion Times",
-    "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNcGkxLUJtWS1PSDlwVVZ0OFJwTFVzYllhNVZVRzNOQ3FFTGQ2RUtqOHdaaHlZRWxySXh1allnWWQ4bmdjcmVuNW10aUJWNnZoVEFMVXVVRXhLR1ozZ2FkMzk0ZDhoOE5ZbDhLZ2pxbW50cFZSUE1HU3pwa2poRVdiWjkyZXpEUGhSdTQyOXQzZjc?oc=5"
   }
 ]
