@@ -13,6 +13,32 @@
     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNcURwZE8tT0JsdW5JTWt3QzZyOUJTdVdZcm1wXzA2TmpHeXppZmM3M0FNcDJJWmEyY1p6Qkt0Vm16Slg3TXR2Ympoei1PU2tDcmtGV2U2Sk5lQ0czcE5uNnFsWXlzV3Q1VW5pdnowQThIcUhjcGxGS0NLbVNSLVVUSG9sTDR0cElza19TWUZVb0szWFRrT244RkgtRGRqdw?oc=5"
   },
   {
+    "key": "bff3f5b40394a673b38f",
+    "brand": "Burberry",
+    "headline": "Burberry presenta a Shanghai la più grande mostra della sua storia per celebrare il centesettantesimo anniversario - FashionUnited",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-17T02:05:58.871346+00:00",
+    "published_at": "2026-12-16T14:49:08+00:00",
+    "source": "FashionUnited",
+    "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQTnlQbUVzanl6VlRnV2RWdGZjd1IxTzFvV2p5bjhtcW5DN0Y1eE1GZHVOQnA3Ulhxa0o1Tkxxc2doOGZHbjRJcnpsMG1VUXlrNVhJX3JVOVZBbWtSMGRya18xM19rV3dkNUJsMDdEc3U0RjJUSXNfY3lSZEloTGl4WEpsckppZXVOTlNpMVUxNWtTWnZ5QkEtMVl0T294eVBGeFphTDdPaW0xUVp0eEZJQWlZUnNmY2NiSlZfZDN3bTROTy01dzAtcGFRTHNicmRGZWpCcnZFNVcwUFpCRldJcG8zUzBZdkhnb2M2TlpoQkVKekdIVm5B?oc=5"
+  },
+  {
+    "key": "6a893c856dc7e0c1b7db",
+    "brand": "Bottega Veneta",
+    "headline": "Bottega Veneta e Pinault Collection a Venezia: così l'arte si intreccia alla moda - L’OFFICIEL Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-17T02:05:58.871346+00:00",
+    "published_at": "2026-12-16T12:00:00+00:00",
+    "source": "L’OFFICIEL Italia",
+    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxObmxkajduTmQ4TWVERlZUaUpiX1BZdFduYk05LTZrSlVqNmJfSEZNN01UZDNIQVZvcy1oS296Rko2SmdkZjVUMG9mSG1pa2x0UHI3WTh1Wm5RbFpRRnFCNm54bUQ0OUlHUGJQV1I5UjRPSUFKS0hhZlAzdTVKSzFWOU03WTJSbmlGaWFyTElLSzNkNUtZZU15a1RnNTR6TkhsMEM4cGxueGJhd0o2b2dod0V3?oc=5"
+  },
+  {
     "key": "3b20d0d1d96d090cda7c",
     "brand": "Moncler",
     "headline": "Moncler Grenoble apre a Courchevel la sua prima boutique in Francia - FashionUnited",
@@ -908,6 +934,19 @@
     "published_at": "2026-11-20T08:00:00+00:00",
     "source": "Vogue",
     "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE56SHY0NThreTZwZmhJTG40a0VQMkI2TTNiZDhGZjBicWpWcXJZSkQ0QUFwcEtJR3dseGpYWGJwelhkUjBPdDg3bTlybWNvVXBKZnMwUE15MU5yRjVyaXhTUjBMcFdIT3J0RVRwOWRn?oc=5"
+  },
+  {
+    "key": "07110e79d8765d9a4f07",
+    "brand": "Stone Island",
+    "headline": "Stone Island rinnova lo store di Milano, ora è il più grande al mondo - Esquire",
+    "signal_type": "industry_news",
+    "score": 78,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-17T02:05:58.871346+00:00",
+    "published_at": "2026-11-20T08:00:00+00:00",
+    "source": "Esquire",
+    "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQMVdtSDVNTEFob0djVDh2Ump4SGNPOU1VTUhManFuaTBiMlNXSTNZRGFTSS04VUVMeTNic0Z2TGdlSE52bjFmdFlzMWIya19QZnFzSzNWWUZrc0NBZzl3QjRyTmhNaFVtcm5QSWxnSm9uSlVPZ0xUcGw5UjM2ZXFJemdkV1VfNmVpWno5a2R3?oc=5"
   },
   {
     "key": "089d2c7337f147764900",
