@@ -39,6 +39,19 @@
     "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPRVB6R1pCME9PaXJuU2RsaUxscW5rSHQzUVNZUGNtUWsyS1RJbmRfaUZQV0ItNldtaTB1QlNBS19uLWVqNEQ5SE5RZkVmZTEyanhnblRzdHlmZ0NqbUwydjlJUTBVejQyaTdITmExQURRTGhERGhCVXhQZHVBVklhclhNOUlnZWhhWF91RWhEUmhEVkMwWTlhRi1nN3dpQk5iMGNOMm9kLUFsYnZ4Q2diY3FFZEoxOUhIN1l3VUN4TjZIMm5FaVRzR1FR?oc=5"
   },
   {
+    "key": "84c2a2eb0b334251be73",
+    "brand": "Burberry",
+    "headline": "Burberry chiude a Shanghai le celebrazioni per I suoi 170 anni con la mostra “Ever Forward: The Archive on Stage” - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-18T08:23:54.407234+00:00",
+    "published_at": "2026-12-16T14:59:59+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxQa0psUnFENmY4S3hZWEd4bzczTjdkem5aVHNod2g2Qkpmd09MaWRfSHVCR1J2ZGI1ZWEwUjl6eUpUeXdDcTlfcE0xVGN5UXdhcl9iYW1YUEI1WWZmRXU1Zl9GR1JOZDhyOUFiY3UzVHphTm5QcnJmRk1zNC1RYmphRVJNZUkzbGxDNjRNRExRTVdySFJwMzJsQmRnWmFTTDRHZ1c2SFROMy1EOEdWZFJLUml1TC11RmpYMS1xR1BEZWlDaWdGeEJORVNqdzVBYUR5MkMyU3ZmMlkzbXBTeWdCX0V3bVNZXzNUZE9GbEFOaXo?oc=5"
+  },
+  {
     "key": "bff3f5b40394a673b38f",
     "brand": "Burberry",
     "headline": "Burberry presenta a Shanghai la più grande mostra della sua storia per celebrare il centesettantesimo anniversario - FashionUnited",
@@ -2533,18 +2546,5 @@
     "published_at": "2026-11-03T19:39:42+00:00",
     "source": "Fashion Times",
     "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNaFltZjZlZ25SWk9LaWQ1dzBONDd6bHFSWVZDN0dtQ2VGcjE5RWhWWTR2RmVXdTdiUHJTdjMzMUlSbUNNVVdoWHExak1udkl0V0Jvek9JQjJVVndic0dYME1DaDU0OE5QNDJFVERjYno5M0JNXzVVYkJscGwxSVJBTEtYZlJ4WDM1cFg5VmduUVUxN1k?oc=5"
-  },
-  {
-    "key": "e16fca22e7332a718a0a",
-    "brand": "Gucci",
-    "headline": "Gucci sceglie Mariah Carey come suo volto per Natale - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-26T01:16:03.742643+00:00",
-    "published_at": "2026-11-03T08:00:00+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNUTZoVEFMbGdrODhPNjdQcDVNV3k0R1VhREFDRWRSeUM2RnB3ZTJQd09ZajNSMEVIRG5WU3h4blFHZFVxQVRib0E3VW43R2MzMVlBMmxLQmpCRzNLa3ZVbUhJTUVwS204VFl6dVdNWUxFMEF5aE1IUmNkVVVBYUxYTUtsZWFBYm9fZEF2SHIxdnBWZ1FBQUNsZ0gzTFl3NlAta1E?oc=5"
   }
 ]
