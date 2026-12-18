@@ -1279,6 +1279,390 @@
    "email": "",
    "kind": "",
    "source_url": ""
+  },
+  "cultgaia": {
+   "brand": "Cult Gaia",
+   "website": "https://cultgaia.com",
+   "checked": "2026-12-18",
+   "email": "careers@cultgaia.com",
+   "kind": "hr",
+   "source_url": "https://cultgaia.com/pages/work-with-us"
+  },
+  "samsesamse": {
+   "brand": "Samsøe Samsøe",
+   "website": "https://www.samsoe.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "sandroferrone": {
+   "brand": "Sandro Ferrone",
+   "website": "https://www.sandroferrone.it",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "santoni": {
+   "brand": "Santoni",
+   "website": "https://www.santonishoes.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "savetheduck": {
+   "brand": "Save The Duck",
+   "website": "https://www.savetheduck.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "selfportrait": {
+   "brand": "Self-Portrait",
+   "website": "https://us.self-portrait.com",
+   "checked": "2026-12-18",
+   "email": "info@self-portrait.com",
+   "kind": "general",
+   "source_url": "https://us.self-portrait.com/"
+  },
+  "sergiorossi": {
+   "brand": "Sergio Rossi",
+   "website": "https://www.sergiorossi.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "sessn": {
+   "brand": "Sessùn",
+   "website": "https://www.sessun.com",
+   "checked": "2026-12-18",
+   "email": "hello@sessun.com",
+   "kind": "general",
+   "source_url": "https://www.sessun.com/"
+  },
+  "simonerocha": {
+   "brand": "Simone Rocha",
+   "website": "https://www.simonerocha.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "slamjam": {
+   "brand": "Slam Jam",
+   "website": "https://www.slamjam.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "sportmax": {
+   "brand": "Sportmax",
+   "website": "https://www.sportmax.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "ssense": {
+   "brand": "SSENSE",
+   "website": "https://www.ssense.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "stellamccartney": {
+   "brand": "Stella McCartney",
+   "website": "https://www.stellamccartney.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "stinegoya": {
+   "brand": "Stine Goya",
+   "website": "https://www.stinegoya.com",
+   "checked": "2026-12-18",
+   "email": "job@stinegoya.com",
+   "kind": "hr",
+   "source_url": "https://www.stinegoya.com/pages/contact"
+  },
+  "stoneisland": {
+   "brand": "Stone Island",
+   "website": "https://www.stoneisland.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "sunnei": {
+   "brand": "Sunnei",
+   "website": "https://www.sunnei.it",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "sunspel": {
+   "brand": "Sunspel",
+   "website": "https://www.sunspel.com",
+   "checked": "2026-12-18",
+   "email": "recruitment@sunspel.com",
+   "kind": "hr",
+   "source_url": "https://www.sunspel.com/pages/careers"
+  },
+  "swatchgroup": {
+   "brand": "Swatch Group",
+   "website": "https://www.swatchgroup.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "szane": {
+   "brand": "Sézane",
+   "website": "https://www.sezane.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "tapestry": {
+   "brand": "Tapestry",
+   "website": "https://www.tapestry.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "tedbaker": {
+   "brand": "Ted Baker",
+   "website": "https://www.tedbaker.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "tezenis": {
+   "brand": "Tezenis",
+   "website": "https://www.tezenis.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "theattico": {
+   "brand": "The Attico",
+   "website": "https://www.theattico.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "thefrankieshop": {
+   "brand": "The Frankie Shop",
+   "website": "https://thefrankieshop.com",
+   "checked": "2026-12-18",
+   "email": "info@thefrankieshop.com",
+   "kind": "general",
+   "source_url": "https://thefrankieshop.com/pages/contact"
+  },
+  "thekooples": {
+   "brand": "The Kooples",
+   "website": "https://www.thekooples.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "tiffanyco": {
+   "brand": "Tiffany & Co.",
+   "website": "https://www.tiffany.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "tods": {
+   "brand": "Tod's",
+   "website": "https://www.todsgroup.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "toteme": {
+   "brand": "Toteme",
+   "website": "https://toteme-studio.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "twinset": {
+   "brand": "Twinset",
+   "website": "https://www.twinset.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "valentino": {
+   "brand": "Valentino",
+   "website": "https://www.valentino.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "valextra": {
+   "brand": "Valextra",
+   "website": "https://www.valextra.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "vanessabruno": {
+   "brand": "Vanessa Bruno",
+   "website": "https://www.vanessabruno.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "veja": {
+   "brand": "Veja",
+   "website": "https://www.veja-store.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "versace": {
+   "brand": "Versace",
+   "website": "https://www.versace.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "vestiairecollective": {
+   "brand": "Vestiaire Collective",
+   "website": "https://www.vestiairecollective.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "vhernier": {
+   "brand": "Vhernier",
+   "website": "https://www.vhernier.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "victoriabeckham": {
+   "brand": "Victoria Beckham",
+   "website": "https://www.victoriabeckham.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "vivetta": {
+   "brand": "Vivetta",
+   "website": "https://www.vivetta.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "walesbonner": {
+   "brand": "Wales Bonner",
+   "website": "https://walesbonner.net",
+   "checked": "2026-12-18",
+   "email": "careers@walesbonner.net",
+   "kind": "hr",
+   "source_url": "https://walesbonner.net/pages/careers"
+  },
+  "weekendmaxmara": {
+   "brand": "Weekend Max Mara",
+   "website": "https://www.weekendmaxmara.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "whistles": {
+   "brand": "Whistles",
+   "website": "https://www.whistles.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "woodwood": {
+   "brand": "Wood Wood",
+   "website": "https://www.woodwood.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "woolrich": {
+   "brand": "Woolrich",
+   "website": "https://www.woolrich.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "yamamay": {
+   "brand": "Yamamay",
+   "website": "https://www.yamamay.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "yooxnetaporter": {
+   "brand": "Yoox Net-a-Porter",
+   "website": "https://www.ynap.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "zadigvoltaire": {
+   "brand": "Zadig & Voltaire",
+   "website": "https://zadig-et-voltaire.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "zalando": {
+   "brand": "Zalando",
+   "website": "https://corporate.zalando.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "zegna": {
+   "brand": "Zegna",
+   "website": "https://www.zegnagroup.com",
+   "checked": "2026-12-18",
+   "email": "",
+   "kind": "",
+   "source_url": ""
   }
  },
  "description": "Email scritte sui siti ufficiali dei brand (pagine contatti e carriere, robots.txt rispettato), solo del dominio del brand, con la pagina dove compaiono. kind=hr: indirizzo per candidature; kind=general: indirizzo generale, non HR. Nessun indirizzo è dedotto o inventato."
