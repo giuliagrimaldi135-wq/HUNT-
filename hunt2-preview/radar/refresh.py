@@ -27,7 +27,8 @@ UTC_ISO = lambda d: d.astimezone(UTC).isoformat().replace("+00:00", "Z")
 USER_AGENT = "HUNT-Public-Radar/1.0 (independent read-only career links; GitHub Actions)"
 MAX_RESPONSE_BYTES = 7_000_000
 MAX_PAGES = 10
-MAX_JOBS = 6000  # ~3 MB of jobs.json; raised on 10/12/2026 for L'Oréal, Puig, Rolex.
+MAX_JOBS = 10000  # ~5 MB of jobs.json. 6000 (10/12) was reached on 18/12/2026: every new job pushed an
+# open one out, and hunt-radar-import then closed it in the database. Raised on 19/12/2026.
 
 
 def parse_date(value):
@@ -1219,6 +1220,8 @@ def refresh():
             job["level"] = level
         jobs.append(job)
     jobs.sort(key=lambda j:j.get("published_at") or j.get("first_seen_at") or "",reverse=True)
+    if len(jobs) > MAX_JOBS * 0.9:
+        print(f"RADAR LIMIT: {len(jobs)} jobs before the cut, limit {MAX_JOBS}", file=sys.stderr)
     jobs = jobs[:MAX_JOBS]
     result = {
         "format":1,"generated_at":UTC_ISO(current),"last_ats_scan_at":UTC_ISO(current),
