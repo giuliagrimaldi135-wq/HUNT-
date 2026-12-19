@@ -198,6 +198,15 @@
   {"brand": "Balzac Paris", "website": "https://balzac-paris.com"},
   {"brand": "Livy", "website": "https://www.li-vy.com"},
   {"brand": "Oner Active", "website": "https://uk.oneractive.com"},
-  {"brand": "Cult Gaia", "website": "https://cultgaia.com"}
+  {"brand": "Cult Gaia", "website": "https://cultgaia.com"},
+  {"brand": "Courrèges", "website": "https://www.courreges.com"},
+  {"brand": "Vivienne Westwood", "website": "https://www.viviennewestwood.com"},
+  {"brand": "JW Anderson", "website": "https://www.jwanderson.com"},
+  {"brand": "Proenza Schouler", "website": "https://www.proenzaschouler.com"},
+  {"brand": "Altuzarra", "website": "https://www.altuzarra.com"},
+  {"brand": "Gabriela Hearst", "website": "https://www.gabrielahearst.com"},
+  {"brand": "Ulla Johnson", "website": "https://www.ullajohnson.com"},
+  {"brand": "Tory Burch", "website": "https://www.toryburch.com"},
+  {"brand": "Vince", "website": "https://www.vince.com"}
  ]
 }
