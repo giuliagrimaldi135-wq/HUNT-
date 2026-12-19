@@ -1,5 +1,18 @@
 [
   {
+    "key": "6f0281b0b2dc350df5d1",
+    "brand": "Versace",
+    "headline": "Haute Couture di Parigi: Hermès e Atelier Versace nel calendario ufficiale - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-19T17:57:31.811358+00:00",
+    "published_at": "2026-12-18T10:56:12+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOU0QzNnNBaDQxMGwwLVdEc3Y3TFN1NlpnTmJPQUhzSVFqTlFWVUFMbHhSaWQ0eHpURUZZQWFvOUNhcFpwQ1JweTNlNVhEVW9oUmNlSlk0WjRLYnhhb29QWHJxaWk5eVZmV2toWkNwY2R4a093TmVqR3VPVzZsR3AtRjllVXBsNU0wR1VVeC11enAwT0pVYWpseWllYnUxNUJyRmJaY3hqZkduSlRnRGY1bHRqR3gwWEI4MWdZbVhB?oc=5"
+  },
+  {
     "key": "b89ce0160bfead7910a1",
     "brand": "Valentino",
     "headline": "Valentino smentisce l'addio di Alessandro Michele - FashionNetwork Italia",
@@ -2442,57 +2455,5 @@
     "published_at": "2026-11-05T04:54:30+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE55SzhSb19yTmN6NlVWbkRma0k4aTZReUQxZ3MyMXVhZzVuMHRWMGdHQ0RXTXZodGstZjFEdVNXUWQzRXhCREhsbnNzU2FLX2w4UEZWaXEzVVpPRXUzaHFEOUpKb1lZOWxvcVhBdlJZRGNidEZV?oc=5"
-  },
-  {
-    "key": "e01bb22cd301b5e19042",
-    "brand": "Louis Vuitton",
-    "headline": "Louis Vuitton - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-08T07:46:33.314364+00:00",
-    "published_at": "2026-11-04T17:02:31+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE52QlI2d2NUMU02UEYydUJ3aFhDWjVFZkI2VkZLa1JhbE5WM01uOHo0VjhCMjFraFlHQVhKYlUtdVJEeFA2SjBFWEowTXZBNnd4QTdfcFpVYnN0dWxVaXVRRU43Zl9FMzNMSmtTTjUzR2Z6dGdkUmFYVGx1bG9SUEE?oc=5"
-  },
-  {
-    "key": "088cd88c43682e3277ee",
-    "brand": "Louis Vuitton",
-    "headline": "Julie Herreman lascia Alaïa e approda in Louis Vuitton alla direzione delle risorse umane - FashionUnited",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-21T14:18:45.871100+00:00",
-    "published_at": "2026-11-04T15:59:07+00:00",
-    "source": "FashionUnited",
-    "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOemtBZm1nalVPZS1qc1FYVXVmQmFCQ1VnVjlIUnZJUHRTM2pxSnR5MjEtazEzZ2dzT2xBLUJ5ZlhvbTVXWVV4NjVkb2NiSWI3aWZQcG5VcFFlWm5sREdsSEJsYmQ2VDZpQTJBZVppekhGUlZHZ0xGcTRJTnMwM2dwX2lwY1FXVTBtN3htUllmanJWMkpuOXUzUTdVWkQzN3ZKaWRtRGlSSjNtbDhxZllfZW5UZTBDcXg5QXZibmg2LTRmRFAwQ2dLbGxrS1dqY09MWnlUUmtfczI?oc=5"
-  },
-  {
-    "key": "0e1a2c72258bf8721d5b",
-    "brand": "Moschino",
-    "headline": "Moschino - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-08T07:46:33.314364+00:00",
-    "published_at": "2026-11-04T14:43:40+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE55OTZGTkFnVmEzZmVQRlhISFI5cWhhTzA3LUxKaUNjWFZVUzQzWXVDTEFKc01ldjQtVmdrejFiOVNyUVdRNl9XaVBMNFdwZnVRUGhDeWI0LXFTaUpFMXg5QUFJUjEwUHdCUlFFN0NnQ2w3MVdieERaaw?oc=5"
-  },
-  {
-    "key": "1e52797e4eb3019b09f3",
-    "brand": "Dior",
-    "headline": "Dior Homme - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-11T13:52:06.218409+00:00",
-    "published_at": "2026-11-04T13:57:42+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9hMldLZTNjc1dYSVAwVVBSSUdWaVlfTVppYXRHQXMxUlh6dmtOWW9iallwUklGTS1HQmNiLVJoaEtJVVBwOE1YY3ZBSlhoVEJhUmpWR0F2Z1AyMFZZOFZFV1pudnV6WTF4UHpiV1BERlBSV1JWNm15c3VpYw?oc=5"
   }
 ]
