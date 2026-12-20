@@ -207,6 +207,13 @@
   {"brand": "Gabriela Hearst", "website": "https://www.gabrielahearst.com"},
   {"brand": "Ulla Johnson", "website": "https://www.ullajohnson.com"},
   {"brand": "Tory Burch", "website": "https://www.toryburch.com"},
-  {"brand": "Vince", "website": "https://www.vince.com"}
+  {"brand": "Vince", "website": "https://www.vince.com"},
+  {"brand": "La Perla", "website": "https://www.laperla.com"},
+  {"brand": "Brioni", "website": "https://www.brioni.com"},
+  {"brand": "Agnona", "website": "https://www.agnona.com"},
+  {"brand": "Corneliani", "website": "https://www.corneliani.com"},
+  {"brand": "Boglioli", "website": "https://www.boglioli.com"},
+  {"brand": "Lardini", "website": "https://www.lardini.com"},
+  {"brand": "Massimo Alba", "website": "https://www.massimoalba.com"}
  ]
 }
