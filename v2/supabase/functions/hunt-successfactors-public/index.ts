@@ -42,10 +42,15 @@ function jobsOnPage(html:string,url:string,origin:string){
 function family(title:string){const t=title.toLowerCase();
  if(/visual merchand/.test(t))return "Visual Merchandising";
  if(/merchand/.test(t))return "Merchandising";
- if(/buying|buyer/.test(t))return "Buying";
+ if(/buying|buyer|category manager/.test(t))return "Buying";
  if(/planning|allocation/.test(t))return "Planning & Allocation";
- if(/e.?commerce|digital/.test(t))return "E-commerce & Digital";
- if(/retail|store operations|training/.test(t))return "Retail & Retail Operations";
+ if(/e.?commerce|digital commerce|digital retail|digital merchandising|online trading|site merchandising/.test(t))return "E-commerce & Digital";
+ if(/retail|store operations|training|store manager|team manager|general manager|client advisor|sales associate|selling supervisor|department manager|store supervisor/.test(t))return "Retail & Retail Operations";
+ if(/crm|clienteling|vip relations|client relations|client experience/.test(t))return "CRM & Clienteling";
+ if(/communication|public relations|\\bpr\\b|event|image events/.test(t))return "PR, Communications & Events";
+ if(/procurement|sourcing|production|sarto|sartoria|campionarista|aggiunteria|confezionamento|taglio tessuti/.test(t))return "Production & Sourcing";
+ if(/time to market|project manager|project management/.test(t))return "Strategy & Project Management";
+ if(/business development/.test(t))return "Wholesale & Commercial";
  if(/wholesale/.test(t))return "Wholesale & Commercial";
  if(/product/.test(t))return "Product Management & Development";
  if(/marketing|communication/.test(t))return "Marketing & Brand";
@@ -129,7 +134,7 @@ Deno.serve(meterUsage("hunt-successfactors-public",async(req)=>{
        const employer=isPradaGroupCareersHost(origin)
          ?(resolvePradaMaison(info.title,brandCompanies||[])||source.company_id)
          :source.company_id;
-       const {data:existing,error:lookupErr}=await client.from("jobs").select("id,company_id,description")
+       const {data:existing,error:lookupErr}=await client.from("jobs").select("id,company_id,description,role_family")
          .eq("primary_apply_url",info.url).maybeSingle();
        if(lookupErr){failures++;continue}
        const now=new Date().toISOString();
@@ -137,6 +142,7 @@ Deno.serve(meterUsage("hunt-successfactors-public",async(req)=>{
          verified_career_url:source.base_url,source_catalog_url:url,provider_date:info.published?"posted":"unknown",source_verified_at:now,career_host_migration:isPradaGroupCareersHost(origin)?"1913_group":"legacy_prada"};
        if(existing){
         const patch:any={company_id:employer,last_seen_at:now,last_verified_at:now,state:"active_verified",vacancy_confidence:96,confidence_label:"VERIFIED ACTIVE"};
+        if(!existing.role_family){const inferredFamily=family(info.title);if(inferredFamily)patch.role_family=inferredFamily;}
         if(String(existing.description||"").length<info.description.length)patch.description=info.description;
         const {error:upErr}=await client.from("jobs").update(patch).eq("id",existing.id);
         if(upErr)failures++;else updated++;
