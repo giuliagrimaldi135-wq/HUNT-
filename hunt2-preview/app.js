@@ -2172,11 +2172,12 @@ async function renderProfile(fromJobId=null,notice=""){
    delFinal.disabled=true;out.textContent="Eliminazione in corso…";
    try{
      // 1. CV files (only the app, with this session, can remove them from Storage).
-     const {data:files}=await supabase.from("user_cvs").select("storage_path").eq("user_id",currentUser.id);
+     const {data:files,error:filesError}=await supabase.from("user_cvs").select("storage_path").eq("user_id",currentUser.id);
+     if(filesError)throw new Error("Non riesco a verificare tutti i CV da eliminare. Nessun dato è stato eliminato: "+filesError.message);
      const paths=(files||[]).map(f=>f.storage_path).filter(Boolean);
      if(paths.length){const {error:se}=await supabase.storage.from("cvs").remove(paths);if(se)throw se}
-     // 2. This device's notifications, then the account and all its data.
-     await disablePush(supabase).catch(()=>{});
+     // 2. Remove this device's push endpoint. Do not silently leave a live subscription.
+     await disablePush(supabase);
      const {error}=await supabase.rpc("hunt_delete_my_account");
      if(error)throw error;
      await supabase.auth.signOut().catch(()=>{});
