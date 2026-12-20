@@ -45,7 +45,7 @@ function family(title:string){const t=title.toLowerCase();
  if(/buying|buyer/.test(t))return "Buying";
  if(/planning|allocation/.test(t))return "Planning & Allocation";
  if(/e.?commerce|digital/.test(t))return "E-commerce & Digital";
- if(/retail|store operations|training/.test(t))return "Retail & Retail Operations";
+ if(/retail|store operations|training|store manager|team manager|general manager|client advisor|sales associate|selling supervisor|department manager|store supervisor/.test(t))return "Retail & Retail Operations";
  if(/wholesale/.test(t))return "Wholesale & Commercial";
  if(/product/.test(t))return "Product Management & Development";
  if(/marketing|communication/.test(t))return "Marketing & Brand";
