@@ -3,6 +3,7 @@ import {createClient} from "npm:@supabase/supabase-js@2";
 import {scanHealth} from "./scan-health.mjs";
 import {selectCatalogRotation,advanceCatalogCursors} from "./catalog-rotation.mjs";
 import {resolvePradaMaison} from "./prada-maison.mjs";
+import {isPradaGroupCareersHost} from "./prada-host.mjs";
 import {shouldProbeSuccessFactors,successFactorsCooldownMinutes} from "./successfactors-retry-policy.mjs";
 const e=new TextEncoder();
 async function sha(v:string){return [...new Uint8Array(await crypto.subtle.digest("SHA-256",e.encode(v)))].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -122,7 +123,7 @@ Deno.serve(meterUsage("hunt-successfactors-public",async(req)=>{
        if(!info){report.push({url:link,issue:"Incomplete public job details"});continue}
        checked++;
        if(dry){report.push({title:info.title,city:info.city,url:info.url,chars:info.description.length});continue}
-       const employer=origin==="https://jobs.pradagroup.com"
+       const employer=isPradaGroupCareersHost(origin)
          ?(resolvePradaMaison(info.title,brandCompanies||[])||source.company_id)
          :source.company_id;
        const {data:existing,error:lookupErr}=await client.from("jobs").select("id,company_id,description")
@@ -130,7 +131,7 @@ Deno.serve(meterUsage("hunt-successfactors-public",async(req)=>{
        if(lookupErr){failures++;continue}
        const now=new Date().toISOString();
        const metadata={public_ats:"ats_successfactors",discovered_by:"hunt-successfactors-public-v1",
-         verified_career_url:source.base_url,source_catalog_url:url,provider_date:info.published?"posted":"unknown",source_verified_at:now};
+         verified_career_url:source.base_url,source_catalog_url:url,provider_date:info.published?"posted":"unknown",source_verified_at:now,career_host_migration:isPradaGroupCareersHost(origin)?"1913_group":"legacy_prada"};
        if(existing){
         const patch:any={company_id:employer,last_seen_at:now,last_verified_at:now,state:"active_verified",vacancy_confidence:96,confidence_label:"VERIFIED ACTIVE"};
         if(String(existing.description||"").length<info.description.length)patch.description=info.description;
