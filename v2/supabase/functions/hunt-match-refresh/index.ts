@@ -1,4 +1,5 @@
 import {meterUsage} from "./usage-meter.mjs";
+import {inactiveMatchRows} from "./inactive-match-cleanup.mjs";
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { chooseUniqueJobs, freshnessCutoff } from "./recommendation-guard.mjs";
@@ -366,6 +367,11 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
     if(!removeIdsByUser.has(userId))removeIdsByUser.set(userId,new Set());
     removeIdsByUser.get(userId)!.add(jobId);
   };
+  // Remove recommendations whose vacancies have left the actionable set
+  // (closed, stale, too old, or no longer verified). Preserve the vacancy row,
+  // user CVs, applications and dossiers; only stale recommendation rows go.
+  const inactiveRows=inactiveMatchRows(existingMatches||[],new Set(uniqueJobIds),new Set(Object.keys(userFps)));
+  for(const row of inactiveRows)markForRemoval(String(row.user_id),String(row.job_id));
   let analysisWrites=0,recommendationWrites=0,skippedWrites=0,priorityOnlyRefreshes=0;
   const exactCutoffMs=Date.parse(cutoff);
   const provablyOldJobIDs=(jobs||[]).filter((j:any)=>{
