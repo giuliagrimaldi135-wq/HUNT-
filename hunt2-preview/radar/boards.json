@@ -952,6 +952,15 @@
       "board": "smcp",
       "brand": "SMCP (Sandro, Maje, Claudie Pierlot)",
       "note": "Bacheca ufficiale Greenhouse di SMCP per Stati Uniti e Canada (30 offerte il 17/12/2026, 9 a New York); l'Europa resta su SmartRecruiters."
+    },
+    {
+      "family": "feed_public",
+      "feed_url": "https://viviennewestwood.teamtailor.com/jobs.rss",
+      "link_hosts": [
+        "viviennewestwood.teamtailor.com"
+      ],
+      "brand": "Vivienne Westwood",
+      "note": "Trovata automaticamente il 2026-12-20: link pubblicato dal sito ufficiale https://www.viviennewestwood.com/ (5 annunci al controllo)."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."

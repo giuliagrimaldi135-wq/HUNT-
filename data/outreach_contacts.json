@@ -1663,6 +1663,78 @@
    "email": "",
    "kind": "",
    "source_url": ""
+  },
+  "altuzarra": {
+   "brand": "Altuzarra",
+   "website": "https://www.altuzarra.com",
+   "checked": "2026-12-20",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "courrges": {
+   "brand": "Courrèges",
+   "website": "https://www.courreges.com",
+   "checked": "2026-12-20",
+   "email": "contact@courreges.com",
+   "kind": "general",
+   "source_url": "https://www.courreges.com/"
+  },
+  "gabrielahearst": {
+   "brand": "Gabriela Hearst",
+   "website": "https://www.gabrielahearst.com",
+   "checked": "2026-12-20",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "jwanderson": {
+   "brand": "JW Anderson",
+   "website": "https://www.jwanderson.com",
+   "checked": "2026-12-20",
+   "email": "careers@jwanderson.com",
+   "kind": "hr",
+   "source_url": "https://www.jwanderson.com/pages/contact-us"
+  },
+  "proenzaschouler": {
+   "brand": "Proenza Schouler",
+   "website": "https://www.proenzaschouler.com",
+   "checked": "2026-12-20",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "toryburch": {
+   "brand": "Tory Burch",
+   "website": "https://www.toryburch.com",
+   "checked": "2026-12-20",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "ullajohnson": {
+   "brand": "Ulla Johnson",
+   "website": "https://www.ullajohnson.com",
+   "checked": "2026-12-20",
+   "email": "hello@ullajohnson.com",
+   "kind": "general",
+   "source_url": "https://www.ullajohnson.com/"
+  },
+  "vince": {
+   "brand": "Vince",
+   "website": "https://www.vince.com",
+   "checked": "2026-12-20",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "viviennewestwood": {
+   "brand": "Vivienne Westwood",
+   "website": "https://www.viviennewestwood.com",
+   "checked": "2026-12-20",
+   "email": "",
+   "kind": "",
+   "source_url": ""
   }
  },
  "description": "Email scritte sui siti ufficiali dei brand (pagine contatti e carriere, robots.txt rispettato), solo del dominio del brand, con la pagina dove compaiono. kind=hr: indirizzo per candidature; kind=general: indirizzo generale, non HR. Nessun indirizzo è dedotto o inventato."

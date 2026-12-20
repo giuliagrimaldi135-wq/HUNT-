@@ -35,6 +35,10 @@
   "checked": "2026-12-15",
   "result": "no_board_link"
  },
+ "Altuzarra": {
+  "checked": "2026-12-20",
+  "result": "no_board_link"
+ },
  "Ami Paris": {
   "checked": "2026-12-15",
   "result": "added_career_site"
@@ -179,6 +183,10 @@
   "checked": "2026-12-16",
   "result": "site_unreadable"
  },
+ "Courrèges": {
+  "checked": "2026-12-20",
+  "result": "no_board_link"
+ },
  "Cult Gaia": {
   "checked": "2026-12-18",
   "result": "no_board_link"
@@ -256,6 +264,10 @@
   "checked": "2026-12-16",
   "result": "no_board_link"
  },
+ "Gabriela Hearst": {
+  "checked": "2026-12-20",
+  "result": "no_board_link"
+ },
  "Ganni": {
   "checked": "2026-12-14",
   "result": "no_board_link"
@@ -315,6 +327,10 @@
  },
  "Isaia": {
   "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "JW Anderson": {
+  "checked": "2026-12-20",
   "result": "no_board_link"
  },
  "Jacquemus": {
@@ -538,6 +554,10 @@
   "group": "Kering",
   "result": "covered_by_group"
  },
+ "Proenza Schouler": {
+  "checked": "2026-12-20",
+  "result": "no_board_link"
+ },
  "Rains": {
   "checked": "2026-12-16",
   "result": "no_board_link"
@@ -672,8 +692,16 @@
   "group": "Tod's Group",
   "result": "covered_by_group"
  },
+ "Tory Burch": {
+  "checked": "2026-12-20",
+  "result": "site_unreadable"
+ },
  "Twinset": {
   "checked": "2026-12-14",
+  "result": "no_board_link"
+ },
+ "Ulla Johnson": {
+  "checked": "2026-12-20",
   "result": "no_board_link"
  },
  "Valextra": {
@@ -702,9 +730,17 @@
   "checked": "2026-12-15",
   "result": "no_board_link"
  },
+ "Vince": {
+  "checked": "2026-12-20",
+  "result": "no_board_link"
+ },
  "Vivetta": {
   "checked": "2026-12-16",
   "result": "no_board_link"
+ },
+ "Vivienne Westwood": {
+  "checked": "2026-12-20",
+  "result": "added"
  },
  "Wales Bonner": {
   "checked": "2026-12-16",
