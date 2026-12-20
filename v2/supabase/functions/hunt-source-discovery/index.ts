@@ -46,7 +46,7 @@ function roleFamily(title:string){
   if(/merchandis/.test(t)) return "Merchandising";
   if(/retail operations|store operations|retail performance|retail excellence|retail manager|store manager|team manager|general manager|assistant store manager|client advisor|sales associate|selling supervisor|department manager|store supervisor/.test(t)) return "Retail & Retail Operations";
   if(/wholesale|commercial|sales operations/.test(t)) return "Wholesale & Commercial";
-  if(/crm|clienteling/.test(t)) return "CRM & Clienteling";
+  if(/crm|clienteling|vip relations|client relations|client experience/.test(t)) return "CRM & Clienteling";
   if(/communication|public relations|\bpr\b|event/.test(t)) return "PR, Communications & Events";
   if(/marketing|brand/.test(t)) return "Marketing & Brand";
   if(/design|creative|designer/.test(t)) return "Design & Creative";
