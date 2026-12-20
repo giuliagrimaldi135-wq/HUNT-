@@ -18,7 +18,9 @@ const tidy=(v:string)=>String(v||"").replace(/<script\b[^>]*>[\s\S]*?<\/script>/
  .replace(/&#(?:39|x27);/gi,"'").replace(/\s+/g," ").trim();
 const norm=(v:string)=>tidy(v).toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const validURL=(url:string,origin:string)=>{try{const u=new URL(url,origin),b=new URL(origin);
- return u.protocol==="https:"&&!u.username&&!u.password&&u.hostname===b.hostname?u.origin+u.pathname:null
+ const sameHost=u.hostname===b.hostname;
+ const approvedPradaMigration=isPradaGroupCareersHost(origin)&&isPradaGroupCareersHost(u.origin);
+ return u.protocol==="https:"&&!u.username&&!u.password&&(sameHost||approvedPradaMigration)?u.origin+u.pathname:null
  }catch{return null}};
 async function fetchHTML(url:string,origin:string){
  const res=await fetch(url,{signal:AbortSignal.timeout(12000),redirect:"follow",headers:{"accept":"text/html,application/xhtml+xml","user-agent":"HUNT/2 public career-source monitor"}});
@@ -110,7 +112,8 @@ Deno.serve(meterUsage("hunt-successfactors-public",async(req)=>{
     if(!validURL(url,origin)){failures++;report.push({error:"Different catalog host"});continue}
     try{
      const {html,url:resolved}=await fetchHTML(url,origin);
-     const links=jobsOnPage(html,resolved,origin);
+     const scanOrigin=new URL(resolved).origin;
+     const links=jobsOnPage(html,resolved,scanOrigin);
      listed+=links.length;
      const cursor=catalogPage.cursor>=links.length?0:catalogPage.cursor;
      const selected=links.slice(cursor,cursor+5);
@@ -118,7 +121,7 @@ Deno.serve(meterUsage("hunt-successfactors-public",async(req)=>{
      // Cursor is bounded and resets when the end is reached.
      for(const link of selected){
       try{
-       const page=await fetchHTML(link,origin);
+       const page=await fetchHTML(link,scanOrigin);
        const info=pageInfo(page.html,link);
        if(!info){report.push({url:link,issue:"Incomplete public job details"});continue}
        checked++;
