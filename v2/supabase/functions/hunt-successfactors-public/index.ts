@@ -42,13 +42,15 @@ function jobsOnPage(html:string,url:string,origin:string){
 function family(title:string){const t=title.toLowerCase();
  if(/visual merchand/.test(t))return "Visual Merchandising";
  if(/merchand/.test(t))return "Merchandising";
- if(/buying|buyer/.test(t))return "Buying";
+ if(/buying|buyer|category manager/.test(t))return "Buying";
  if(/planning|allocation/.test(t))return "Planning & Allocation";
  if(/e.?commerce|digital commerce|digital retail|digital merchandising|online trading|site merchandising/.test(t))return "E-commerce & Digital";
  if(/retail|store operations|training|store manager|team manager|general manager|client advisor|sales associate|selling supervisor|department manager|store supervisor/.test(t))return "Retail & Retail Operations";
  if(/crm|clienteling|vip relations|client relations|client experience/.test(t))return "CRM & Clienteling";
  if(/communication|public relations|\\bpr\\b|event|image events/.test(t))return "PR, Communications & Events";
- if(/procurement|sourcing|production/.test(t))return "Production & Sourcing";
+ if(/procurement|sourcing|production|sarto|sartoria|campionarista|aggiunteria|confezionamento|taglio tessuti/.test(t))return "Production & Sourcing";
+ if(/time to market|project manager|project management/.test(t))return "Strategy & Project Management";
+ if(/business development/.test(t))return "Wholesale & Commercial";
  if(/wholesale/.test(t))return "Wholesale & Commercial";
  if(/product/.test(t))return "Product Management & Development";
  if(/marketing|communication/.test(t))return "Marketing & Brand";
