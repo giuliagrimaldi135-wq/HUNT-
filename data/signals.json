@@ -728,6 +728,19 @@
     "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQWVVvM0R3Z3QzRHlUcU9DSkthNGdEQU5YTEVsY2ZqMzBhSHc4bEFmVmY3YWpfUnlLVkFjUkI5MGhIWk9IcXZBb0pLRzRDQS1uWTR0REphQ2pTZ1l3cHpMUTY2WVZ1OUNNZ3I5ZFVJclhlR2RVMldRQ0JHbm1ZekhSZGJXcVZsV2JZTERaUlJ4NklCcndhY250QlQzZ3VvQl9oR2twYjBMR2c5blFqQ2cyN3NiNVhVTkE?oc=5"
   },
   {
+    "key": "1bd8d49450822482973e",
+    "brand": "Blumarine",
+    "headline": "David Koma lascia Blumarine: l'ultima collezione sarà presentata a gennaio - Vogue Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-20T08:31:04.440511+00:00",
+    "published_at": "2026-11-28T08:00:00+00:00",
+    "source": "Vogue Italia",
+    "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5sTzctakpJM3VtTXJDUFBCLWppbXlDTkdBb3FvVHJwYmE2d2EwWDFlYUhlVXQ1akxXRlJROGY5cUpZYmE1Sy05MUN5dExGRXp4OER1S005b1BsTXk1VGY0SEhMR183M00?oc=5"
+  },
+  {
     "key": "b54ae438e7eb122350ad",
     "brand": "Diesel",
     "headline": "'Renzo Rosso, una vita oltre', la biografia del fondatore di Diesel - FashionNetwork Italia",
@@ -2429,44 +2442,5 @@
     "published_at": "2026-11-05T09:47:45+00:00",
     "source": "Pambianconews",
     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPSlRacnNBVEIwczZ1YW5CWWVPdGd6SUlLQ3hMd1F2MHc1czhBU0FpT2p1d0dGNVhBQWI2ZTc4VXN1RldJcXVzOTlVekVYek85SkI0cXV4UW4tSE5QVVUtdllCd1pKdUJpVlhnOE1wSm56NVJJbFpKaHkxVjZIbjFuVXAzZGt6ZnVLWjNYTTMtdno4a3dDeTZ2b1lVMUc3aHVSd1hrNndONzRMSVcx?oc=5"
-  },
-  {
-    "key": "2bd1927371b4fcc88338",
-    "brand": "Gucci",
-    "headline": "Gucci sfilerà a Castel del Monte per la sua prossima collezione - nss magazine",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-22T16:18:00.017183+00:00",
-    "published_at": "2026-11-05T08:00:00+00:00",
-    "source": "nss magazine",
-    "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9oYWpNSGNvbzkzUHBIMno1U0ZIWU80akhCdllRQlU2Z1VLWHE1X1MzQUtWOV9lN09wUWxHTkZOckJiMThOSTRmZzk0QWUyXzhCejdCUnVhdnBZY0lQc1NKb2FjbGxGbnBRN3JKTWxFYw?oc=5"
-  },
-  {
-    "key": "47ecbba664167baf9032",
-    "brand": "Kering",
-    "headline": "Il lusso festeggia le midterm USA: rialzi per Kering, LVMH e Richemont - nss magazine",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-12-08T13:04:25.949490+00:00",
-    "published_at": "2026-11-05T08:00:00+00:00",
-    "source": "nss magazine",
-    "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNdkUtSjBoZzFjRkVnd1NGZWw5OWFzUnE3UC1zdXN1QTFzdUtKdV9OVWZRT3oyMjBSWUtUVzkxdEdDTXZ5ZkZtMjh1SDktYWt1ZUp6aHpCX0pBVFFYSnhueVBPczlmVElIcW1yY0RqdEwzTGJNYnpjRVh2ZjRodkU4dUlDbVpxaXYwYWdxaUR0c3dnNkt1dFBnZWJJWDc?oc=5"
-  },
-  {
-    "key": "487ff068e02d095d834f",
-    "brand": "Loewe",
-    "headline": "Loewe - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-08T07:46:33.314364+00:00",
-    "published_at": "2026-11-05T04:54:30+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE55SzhSb19yTmN6NlVWbkRma0k4aTZReUQxZ3MyMXVhZzVuMHRWMGdHQ0RXTXZodGstZjFEdVNXUWQzRXhCREhsbnNzU2FLX2w4UEZWaXEzVVpPRXUzaHFEOUpKb1lZOWxvcVhBdlJZRGNidEZV?oc=5"
   }
 ]
