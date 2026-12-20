@@ -21,22 +21,7 @@ function norm(s:string){return s.toLowerCase().normalize("NFKD").replace(/[^a-z0
 function cleanHTML(s:unknown){
  return trim(String(s??"").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;/gi,"'"),16000)
 }
-function family(title:string){
- const t=title.toLowerCase();
- if(/visual merchandis/.test(t))return "Visual Merchandising";
- if(/retail operations|store operations|retail performance|retail excellence/.test(t))return "Retail & Retail Operations";
- if(/planning|allocation|demand|forecast|inventory|stock analyst/.test(t))return "Planning & Allocation";
- if(/buying|buyer|achat|purchas/.test(t))return "Buying";
- if(/site merchandis|digital merchandis|e.?commerce/.test(t))return "E-commerce & Digital";
- if(/merchandis/.test(t))return "Merchandising";
- if(/wholesale|b2b/.test(t))return "Wholesale & Commercial";
- if(/supply chain|logistics/.test(t))return "Supply Chain & Logistics";
- if(/product|collection/.test(t))return "Product Management & Development";
- if(/retail|store network|boutique/.test(t))return "Retail & Retail Operations";
- if(/crm|data|analytics|insight/.test(t))return "Data & Analytics";
- if(/marketing|growth|brand/.test(t))return "Marketing & Brand";
- return null;
-}
+import {roleFamily} from "./ats-role-family.mjs";
 // Source ingestion is global and must NEVER inherit a specific candidate's role filters.
 // CV, seniority, geography and unwanted-role exclusions belong to hunt-match-refresh.
 function eligible(title:string){
@@ -240,15 +225,26 @@ Deno.serve(meterUsage("hunt-ats-board-scan",async(req)=>{
         if(sharedError)throw Error(sharedError.message);
         existingId=sharedLink?.[0]?.job_id||null;
       }
+      // Legacy/custom scanners may have created the canonical job before
+      // recording a job_sources row. Exact official apply URLs are a safe
+      // identity fallback; title similarity is deliberately not used.
+      if(!existingId){
+        const {data:byApplyURL,error:applyLookupError}=await db.from("jobs")
+          .select("id").eq("primary_apply_url",item.apply||item.url)
+          .order("first_seen_at",{ascending:true}).limit(1);
+        if(applyLookupError)throw Error(applyLookupError.message);
+        existingId=byApplyURL?.[0]?.id||null;
+      }
       if(existingId){
         const {data:prior,error:readError}=await db.from("jobs")
-          .select("description,published_at,country_code,metadata").eq("id",existingId).single();
+          .select("description,published_at,country_code,metadata,role_family").eq("id",existingId).single();
         if(readError)throw Error(readError.message);
         const patch:any={
           last_seen_at:stamp,last_verified_at:stamp,updated_at:stamp,
           state:"active_verified",confidence_label:"VERIFIED ACTIVE",vacancy_confidence:96
         };
         if(item.description.length>String(prior?.description||"").length)patch.description=item.description;
+        if(!prior?.role_family&&role)patch.role_family=role;
         if(!prior?.country_code&&item.countryCode)patch.country_code=item.countryCode;
          // Creation precedes publication. It can safely bound maximum
          // possible freshness without falsely claiming a datePosted.
