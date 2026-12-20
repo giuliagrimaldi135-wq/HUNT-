@@ -1,5 +1,18 @@
 [
   {
+    "key": "b034e314952f00560e62",
+    "brand": "Zegna",
+    "headline": "Zegna: nuovo store di 200 mq. a St. Moritz in Via Maistra - Fashion Times",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-20T18:56:26.149847+00:00",
+    "published_at": "2026-12-19T17:59:41+00:00",
+    "source": "Fashion Times",
+    "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOSTJPVEw4elA3ai15dmdhT29lVjNRRXlsdnlLTUduSE1SNnE5VC11VGcwbzV3RTdiYmpFUF92clUySHpoZUswNzlLQldyaWVQQ2tMRktUTF9MYnRfdmdrd2NIUVJ1TklIdlowbG1MSy1GckNNMTg0eWxscjBwSTFlb0pfczhDcGVmb1Vn?oc=5"
+  },
+  {
     "key": "6f0281b0b2dc350df5d1",
     "brand": "Versace",
     "headline": "Haute Couture di Parigi: Hermès e Atelier Versace nel calendario ufficiale - FashionNetwork Italia",
@@ -258,6 +271,19 @@
     "published_at": "2026-12-14T12:01:00+00:00",
     "source": "ANSA",
     "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxObXo0RklfQjNhdjhsVkRndGdNcklNdlQ0enU4LXlSZERieG1LUnQzbGN5SU5qTHBfNXZxRFoyd05UU0E5RmhKSEttWGtFVVZMSjNhYm1hbDZSLWRmYUlRUzBKZExGS05MOXdGU19IZVIwU2tEMlRKMXRyZWtTYWRHTUlERXd5eU1PbmQtOGlHV1pSbXUwWThjQ3J2LTF6ZkV6S3pTUXdZTFdKdVNUZE5zaUV3WEdhNGxNbnprY0ZvU0c2VFZnQ2FJUnh6ZmtlUkdo0gHWAUFVX3lxTE5wcVppQ3llcE9sNFJuSlNwMGFWbFdubHdHZk9vQURTVUFHMU9ibUNCWkRBYmdPUE11QUhZOXlTcGZySVBoSUNRN05FX0xFa1RQUEZveHk5Q0ktbnJVeUktU0hQenJFVC1saE1HeE9JMHNTLTRjN0hBY2NxUGtBUkFNOHRqZDVZaDRQaG5GOFkxRFIybElnS1BrU0FuVGpsa0F3WXNOWUpVQWlVRlhxWW9taE9BN0lsZTRGLWQ0d0lzSFpoNHN5eXRRQzdOaF9vck1IY0Ryc0E?oc=5"
+  },
+  {
+    "key": "f8815b80f1d69d0c5d63",
+    "brand": "Zegna",
+    "headline": "La Milano Men's Fashion Week riparte da Zegna - ANSA",
+    "signal_type": "industry_news",
+    "score": 78,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-20T18:56:26.149847+00:00",
+    "published_at": "2026-12-14T12:01:00+00:00",
+    "source": "ANSA",
+    "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPMXA4Y2h5LUxBZnQwVFhkTEFfWWFEQjRFbDFQVnIyNWhPSWVldlA3aWxRRlRINWRqZ0FCZUhZclcwVVkzOFRicG1qWlhiS1lCeFUtU3pYTWhRdDU5NzNmUW5BdEFiOWNQMjVrbUQ4NWY5TVZ5NzdaTnNJc1hKTVhLbUhuV3IyT0lPaWNXSFJaN0dSdjFIUUx2bmJOTVBITE5sTlZrRzRlLTRXQXFZVGdiRk9FQnZHQnVOSmZWdjJQVTJCd2U5NWVSbk1lNE0yTm5NNG1XM0NiTjlENHfSAeABQVVfeXFMT2JCcDkxcWhZSWN6RDJYMEFxbkR2TVE1RnJsWml4TDN3QTNBUmpPMzF1WnhEd1lsQ3ZmVXVlaUJ3dWdoNkx6N1Mxd2ZocUo5V0lYeV84ekNqRmpzcmZEUUNLdTUxRHdEenpfdXFHbjc0ZWhDTWRsNU9OQlI2S2tabHVjX1RScVc2UFhNQWR0WjJkSno3WUc4bjFoNTFUcWNjMkJGaXlUSTg2dTRiT09GWTdBNEZPN2tCZ2Q3RlJPX29XZFJ5Z041aVBtQWtsNW9NamdTbUwzZlEtN3ByUmRVeDY?oc=5"
   },
   {
     "key": "9bf6378734670b656a7b",
@@ -661,6 +687,19 @@
     "published_at": "2026-11-30T08:00:00+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOaEtkUUx3TmZfY3U2VUJjeDc2WjZUOVJnNVRURVY4V3YxS1hhNXlFVkZ2OW1WY2UzZ25zekpMbUN1Y2laX0syYURFWHNNeHItM0NtWVNkVDc0UGMzczlvTjI2SEhBZkRBWEFDclJUSEZ4bWY0MTlCcGRmVmdqdmZWanlDbVlzbUgzV2M5cVBLMC1UNmRlNnNmODBJZTNXRk15RXlyNTIwd2lwdXZPdC1JX1I0N043aXJfMldmMUYxT2p2bVViSEpOaG5DYnZjd00?oc=5"
+  },
+  {
+    "key": "1d98de96ea0f99ea76cd",
+    "brand": "Valentino",
+    "headline": "Fragranze d'autore: novità per Prada, Valentino, Clive Christian, The Merchant of Venice-Zhor, Annick Goutal, Solférino, Manuel Ritz e Fragonard - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-20T18:56:26.149847+00:00",
+    "published_at": "2026-11-30T08:00:00+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxPWVAwXzJIMzhuTk5zbmVlQ1Q4WlFZY3pwWXprQWxHRnNWbG02V2xMRXpENzl2eUpaM0VVRkJFQ1VwZ2Y3UWZYckxHSU9HQ3FJdHpZcDJSanBJMnRFSEg3TGpwZWQ2NndyVDktVTFZZUhyYjIxdW1LTklLazhOT2ZSYkVRRWI5OW5IUk51djVkNFRjMDRobGw5RE9KcHhwTFZ4NXR6a2hjeHd6N0ZJQXlqLThTajE1REZxQ2ptOHNTdHNJY3BfcVhVTjZQWlJxQTZmSkRzZEROWFkxcFJELTR3b2hvZXZZMWk2Vjg3WDZJYTZVMlFaOTU3OVVIbzdlOWRmQk5CTE9fVlJpOWZFSDlpQUxrbw?oc=5"
   },
   {
     "key": "a64f0602867fc4da8191",
@@ -2377,31 +2416,5 @@
     "published_at": "2026-11-05T19:20:55+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE52X0ZpNEwwc0VyWDdLRnhxWGNhYnR1Nm41S2F5U2NuNlNGV0ppTDBOV0xBU1ZmMkZlWTJCenN2NC1Jak9oNHEySWRTcTU3S3JZUm8tQjJiUjBLSVJOdGdEUnhNSWlYNW1NRlNLUFRWSU44VVRV?oc=5"
-  },
-  {
-    "key": "47510090196c29492347",
-    "brand": "Louis Vuitton",
-    "headline": "Louis Vuitton Holiday e la magia del viaggio - Fashion Times",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-11T18:19:01.542868+00:00",
-    "published_at": "2026-11-05T18:13:46+00:00",
-    "source": "Fashion Times",
-    "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNMEVtcXJCX1dRamx1T3pLdmtFNk0wYmU1VE5TYm1lS1hCdlJvZ0dIRTdVTDd3bkd5ZXBxTmwxYlpQM3lsWkNNVm1NYlhVOTFJM3R6emN6SzZSMEpmSU4zS3pXdHJpVHo3cHlUeUU2YVpXaXpNeW1rbmdOaXppUG05YUdTd002VFZO?oc=5"
-  },
-  {
-    "key": "105ef7c720225e413037",
-    "brand": "Giorgio Armani",
-    "headline": "Gli eredi di Giorgio Armani preferirebbero l'Ipo alla vendita a una big company - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-10T20:15:38.564161+00:00",
-    "published_at": "2026-11-05T14:47:19+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQVGNuU3BYYTFjTUJBbXh0RGc5NmVNaFdIVFZfSUZvOFNrWnFUYTJzQmV6M1oyRnBSUjFkRVFzYnpMT0d6b3JQR0IzUjlSTEJ5ek5fWHVvUkpCaXJDZVlnLUZZOUhuVmVyd1NuVm1fQ0xESDFLSW9tSXBCLU9PajlEQjRIYUM3SXdsV0RUc0NfSXF6T3FJdjBzcmtiamNkaHN5UHdGd2hJMFA1WDBSX21OSVlfVl9Cdm5TeWkwVFNBSUVpYnN0Y0E?oc=5"
   }
 ]
