@@ -88,11 +88,23 @@ def links_in(html, base):
     return [u for u in out if parses(u)]
 
 
+# Second-level public suffixes: the brand's domain is one label more
+# ("alighieri.co.uk", not "co.uk"). Without this, any "jobs.co.uk" looked like
+# the brand's own career site (false Alighieri source, disabled 20/12/2026).
+SECOND_LEVEL = re.compile(r"\.(co|com|org|net|ac|gov|ne|or)\.[a-z]{2}$")
+
+
+def registered_root(host):
+    parts = (host or "").lower().split(".")
+    n = 3 if SECOND_LEVEL.search("." + ".".join(parts[-3:])) and len(parts) >= 3 else 2
+    return ".".join(parts[-n:])
+
+
 def same_site(url, website):
-    a = urllib.parse.urlparse(url).hostname or ""
-    b = urllib.parse.urlparse(website).hostname or ""
-    root = ".".join(b.split(".")[-2:])
-    return a == b or a.endswith("." + root)
+    a = (urllib.parse.urlparse(url).hostname or "").lower()
+    b = (urllib.parse.urlparse(website).hostname or "").lower()
+    root = registered_root(b)
+    return a == b or a == root or a.endswith("." + root)
 
 
 class Robots:
@@ -157,10 +169,6 @@ def find_boards(seed, robots, read=read_page):
                 key = refresh.source_key({**b, "brand": seed["brand"]})
                 found.setdefault(key, {**b, "brand": seed["brand"], "found_on": where})
     return list(found.values())
-
-
-def registered_root(host):
-    return ".".join((host or "").split(".")[-2:])
 
 
 def career_origins(seed, links):
@@ -237,12 +245,23 @@ def probe_career_site(seed, origin, robots, read=read_text):
                 time.sleep(1)
             opened += 1
             html = read(url, robots)
-            if html and refresh.job_posting_from_html(html):
+            posting = refresh.job_posting_from_html(html) if html else None
+            if posting and not (same_site(origin, seed["website"]) or employer_is_brand(posting, seed["brand"])):
+                return None  # A job site of someone else (an aggregator): never the brand's board.
+            if posting:
                 host = urllib.parse.urlparse(origin).hostname
                 return {"family": refresh.SITEMAP_FAMILY, "brand": seed["brand"], "sitemap_urls": maps,
                         "link_hosts": [host], "job_url_regex": "^https://" + re.escape(host) + "/" + re.escape(seg) + "/",
                         "brands_from_hiring_org": [], "max_pages_per_run": 30, "_listed": len(groups[seg])}
     return None
+
+
+def employer_is_brand(posting, brand):
+    """The page's own JobPosting names the brand as employer (hiringOrganization)."""
+    org = posting.get("hiringOrganization") if isinstance(posting, dict) else None
+    name = org.get("name") if isinstance(org, dict) else org
+    a, b = norm(name or ""), norm(brand)
+    return bool(a and b and (b in a or a in b))
 
 
 def find_career_sites(seed, robots, links, read=read_text):
