@@ -824,7 +824,8 @@
       "job_url_regex": "^https://jobs\\.co\\.uk/job/",
       "brands_from_hiring_org": [],
       "max_pages_per_run": 30,
-      "note": "Trovato automaticamente il 2026-12-16: sito carriere ufficiale (https://jobs.co.uk) con sitemap pubblica; 1773 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+      "note": "Disabled 2026-12-20: jobs.co.uk is a third-party aggregator, not an Alighieri-owned careers site. Its sitemap contains unrelated vacancies from recruitment agencies and employers; never attribute these postings to Alighieri.",
+      "enabled": false
     },
     {
       "family": "sitemap_jsonld",
