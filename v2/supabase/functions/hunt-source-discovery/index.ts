@@ -239,7 +239,11 @@ Deno.serve(meterUsage("hunt-source-discovery",async(req)=>{
           if(seenError)summary.errors++;
         }
       }
-      if(!requestOk){errorCode="http_error";summary.errors++;}
+      if(!requestOk){
+        errorCode="http_error";
+        errorDetail="HTTP "+res.status+" "+String(res.statusText||"").slice(0,80)+"; final_url="+String(res.url||source.base_url).slice(0,180);
+        summary.errors++;
+      }
     }catch(e){
       errorCode="fetch_exception";
       errorDetail=String(e instanceof Error?e.message:e).slice(0,140);
