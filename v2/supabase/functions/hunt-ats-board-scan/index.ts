@@ -225,6 +225,16 @@ Deno.serve(meterUsage("hunt-ats-board-scan",async(req)=>{
         if(sharedError)throw Error(sharedError.message);
         existingId=sharedLink?.[0]?.job_id||null;
       }
+      // Legacy/custom scanners may have created the canonical job before
+      // recording a job_sources row. Exact official apply URLs are a safe
+      // identity fallback; title similarity is deliberately not used.
+      if(!existingId){
+        const {data:byApplyURL,error:applyLookupError}=await db.from("jobs")
+          .select("id").eq("primary_apply_url",item.apply||item.url)
+          .order("first_seen_at",{ascending:true}).limit(1);
+        if(applyLookupError)throw Error(applyLookupError.message);
+        existingId=byApplyURL?.[0]?.id||null;
+      }
       if(existingId){
         const {data:prior,error:readError}=await db.from("jobs")
           .select("description,published_at,country_code,metadata,role_family").eq("id",existingId).single();
