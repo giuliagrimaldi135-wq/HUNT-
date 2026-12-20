@@ -13,7 +13,7 @@ const DAY=86400000;
 const MODEL_VERSION="eligibility-v2";
 // Bump whenever scoring/eligibility logic below changes: it forces a FULL
 // evaluation of every user and vacancy on the next run.
-const ENGINE_VERSION="match-engine-2026-11-24.1|"+MODEL_VERSION;
+const ENGINE_VERSION="match-engine-2026-12-20.1|"+MODEL_VERSION;
 
 async function sha256Hex(v:string){
   const b=await crypto.subtle.digest("SHA-256",enc.encode(v));
@@ -219,7 +219,8 @@ function profileEvidence(cv:any,family:string|null){
     add(/allocation|allocazione/,"Il CV contiene attività di allocazione");
   }
   if(family==="Retail & Retail Operations"){
-    add(/showroom/,"Il CV contiene un'esperienza in showroom");
+    // A showroom can be wholesale, sales, or an academic project; it is not
+    // sufficient evidence of store/retail operations on its own.
     add(/order entry|inserimento (?:degli )?ordini|registrazione ordini/,"Il CV riporta attività di inserimento ordini");
     add(/store operations|operativit[aà] (?:dei )?negozi/,"Il CV descrive attività operative nella rete retail");
   }
