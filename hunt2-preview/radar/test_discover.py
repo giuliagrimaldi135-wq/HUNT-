@@ -124,3 +124,19 @@ class CareerSites(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ForeignCareerSites(unittest.TestCase):
+    def test_co_uk_brand_does_not_own_every_co_uk_site(self):
+        self.assertEqual(discover.registered_root("www.alighieri.co.uk"), "alighieri.co.uk")
+        self.assertEqual(discover.registered_root("careers.brand.com"), "brand.com")
+        self.assertFalse(discover.same_site("https://jobs.co.uk/job/1", "https://www.alighieri.co.uk"))
+        self.assertTrue(discover.same_site("https://careers.alighieri.co.uk/", "https://www.alighieri.co.uk"))
+        origins = discover.career_origins({"brand": "Alighieri", "website": "https://www.alighieri.co.uk"}, [])
+        self.assertNotIn("https://jobs.co.uk", origins)
+        self.assertIn("https://jobs.alighieri.co.uk", origins)
+
+    def test_foreign_job_site_needs_the_brand_as_employer(self):
+        self.assertTrue(discover.employer_is_brand({"hiringOrganization": {"name": "Alighieri Ltd"}}, "Alighieri"))
+        self.assertFalse(discover.employer_is_brand({"hiringOrganization": {"name": "RGB Recruitment"}}, "Alighieri"))
+        self.assertFalse(discover.employer_is_brand({}, "Alighieri"))

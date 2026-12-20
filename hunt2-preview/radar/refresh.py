@@ -1115,6 +1115,11 @@ def refresh():
     errors = []
     sitemap_state = load_state()
     state_used = False
+    # A source switched off (e.g. found to be an aggregator, 20/12/2026) takes
+    # its jobs with it at once instead of leaving them online for 7 more days.
+    disabled = {source_key(b) for b in configs["boards"] if b.get("enabled") is False}
+    for url in [u for u, j in by_url.items() if isinstance(j, dict) and j.get("source_key") in disabled]:
+        by_url.pop(url, None)
     for board in configs["boards"]:
         if board.get("enabled") is False:
             continue  # Documented in boards.json (e.g. bot challenge); never forced.
