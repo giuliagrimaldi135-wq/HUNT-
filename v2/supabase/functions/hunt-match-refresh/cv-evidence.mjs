@@ -3,7 +3,7 @@ const FAMILIES={
  "Buying":[/open.to.buy|\botb\b|buying budget/i,/buyer|buying|supplier|vendor/i,/assortiment|assortment|product selection/i,/ordini|orders|showroom/i],
  "Planning & Allocation":[/allocation|allocazione|stock allocation/i,/forecast|planning|pianificazion/i,/budget|\bkpi\b|sales analysis|performance/i,/inventory|stock|assortment/i],
  "E-commerce & Digital":[/e.commerce|ecommerce|e.shop/i,/conversion|digital sales|online sales/i,/product assortment|assortimento|site merchandising/i,/analytics|performance|\bkpi\b/i],
- "Retail & Retail Operations":[/store operations|retail operations|retail network/i,/\bkpi\b|performance|stock|processes/i,/showroom|clienti|customers/i,/order entry|ordini|orders/i]
+ "Retail & Retail Operations":[/store operations|retail operations|retail network/i,/\bkpi\b|performance|stock|processes/i,/boutique operations|store team|store staff|store network/i,/order entry|inserimento ordini|registrazione ordini/i]
 };
 function evidenceFacts(profile) {
  const rows=[];
