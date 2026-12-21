@@ -1,3 +1,4 @@
+import {chooseRelevantCvProfile} from "../v2/supabase/functions/hunt-match-refresh/cv-evidence.mjs?v=20261221-v3";
 /* CV relevance: automatic selection, not a manual role-tagging exercise. */
 const words=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-z]{5,}/g)||[];
 const themes={
@@ -39,15 +40,17 @@ export function scoreCvForJob(cv,job){
    (exp.length?3:0)+(projects.length?3:0);
  return {score,verified,related,reason:related?"Esperienze o progetti collegati alla posizione":cv?.is_default?"Curriculum principale":"Nessuna prova specifica individuata"};
 }
+// Use precisely the same confirmed-profile selection as the production matcher.
+// A previous saved recommendation is not a manual override; the dossier's
+// explicit selector is handled by app.js and remains under the user's control.
 export function chooseRelevantCv(cvs,job,savedId=null){
- const available=Array.isArray(cvs)?cvs.filter(Boolean):[];
+ const available=Array.isArray(cvs)?cvs.filter(cv=>cv&&cv.active!==false):[];
  if(!available.length)return null;
- const ranked=available.map(cv=>({cv,...scoreCvForJob(cv,job)})).sort((a,b)=>
-   b.score-a.score || Number(b.cv.is_default)-Number(a.cv.is_default));
- const saved=available.find(x=>x.id===savedId);
- if(saved){
-   const same=ranked.find(x=>x.cv.id===savedId);
-   if(same&&same.score>=ranked[0].score-8)return saved;
- }
- return ranked[0].cv;
+ const chosenProfile=chooseRelevantCvProfile(available,job?.role_family,job?.description);
+ const confirmed=available.find(cv=>cv.parsed_profile===chosenProfile);
+ if(confirmed)return confirmed;
+ // With no confirmed CV, choose a readable candidate for verification, never
+ // describe a draft's OCR keywords as proven compatibility.
+ const saved=available.find(cv=>cv.id===savedId);
+ return saved||available.find(cv=>cv.is_default)||available[0];
 }

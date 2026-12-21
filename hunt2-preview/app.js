@@ -2,14 +2,15 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { checkRequirements, assessDossier, applicationInsight, newsTeaser } from "./dossier-intelligence.js?v=20261109-145";
 import { interpretCvText, withCvGaps } from "./cv-interpreter.js?v=20261215-4";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
-import { chooseRelevantCv } from "./cv-ranking.js?v=20261109-73";
+import { chooseRelevantCv } from "./cv-ranking.js?v=20261221-dossier";
+import {letterSourceNotice,saveLetterMetadata} from "./dossier-letter-state.mjs?v=20261221-1";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-controllo";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-5";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
 import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
-import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-controllo";
+import {prepareCoverLetter} from "./cover-letter.mjs?v=20261221-dossier";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261216-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
@@ -1038,16 +1039,16 @@ function letterSavedAt(iso){const d=new Date(iso||"");return Number.isNaN(d.getT
 function letterState(row,cv){
  const saved=row.dossier?.ready_to_send_message;
  const from=row.dossier?.generated_from||{};
- if(saved)return {text:saved,subject:row.dossier.ready_to_send_subject||"",savedAt:letterSavedAt(from.letter_saved_at||row.dossier.updated_at),edited:Boolean(from.user_edited),evidence:from.letter_evidence||[],canGenerate:Boolean(cv)};
+ if(saved)return {text:saved,subject:row.dossier.ready_to_send_subject||"",savedAt:letterSavedAt(from.letter_saved_at||row.dossier.updated_at),edited:Boolean(from.user_edited),evidence:from.letter_evidence||[],notice:letterSourceNotice(from,cv,row.job),canGenerate:Boolean(verifiedCv(cv)&&String(row.job?.description||"").trim().length>=250)};
  if(!cv)return {reason:"Carica un CV dal Profilo: la lettera nasce dalle tue esperienze reali.",canGenerate:false};
  if(!verifiedCv(cv))return {reason:"Conferma prima esperienze e progetti di questo CV nel Profilo (pulsante «Verifica i dati del CV» qui a fianco): HUNT non scrive competenze non verificate.",canGenerate:false};
+ if(String(row.job?.description||"").trim().length<250)return {reason:"L’annuncio disponibile è troppo breve per preparare una lettera specifica. Consulta il sito ufficiale.",canGenerate:false};
  return {canGenerate:true};
 }
 function bindLetter(row,cv){
  const box=document.getElementById("huntLetter");
  if(!box)return;
- let generated=null;
- const redraw=state=>{box.outerHTML=letterSection(state);bindLetter(row,cv,generated)};
+ const redraw=state=>{if(!box.isConnected||selectedJobId!==row.job.id)return;box.outerHTML=letterSection(state);bindLetter(row,cv)};
  const write=async()=>{
    const [person,{data:career}]=await Promise.all([getProfile(),supabase.from("career_preferences").select("preferences").eq("user_id",currentUser.id).maybeSingle()]);
    const name=person?.display_name||"";
@@ -1057,10 +1058,10 @@ function bindLetter(row,cv){
    // Languages declared in «Conosciamoci» count even when the CV does not list them.
    const cvWithLanguages=cv?{...cv,parsed_profile:withDeclaredLanguages(withCvGaps(cv.parsed_profile||{}),career||{})}:cv;
    const r=prepareCoverLetter({job:row.job,cv:cvWithLanguages,name,news,availability:availabilitySentence(career||{}),email:currentUser?.email||""});
-   if(r.reason){redraw({reason:r.reason,canGenerate:false});return}
-   generated=r.text;
+   if(!box.isConnected||selectedJobId!==row.job.id)return;
+   if(r.reason){if(area&&status){status.textContent=r.reason;return}redraw({reason:r.reason,canGenerate:false});return}
    redraw({text:r.text,subject:r.subject,evidence:r.evidence,notice:r.notice||"",canGenerate:true});
-   const area=document.getElementById("letterText");if(area)area.dataset.generated=r.text;
+   const nextArea=document.getElementById("letterText");if(nextArea){nextArea.dataset.generated=r.text;nextArea.dataset.generatedEvidence=JSON.stringify(r.evidence||[])}
  };
  const gen=document.getElementById("letterGenerate");
  if(gen)gen.onclick=write;
@@ -1095,10 +1096,7 @@ function bindLetter(row,cv){
    if(!text){if(status)status.textContent="La lettera è vuota";return}
    save.disabled=true;if(status)status.textContent="Salvataggio…";
    const now=new Date().toISOString();
-   const base=area?.dataset.generated||row.dossier?.generated_from?.letter_generated_text||"";
-   const from={...(row.dossier?.generated_from||{}),letter_source:"hunt_preview_cover_letter_v1",letter_cv_id:cv?.id||null,
-     letter_saved_at:now,user_edited:Boolean(base&&text!==base.trim())||Boolean(row.dossier?.generated_from?.user_edited&&!area?.dataset.generated),
-     user_edited_at:now,letter_generated_text:base||null};
+   const from=saveLetterMetadata({previous:row.dossier?.generated_from,cv,job:row.job,text,now,generatedText:area?.dataset.generated||null,generatedEvidence:area?.dataset.generatedEvidence?JSON.parse(area.dataset.generatedEvidence):null});
    const {error}=await supabase.from("user_job_dossiers").upsert({user_id:currentUser.id,job_id:row.job.id,recommended_cv_id:row.dossier?.recommended_cv_id||cv?.id||null,
      ready_to_send_subject:String(subject?.value||"").trim()||null,ready_to_send_message:text,generated_from:from,updated_at:now},{onConflict:"user_id,job_id"});
    save.disabled=false;
