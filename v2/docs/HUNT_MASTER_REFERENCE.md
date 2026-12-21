@@ -735,6 +735,8 @@ Regole di coordinamento:
 
 | 21/12/2026 | ChatGPT | **Brand da contattare (#241).** Allineate data e fonte del fatto recente; annunci commerciali non trasformati in aperture avvenute, niente presunzioni di assunzione/scadenza, nessuna città inventata nella email. La bozza non dichiara CV allegato se nessuno è selezionato. 45 test locali verdi e cache frontend aggiornata; include test outreach nella CI prima del merge. Commit `062895c0448831db5d50acbf805126f65990f4e7`. Aggiunto al §10 il piano ChatGPT a 30 giorni con gate misurabili, budget €0 e necessità di QA autenticata su account sintetici. Nessuna modifica in produzione a Edge/DB/scanner. | PR aperta, CI in corso |
 
+| 21/12/2026 | ChatGPT | **Rilascio #241 Brand da contattare.** CI 50824390584 / 50824390415 verdi, merge `e3e597d9e6747201a1b452c5082849c9367b65bd`, Pages Deploy 50825108392 riuscito. Verificati quattro blob effettivamente serviti (index.html, app.js, outreach-intelligence.js, outreach-why.mjs). Replay in sola lettura del feed pubblico: 25 record, 12 lead ammessi prima dei filtri personali e senza company/auto signals; 0 disallineamenti data/fonte e 0 dichiarazioni di CV allegato senza CV. Esempio: notizia Lady Pipa sui pop-up annunciati per 2027, non più descritti come già avvenuti. I dati pubblici non sono una verifica indipendente delle singole fonti. Nessun utente/CV reale letto; nessuna modifica a Edge/DB/cron, nessun invio automatico. | Online, asset verificati; percorso autenticato reale ancora da testare |
+
 ## 13. Glossario in parole semplici
 
 - **Repository / GitHub:** l'archivio di tutto il codice, con la storia delle modifiche.
