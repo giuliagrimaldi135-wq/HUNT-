@@ -1,5 +1,18 @@
 [
   {
+    "key": "530e9cf6f3008b76931b",
+    "brand": "Valentino",
+    "headline": "Kering svaluta di circa 1,2 miliardi la sua partecipazione in Valentino - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-21T16:57:30.775042+00:00",
+    "published_at": "2026-12-21T08:07:49+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOblNpbGFKOWk3NGo2UnpxRkZTWjBHN1JIR0NnZk1GVzBVdXBSV3gxdU4wRmtNT191M3A4cDVWMnd3TEZMR3M2LVBXQWdzMVFqRWI0NVlXcFlwdTlLNHUzU2xQTjJyNGpzazRGYU14YndGQkNEZkxURm9mZEZXTE9MNlJSbUVhaXlsOG5kTlFmci1ld21jVG5TYm1vM0xRalI0ODRnT2NiN2J5M0VDY3JSX3hGd1djaFA3ZVZZ?oc=5"
+  },
+  {
     "key": "b034e314952f00560e62",
     "brand": "Zegna",
     "headline": "Zegna: nuovo store di 200 mq. a St. Moritz in Via Maistra - Fashion Times",
@@ -557,6 +570,19 @@
     "published_at": "2026-12-02T11:41:56+00:00",
     "source": "Fashion Times",
     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOenU3NzNSNWhhQVJ0ZW9XMWVEZ09aX0JIcldnZEtXNWIwLW5ITmlselE4QVRtX0pJRWxMQnZkUS00STdZajBpSzdSUDV5VHh4SmpDTjVHbWJUblRYeDRJejM0T19NM3RGMTl4c1ZUR3I2aXhTZF93aEVFck9FYUROaVptMVBQb3hRbWVIc0g4dFk?oc=5"
+  },
+  {
+    "key": "9cd137fe519ab99ed595",
+    "brand": "Alberta Ferretti",
+    "headline": "Alberta Ferretti: una svolta, un’evasione nel segno della libertà - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-21T16:57:30.775042+00:00",
+    "published_at": "2026-12-02T08:00:00+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQdEh0MUVyWHpOenVRLTN5Q0EybFJHZDBlbDdvUXNMRjhHdmNfUHNpODRNZFhqT0IxRDZIRUtzaWUxejVpQl9od3ZrSURUQ0NTdmVDTThfSUNvcE0zSkZnOG45Z3RzeVF5aXZLb1JTQzhPbG4yVUlmeEFPa3daZ2pzNVM5Q2x2eGx5bzRBcFB3MV9tWEN1aDJYQ01jdG1aQ25WenhRa0xEc01ENjM3MU1ENA?oc=5"
   },
   {
     "key": "7a209d89d639759c5a1f",
@@ -2312,83 +2338,5 @@
     "published_at": "2026-11-06T21:22:57+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPWHFVMmVWVXNjS1RHTjJwNUVoQnNJanhSb2tBdjBDNGhGUEVIblNpUzlmZjVuU3pLR3Q3aUdEZ2VMSmg4WEhIZHFDVXI3ZllXNEpQNnN4bWlIUU5xTlFkdUlqNWhQV0V3XzB6RERHVmRpWTlaV1FkeE5RT0ZnQ1hQOHYxejFHTXhfdElYWjhTMnI2T28?oc=5"
-  },
-  {
-    "key": "89f9ea84f7c2792d862f",
-    "brand": "Loewe",
-    "headline": "Loewe reimagines Disney Tim Burton’s The Nightmare before Christmas - Fashion Press – Moda e Bellezza",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-16T14:47:46.176037+00:00",
-    "published_at": "2026-11-06T15:59:32+00:00",
-    "source": "Fashion Press – Moda e Bellezza",
-    "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE02c3o1d2M5X0RqUTl5NFB0NEd2RzV2WFZYak1BZUhmdEtsSzU2WDZCZ0pFMEtXMmhYcmU4Qkh4SVdMX3JwZU5GazBtUnVIVWROcS13UWVjTWp2QUw4REtqMFZGTTYxLV93a1pkQTV5QWpkZDg5Q191d21pQXB2M03SAYQBQVVfeXFMT1FvZEl2SDFWcTR2Qk5ZNkYzTXl2UTRpb2ppYXllUzhvTlYzU3ZzMnBrWGJJTzVNbm9mTW9NWGFZemMxWGFaM1daWUNGZV8zQWZPMmRkUFQ5b0w3aUNVS09FbGV5SFo1a0xTRG1tY0hMZmRRa0pOUDlVTHJDRUxkbTQxM0dR?oc=5"
-  },
-  {
-    "key": "9cd137fe519ab99ed595",
-    "brand": "Alberta Ferretti",
-    "headline": "Alberta Ferretti: una svolta, un’evasione nel segno della libertà - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-08T19:55:56.375212+00:00",
-    "published_at": "2026-11-06T15:10:21+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQdEh0MUVyWHpOenVRLTN5Q0EybFJHZDBlbDdvUXNMRjhHdmNfUHNpODRNZFhqT0IxRDZIRUtzaWUxejVpQl9od3ZrSURUQ0NTdmVDTThfSUNvcE0zSkZnOG45Z3RzeVF5aXZLb1JTQzhPbG4yVUlmeEFPa3daZ2pzNVM5Q2x2eGx5bzRBcFB3MV9tWEN1aDJYQ01jdG1aQ25WenhRa0xEc01ENjM3MU1ENA?oc=5"
-  },
-  {
-    "key": "69b9e475fc4540bf883b",
-    "brand": "Coccinelle",
-    "headline": "Coccinelle a Parma: debutta Homization, la boutique da vivere - HUB Style Magazine",
-    "signal_type": "category_launch",
-    "score": 75,
-    "confidence": "public-signal correlation",
-    "reason": "Il brand sta lanciando una nuova categoria, capsule o collaborazione. Per te conta perché aumenta il lavoro su assortment, pricing, buying, merchandising e go-to-market.",
-    "detected_at": "2026-11-08T21:39:06.640719+00:00",
-    "published_at": "2026-11-06T14:41:53+00:00",
-    "source": "HUB Style Magazine",
-    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPM1VNUm9NdDRmckQ0NURuczdKdnpqWVVXbjhvSnJCRzBzaVZSUm5tTWQzZG1CaldzekhlUW9iOHJYanZWVU1JNE5oMEFPWWdvMVg2bUo3YW1hT1lQZjM1Z0FERDNKellwdE9JOVMwOXplamJ1bGJjRzNFeTJ4c1N5UkJEREFmamloRzhfZ0NLOXhqN29RUHI0X0RweWFDLUY5NDNTaEdGNG13ZHB2RUV6QkJJd1JyVkh0aGtqUg?oc=5"
-  },
-  {
-    "key": "fc6aece93c37c97b9f43",
-    "brand": "Max Mara",
-    "headline": "Max Mara lancia il nuovo brand M-M for Mondays and more - Milano Finanza",
-    "signal_type": "industry_news",
-    "score": 78,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-13T00:55:37.130895+00:00",
-    "published_at": "2026-11-06T08:00:00+00:00",
-    "source": "Milano Finanza",
-    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNZzJVVk8tV3gzUElacmF4NkN1VEtvWFJjNF9ZTWpPWGhGVFlkTjZCQTJ5aDhEME4zWUcyOTl1UjlGUFZlSEVuTVVUYjJWNndmbmlsMEZXWDVYQVk0TnZ1cTZsdThSVWZrR3hJYU9ERURqTmd5bUhkZ0FmYmF6M3NHMk0tTVU4d2hJLUNWa3RQSTFZeTlkSU9PZzVzcUtpaFU0UDF2WTRZYWowc3lxQVE1YQ?oc=5"
-  },
-  {
-    "key": "9e60a0dd2cdaf027f8d4",
-    "brand": "Patrizia Pepe",
-    "headline": "Caporalato nella moda, Patrizia Pepe e Dixie sotto amministrazione giudiziaria - Milano Finanza",
-    "signal_type": "industry_news",
-    "score": 78,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-14T16:58:36.855015+00:00",
-    "published_at": "2026-11-06T08:00:00+00:00",
-    "source": "Milano Finanza",
-    "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNWl95NXBseGpMNXVXdmpoZjBfMGFwVVJzMU4yWndvNHJESUxYaXBua0pSWEU3NG9JQ05Rb0g0eVdCak1GanNvVGRLSWJYMTBuWmpDTFV4U1ZnWFE0Qlp5UXY2c2dmOTNwWDhGYTBUNXRScWVKRVFQQWRINlV5eFFRaTRwS2djSl9tS0xUNWgxdU1rYUFQTkdVcHlEREQ3MlE1OHBHal94cGZHZUdCWF84VFRTV0x5ck9KczJFZTN5bGJBcWY2dDVINkx2OWJjZw?oc=5"
-  },
-  {
-    "key": "3477ac21d56f66cd60f1",
-    "brand": "Patrizia Pepe",
-    "headline": "Caporalato nella moda, Patrizia Pepe e Dixie poste in amministrazione giudiziaria - La Nazione",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-12-07T12:12:34.227839+00:00",
-    "published_at": "2026-11-06T08:00:00+00:00",
-    "source": "La Nazione",
-    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPVGlDQ1pqUkhQLUdvYTc3Q0p6WGJTSlYwcHFBM1BDNWthMmxORk1INXlKWGwwRG1fMkJKUzZjSWFtUVdHM1FTa0gzb285bVoxNDdTek5WMFV0bzBKclB1OTNOZG5SdUdnVUpjNldDM1RkY0dsc21yY3hzUVJoZnhyTW1yOUJ3ZGVvV2xOdk9lbG1DOUJyVEVxUFZldnR3OW91ZGU4b1ZnUS1aMnFfejhVQ2lYZ1poXzUtXzltdQ?oc=5"
   }
 ]
