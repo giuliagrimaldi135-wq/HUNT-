@@ -13,7 +13,7 @@ import {prepareCoverLetter} from "./cover-letter.mjs?v=20261215-controllo";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261216-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
-import {safeWithoutCvJob,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261211-1";
+import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261221-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
 import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
@@ -467,7 +467,7 @@ async function renderShell(){
 
 async function getOpportunityFeed(limit=100){
  const [matchesRes,hiddenRes,applicationsRes,prefRes,cvsRes,profileRes,personalRes]=await Promise.all([
-  supabase.from("user_job_matches").select("job_id,match_score,priority_score,reasons,gaps").eq("user_id",currentUser.id).order("priority_score",{ascending:false}).limit(limit),
+  supabase.from("user_job_matches").select("job_id,match_score,priority_score,reasons,gaps,model_version").eq("user_id",currentUser.id).order("priority_score",{ascending:false}).limit(limit),
   supabase.from("user_job_feedback").select("job_id,feedback_type,details,created_at,jobs(canonical_title,role_family,city,seniority,companies(name))").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(400),
   supabase.from("applications").select("job_id,status").eq("user_id",currentUser.id),
   supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferences,employment_types,preferred_brands,excluded_brands").eq("user_id",currentUser.id).maybeSingle(),
@@ -541,10 +541,10 @@ async function getOpportunityFeed(limit=100){
    rows=matches.map(match=>({...match,job:byId.get(match.job_id),noCv,
      placeKind:byId.get(match.job_id)?(inHome(byId.get(match.job_id))?"home":"relocation"):null,
      applicationStatus:applications.get(match.job_id)||null}))
-     .filter(x=>x.job&&!excluded.has(x.job_id)&&x.match_score>=minMatch)
+     .filter(x=>x.job&&!excluded.has(x.job_id)&&x.match_score>=(x.model_version==="cv-evidence-v3"?(radar==="explore"?60:radar==="focused"?72:68):minMatch))
      // Brands the person loves, then the kind of company they prefer, come first among equally good matches.
      .map(x=>({...x,missingLanguages:missingLanguages(x.job,pref)}))
-     .sort((a,b)=>keyOf(b.job,b.job.companies?.name)-keyOf(a.job,a.job.companies?.name)
+     .sort((a,b)=>(keyOf(b.job,b.job.companies?.name)+evidenceRankBoost(b))-(keyOf(a.job,a.job.companies?.name)+evidenceRankBoost(a))
        ||internshipFirst(b.job,profileRes.data?.seniority)-internshipFirst(a.job,profileRes.data?.seniority));
   }
  }
@@ -568,14 +568,14 @@ async function getOpportunityFeed(limit=100){
    const existing=new Set(rows.map(x=>x.job_id));
    const suggested=(jobs||[]).filter(job=>!excluded.has(job.id)&&!existing.has(job.id)
      &&isActionablePreviewJob(job,cutoff.getTime())
-     &&safeWithoutCvJob(job,selectedRoles,profileRes.data?.seniority)
+     &&(safeWithoutCvJob(job,selectedRoles,profileRes.data?.seniority)||safePreliminaryJob(job,selectedRoles))
      &&allowedByPreferences(job,job.companies?.name,pref)
      &&(wantsStoreFloor({},selectedRoles)||!isStoreFloorRole(job.canonical_title)));
-   const rank=(a,b)=>keyOf(b,b.companies?.name)-keyOf(a,a.companies?.name)||
+   const rank=(a,b)=>Number(String(b.description||"").trim().length>=250)-Number(String(a.description||"").trim().length>=250)||keyOf(b,b.companies?.name)-keyOf(a,a.companies?.name)||
      Number(b.seniority==="internship")-Number(a.seniority==="internship")||
      new Date(b.published_at||b.first_seen_at)-new Date(a.published_at||a.first_seen_at);
    const convert=(job,outsideSelected)=>({job_id:job.id,job,match_score:null,priority_score:null,
-      noCv,exploratory:true,outsideSelected,placeKind:inHome(job)?"home":"relocation",applicationStatus:applications.get(job.id)||null,missingLanguages:missingLanguages(job,pref)});
+      noCv,exploratory:true,incompleteDescription:String(job.description||"").trim().length<250,outsideSelected,placeKind:inHome(job)?"home":"relocation",applicationStatus:applications.get(job.id)||null,missingLanguages:missingLanguages(job,pref)});
    // Own cities and relocation cities are filled separately: a Paris offer must
    // never appear in the «Milano» list (found in the full check of 15/12/2026).
    const inCities=suggested.filter(cityAllowed).sort(rank);
@@ -675,6 +675,7 @@ function opportunityCard(row,isNew=false){
  const cvReason=matchReasons.find(r=>typeof r==="string"&&r.startsWith("Nell’annuncio e nel CV:"));
  const cvUnconfirmed=matchGaps.some(g=>typeof g==="string"&&g.startsWith("CV non confermato:"));
  const matchGap=matchGaps.find(g=>typeof g==="string"&&(g.includes("non chiariscono il livello")||g.startsWith("Il CV confermato non documenta")));
+ const matchNote=matchGap?.includes("non chiariscono il livello")?matchGap:(cvReason||matchGap);
  return `<article class="jobCard cleanJobCard">
   <div class="jobMain">
    <div class="eyebrow">${esc(brand)}${isNew?'<span class="newBadge">Nuova</span>':""}</div>
@@ -682,16 +683,16 @@ function opportunityCard(row,isNew=false){
    <div class="jobMeta">${esc(job.city||"Località da verificare")} · ${esc(job.role_family||"Altro")}</div>
    ${(row.missingLanguages||[]).length?`<p class="jobLangNote">Chiede ${esc(row.missingLanguages.map(l=>l.toLowerCase()).join(" e "))}: non è tra le lingue del tuo CV.</p>`:""}
    <div class="humanBadges editorialMeta">
-    <span class="matchPill">${row.exploratory?(row.outsideSelected?"Altra città · Da esplorare":row.noCv?"In linea con i tuoi interessi · Da esplorare":"Nuova per le tue scelte · compatibilità con il CV in arrivo"):row.noCv?"In linea con interessi e città · CV facoltativo":partialJobSource(job)?"Match preliminare":cvUnconfirmed?"Compatibilità CV da verificare":"Affinità stimata"}</span>
+    <span class="matchPill">${row.incompleteDescription?"Requisiti da verificare · Annuncio ufficiale":row.exploratory?(row.outsideSelected?"Altra città · Da esplorare":row.noCv?"In linea con i tuoi interessi · Da esplorare":"Nuova per le tue scelte · compatibilità con il CV in arrivo"):row.noCv?"In linea con interessi e città · CV facoltativo":partialJobSource(job)?"Match preliminare":cvUnconfirmed?"Compatibilità CV da verificare":"Affinità stimata"}</span>
     ${row.applicationStatus==="preparing"?'<span class="jobPreparing">In preparazione</span>':""}
     <span>${esc(ageLabel(job.published_at,job.first_seen_at))}</span>
     <span>${esc(verifiedLabel(job))}</span>
     <span class="sourceMeta">${esc(sourceLabel(job))}</span>
    </div>
-   ${!row.exploratory&&!row.noCv&&(cvReason||matchGap)?`<p class="source">${esc(cvReason||matchGap)}</p>`:""}
+   ${!row.exploratory&&!row.noCv&&matchNote?`<p class="source">${esc(matchNote)}</p>`:""}
    <div class="actions editorialActions">
     ${job.primary_apply_url?`<a class="btn primary" href="${esc(job.primary_apply_url)}" target="_blank" rel="noopener">Apri posizione ↗</a>`:""}
-    ${row.noCv?'<span class="source">Dossier completo disponibile dopo il caricamento di un CV</span>':`<button class="btn" type="button" data-open-dossier="${job.id}">Apri dossier</button>`}
+    ${row.incompleteDescription?'':row.noCv?'<span class="source">Dossier completo disponibile dopo il caricamento di un CV</span>':`<button class="btn" type="button" data-open-dossier="${job.id}">Apri dossier</button>`}
     <button class="btn" data-applied="${job.id}">Già candidata</button>
     <button class="btn ghostDanger" data-ignore="${job.id}">Ignora</button>
    </div>
