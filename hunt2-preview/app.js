@@ -670,6 +670,11 @@ function partialJobSource(job){
 function opportunityCard(row,isNew=false){
  const job=row.job;
  const brand=job.companies?.name||"Brand";
+ const matchReasons=Array.isArray(row.reasons)?row.reasons:[];
+ const matchGaps=Array.isArray(row.gaps)?row.gaps:[];
+ const cvReason=matchReasons.find(r=>typeof r==="string"&&r.startsWith("Nell’annuncio e nel CV:"));
+ const cvUnconfirmed=matchGaps.some(g=>typeof g==="string"&&g.startsWith("CV non confermato:"));
+ const matchGap=matchGaps.find(g=>typeof g==="string"&&(g.includes("non chiariscono il livello")||g.startsWith("Il CV confermato non documenta")));
  return `<article class="jobCard cleanJobCard">
   <div class="jobMain">
    <div class="eyebrow">${esc(brand)}${isNew?'<span class="newBadge">Nuova</span>':""}</div>
@@ -677,12 +682,13 @@ function opportunityCard(row,isNew=false){
    <div class="jobMeta">${esc(job.city||"Località da verificare")} · ${esc(job.role_family||"Altro")}</div>
    ${(row.missingLanguages||[]).length?`<p class="jobLangNote">Chiede ${esc(row.missingLanguages.map(l=>l.toLowerCase()).join(" e "))}: non è tra le lingue del tuo CV.</p>`:""}
    <div class="humanBadges editorialMeta">
-    <span class="matchPill">${row.exploratory?(row.outsideSelected?"Altra città · Da esplorare":row.noCv?"In linea con i tuoi interessi · Da esplorare":"Nuova per le tue scelte · compatibilità con il CV in arrivo"):row.noCv?"In linea con interessi e città · CV facoltativo":partialJobSource(job)?"Match preliminare":row.match_score+"% compatibilità stimata"}</span>
+    <span class="matchPill">${row.exploratory?(row.outsideSelected?"Altra città · Da esplorare":row.noCv?"In linea con i tuoi interessi · Da esplorare":"Nuova per le tue scelte · compatibilità con il CV in arrivo"):row.noCv?"In linea con interessi e città · CV facoltativo":partialJobSource(job)?"Match preliminare":cvUnconfirmed?"Compatibilità CV da verificare":"Affinità stimata"}</span>
     ${row.applicationStatus==="preparing"?'<span class="jobPreparing">In preparazione</span>':""}
     <span>${esc(ageLabel(job.published_at,job.first_seen_at))}</span>
     <span>${esc(verifiedLabel(job))}</span>
     <span class="sourceMeta">${esc(sourceLabel(job))}</span>
    </div>
+   ${!row.exploratory&&!row.noCv&&(cvReason||matchGap)?`<p class="source">${esc(cvReason||matchGap)}</p>`:""}
    <div class="actions editorialActions">
     ${job.primary_apply_url?`<a class="btn primary" href="${esc(job.primary_apply_url)}" target="_blank" rel="noopener">Apri posizione ↗</a>`:""}
     ${row.noCv?'<span class="source">Dossier completo disponibile dopo il caricamento di un CV</span>':`<button class="btn" type="button" data-open-dossier="${job.id}">Apri dossier</button>`}
@@ -1447,7 +1453,7 @@ async function renderOpportunityFolder(jobId){
      <div class="eyebrow">Opzioni vicine al tuo obiettivo</div><h2>Ruoli simili in altri brand</h2>
      <p>Stessa area professionale, specializzazione comparabile e livello compatibile. Un punteggio HUNT alto, da solo, non rende due lavori simili.</p>
      <div class="companyOpenRolesList">${row.alternatives.slice(0,6).map(j=>`<article class="brandJobItem">
-       <div class="brandJobContent"><div class="eyebrow">${esc(j.companies?.name||"Altro brand")} · Match indicativo ${Number(j.match_score)||0}%</div>
+       <div class="brandJobContent"><div class="eyebrow">${esc(j.companies?.name||"Altro brand")} · Affinità stimata</div>
          <h3>${esc(j.canonical_title)}</h3><p>${esc(j.city||"Località da verificare")} · ${esc(j.role_family||"Ruolo")}</p></div>
        <div class="brandJobActions"><button type="button" class="btn" data-open-dossier="${esc(j.id)}">Apri dossier</button>
          ${safeRadarUrl(j.primary_apply_url)?`<a class="btn primary" href="${esc(j.primary_apply_url)}" target="_blank" rel="noopener noreferrer">Annuncio originale</a>`:""}
