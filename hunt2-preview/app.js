@@ -20,7 +20,8 @@ import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExpe
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
 import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
-import {newSinceLastVisit,lastVisitText,newsForYou} from "./personal-feed.mjs?v=20261217-1";
+import {newSinceLastVisit,lastVisitText} from "./personal-feed.mjs?v=20261217-1";
+import {fetchWorldNewsSnapshot,selectWorldNews,saveWorldNewsRead,newsReadKey} from "./world-news-session.mjs?v=20261221-1";
 import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,monthGrid,dayKey,icsFor,STEPS,STEP_LABEL,stepOf,statusForStep,isInterviewStep,visibleInAgenda,suggestedMessage,timelineOf,nowStep,quickChoices,manualApplication} from "./applications-agenda.mjs?v=20261212-1";
 import {thankYouMessage,followUpAfterApplication,followUpAfterInterview,mailtoLink} from "./agenda-messages.mjs?v=20261211-1";
 
@@ -43,6 +44,10 @@ let radarSignalFilter="all";
 let radarCompanyFilter="all";
 let radarShowRead=false;
 let radarForYou=true;
+let worldRadarRequest=0;
+// Only pending writes, never cached feed data or read history across accounts.
+const worldRadarWrites=new Map();
+function resetWorldRadar(){worldRadarRequest++;radarSignalFilter="all";radarCompanyFilter="all";radarShowRead=false;radarForYou=true;}
 let relocationExpanded=false; // Fashion News: first the ones about the person's cities and brands.
 // Per-device memory of the previous visit to Opportunità (a convenience only).
 // Offers older than this (publication date, or first seen) are not shown
@@ -160,7 +165,7 @@ async function signup(){
  }catch(error){authView(serviceErrorMessage(error),true)}
 }
 
-async function logout(){await supabase.auth.signOut();currentUser=null;authView()}
+async function logout(){resetWorldRadar();await supabase.auth.signOut();currentUser=null;authView()}
 
 async function getProfile(){
  const {data,error}=await supabase.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
@@ -178,6 +183,7 @@ async function bootstrap(){
  try{
   const {data:{session},error:sessionError}=await supabase.auth.getSession();
   if(sessionError)throw sessionError;
+  if(currentUser?.id!==session?.user?.id)resetWorldRadar();
   currentUser=session?.user||null;
   if(!currentUser){authView();return}
   publicMode=false;
@@ -2042,45 +2048,47 @@ function safeRadarUrl(raw){
   try{const u=new URL(String(raw));return ["https:","http:"].includes(u.protocol)?u.href:null}
   catch{return null}
 }
+function worldRadarIsCurrent(owner,request){
+  return currentUser?.id===owner&&currentView==="radar"&&request===worldRadarRequest;
+}
+function trackWorldRadarWrite(owner,promise){
+  let pending=worldRadarWrites.get(owner);
+  if(!pending){pending=new Set();worldRadarWrites.set(owner,pending)}
+  pending.add(promise);
+  const done=()=>{pending.delete(promise);if(!pending.size&&worldRadarWrites.get(owner)===pending)worldRadarWrites.delete(owner)};
+  promise.then(done,done);
+  return promise;
+}
 async function renderWorldRadar(){
+  const owner=currentUser?.id;
+  if(!owner)return;
   currentView="radar";
-  const [companyRes,globalRes,prefRes,matchRes]=await Promise.all([
-    supabase.from("company_signals").select("id,signal_type,title,summary,source_name,source_url,published_at,detected_at,relevance_score,companies(name)").order("published_at",{ascending:false,nullsFirst:false}).limit(120),
-    supabase.from("world_news_items").select("id,theme,title,summary,url,published_at,detected_at,relevance_score,world_news_sources(publisher,region,language)").order("published_at",{ascending:false,nullsFirst:false}).limit(1000),
-    supabase.from("career_preferences").select("preferred_locations,relocation_locations,preferred_brands,preferences").eq("user_id",currentUser.id).maybeSingle(),
-    // Brands of the positions HUNT recommends to this person.
-    supabase.from("user_job_matches").select("jobs(companies(name))").eq("user_id",currentUser.id).limit(200)
-  ]);
-  const myCities=[...(prefRes.data?.preferred_locations||[]),...(prefRes.data?.relocation_locations||[])];
-  const myBrands=[...(prefRes.data?.preferred_brands||[]),...(matchRes.data||[]).map(m=>m.jobs?.companies?.name).filter(Boolean)];
-  const global=(globalRes.data||[]).map(item=>({
-    id:item.id,signal_type:item.theme||"industry",title:item.title,summary:item.summary,source_name:item.world_news_sources?.publisher||"Fonte",source_url:item.url,published_at:item.published_at,relevance_score:item.relevance_score,companies:{name:item.world_news_sources?.publisher||"Fonte"},region:item.world_news_sources?.region||"global",kind:"industry"
-  }));
-  const corporate=(companyRes.data||[]).map(item=>({...item,region:"aziende",kind:"company"}));
-  const unique=new Map();
-  for(const item of [...global,...corporate]){if(item.title&&item.source_url&&!unique.has(item.source_url))unique.set(item.source_url,item)}
-  const all=[...unique.values()].sort((a,b)=>new Date(b.published_at||0)-new Date(a.published_at||0));
-  const error=(companyRes.error&&globalRes.error)?{message:"Fonti aziendali e internazionali non disponibili: "+globalRes.error.message}:null;
-  // Per-user read state is stored in Supabase, not localStorage. Read only IDs shown by this feed.
-  const readQueries=[];
-  for(let i=0;i<all.length;i+=100){
-    readQueries.push(supabase.from("user_news_reads")
-      .select("source_kind,item_id")
-      .eq("user_id",currentUser.id)
-      .in("item_id",all.slice(i,i+100).map(x=>x.id)));
+  const request=++worldRadarRequest;
+  const isCurrent=()=>worldRadarIsCurrent(owner,request);
+  app.innerHTML=shell('<div class="worldRadar"><h1>Fashion News</h1><p class="lead" role="status">Aggiornamento delle notizie…</p></div>');
+  bindNav();
+  // A return to this view waits only for this account's outstanding read writes,
+  // so a refresh cannot race and redisplay a just-marked article as unread.
+  await Promise.allSettled([...(worldRadarWrites.get(owner)||[])]);
+  if(!isCurrent())return;
+  try{
+    const snapshot=await fetchWorldNewsSnapshot(supabase,owner,isCurrent);
+    if(snapshot&&isCurrent())paintWorldRadar(snapshot,request);
+  }catch(error){
+    if(!isCurrent())return;
+    app.innerHTML=shell('<div class="worldRadar"><h1>Fashion News</h1><p class="msg bad">'+esc(serviceErrorMessage(error))+'</p><button id="radarRetry" type="button" class="worldReadToggle">Riprova</button></div>');
+    bindNav();
+    document.getElementById("radarRetry").onclick=renderWorldRadar;
   }
-  const readResponses=await Promise.all(readQueries);
-  const readError=readResponses.find(x=>x.error)?.error||null;
-  const readIds=new Set(readResponses.flatMap(x=>x.data||[]).map(x=>x.source_kind+":"+x.item_id));
-  const wasRead=item=>readIds.has(item.kind+":"+item.id);
-  const unread=all.filter(item=>!wasRead(item));
-  const baseList=radarShowRead?all.filter(wasRead):unread;
-  const avoidSectors=prefRes.data?.preferences?.avoid_sectors||[];
-  const personal=newsForYou(baseList,{cities:myCities,brands:myBrands,avoid:item=>avoidedSector({title:item.title+" "+(item.summary||"")},item.companies?.name||"",avoidSectors)});
-  const available=radarForYou&&personal.length?personal:baseList;
-  const brands=[...new Set(all.map(s=>s.companies?.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it"));
-  const types=[...new Set(all.map(s=>s.signal_type||"news"))];
-  const rows=available.filter(s=>(radarSignalFilter==="all"||s.signal_type===radarSignalFilter)&&(radarCompanyFilter==="all"||s.companies?.name===radarCompanyFilter)).slice(0,130);
+}
+function paintWorldRadar(snapshot,request){
+  const owner=snapshot.owner;
+  const isCurrent=()=>worldRadarIsCurrent(owner,request);
+  if(!isCurrent())return;
+  const {myCities,error,readError,partialSources,personalError,pending,writeError}=snapshot;
+  const {unread,baseList,personal,brands,types,rows,readKnown,effectiveShowRead}=selectWorldNews(snapshot,{
+    showRead:radarShowRead,forYou:radarForYou,signalFilter:radarSignalFilter,companyFilter:radarCompanyFilter
+  });
   const options=(items,chosen,labels)=>items.map(x=>`<option value="${esc(x)}" ${x===chosen?"selected":""}>${esc(labels?.[x]||x)}</option>`).join("");
   const cards=rows.map(s=>{
     const category=RADAR_TYPES[s.signal_type]||RADAR_TYPES.news;
@@ -2094,7 +2102,7 @@ async function renderWorldRadar(){
       <div class="worldSignalBottom"><span>${esc(category[1])} · Fonte: ${esc(s.source_name||"Sito di origine")}</span>
         <div class="worldSignalActions">
           ${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Leggi la fonte ↗</a>`:""}
-          <button type="button" class="worldReadAction" data-news-action="${radarShowRead?"unread":"read"}" data-news-kind="${esc(s.kind)}" data-news-id="${esc(s.id)}">${radarShowRead?"Ripristina":"✓ Letto"}</button>
+          <button type="button" class="worldReadAction" data-news-action="${effectiveShowRead?"unread":"read"}" data-news-kind="${esc(s.kind)}" data-news-id="${esc(s.id)}" ${!readKnown||pending.has(newsReadKey(s.kind,s.id))?"disabled":""}>${pending.has(newsReadKey(s.kind,s.id))?"Salvataggio…":effectiveShowRead?"Ripristina":"✓ Letto"}</button>
         </div>
       </div>
     </article>`;
@@ -2108,40 +2116,37 @@ async function renderWorldRadar(){
         <button type="button" class="${radarForYou?"active":""}" data-news-scope="mine">Per te${personal.length?" ("+personal.length+")":""}</button>
         <button type="button" class="${radarForYou?"":"active"}" data-news-scope="all">Tutte (${baseList.length})</button>
       </div>
-      <strong>${unread.length} da leggere · ${rows.length} ${radarShowRead?"lette":"mostrate"}</strong>
+      <strong>${readKnown?unread.length+" da leggere · ":"Stato di lettura non disponibile · "}${rows.length} ${effectiveShowRead?"lette":"mostrate"}</strong>
       <div class="worldRadarFilters">
         <label>Argomento <select id="radarType"><option value="all">Tutti</option>${options(types,radarSignalFilter,Object.fromEntries(Object.entries(RADAR_TYPES).map(([k,v])=>[k,v[0]])))}</select></label>
         <label>Fonte / azienda <select id="radarCompany"><option value="all">Tutte</option>${options(brands,radarCompanyFilter)}</select></label>
-        <button type="button" id="radarReadToggle" class="worldReadToggle">${radarShowRead?"← Torna alle notizie da leggere":"Archivio lette"}</button>
+        <button type="button" id="radarReadToggle" class="worldReadToggle" ${readKnown?"":"disabled"}>${effectiveShowRead?"← Torna alle notizie da leggere":"Archivio lette"}</button>
+        <button type="button" id="radarRefresh" class="worldReadToggle" ${pending.size?"disabled":""}>Aggiorna</button>
       </div>
     </div>
-    ${radarForYou?`<p class="newsScopeNote">${personal.length?"Notizie che parlano delle tue città ("+esc(myCities.join(", "))+") o dei brand delle posizioni scelte per te.":"Nessuna notizia recente sulle tue città o sui tuoi brand: ti mostriamo tutte le notizie."}</p>`:""}
-    ${readError?`<p id="radarReadError" class="worldReadError">Non riesco a caricare lo stato di lettura: ${esc(readError.message)}</p>`:`<p id="radarReadError" class="worldReadError" role="alert" hidden></p>`}
-    <section class="worldRadarList">${error?`<div class="msg bad">${esc(error.message)}</div>`:(cards||`<div class="emptyState"><h3>${radarShowRead?"Nessuna notizia letta con questi filtri.":"Hai letto tutte le notizie disponibili con questi filtri."}</h3><p>${radarShowRead?"Torna alle novità da leggere oppure cambia i filtri.":"Le nuove notizie appariranno qui quando HUNT le raccoglierà."}</p></div>`)}</section>
+    ${radarForYou?`<p class="newsScopeNote">${personalError?"Alcune preferenze non sono disponibili: la selezione può essere incompleta.":personal.length?"Notizie che parlano delle tue città ("+esc(myCities.join(", "))+") o dei brand delle posizioni scelte per te.":"Nessuna notizia recente sulle tue città o sui tuoi brand: ti mostriamo tutte le notizie disponibili."}</p>`:""}
+    ${partialSources?`<p class="worldReadError">Alcune fonti non sono disponibili: il feed è parziale.</p>`:""}
+    ${readError?`<p id="radarReadError" class="worldReadError" role="alert">Non riesco a caricare lo stato di lettura: ${esc(readError.message)}. Puoi consultare le notizie e riprovare con Aggiorna.</p>`:writeError?`<p id="radarReadError" class="worldReadError" role="alert">Impossibile aggiornare la notizia: ${esc(writeError)}</p>`:`<p id="radarReadError" class="worldReadError" role="alert" hidden></p>`}
+    <section class="worldRadarList">${error?`<div class="msg bad">${esc(error.message)}</div>`:(cards||`<div class="emptyState"><h3>${!readKnown?"Nessuna notizia disponibile con questi filtri.":effectiveShowRead?"Nessuna notizia letta con questi filtri.":"Nessuna notizia da leggere con questi filtri."}</h3><p>${effectiveShowRead?"Torna alle novità da leggere oppure cambia i filtri.":"Usa Aggiorna o cambia i filtri per consultare le notizie disponibili."}</p></div>`)}</section>
     <p class="worldRadarFoot">Fonti ufficiali e testate internazionali monitorate a rotazione. Le notizie non sono prove di assunzione: verifica sempre il link originale.</p>
   </div>`);
   bindNav();
   const type=document.getElementById("radarType"),company=document.getElementById("radarCompany");
-  if(type)type.onchange=()=>{radarSignalFilter=type.value;renderWorldRadar()};
-  if(company)company.onchange=()=>{radarCompanyFilter=company.value;renderWorldRadar()};
-  document.querySelectorAll("[data-news-scope]").forEach(b=>b.onclick=()=>{radarForYou=b.dataset.newsScope==="mine";renderWorldRadar()});
-  const toggle=document.getElementById("radarReadToggle");
-  if(toggle)toggle.onclick=()=>{radarShowRead=!radarShowRead;renderWorldRadar()};
+  const repaint=()=>paintWorldRadar(snapshot,request);
+  if(type)type.onchange=()=>{if(!isCurrent())return;radarSignalFilter=type.value;repaint()};
+  if(company)company.onchange=()=>{if(!isCurrent())return;radarCompanyFilter=company.value;repaint()};
+  document.querySelectorAll("[data-news-scope]").forEach(b=>b.onclick=()=>{if(!isCurrent())return;radarForYou=b.dataset.newsScope==="mine";repaint()});
+  const toggle=document.getElementById("radarReadToggle"),refresh=document.getElementById("radarRefresh");
+  if(toggle)toggle.onclick=()=>{if(!isCurrent()||!readKnown)return;radarShowRead=!radarShowRead;repaint()};
+  if(refresh)refresh.onclick=()=>{if(isCurrent()&&!pending.size)renderWorldRadar()};
   document.querySelectorAll("[data-news-action]").forEach(button=>button.onclick=async()=>{
-    if(readError)return;
+    if(!isCurrent()||!readKnown)return;
     const kind=button.dataset.newsKind,id=button.dataset.newsId,action=button.dataset.newsAction;
-    if(!["industry","company"].includes(kind)||!/^[0-9a-f-]{36}$/i.test(id))return;
-    const original=button.textContent;
-    button.disabled=true;button.textContent="Salvataggio…";
-    const result=action==="read"
-      ?await supabase.from("user_news_reads").upsert({user_id:currentUser.id,source_kind:kind,item_id:id},{onConflict:"user_id,source_kind,item_id",ignoreDuplicates:true})
-      :await supabase.from("user_news_reads").delete().eq("user_id",currentUser.id).eq("source_kind",kind).eq("item_id",id);
-    if(result.error){
-      const notice=document.getElementById("radarReadError");
-      if(notice){notice.hidden=false;notice.textContent="Impossibile aggiornare la notizia: "+result.error.message}
-      button.disabled=false;button.textContent=original;return;
-    }
-    await renderWorldRadar();
+    if(pending.has(newsReadKey(kind,id)))return;
+    const writing=trackWorldRadarWrite(owner,saveWorldNewsRead(supabase,snapshot,{kind,id,action},currentUser?.id));
+    repaint();
+    await writing;
+    if(isCurrent())repaint();
   });
 }
 
@@ -2206,7 +2211,7 @@ async function renderProfile(fromJobId=null,notice=""){
      const {error}=await supabase.rpc("hunt_delete_my_account");
      if(error)throw error;
      await supabase.auth.signOut().catch(()=>{});
-     currentUser=null;
+     resetWorldRadar();currentUser=null;
      authView("Il tuo account è stato eliminato. Puoi crearne uno nuovo quando vuoi.");
    }catch(e){out.textContent="Non eliminato: "+(e.message||String(e));delFinal.disabled=false}
  };
