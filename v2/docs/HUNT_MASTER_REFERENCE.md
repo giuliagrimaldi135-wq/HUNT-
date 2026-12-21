@@ -200,7 +200,7 @@ Lo stile è **luxury editoriale**: avorio, toni caldi e charcoal, linee sottili,
 
 ## 5. Stato reale per area
 
-Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/11 alle 22:13 UTC, quindi i numeri più recenti sono di quel giorno o del 19/11.
+Le metriche sono fotografie con data, non garanzie. Il blocco Supabase di novembre è storico; per lo stato operativo corrente fanno fede le verifiche di dicembre e il §12. I dati del 18–25/11 nelle sottosezioni sono baseline storiche, non conteggi attuali.
 
 ### 5.1 World Radar (copertura offerte)
 - **Ultimo dato verificato** (19/11):
@@ -227,7 +227,7 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 - **Lettore "sitemap + JSON-LD" (PR #75, unita il 25/11, verificato su GitHub):** prima fonte PVH (Calvin Klein, Tommy Hilfiger), 1.116 annunci nella sitemap ufficiale. Al massimo 120 pagine per giro, con memoria di ciò che è già stato controllato (`sitemap-state.json`). Il primo riempimento completo richiede circa 2–3 giorni di giri automatici.
 
 ### 5.2 Matching basato sui CV
-- **Motore:** `hunt-match-refresh` v29 con `cv-evidence-v3` pubblicato il 21/12 (#232/#233; avvio verificato, nuovo ciclo schedulato ancora atteso). Considera:
+- **Motore operativo:** `hunt-match-refresh` v30 ACTIVE dal 21/12 alle 20:17 Italia, rollback alla logica esatta v28 (#224, 9/9 file verificati). Il candidato v29 (#232/#233) è fallito due volte per CPUTime/HTTP 546. 187 match conservati, ultimo calcolo completato 12:43 UTC; efficacia del rollback da verificare al cron delle 22:43 Italia. **Candidato successivo .5 (#239/#246/#247), non pubblicato:** CI verde, 111 test locali, 53/53 coppie applicabili dopo correzioni, benchmark sintetico con riduzione CPU, non prova del runtime Supabase. Il candidato estende le seguenti capacità:
   - famiglie di ruolo, regole sulla seniority (`seniority-guard`) e anni minimi letti dal testo;
   - lingue obbligatorie e segnali specialistici;
   - città e disponibilità al trasferimento;
@@ -236,9 +236,9 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 - **Ultimo dato** (18–19/11): 2 account, 2 CV privati, 11 suggerimenti; 0 suggerimenti scaduti, 0 senior a profili early-career.
 - **Limiti:**
   - l'analisi è lessicale e a regole, non una lettura semantica completa del CV;
-  - non c'è ancora il test su 20 CV e 30 coppie CV–annuncio;
+  - il corpus sintetico di #246 copre 32 CV e 55 coppie (53/53 applicabili dopo tuning); manca una verifica indipendente rappresentativa e il test runtime del candidato .5;
   - il frontend usa alcuni feedback (salva, nascondi e motivazioni) per l'ordinamento locale; resta da validare l'effetto sul ranking e l'apprendimento lato motore.
-- **Matching incrementale (#66 e #233, pubblicato):** legge solo ciò che cambia, riconcilia ogni 24 ore e conserva un ricalcolo completo settimanale o immediato in caso di cambio di input utente/motore o stato non affidabile. Equivalenza dimostrata su 20 scenari simulati; misurare il comportamento reale dopo il primo cron.
+- **Matching incrementale (#66, attivo nella baseline; #233, candidato non attivo dopo rollback):** legge solo ciò che cambia, riconcilia ogni 24 ore e conserva un ricalcolo completo settimanale o immediato in caso di cambio di input utente/motore o stato non affidabile. Equivalenza dimostrata su 20 scenari simulati; misurare il comportamento reale dopo il primo cron.
 
 ### 5.3 Dossier, CV consigliato e cover letter
 - Il dossier è pubblicato (#238, 21/12), con requisiti prioritari, prove dal CV confermato, scelta del CV coerente con il matcher, provenienza delle lettere salvate, link ufficiale e news del brand. Asset e CI con account simulato verificati. Mancano QA autenticata su account di test reale e validazione indipendente del confronto CV–offerta.
@@ -246,6 +246,7 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 - **OCR dei CV:** avviene nel browser (PDF, DOCX, TXT, immagini; massimo 12 pagine e 8 MB). I dati estratti devono essere confermati dall'utente.
 
 ### 5.4 Candidature spontanee (Brand da contattare)
+- **Aggiornamento 21/12:** #241/#242 pubblicate e asset verificati: data e fonte allineate, bozze senza dichiarazioni non provate, percorso candidatura diretta su vacancy compatibili; interrogazione limitata. Restano da verificare percorso reale autenticato, copertura e contatti (vedi §12).
 - Prima base funzionante: 8 brand curati con fonti datate (`data/outreach_brand_sources.json`, `data/outreach_signals_public.json`), email personalizzata per utente con i soli fatti del CV confermato, bozze private (`user_outreach_drafts`, RLS).
 - **Manca la parte autonoma:**
   - scoperta automatica di brand piccoli ed emergenti con segnali datati;
@@ -256,6 +257,7 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 - Al 10/11: 0 righe in `outreach_candidates` e 0 scansioni social riuscite.
 
 ### 5.5 Fashion News
+- **Aggiornamento 21/12:** #244 online e asset verificati; snapshot per vista, filtri e Letto/Ripristina senza rileggere il feed, dedup per URL; test simulati desktop/mobile verdi, egress reale e percorso autenticato non ancora misurati.
 - `hunt-global-news` su circa 288 feed (il 18/11 ne risultavano 87 degradati, con cooldown introdotto), feed di brand automatici e segnali aziendali. Nel dossier e nei Brand le news si collegano solo con corrispondenza esatta del nome del brand.
 - **Da fare:**
   - qualità e pertinenza per utente;
@@ -264,6 +266,7 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
   - riduzione delle fonti degradate.
 
 ### 5.6 Esperienza multiutente
+- **Aggiornamento 21/12:** CI usa percorsi account simulati desktop/mobile, non equivalenti a due account reali di test; verifica autenticata controllata ancora da completare.
 - Auth, onboarding, RLS su tutti i dati personali e feed con o senza CV (PR #58). Il 18/11 risultano 2 account.
 - Mai testato end-to-end con browser autenticato. È **il primo controllo da fare dopo lo sblocco**.
 
@@ -363,6 +366,8 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 ---
 
 ## 8. Problemi aperti, in ordine di priorità
+
+**Priorità attuali 21/12 (stato di lancio: NO-GO fino a verifica):** 1) confermare risposta effettiva del matcher v30 e stabilità; 2) validare candidato .5 con gate runtime autorizzato; 3) QA end-to-end con profili sintetici (prima in simulazione, poi account di test autorizzati); 4) qualità/copertura fonti e consumi per sette giorni con Claude; 5) sicurezza, privacy, notifiche e capacità beta. Le voci storiche sotto restano per continuità, con gli aggiornamenti nel §12; non riaprire automaticamente incidenti già chiusi.
 
 0. **Aggiornamento 21/12.** Doppioni per link: risolti e protetti. Alighieri: 472 annunci attivi nel database da chiudere con l'import del radar (verifica programmata). Egress: la pausa di budget del 20/12 viene dal matcher (circa 8 MB a giro, 75% del budget); corretti il ciclo radar/matcher sulla classificazione (#221, #222) e il formato di lettura (#224), da misurare nei giorni seguenti. Classificazione: 744 annunci del radar senza area su 5.920 (erano 982).
 
@@ -492,7 +497,7 @@ Obiettivo dell'utente (21/12): app completa e commercializzabile entro un mese. 
 **Obiettivo:** una beta HUNT affidabile, verificabile e pronta per una decisione di lancio entro il 20/01. Budget iniziale €0. L'obiettivo commerciale è condizionato ai criteri di uscita, non una garanzia di vendita o conformità.
 
 **Settimana 1 (21–27/12): matching, dossier e flusso Opportunità**
-- #232/#233 v29 e #238/#240 frontend già pubblicati; controllare il primo ricalcolo programmato v29, senza full manuale. #239 multilingue solo dopo esito positivo, CI verde ed egress sostenibile, coordinandosi con Claude.
+- #238/#240 frontend pubblicati; v29 #232/#233 ha fallito due giri e il rollback autorizzato v30 contiene la logica v28. Controllare il cron delle 22:43 Italia senza full manuale; candidato .5 #239/#246/#247 già in main e CI verde, non autorizzato al deploy. Prima runtime stabile e poi gate di pubblicazione specifico, con Claude.
 - Costruire un holdout indipendente, con almeno 20 CV sintetici e 30 coppie CV–offerta annotate prima della valutazione. Campioni pubblici limitati, nessun CV personale: profili con più CV, livelli junior/senior, lingue obbligatorie/preferite, descrizioni mancanti. Pubblicare conteggi ed errori, non un'accuratezza generalizzata da campioni di sviluppo.
 - Controllare che lettere e dossier usino prove confermate, che il cambio CV non perda una bozza e che le proposte esplorative siano separate da match verificabili.
 - **Uscita:** CI verde, nessun falso positivo grave nei casi annotati (seniority, ruolo, requisito inventato), spiegazioni tracciabili e primo giro cron misurato. Se il campione non supera il gate, correggere e ripetere su un holdout distinto.
@@ -521,7 +526,7 @@ Obiettivo dell'utente (21/12): app completa e commercializzabile entro un mese. 
 
 - Ogni sessione inizia leggendo `CLAUDE.md` e questo documento, poi verifica repository, CI e (se collegato) database **prima** di dichiarare uno stato.
 - Ogni intervento importante aggiorna il **§12 Registro delle sessioni** e, se cambia lo stato, le sezioni 5–8.
-- **Decisioni tecniche ordinarie:** Claude in autonomia (branch, test, PR).
+- **Decisioni tecniche ordinarie:** Claude e ChatGPT in autonomia nelle rispettive aree (branch, implementazione, test, PR e merge secondo le regole). Giulia non deve ri-autorizzare ciascun passo; quando un gate blocca un filone, lavorare sugli altri e chiedere solo una decisione indispensabile, con motivazione e raccomandazione.
 - **Merge (dal 25/11/2026, autorizzazione permanente dell'utente):** Claude unisce da solo le proprie PR quando la CI è verde e non ci sono conflitti, senza chiedere, e lo registra nel §12.
 - **Conferma esplicita dell'utente ancora necessaria per:**
   - produzione (migrazioni, deploy, cron, dati);
@@ -753,6 +758,8 @@ Regole di coordinamento:
 | 21/12/2026 | ChatGPT (autorizzazione esplicita di Giulia) | **Rollback matcher effettuato alle 19:17:21 UTC (20:17 Italia).** Ripubblicati i 9 file originali del merge #224 `0be60495cc101d885946c589c26eab306e7fd64a`; Supabase assegna nuova versione 30 ACTIVE, logica identica alla v28, engine match-engine-2026-12-20.1/eligibility-v2, `verify_jwt=false` e verifica token interno invariati. Confrontati 9/9 file scaricati dalla funzione pubblicata con le sorgenti esatte. Scheduler ancora attivo `43 */3 * * *`, stato in DB invariato 187 match / ultimo 12:43 UTC; nessuna avvio manuale, nessuna migrazione/variazione cron/costo. Prossimo giro 21:43 UTC (22:43 Italia), verifica solo lettura programmata 22:55 Italia (HTTP effettivo, log CPU, stato e telemetria). #246/#247 rimangono nel repository, Edge candidato .5 non pubblicato. | Rollback sorgenti verificato, efficacia runtime ancora da verificare |
 
 | 21/12/2026 | ChatGPT | **Pre-verifica rollback (19:19 UTC / 20:19 Italia).** Il controllo è stato richiesto prima dell'orario del giro: `SELECT now()` conferma 19:19 UTC, ultimo cron alle 18:43 UTC; v30 ACTIVE e cron `43 */3 * * *` attivo. Nessuna risposta pg_net alle 21:43 UTC, nessun log né telemetria del bucket 21:00 UTC perché il giro è ancora futuro: non costituisce un errore né una prova di ripristino. Stato precedente invariato: engine match-engine-2026-12-20.1/eligibility-v2, ultima elaborazione 12:43 UTC, 187 match / 5.827 offerte; conteggio aggregato 187 righe eligibility-v2. Guardia minimal, quota non sospesa. Confermata automazione attiva e non ancora eseguita, controllo alle 22:55 Italia dopo il giro delle 22:43. Nessun avvio manuale, deploy, modifica DB/cron, spesa o lettura di dati personali. | Efficacia runtime ancora da verificare |
+
+| 21/12/2026 | ChatGPT | **Coordinamento autonomo fino alla decisione di lancio.** Su richiesta di Giulia, verificato e aggiornato lo stato reale §§5/8/10/11: v30 ACTIVE, ripristino runtime non ancora dimostrato; candidato .5 non autorizzato; frontend rilasciati e test sintetici non equivalenti a QA reale. Attivata sessione di sviluppo automatica giornaliera dal 22/12 al 20/01, con lavoro concreto e test nelle aree ChatGPT, senza richieste ripetute di «vai». Rimangono obbligatorie autorizzazioni specifiche per deploy Edge, DB/cron, spese, accessi, nuove UX rilevanti e lancio. Controllo singolo rollback delle 22:55 resta attivo. Nessuna modifica tecnica di produzione in questa sessione. | Processo autonomo attivo; NO-GO commerciale finché i gate non sono verificati |
 
 ## 13. Glossario in parole semplici
 
