@@ -137,3 +137,14 @@ test("daily feed audit explains hidden offers and raises the alarm", async () =>
   assert.deepEqual(r.byReason, { "lavoro da evitare": 1, "settore da evitare": 1 });
   assert.deepEqual(r.bigHidden, ["Prada · Sales Associate → lavoro da evitare"]);
 });
+
+test("mandatory language notices do not promote preferences, alternatives or market titles", () => {
+  assert.deepEqual(requiredLanguages({canonical_title:"German Market Intern",description:"Fluent English required. French preferred. Chinese is not required."}),["Inglese"]);
+  assert.deepEqual(requiredLanguages({description:"Maîtrise du français. Deutschkenntnisse erforderlich. Italian or Spanish required."}),["Francese","Tedesco"]);
+  assert.deepEqual(requiredLanguages({description:"Fluent Mandarin preferred; Japanese required."}),["Giapponese"]);
+  assert.deepEqual(requiredLanguages({description:"Fluent English or French."}),[]);
+  assert.deepEqual(requiredLanguages({canonical_title:"Fluent French Market Intern"}),[]);
+  assert.deepEqual(cvLanguages(["English","French B2","Non parlo tedesco","No knowledge of Chinese"]),[{name:"Inglese",level:"unknown"},{name:"Francese",level:"intermediate"}]);
+  assert.deepEqual(missingLanguages({description:"Fluent English required."},{preferences:{languages:cvLanguages(["English"])}}),["Inglese"]);
+  assert.deepEqual(cvLanguages(["English, French B2"]),[{name:"Inglese",level:"unknown"},{name:"Francese",level:"unknown"}]);
+});

@@ -6,7 +6,8 @@ import { chooseRelevantCv } from "./cv-ranking.js?v=20261221-dossier";
 import {letterSourceNotice,saveLetterMetadata} from "./dossier-letter-state.mjs?v=20261221-1";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-controllo";
-import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261215-5";
+import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261221-feed";
+import {FEED_CV_COLUMNS,resolveFeedCv} from "./feed-cv-policy.mjs?v=20261221-1";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
 import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
@@ -472,7 +473,7 @@ async function getOpportunityFeed(limit=100){
   supabase.from("user_job_feedback").select("job_id,feedback_type,details,created_at,jobs(canonical_title,role_family,city,seniority,companies(name))").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(400),
   supabase.from("applications").select("job_id,status").eq("user_id",currentUser.id),
   supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferences,employment_types,preferred_brands,excluded_brands").eq("user_id",currentUser.id).maybeSingle(),
-  supabase.from("user_cvs").select("id,is_default,languages:parsed_profile->languages,education:parsed_profile->education,experience:parsed_profile->experience,projects:parsed_profile->projects,raw_text:parsed_profile->>raw_text").eq("user_id",currentUser.id).eq("active",true).order("is_default",{ascending:false}).limit(1),
+  supabase.from("user_cvs").select(FEED_CV_COLUMNS).eq("user_id",currentUser.id).eq("active",true).order("is_default",{ascending:false}).limit(1),
   supabase.from("profiles").select("seniority").eq("user_id",currentUser.id).maybeSingle(),
   supabase.from("user_personalization").select("avoid_role_traits,company_preference").eq("user_id",currentUser.id).maybeSingle()
  ]);
@@ -483,12 +484,14 @@ async function getOpportunityFeed(limit=100){
  // «Cosa vuoi evitare» and «Tipo di azienda» travel with the other choices.
  // Languages come from the CV (no CV or no language section: nothing is assumed).
  const basePref=prefRes.data||{};
- // A CV not yet confirmed still says languages, studies and experience: read its text
- // (found in the full check of 15/12/2026: a finished student saw curricular internships).
- const cv0=cvsRes.data?.[0]||{};
- const cvDraft=(!cv0.education&&!cv0.experience&&cv0.raw_text)?interpretCvText(cv0.raw_text):{};
- const cvInfo={languages:cv0.languages||cvDraft.languages,education:cv0.education||cvDraft.education,experience:cv0.experience||cvDraft.experience,projects:cv0.projects||cvDraft.projects};
- const pref={...basePref,preferences:{...(basePref.preferences||{}),languages:cvLanguages(cvInfo.languages),
+ // Only legacy, unstructured CV drafts need the raw OCR text.
+ const cvInfo=await resolveFeedCv(cvsRes.data?.[0],async id=>{
+  const {data,error}=await supabase.from("user_cvs").select("raw_text:parsed_profile->>raw_text")
+    .eq("user_id",currentUser.id).eq("id",id).eq("active",true).maybeSingle();
+  if(error)throw error;
+  return data?.raw_text??data?.parsed_profile?.raw_text;
+ },interpretCvText);
+ const pref={...basePref,preferences:{...(basePref.preferences||{}),languages:cvLanguages(cvInfo.languages)??basePref.preferences?.languages,
    // Still enrolled? Old answers first, otherwise the study dates written in the CV.
    study_status:basePref.preferences?.study_status||cvStudyStatus(cvInfo.education)},
    avoid_role_traits:personalRes.data?.avoid_role_traits||[],company_preference:personalRes.data?.company_preference||"both"};
@@ -501,8 +504,14 @@ async function getOpportunityFeed(limit=100){
  // What HUNT learned from this member (saved, applied, ignored with a reason): order only.
  const learned=learnFromFeedback(hiddenRes.data||[]);
  // How well each offer fits this member: areas in the title, first-job titles, CV activities.
- const fitCtx={roles:Array.isArray(prefRes.data?.primary_role_families)?prefRes.data.primary_role_families:[],seniority:profileRes.data?.seniority||"",cvText:cvTextOf(cvInfo)};
- const keyOf=(job,company)=>orderScore(job,company,pref)+learnedBoost({...job,company},learned)+relevanceBoost(job,fitCtx)+freshnessBoost(job);
+ const fitCtx={roles:Array.isArray(prefRes.data?.primary_role_families)?prefRes.data.primary_role_families:[],seniority:profileRes.data?.seniority||"",cvText:cvInfo.confirmed?cvTextOf(cvInfo):""};
+ const orderKeys=new Map();
+ const keyOf=(job,company)=>{
+  if(orderKeys.has(job.id))return orderKeys.get(job.id);
+  const key=orderScore(job,company,pref)+learnedBoost({...job,company},learned)+relevanceBoost(job,fitCtx)+freshnessBoost(job);
+  orderKeys.set(job.id,key);
+  return key;
+ };
  const excluded=new Set([...(hiddenRes.data||[]).filter(x=>x.feedback_type==="hide").map(x=>x.job_id),...(applicationsRes.data||[]).filter(x=>completed.has(x.status)).map(x=>x.job_id).filter(Boolean)]);
  const applications=new Map((applicationsRes.data||[]).map(x=>[x.job_id,x.status]));
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-MAX_OFFER_AGE_DAYS);cutoff.setHours(0,0,0,0);
@@ -682,7 +691,7 @@ function opportunityCard(row,isNew=false){
    <div class="eyebrow">${esc(brand)}${isNew?'<span class="newBadge">Nuova</span>':""}</div>
    <h3>${esc(job.canonical_title)}</h3>
    <div class="jobMeta">${esc(job.city||"Località da verificare")} · ${esc(job.role_family||"Altro")}</div>
-   ${(row.missingLanguages||[]).length?`<p class="jobLangNote">Chiede ${esc(row.missingLanguages.map(l=>l.toLowerCase()).join(" e "))}: non è tra le lingue del tuo CV.</p>`:""}
+   ${(row.missingLanguages||[]).length?`<p class="jobLangNote">Requisito linguistico da verificare: ${esc(row.missingLanguages.map(l=>l.toLowerCase()).join(" e "))}.</p>`:""}
    <div class="humanBadges editorialMeta">
     <span class="matchPill">${row.incompleteDescription?"Requisiti da verificare · Annuncio ufficiale":row.exploratory?(row.outsideSelected?"Altra città · Da esplorare":row.noCv?"In linea con i tuoi interessi · Da esplorare":"Nuova per le tue scelte · compatibilità con il CV in arrivo"):row.noCv?"In linea con interessi e città · CV facoltativo":partialJobSource(job)?"Match preliminare":cvUnconfirmed?"Compatibilità CV da verificare":"Affinità stimata"}</span>
     ${row.applicationStatus==="preparing"?'<span class="jobPreparing">In preparazione</span>':""}

@@ -8,6 +8,8 @@
 //   preferences.available_from: "now" | "YYYY-MM" (first day of that month)
 //   preferences.languages: [{name, level}]
 
+import {requiredLanguages as coreLanguageRequirements,documentedLanguages} from "../v2/supabase/functions/hunt-match-refresh/required-languages.mjs?v=20261221-4";
+
 export const CONTRACT_OPTIONS = [
   ["internship", "Stage (curricolare o extracurricolare)"],
   ["apprenticeship", "Apprendistato"],
@@ -193,15 +195,23 @@ const asked = (lang, text) => {
     || new RegExp("\\b(?:" + w + ")(?:\\s+(?:language|lingua|is|level|livello))?\\s+" + NEED_AFTER + "\\b", "i").test(text);
 };
 
+// Same mandatory-language rules as the staged matcher for the four supported
+// foreign languages. For the other choices, avoid optional/negated requirements
+// and language alternatives instead of treating a title as a qualification.
+const CORE_DISPLAY = {english:"Inglese", french:"Francese", spanish:"Spagnolo", german:"Tedesco"};
+const CORE_NAMES = new Set(Object.values(CORE_DISPLAY));
+const OPTIONAL_OR_NEGATED = /\b(?:preferred|preferable|desirable|nice to have|plus|advantage|not required|not mandatory|not necessary|no knowledge|facoltativ\w*|gradit\w*|preferenzial\w*|non (?:è )?(?:richiest\w*|obbligatori\w*|necessari\w*)|atout|souhaitable|optional\w*|nicht erforderlich|deseable|valorable|or|oppure|oder|ou)\b|\//i;
 export function requiredLanguages(job = {}) {
-  const text = String(job.canonical_title || job.title || "") + " " + String(job.description || "").slice(0, 6000);
-  return Object.keys(LANG_WORDS).filter((l) => asked(l, text));
+  const text = String(job.description || "");
+  const core = new Set(coreLanguageRequirements(text).map(key=>CORE_DISPLAY[key]).filter(Boolean));
+  const clauses = text.split(/[.!?;\n\r•]+/);
+  return Object.keys(LANG_WORDS).filter(l=>CORE_NAMES.has(l)?core.has(l):clauses.some(clause=>asked(l,clause)&&!OPTIONAL_OR_NEGATED.test(clause)));
 }
 
 export function missingLanguages(job = {}, prefs = {}) {
   const declared = prefs.preferences?.languages;
   if (!Array.isArray(declared)) return []; // Question never answered: nothing is assumed.
-  const ok = new Set(declared.filter((l) => l && l.level && l.level !== "base").map((l) => l.name));
+  const ok = new Set(declared.filter((l) => l && ["intermediate","fluent","native"].includes(l.level)).map((l) => l.name));
   return requiredLanguages(job).filter((l) => !ok.has(l));
 }
 
@@ -228,10 +238,20 @@ export function cvLanguages(list) {
   const out = [];
   for (const raw of list) {
     const t = typeof raw === "string" ? raw : [raw?.name, raw?.language, raw?.level].filter(Boolean).join(" ");
-    const name = Object.keys(LANG_WORDS).find((l) => new RegExp("\\b(?:" + LANG_WORDS[l] + ")", "i").test(t));
+    const core = documentedLanguages([raw]).map(key=>CORE_DISPLAY[key]).filter(Boolean);
+    const negative = /\b(?:no|without|senza|nessun\w*|non parlo|non conosco|not spoken|cannot speak|do not speak|no hablo)\b/i.test(t);
+    const other = !negative && Object.keys(LANG_WORDS).find(l=>!CORE_NAMES.has(l)&&new RegExp("\\b(?:"+LANG_WORDS[l]+")\\b","i").test(t));
+    // A combined entry may mention multiple languages with ambiguous levels.
+    // Recognize each language without assigning one language's level to another.
+    if(core.length>1){
+      for(const name of core)if(!out.some(x=>x.name===name))out.push({name,level:"unknown"});
+      continue;
+    }
+    const name = core[0] || other;
     if (!name || out.some((x) => x.name === name)) continue;
     const level = /madrelingua|native|mother/i.test(t) ? "native" : /\b(a1|a2)\b|base|basic|elementar|scolastic/i.test(t) ? "base"
-      : /\b(c1|c2)\b|fluent|fluente|ottim|advanced|avanzat|proficien/i.test(t) ? "fluent" : "intermediate";
+      : /\b(c1|c2)\b|fluent|fluente|ottim|advanced|avanzat|proficien/i.test(t) ? "fluent"
+      : /\b(b1|b2)\b|intermedi\w*|buon[ao]|good command/i.test(t) ? "intermediate" : "unknown";
     out.push({ name, level });
   }
   return out.length ? out : undefined;
