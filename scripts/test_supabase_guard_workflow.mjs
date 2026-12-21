@@ -11,14 +11,14 @@ const indent=lines[start].match(/^\s*/)[0].length;
 const script=lines.slice(start).filter(l=>l.trim()==="" || l.match(/^\s*/)[0].length>=indent).map(l=>l.slice(indent)).join("\n");
 const AsyncFunction=Object.getPrototypeOf(async()=>{}).constructor;
 
-async function run({responses,openIssues=[]}){
+async function run({responses,openIssues=[],idToken,urls=[]}){
   const calls=[];let i=0;
-  globalThis.fetch=async()=>{const r=responses[Math.min(i++,responses.length-1)];if(r instanceof Error)throw r;
+  globalThis.fetch=async(u,opts)=>{urls.push([String(u),opts?.headers?.authorization||""]);const r=responses[Math.min(i++,responses.length-1)];if(r instanceof Error)throw r;
     return {status:r.status,ok:r.status>=200&&r.status<300,json:async()=>r.body}};
   const github={paginate:async()=>openIssues,rest:{issues:{listForRepo:()=>{},
     create:async(a)=>calls.push(["create",a]),update:async(a)=>calls.push(["update",a])}}};
   const summary={addHeading(){return this},addTable(){return this},write:async()=>{}};
-  const core={info(){},warning(){},summary};
+  const core={info(){},warning(){},summary,...(idToken?{getIDToken:async(aud)=>{assert.equal(aud,"hunt-egress-status");return idToken}}:{})};
   const context={repo:{owner:"o",repo:"r"},serverUrl:"https://github.com",runId:1};
   process.env.SUPABASE_URL="https://x.supabase.co";process.env.SUPABASE_PUBLISHABLE_KEY="k";
   const origTimeout=globalThis.setTimeout;globalThis.setTimeout=(f)=>origTimeout(f,0);
@@ -50,4 +50,16 @@ test("missing function (404) or network failure never touches incidents",async()
   assert.equal((await run({responses:[{status:404}],openIssues:[{number:7,title:TITLE,body:"x"}]})).length,0);
   assert.equal((await run({responses:[new Error("down")],openIssues:[{number:7,title:TITLE,body:"x"}]})).length,0);
   assert.equal((await run({responses:[{status:503}],openIssues:[{number:7,title:TITLE,body:"x"}]})).length,0);
+});
+test("dedicated GitHub identity is used first; no publishable key travels",async()=>{
+  const urls=[];
+  const calls=await run({idToken:"tok",urls,responses:[{status:200,body:{ok:true,level:"fast",alerts:[],info:[]}}],openIssues:[{number:7,title:TITLE,body:"x"}]});
+  assert.equal(urls.length,1);assert.match(urls[0][0],/functions\/v1\/hunt-egress-status$/);assert.equal(urls[0][1],"Bearer tok");
+  assert.deepEqual(calls.map(c=>c[0]),["update"]);
+});
+test("if the dedicated access is refused, the previous access keeps the monitor running",async()=>{
+  const urls=[];
+  const calls=await run({idToken:"tok",urls,responses:[{status:401},{status:402}]});
+  assert.equal(urls.length,2);assert.match(urls[1][0],/rpc\/hunt_egress_alert$/);
+  assert.equal(calls[0][0],"create");assert.match(calls[0][1].body,/supabase_restricted_402/);
 });
