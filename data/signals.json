@@ -1573,6 +1573,19 @@
     "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1rM0RhNEp6NkplQlpacEZISExKME5mRU5hNzFBdnFucExDRmJLdVAxVXgyczI0TkUzX1YxWkxDTDM3cjBONlItNnVUdDhHZ3hKblZyNFRGTWxxS0xCX1U5ZTZ2SUo?oc=5"
   },
   {
+    "key": "97056a579e7c28320a5c",
+    "brand": "Louis Vuitton",
+    "headline": "Louis Vuitton celebra Keith Haring con una nuova collezione tra arte e moda - Fashion Times",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-21T07:16:37.983692+00:00",
+    "published_at": "2026-11-16T08:00:00+00:00",
+    "source": "Fashion Times",
+    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOODFMakZIMEhsUXdMSHlzbUxlNG5wRXJDTlZDUXlXUkhsb0g1c0dDVTlGSEtjRzdtZkhLRXpmWjZhMXN0NXY5NUFNLXVRWVJUbEdCd1hyNUdxSWtJSHZ2RnZvemQwTWZnLXhNNWVkZWdGLUwyejdCaVlRb0xsSm5YNkp0N25vRzNVTzBzdWx3OG9aekx2QnZ6UVRwVC11LVNmU0Nzd3FPTkVrUV9Db3JKSzB3?oc=5"
+  },
+  {
     "key": "0e4dba326d2633e1311e",
     "brand": "Patrizia Pepe",
     "headline": "Patrizia Pepe racconta il nero assoluto con SKIN ’93 - Fashion Times",
@@ -2377,31 +2390,5 @@
     "published_at": "2026-11-06T08:00:00+00:00",
     "source": "La Nazione",
     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPVGlDQ1pqUkhQLUdvYTc3Q0p6WGJTSlYwcHFBM1BDNWthMmxORk1INXlKWGwwRG1fMkJKUzZjSWFtUVdHM1FTa0gzb285bVoxNDdTek5WMFV0bzBKclB1OTNOZG5SdUdnVUpjNldDM1RkY0dsc21yY3hzUVJoZnhyTW1yOUJ3ZGVvV2xOdk9lbG1DOUJyVEVxUFZldnR3OW91ZGU4b1ZnUS1aMnFfejhVQ2lYZ1poXzUtXzltdQ?oc=5"
-  },
-  {
-    "key": "5e3b9a9f4c3fa2849b21",
-    "brand": "Max Mara",
-    "headline": "Max Mara si ispira alle pioniere cosmopolite degli anni ’30 per disegnare gli orizzonti di domani - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-09T02:43:50.411989+00:00",
-    "published_at": "2026-11-06T02:31:36+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPSHFVMFM2d0ZuUVJ4dzl5cmdEVG1fQUpneDRGNFlHdzg0cDlISFA0T21sNjlJTXhwaXJuUXQ0UlhuSTZpUW9IRXBvaEZmS2U2Y0pzczZQa1laOWpQZWl4M2N6MlJNbHhVU0xINXd1X1RWREdVVHNXdzBreHJZNUFXNWIzdF8yTWhUUExwZkx4X29qS1BYS3o1aXRxcWVYUGxCa2JvVHNsalBVWVhGMHhGelBhcmJ1UWstdFZRa083blVOTldXYnY5MUhNeFJfVFZuLW9kT1lHMHBacUFK?oc=5"
-  },
-  {
-    "key": "18c83deb010f61de4481",
-    "brand": "Brunello Cucinelli",
-    "headline": "Brunello Cucinelli - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-08T21:04:59.288863+00:00",
-    "published_at": "2026-11-06T02:03:16+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPWllJQlBCWGZNV1hKS0F3QWktbjF6VlRBcjd6THpwc0tDbmhXQ2UwN2lBbktFUmZhQ09NOHg3dEJaWXRxbXk5ODZIVGtVQ2JKd1dSMXhLWmNLcW5GcDIzcXZDbDMzLTVfalo0VUJiQ2l1UnozSXVhQjZ6ZnFkWGpRd0oydzFBdw?oc=5"
   }
 ]
