@@ -87,7 +87,7 @@ jobs:
         run: node --test outreach-auto.test.mjs && deno check index.ts
       - name: Incremental matching equals full evaluation at every step
         working-directory: v2/supabase/functions/hunt-match-refresh
-        run: deno test --allow-run --allow-env --allow-read equivalence/equivalence.test.ts holdout/holdout.test.ts
+        run: deno test --allow-run --allow-env --allow-read equivalence/equivalence.test.ts holdout/holdout.test.ts holdout/capacity.test.ts
       - name: Usage meter counts Supabase traffic per run (real supabase-js client)
         working-directory: v2/supabase/shared
         run: deno test --allow-net --allow-env --allow-read usage-meter.test.ts

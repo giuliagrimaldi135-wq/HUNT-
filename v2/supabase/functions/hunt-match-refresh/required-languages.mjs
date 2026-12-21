@@ -17,9 +17,13 @@ const LABELS=Object.keys(NAMES);
 const NAME="\\b(?:"+Object.values(NAMES).join("|")+")\\b";
 const CONNECT="\\s*(?:,\\s*(?:and|e|et|und|y|or|o|ou|oder)?\\s*|[-–]?\\s*\\b(?:and|e|et|und|y|or|o|ou|oder)\\b\\s*|[/&+])\\s*";
 const ARTICLE="(?:(?:of(?: the)?|the|del|della|dello|dei|degli|delle|di|de(?: la| los| las)?|du|des|der|den|von|el|la)\\s+|(?:dell|de l|l|d)['’]\\s*)?";
-const groups=()=>new RegExp(NAME+"(?:"+CONNECT+ARTICLE+NAME+")*","g");
-const names=()=>new RegExp(NAME,"g");
-const types=phrase=>[...phrase.matchAll(names())].map(m=>LABELS.find(k=>new RegExp("^(?:"+NAMES[k]+")$").test(m[0]))).filter(Boolean);
+// matchAll clones a global regex, so these module-scoped expressions retain
+// their initial lastIndex and do not need compiling inside every clause.
+const ANY_NAME=new RegExp(NAME);
+const GROUPS=new RegExp(NAME+"(?:"+CONNECT+ARTICLE+NAME+")*","g");
+const NAMES_RE=new RegExp(NAME,"g");
+const TYPE_RE=new Map(LABELS.map(k=>[k,new RegExp("^(?:"+NAMES[k]+")$")]));
+const types=phrase=>[...phrase.matchAll(NAMES_RE)].map(m=>LABELS.find(k=>TYPE_RE.get(k).test(m[0]))).filter(Boolean);
 const ALTERNATIVE=/\b(?:or|o|ou|oder)\b|\//;
 const SPLIT=/[,;]|\b(?:and|e|et|und|y|but|ma|mais|aber|pero|while|mentre|jedoch|cependant|sin embargo)\b/;
 const NEGATIVE=/\b(?:not\s+(?:required|mandatory|essential|necessary)|(?:do|does)\s+not\s+require|no\s+(?:need\s+for|knowledge\s+of|fluency\s+in|command\s+of|proficiency\s+in)|non\s+(?:e\s+)?(?:richiest[oaie]|obbligator\w*|necessari\w*)|(?:pas|non)\s+(?:requis\w*|obligatoire\w*|necessaire\w*)|nicht\s+(?:erforderlich|notwendig|zwingend|vorausgesetzt)|kein\w*\s+(?:voraussetzung|erfordernis)|no\s+(?:es\s+)?(?:requerid\w*|obligatori\w*|necesari\w*)|no\s+se\s+requiere)\b/;
@@ -36,15 +40,18 @@ function closeGap(gap){
  const words=gap.match(/[a-z0-9]+/g)||[];
  return words.length<=9&&words.every(w=>LINK.has(w));
 }
+const ATTACH_RE=new Map([[HARD,new RegExp(HARD.source,"g")],[LEVEL,new RegExp(LEVEL.source,"g")]]);
 function attached(text,pattern,side){
- const matches=[...text.matchAll(new RegExp(pattern.source,"g"))];
+ const matches=[...text.matchAll(ATTACH_RE.get(pattern))];
  return matches.some(m=>closeGap(side==="before"?text.slice(m.index+m[0].length):text.slice(0,m.index)));
 }
 export function requiredLanguages(description){
  const found=new Set();
  // Do not carry "required" or "preferred" between unrelated bullets/sentences.
- for(const clause of normalize(description).split(/[.!?;\n\r•]+/)){
-   const list=[...clause.matchAll(groups())];
+ const normalized=normalize(description);
+ if(!ANY_NAME.test(normalized))return [];
+ for(const clause of normalized.split(/[.!?;\n\r•]+/)){
+   const list=[...clause.matchAll(GROUPS)];
    for(let i=0;i<list.length;i++){
      const g=list[i],start=g.index,end=start+g[0].length;
      if(ALTERNATIVE.test(g[0]))continue; // either language may suffice

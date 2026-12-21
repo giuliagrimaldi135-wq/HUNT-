@@ -99,3 +99,11 @@ test("possessive years and textual experience ranges use the actual minimum",()=
  assert.equal(extractRequiredYears("Three–five years of experience."),3);
  assert.equal(extractRequiredYears("Two to four years of studies."),null);
 });
+
+test("reused year patterns and fast guard preserve independent descriptions",()=>{
+ for(let i=0;i<20;i++){
+  assert.equal(extractRequiredYears("At least four years of product development experience."),4);
+  assert.equal(extractRequiredYears("The role includes coordination and team meetings."),null);
+  assert.equal(extractRequiredYears("3 years of accounting experience preferred."),null);
+ }
+});

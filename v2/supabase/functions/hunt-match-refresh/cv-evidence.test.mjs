@@ -194,3 +194,17 @@ test("the other five language choices are recognized with local mandatory/option
  const fit=requiredLanguageEvidence(cv,["french","japanese"]);
  assert.equal(fit.penalty,2);assert.equal(fit.gaps.length,1);assert.match(fit.gaps[0],/giapponese/);
 });
+
+test("single confirmed CV needs no ranking or description tokenization",()=>{
+ const profile=confirmed(["Assortment"],["Excel"],["English B2"]);
+ const unconfirmed={...profile,profile_confirmed_by_user:false};
+ const unusable={toString(){throw Error("ranking was not needed")}};
+ assert.equal(chooseRelevantCvProfile([{parsed_profile:unconfirmed,is_default:true},{parsed_profile:profile,is_default:false}],"Merchandising",unusable),profile);
+});
+test("reused global language regexes do not retain state between descriptions",()=>{
+ for(let i=0;i<20;i++){
+  assert.deepEqual(requiredLanguages("No language requirement; English training offered."),[]);
+  assert.deepEqual(requiredLanguages("Fluent Japanese required. French preferred."),["japanese"]);
+  assert.deepEqual(requiredLanguages("No specific language required."),[]);
+ }
+});

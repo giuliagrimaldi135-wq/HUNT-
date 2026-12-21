@@ -323,7 +323,7 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
   const chooseForFamily=(userId:string,family:string,desc:string)=>
     chooseRelevantCvProfile(cvMap.get(userId)||[],family,desc);
 
-  let considered=0,matched=0,rejected=0,missingDetails=0;
+  let considered=0,matched=0,rejected=0,missingDetails=0,cvSelections=0;
   const pendingUpserts:any[]=[];
   const matchedKeys=new Set<string>();
   const evaluated=new Set<string>();
@@ -374,23 +374,15 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       considered++;
       const profile=profileMap.get(pref.user_id) as any;
       const pers=personalMap.get(pref.user_id) as any;
-      const cv=chooseForFamily(pref.user_id,family,desc);
       const primary=pref.primary_role_families||[];
       const radar=String(pref.preferences?.radar_scope||"smart");
       const direct=Boolean(family&&primary.includes(family));
       const adjacent=adjacency(primary,family);
       const preferredHit=locationHit(job.city,pref.preferred_locations||[]);
       const relocationHit=locationHit(job.city,pref.relocation_locations||[]);
-      const capacity=experienceCapacity(cv);
       const hardReasons:string[]=[];
 
       if(job.remote_mode!=="remote"&&(pref.preferred_locations||[]).length+(pref.relocation_locations||[]).length>0&&!preferredHit&&!relocationHit)hardReasons.push("location");
-      const cvParsed=Boolean(cv?.profile_confirmed_by_user||cv?.profile_verified_from_user_history);
-      const earlyCareer=["internship","trainee","entry_level","assistant","junior"].includes(profile?.seniority||"entry_level");
-      if(minYears!==null&&capacity!==null&&minYears>capacity+0.25)hardReasons.push("experience_years");
-      // With no verified years of experience, 3+ year roles are not entry-level.
-      if(minYears!==null&&capacity===null&&minYears>=3)hardReasons.push("experience_years_unverified");
-      if(minYears!==null&&minYears>0&&earlyCareer&&!cvParsed)hardReasons.push("experience_unverified_until_cv");
       if(isEarlyCareerMismatch(profile?.seniority,seniorityAssessment))hardReasons.push("seniority");
       if(supplierRiskNeedsExplicitInterest(job.canonical_title,pers?.interest_areas||[]))hardReasons.push("supplier_risk_specialization_not_selected");
       if(radar==="focused"&&!direct)hardReasons.push("outside_focused_target");
@@ -405,6 +397,23 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       if(avoid.includes("backoffice_admin")&&/(back.office|administrative assistant|data entry|invoice entry|invoice processing)/.test(lower))hardReasons.push("excluded_backoffice_admin");
       if(avoid.includes("pure_commercial")&&/(sales representative|business development|account executive|area sales manager|field sales)/.test(lower))hardReasons.push("excluded_pure_commercial");
 
+      if(hardReasons.length){
+        markForRemoval(pref.user_id,job.id);
+        rejected++;continue;
+      }
+
+      // Only select and score CV evidence after every CV-independent gate
+      // (role, location, seniority, preferences). Most vacancies cannot be
+      // recommended to this user; inspecting their CV is wasted CPU.
+      cvSelections++;
+      const cv=chooseForFamily(pref.user_id,family,desc);
+      const capacity=experienceCapacity(cv);
+      const cvParsed=Boolean(cv?.profile_confirmed_by_user||cv?.profile_verified_from_user_history);
+      const earlyCareer=["internship","trainee","entry_level","assistant","junior"].includes(profile?.seniority||"entry_level");
+      if(minYears!==null&&capacity!==null&&minYears>capacity+0.25)hardReasons.push("experience_years");
+      // With no verified years of experience, 3+ year roles are not entry-level.
+      if(minYears!==null&&capacity===null&&minYears>=3)hardReasons.push("experience_years_unverified");
+      if(minYears!==null&&minYears>0&&earlyCareer&&!cvParsed)hardReasons.push("experience_unverified_until_cv");
       if(hardReasons.length){
         markForRemoval(pref.user_id,job.id);
         rejected++;continue;
@@ -521,5 +530,5 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
   // Persist the evaluation state only after every write above succeeded.
   const state=nextState({previous:previousState,mode:plan.mode,reason:plan.reason,engineVersion:ENGINE_VERSION,nowMs,uniqueJobIds,jobFps,userFps,evaluated,matchedKeys,token:changeToken});
   const {error:stateError}=await db.rpc("hunt_match_refresh_state_put",{p_state:state});
-  return new Response(JSON.stringify({ok:true,jobsRead:compactDigests?"compact":"paged",mode:plan.mode,modeReason:plan.reason,changeReasons:plan.reasons,jobsEvaluated:evaluated.size,descriptionsRead:fullRows.size,digestsAvailable,stateSaved:!stateError,readBytesEstimate,priorityOnlyRefreshes,considered,matched,rejected,missingDetails,uniqueVacancies:uniqueJobs.length,duplicateRecommendationsRemoved:duplicatesWithMatches.length,providerOldCandidatesExcluded:provablyOldJobIDs.length,analysisWrites,recommendationWrites,skippedWrites,actualDeletes:[...removeIdsByUser.values()].reduce((n,s)=>n+s.size,0)}),{headers:{"content-type":"application/json"}});
+  return new Response(JSON.stringify({ok:true,jobsRead:compactDigests?"compact":"paged",mode:plan.mode,modeReason:plan.reason,changeReasons:plan.reasons,jobsEvaluated:evaluated.size,descriptionsRead:fullRows.size,digestsAvailable,stateSaved:!stateError,readBytesEstimate,priorityOnlyRefreshes,considered,cvSelections,matched,rejected,missingDetails,uniqueVacancies:uniqueJobs.length,duplicateRecommendationsRemoved:duplicatesWithMatches.length,providerOldCandidatesExcluded:provablyOldJobIDs.length,analysisWrites,recommendationWrites,skippedWrites,actualDeletes:[...removeIdsByUser.values()].reduce((n,s)=>n+s.size,0)}),{headers:{"content-type":"application/json"}});
 }));
