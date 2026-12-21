@@ -57,6 +57,11 @@ function seed(){
     job({canonical_title:"Merchandising Intern",published_at:iso(30),first_seen_at:iso(30)}),
     // Fractional age: crosses a day boundary during the incremental-only step.
     job({canonical_title:"Assortment Merchandising Intern",published_at:iso(2.8),first_seen_at:iso(2.8),description:pad("Assortment, collection, product mix and sell-out KPI analysis.")}),
+    // Regression: titles with similar role-family words must not share eligibility.
+    job({canonical_title:"Assistant Manager, Amazon Merchandising",seniority:"entry_level",description:pad("Merchandising assortment, product mix, stock and sales KPI analysis.")}),
+    job({canonical_title:"Merchandising Assistant",description:pad("Merchandising assortment, product mix, stock and sales KPI analysis.")}),
+    job({canonical_title:"Merchandising Specialist",seniority:"entry_level",description:pad("Merchandising assortment, product mix, stock and sales KPI analysis.")}),
+
   ];
   db.tables={
     internal_runtime_secrets:[{name:"hunt_cron_token",secret_hash:""}],
@@ -113,6 +118,15 @@ for(const [name,mutate] of steps){
   db.requests=[];
   const res=await handler(new Request("http://mock.local/",{method:"POST",headers:{"x-hunt-cron":"token","content-type":"application/json"},body:JSON.stringify(mode==="full"?{full:true}:{})}));
   const body=await res.json();
+  // The actual handler, not just its pure helper, must enforce seniority and
+  // preserve a relevant junior role. A missing level must leave a visible gap.
+  if(name==="initial"){
+    const matchFor=(title:string)=>db.tables.user_job_matches.find((m:any)=>m.user_id===U1&&m.job_id===find(title).id);
+    if(matchFor("Assistant Manager, Amazon Merchandising"))throw Error("senior management vacancy recommended to intern");
+    if(!matchFor("Merchandising Assistant"))throw Error("genuine early career vacancy was lost");
+    if(!matchFor("Merchandising Specialist")?.gaps?.some((g:string)=>g.includes("non chiariscono il livello")))throw Error("unknown level gap missing");
+  }
+
   const descriptionRows=db.requests.filter((r:any)=>r.table==="jobs"&&r.op==="select"&&(r.cols==="*"||/(^|,)description(,|$)/.test(r.cols))).length;
   out.push({name,status:res.status,body,descriptionSelects:descriptionRows,snapshot:snapshot()});
 }

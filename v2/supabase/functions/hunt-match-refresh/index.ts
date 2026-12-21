@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { chooseUniqueJobs, freshnessCutoff } from "./recommendation-guard.mjs";
 import { chooseRelevantCvProfile } from "./cv-evidence.mjs";
 import { supplierRiskNeedsExplicitInterest, fashionSourcingEvidence } from "./role-specialization.mjs";
-import {seniorityOverrideFromTitle} from "./seniority-guard.mjs";
+import {assessSeniority,isEarlyCareerMismatch} from "./seniority-guard.mjs";
 import {analysisNeedsWrite,matchNeedsWrite,existingRecommendationKey} from "./match-write-policy.mjs";
 import {LIGHT_JOB_COLUMNS,FULL_JOB_COLUMNS,fromCompactLight,lightJob,jobFingerprint,userFingerprint,duplicateCandidateIds,planEvaluation,nextState,priorityScore,canSkipRun} from "./incremental-plan.mjs";
 
@@ -14,7 +14,7 @@ const DAY=86400000;
 const MODEL_VERSION="eligibility-v2";
 // Bump whenever scoring/eligibility logic below changes: it forces a FULL
 // evaluation of every user and vacancy on the next run.
-const ENGINE_VERSION="match-engine-2026-12-20.1|"+MODEL_VERSION;
+const ENGINE_VERSION="match-engine-2026-12-21.1|"+MODEL_VERSION;
 
 async function sha256Hex(v:string){
   const b=await crypto.subtle.digest("SHA-256",enc.encode(v));
@@ -52,46 +52,6 @@ function roleFamily(title:string){
   if(/strategy|project manager|project management/.test(t)) return "Strategy & Project Management";
   if(/sustainab/.test(t)) return "Sustainability";
   if(/technology|\bit\b|software developer|engineer/.test(t)) return "Technology";
-  return null;
-}
-function seniority(title:string,desc:string){
-  const titleOverride=seniorityOverrideFromTitle(title);
-  if(titleOverride)return titleOverride;
-  const t=(title+" "+desc.slice(0,1200)).toLowerCase();
-  if(/intern|stage|tirocin/.test(title.toLowerCase())) return "internship";
-  if(/trainee|graduate/.test(title.toLowerCase())) return "trainee";
-  if(/assistant/.test(title.toLowerCase())) return "assistant";
-  if(/junior|jr\.?/.test(title.toLowerCase())) return "junior";
-  if(/director|head of/.test(title.toLowerCase())) return "head_director";
-  if(/senior manager/.test(title.toLowerCase())) return "senior_manager";
-  if(/\bmanager\b|\blead\b/.test(title.toLowerCase())) return "manager";
-  const y=extractMinYears(desc);
-  if(y!==null&&y>=7)return "senior_manager";
-  if(y!==null&&y>=5)return "manager";
-  if(y!==null&&y>=3)return "mid_level";
-  if(y!==null&&y>=2)return "junior";
-  return "entry_level";
-}
-function extractMinYears(desc:string){
-  const t=desc.toLowerCase()
-    .replace(/\bone\s+year/g,"1 year")
-    .replace(/\btwo\s+years/g,"2 years")
-    .replace(/\bthree\s+years/g,"3 years")
-    .replace(/\bfour\s+years/g,"4 years")
-    .replace(/\bfive\s+years/g,"5 years")
-    .replace(/\bsix\s+years/g,"6 years")
-    .replace(/\bseven\s+years/g,"7 years")
-    .replace(/\beight\s+years/g,"8 years")
-    .replace(/\bnine\s+years/g,"9 years")
-    .replace(/\bten\s+years/g,"10 years");
-  const patterns=[
-    /minimum(?: of)?\s+(\d{1,2})\s*(?:\+)?\s*years?/,
-    /at least\s+(\d{1,2})\s*(?:\+)?\s*years?/,
-    /(\d{1,2})\s*[-–]\s*\d{1,2}\s*years?\s+of\s+(?:relevant\s+)?experience/,
-    /(\d{1,2})\s*\+\s*years?\s+of\s+(?:relevant\s+)?experience/,
-    /(\d{1,2})\s+years?\s+of\s+(?:relevant\s+)?experience/
-  ];
-  for(const p of patterns){const m=t.match(p);if(m)return Number(m[1])}
   return null;
 }
 function requiredLanguages(desc:string){
@@ -447,8 +407,9 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       continue;
     }
     const family=roleFamily(job.canonical_title)||job.role_family;
-    const minYears=extractMinYears(desc);
-    const jobSeniority=seniority(job.canonical_title,desc);
+    const seniorityAssessment=assessSeniority(job.canonical_title,desc);
+    const minYears=seniorityAssessment.minYears;
+    const jobSeniority=seniorityAssessment.level;
     const languages=requiredLanguages(desc);
     const specialist=specialistSignals(desc,job.canonical_title);
     const analysis={
@@ -496,7 +457,7 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       // With no verified years of experience, 3+ year roles are not entry-level.
       if(minYears!==null&&capacity===null&&minYears>=3)hardReasons.push("experience_years_unverified");
       if(minYears!==null&&minYears>0&&earlyCareer&&!cvParsed)hardReasons.push("experience_unverified_until_cv");
-      if(["manager","senior_manager","head_director"].includes(jobSeniority)&&earlyCareer)hardReasons.push("seniority");
+      if(isEarlyCareerMismatch(profile?.seniority,seniorityAssessment))hardReasons.push("seniority");
       if(supplierRiskNeedsExplicitInterest(job.canonical_title,pers?.interest_areas||[]))hardReasons.push("supplier_risk_specialization_not_selected");
       if(radar==="focused"&&!direct)hardReasons.push("outside_focused_target");
       if(radar==="smart"&&!direct&&!adjacent)hardReasons.push("outside_smart_adjacency");
@@ -518,6 +479,7 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       let score=25;
       const reasons:string[]=[];
       const gaps:string[]=[];
+      if(!seniorityAssessment.levelKnown)gaps.push("Il titolo e i requisiti non chiariscono il livello: verifica la seniority nell’annuncio.");
       if(direct){score+=42;reasons.push("Target professionale diretto: "+family)}
       else if(adjacent){score+=20;reasons.push("Ruolo adiacente ai tuoi target, con contenuti professionali collegati")}
       const signals=roleEvidence(desc,job.canonical_title,family,pers);
