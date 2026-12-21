@@ -100,8 +100,8 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   if (!wanted.length || !vacancyHighlights(description).length) return { reason: "Nell’annuncio non ho trovato attività abbastanza precise da collegare al tuo CV: una lettera ora sarebbe generica." };
   const p = cv.parsed_profile || {};
   const { experience, project } = bestRecords(p, wanted);
-  const tellable = [...list(p.experience), ...list(p.projects)].some((r) => (list(r.evidence).length ? r.evidence : list(r.bullets)).some((b) => itClause(b)));
-  if (!experience && !project && (isEnglish(description) || !tellable)) return { reason: "Nel CV scelto non ci sono esperienze o progetti collegati alle attività di questo annuncio. Prova un altro CV o aggiungi le esperienze pertinenti nel Profilo." };
+  // Any language requires at least one record linked to the vacancy. A well-written but unrelated CV is not proof of fit.
+  if (!experience && !project) return { reason: "Nel CV scelto non ci sono esperienze o progetti collegati alle attività di questo annuncio. Prova un altro CV o aggiungi le esperienze pertinenti nel Profilo." };
 
   const contactsAll = cvContacts(p.raw_text, email);
   const lastName = person.split(/\s+/).slice(-1)[0] || person;

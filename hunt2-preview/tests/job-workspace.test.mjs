@@ -83,3 +83,30 @@ test("Role narrative stays grounded in duties",()=>{
  assert.ok(text.length>370,"The rich overview should not collapse into a one-sentence list");
  assert.doesNotMatch(describePosition([],"Retail Intern"),/analisi vendite/i);
 });
+
+import {letterJobFingerprint,letterSourceNotice,saveLetterMetadata} from "../dossier-letter-state.mjs";
+const letterCvA={id:"A",updated_at:"2026-12-01T10:00:00Z"},letterCvB={id:"B",updated_at:"2026-12-02T10:00:00Z"};
+const vacancy={id:"job",canonical_title:"Buying Intern",description:"Official responsibilities",primary_apply_url:"https://example.com/job"};
+const savedLetter=saveLetterMetadata({cv:letterCvA,job:vacancy,text:"Text A",generatedText:"Text A",generatedEvidence:[{origin:"CV",value:"Order entry"}],now:"2026-12-21T10:00:00Z"});
+test("saved letter is not reassigned when selecting a different CV",()=>{
+ assert.match(letterSourceNotice(savedLetter,letterCvB,vacancy),/altro CV/);
+ const saved=saveLetterMetadata({previous:savedLetter,cv:letterCvB,job:vacancy,text:"Manual edit",now:"2026-12-21T11:00:00Z"});
+ assert.equal(saved.letter_cv_id,"A");
+ assert.equal(saved.letter_cv_updated_at,letterCvA.updated_at);
+ assert.deepEqual(saved.letter_evidence,savedLetter.letter_evidence);
+ assert.equal(saved.user_edited,true);
+});
+test("only explicit regeneration refreshes letter provenance, including new evidence",()=>{
+ const changed={...vacancy,description:"New responsibilities"};
+ const saved=saveLetterMetadata({previous:savedLetter,cv:letterCvB,job:changed,text:"Text B",generatedText:"Text B",generatedEvidence:[{origin:"CV B",value:"Forecast"}],now:"2026-12-21T11:00:00Z"});
+ assert.equal(saved.letter_cv_id,"B");
+ assert.equal(saved.letter_job_fingerprint,letterJobFingerprint(changed));
+ assert.equal(saved.letter_evidence[0].origin,"CV B");
+ assert.equal(letterSourceNotice(saved,letterCvB,changed),"");
+});
+test("updated CV, changed vacancy and legacy letter are visibly marked for review",()=>{
+ assert.match(letterSourceNotice(savedLetter,{...letterCvA,updated_at:"2026-12-21"},vacancy),/CV è stato aggiornato/);
+ assert.match(letterSourceNotice(savedLetter,letterCvA,{...vacancy,description:"Changed"}),/annuncio è cambiato/);
+ assert.match(letterSourceNotice({letter_cv_id:"A"},letterCvA,vacancy),/precedente ai controlli/);
+ assert.match(letterSourceNotice({},letterCvA,vacancy),/non è identificabile/);
+});

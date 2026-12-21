@@ -137,3 +137,10 @@ test("cityIt gives the Italian name of a foreign city", async () => {
   assert.equal(cityIt("London"), "Londra");
   assert.equal(cityIt("Bologna"), "Bologna");
 });
+
+test("a well-written but unrelated Italian CV cannot generate a specialist letter",()=>{
+ const unrelated={parsed_profile:{profile_confirmed_by_user:true,experience:[{role:"Segretaria",company:"Studio",evidence:["Gestito fatture e archivio","Organizzato l'agenda dell'ufficio"]}]}};
+ const r=prepareCoverLetter({job:job(itDescription),cv:unrelated,name:"Anna Prova",now});
+ assert.match(r.reason,/non ci sono esperienze/);
+ assert.equal(r.text,undefined);
+});
