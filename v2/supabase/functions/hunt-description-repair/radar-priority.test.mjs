@@ -17,7 +17,7 @@ test("only vacancies a user could receive are read, closest first", () => {
     job("ny-merch", "Merchandising", "New York"),
     job("milan-tech", "Technology", "Milan"),
     job("done", "Merchandising", "Milan", { description: "x".repeat(300) }),
-    job("tried", "Merchandising", "Milan", { metadata: { description_repair: { attempted_at: "2026-12-10T12:00:00Z" } } }),
+    job("tried", "Merchandising", "Milan", { metadata: { description_repair: { attempted_at: "2026-12-10T12:00:00Z", reason: "no_description" } } }),
   ], [merch, hr], now);
   assert.deepEqual(list.map((j) => j.id), ["milan-merch", "milan-hr", "paris-merch", "milan-buy"]);
 });
@@ -77,8 +77,23 @@ test("candidate read filters cities on the server only with the users' places", 
   assert.equal(cityFilter(prefs), "city.ilike.*milan*,city.ilike.*new york ny*,city.ilike.*paris*,city.ilike.*rome*,remote_mode.eq.remote");
   assert.equal(cityFilter([...prefs, { primary_role_families: ["Buying"], preferred_locations: [] }]), null);
   assert.equal(cityFilter([{ preferred_locations: ["Roma (RM)"] }]), "city.ilike.*rome rm*,remote_mode.eq.remote");
-  const light = withAttempt({ id: "1", city: "Milano", role_family: "Merchandising", attempted_at: "2026-12-21T00:00:00Z" });
+  const light = withAttempt({ id: "1", city: "Milano", role_family: "Merchandising", attempted_at: "2026-12-21T00:00:00Z", reason: "no_description" });
   assert.equal(light.metadata.description_repair.attempted_at, "2026-12-21T00:00:00Z");
   assert.equal(radarCandidates([light], prefs, Date.parse("2026-12-22T00:00:00Z")).length, 0, "retry window still applies");
   assert.equal(radarCandidates([withAttempt({ id: "2", city: "Milano", role_family: "Merchandising" })], prefs).length, 1);
+});
+
+test("temporary failures are retried after a day, bot checks after two weeks", async () => {
+  const { retryAfterMs, radarCandidates, withAttempt } = await import("./radar-priority.mjs");
+  const H = 3600000;
+  assert.equal(retryAfterMs("http_503"), 24 * H);
+  assert.equal(retryAfterMs("timeout"), 24 * H);
+  assert.equal(retryAfterMs("http_429"), 24 * H);
+  assert.equal(retryAfterMs("anti_bot"), 14 * 24 * H);
+  assert.equal(retryAfterMs("no_description"), 7 * 24 * H);
+  assert.equal(retryAfterMs(undefined), 24 * H, "failures recorded before reasons existed are retried once");
+  const prefs = [{ primary_role_families: ["Retail & Retail Operations"], preferred_locations: ["Milano"] }];
+  const now = Date.parse("2026-12-23T00:00:00Z");
+  const row = (reason) => withAttempt({ id: reason, city: "Milano", role_family: "Retail & Retail Operations", attempted_at: "2026-12-21T12:00:00Z", reason });
+  assert.deepEqual(radarCandidates([row("timeout"), row("no_description"), row("anti_bot")], prefs, now).map(j => j.id), ["timeout"]);
 });

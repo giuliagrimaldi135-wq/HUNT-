@@ -32,3 +32,35 @@ test("removes sharing/navigation and group footer from verified employer job art
  assert.ok(!found.description.includes("Open sharing options"));
  assert.ok(!found.description.includes("Richemont is the owner of prestigious Maisons"));
 });
+
+const duties = "You will welcome clients, advise them on the collection, manage stock and visual standards, support the store manager in daily operations, reach sales targets, keep client records up to date, coordinate deliveries with the warehouse team, train new colleagues on product knowledge, handle exchanges and alterations, and report weekly results. Requirements: two years of luxury retail experience, fluent Italian and English, flexibility on weekends and holidays.";
+
+test("SAP SuccessFactors page with the title only in og:title (Tod's Group)", async () => {
+  const { extractOfficialDescription } = await import("./extract-description.mjs");
+  const html = `<html><head><meta property="og:title" content="Assistant Store Manager Hogan Milano"></head><body>
+    <div class="jobDisplay"><span itemprop="description" class="rtltextaligneligible"><p>${duties}</p></span></div></body></html>`;
+  const r = extractOfficialDescription(html, "Assistant Store Manager Hogan Milano");
+  assert.equal(r.method, "jobposting_microdata");
+  assert.match(r.description, /luxury retail experience/);
+  assert.equal(extractOfficialDescription(html, "Chief Financial Officer"), null, "another role's page is never used");
+});
+
+test("Altamira page (Zegna): role text from jobDetail__body, company introduction left out", async () => {
+  const { extractOfficialDescription } = await import("./extract-description.mjs");
+  const html = `<html><head><meta property="og:title" content="Tailor Shop Coordinator in New York | Careers at ZEGNA"></head><body>
+    <div class="jobDetail__main"><div class="jobDetail__body"><h3>ABOUT ZEGNA</h3><p>The global leader in luxury menswear, founded in 1910, with a long story of fabrics and craftsmanship across many decades and countries.</p>
+    <h3>YOUR ROLE AT ZEGNA</h3><p>${duties}</p></div></div></body></html>`;
+  const r = extractOfficialDescription(html, "Tailor Shop Coordinator");
+  assert.equal(r.method, "altamira_job_body");
+  assert.match(r.description, /^YOUR ROLE AT ZEGNA/);
+  assert.doesNotMatch(r.description, /global leader/);
+  assert.equal(extractOfficialDescription(html, "Head of Finance Japan"), null);
+});
+
+test("a bot check page is recognised and never parsed", async () => {
+  const { isBotChallenge, extractOfficialDescription } = await import("./extract-description.mjs");
+  const challenge = `<!DOCTYPE html><html><head><title>Just a moment...</title><script src="https://challenges.cloudflare.com/x.js"></script></head><body></body></html>`;
+  assert.equal(isBotChallenge(challenge), true);
+  assert.equal(isBotChallenge(`<html><head><title>Client Advisor</title></head></html>`), false);
+  assert.equal(extractOfficialDescription(challenge, "Client Advisor"), null);
+});
