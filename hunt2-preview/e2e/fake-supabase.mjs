@@ -42,6 +42,7 @@ function query(table){
  // Filters the fake does not model (or, ilike, range…) are accepted and ignored.
  const proxy=new Proxy(api,{get(t,k){return k in t?t[k]:(...a)=>{log("ignored",table,String(k));return proxy}}});
  function run(){
+  log("query",table,st.op);
   const db=load();
   const rows=db[table]||(db[table]=[]);
   const match=r=>st.filters.every(f=>f(r));
