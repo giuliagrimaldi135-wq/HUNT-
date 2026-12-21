@@ -458,6 +458,35 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 
 ---
 
+### Piano a 30 giorni (21/12/2026 → 20/01/2027), aree di Claude
+
+Obiettivo dell'utente (21/12): app completa e commercializzabile entro un mese. Qui le tappe delle aree di Claude; quelle di ChatGPT sono nel suo piano (vedi §11.1). Ogni tappa ha un criterio di uscita misurabile.
+
+**Settimana 1 (21–27/12): consumi e monitoraggio stabili**
+- Egress: misurare 7 giorni con `hunt_ops.function_usage_hourly`; obiettivo sotto 60 MB al giorno senza pause di budget. Già misurato il 21/12: radar-import 1,7 MB a giro (era 4), matcher 3,5–4,4 MB (era 8).
+- Causa dell'allerta `telemetry_untrusted` (funzioni con misure mancanti): trovarla e correggerla.
+- Monitor OIDC: dopo almeno 5 giri programmati riusciti, chiedere l'autorizzazione a revocare `anon` su `hunt_egress_alert`.
+- Sicurezza Auth: protezione contro password compromesse (impostazione di Supabase, da autorizzare); revisione RLS e permessi delle funzioni con l'advisor di Supabase.
+- **Uscita:** 7 giorni senza pausa di budget, nessuna allerta non spiegata.
+
+**Settimana 2 (28/12–3/1): affidabilità di cron e scanner**
+- Inventario dei 20 cron: frequenza, costo per giro, utilità; ridurre o unire quelli senza risultato, senza aumentare frequenze.
+- Secondo tentativo per le fonti in timeout (Moncler e altre); avviso automatico quando una fonte grande scende a zero.
+- Validazione automatica delle fonti nuove: datore di lavoro uguale al brand (regola nata dal caso Alighieri) anche per gli scanner Supabase.
+- **Uscita:** ogni cron ha un costo misurato e un risultato; nessuna fonte grande a zero per più di 48 ore senza avviso.
+
+**Settimana 3 (4–10/1): copertura del radar**
+- Lettori per Workday e Oracle solo dove esistono sitemap o feed pubblici; fonti ufficiali per Ferragamo e LVMH senza aggirare protezioni.
+- Città degli utenti: almeno 15 offerte recenti per ogni città scelta, oppure segnalazione chiara della mancanza.
+- **Uscita:** elenco dei 50 brand principali con stato della fonte (letta, bloccata, assente) e numero di offerte.
+
+**Settimana 4 (11–20/1): qualità dei dati e prontezza al lancio**
+- Duplicati: controllo giornaliero automatico (`hunt_ops.job_url_merge_plan()` e codice annuncio per azienda) con allerta; obiettivo sotto l'1%.
+- Data e fonte sempre presenti; area assegnata ad almeno il 90% delle offerte del radar (oggi l'87%).
+- `job_observations` (38 MB): proposta di compattazione senza perdita, da autorizzare.
+- Runbook di backup e ripristino, test di carico leggero, stima dei costi con 50–500 utenti per la decisione su Supabase Pro (decisione dell'utente).
+- **Uscita:** report di prontezza con numeri verificati.
+
 ## 11. Regole di lavoro e continuità
 
 - Ogni sessione inizia leggendo `CLAUDE.md` e questo documento, poi verifica repository, CI e (se collegato) database **prima** di dichiarare uno stato.
@@ -471,6 +500,33 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
   - operazioni irreversibili.
 - Spiegare all'utente in **italiano semplice**: non è una programmatrice.
 - Mai usare GitHub o la CI come prova di funzionamento in produzione; dichiarare sempre cosa è verificato e cosa no.
+
+### 11.1 Divisione del lavoro con ChatGPT (dal 21/12/2026)
+
+Decisa dall'utente il 21/12/2026 per lavorare in parallelo senza sovrapposizioni.
+
+| Area | Responsabile | File e componenti |
+|---|---|---|
+| Supabase: schema, migrazioni, RLS, permessi, sicurezza, monitoraggio | Claude | `v2/supabase/migrations/`, `v2/supabase/tests/`, `hunt-egress-status`, `.github/workflows/hunt-supabase-guard.yml` |
+| Consumi ed egress, affidabilità dei cron | Claude | `hunt_ops.*`, cron in `pg_cron` |
+| Scanner, raccolta offerte, fonti ufficiali, radar | Claude | `hunt2-preview/radar/**`, `hunt-radar-import`, `hunt-source-discovery`, `hunt-successfactors-public`, `hunt-ats-board-scan`, `hunt-ats-discovery`, `hunt-vacancy-monitor`, `hunt-description-repair`, `hunt-brand-website-repair`, `hunt-fashion-brand-discovery`, `hunt-intelligence-source-discovery`, `hunt-news-source-sync`, `hunt-global-news`, `hunt-company-intelligence`, workflow del radar |
+| Duplicati e qualità dei dati raccolti | Claude | guardia `hunt_jobs_identity_guard`, `job-identity.mjs`, fusione e ritorno indietro |
+| Matching e personalizzazione, compatibilità CV-offerta, seniority, punteggi e motivazioni | ChatGPT | `hunt-match-refresh`, `hunt-application-dossier`, `hunt-cv-parser`, `hunt-cv-interpret`, `hunt-letter-polish`, `hunt-ai-status`, `hunt-job-facts` |
+| Frontend ufficiale HUNT 2.0 ed esperienza utente | ChatGPT | `hunt2-preview/` esclusa la cartella `radar/` (nota: `v2/web/` resta alternativo e non sostituisce `hunt2-preview/`) |
+| Funzioni per gli utenti e strategia SaaS | ChatGPT | `hunt-outreach-signals`, `hunt-push-notify`, Brand da contattare lato utente |
+
+Regole di coordinamento:
+- Chi deve toccare un'area dell'altro lo segnala prima nel §12 (o nella descrizione della PR), salvo correzioni urgenti di sicurezza o stabilità, che vanno comunque registrate.
+- Branch: `claude/<argomento>-<suffisso>` per Claude; per ChatGPT si consiglia un prefisso proprio (per esempio `chatgpt/`). Una PR per argomento.
+- Migrazioni del database: le scrive chi ne ha bisogno; Claude controlla che non rompano guardia, consumi e permessi prima dell'applicazione in produzione. Produzione, costi, accessi e operazioni irreversibili restano soggetti all'autorizzazione dell'utente.
+- Ogni PR unita, deploy o verifica in produzione va nel §12 con la sigla dell'autore e lo stato (pianificato / codice presente / verificato).
+
+**Modifiche di Claude già presenti in aree ora di ChatGPT** (da conoscere prima di lavorarci):
+- `hunt-match-refresh` v28 (#224): legge le offerte con `public.hunt_match_light_jobs` (array compatti con md5 della descrizione) e ripiega sulla lettura precedente se la funzione manca. Logica di valutazione invariata; test di equivalenza aggiornati (`jobsRead` nella risposta).
+- Guardia su `jobs` (#221, #222): quando l'import del radar riscrive una sua offerta con lo stesso titolo, `role_family`, `seniority` e `metadata.hard_requirements` scritti dal matcher restano; gli aggiornamenti del matcher (che scrivono `hard_requirements`) passano sempre. Se il titolo cambia, `hard_requirements` viene tolto.
+- `metadata.level_source` (`title` o `unknown`) scritto dall'import del radar; in `app.js` l'etichetta «Livello da verificare» al posto di `entry_level` quando il livello è sconosciuto (#225). Il valore `entry_level` resta nel database per compatibilità con il matcher: la gestione del livello sconosciuto nel matching è di ChatGPT.
+- Precedenti (#200–#208, dicembre): blocco «Arrivate negli ultimi 3 giorni», limite 15 giorni, «Ignora» in Brand da contattare, lettura di `data/outreach_contacts.json` nell'app.
+
 
 ---
 
@@ -605,6 +661,7 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 | 21/12/2026 | Claude (autorizzazioni dell'utente del 21/12) | **Doppioni, guardia su jobs, scanner, matcher, classificazione.** (1) Causa Alighieri: alle 14:42 UTC del 20/12 un aggiornamento SQL diretto ha toccato le 476 righe Alighieri; alle 14:52 `hunt-radar-import` le ha riscritte con il file del radar che le conteneva ancora, sostituendo i metadata e rimettendo lo stato attivo (nessuna traccia di quarantena rimasta). (2) Migrazione `hunt_jobs_identity_guard` applicata: colonna `canonical_apply_url`, guardia che conserva quarantena e marcatori di fusione, non riattiva doppioni uniti, non sposta in avanti la prima osservazione, unisce i metadata del radar e conserva la classificazione del matcher (#221, #222). (3) Scanner radar-import, source-discovery, successfactors-public pubblicati: ricerca per link normalizzato, rispetto di `merged_into`, righe del radar non riscritte dagli altri scanner, maison Kering complete. (4) Simulazione ripetuta sui dati del 21/12 (90 coppie, tutte le verifiche superate) e prova in produzione identica (stessa impronta delle coppie); fusione eseguita: 0 righe cancellate nelle 8 tabelle, 0 doppioni rimasti, 90 doppioni chiusi con `merged_into`, aziende, link e date di pubblicazione dei 90 sopravvissuti invariati; aziende Kering verificate su titolo e link (42 su 42). (5) Matcher: lettura compatta pubblicata (#224), misura attesa da circa 5,0 a 2,9 MB di letture per giro. (6) Monitor consumi senza chiavi (OIDC GitHub) pronto e non pubblicato (#223). (7) Radar: classificazione multilingue, senza area da 982 a 744 su 5.920; `level_source` per non presentare come entry level un livello sconosciuto (#225). | Verificato in produzione (1–4); 5 e 7 da misurare nei prossimi giri |
 | 21/12/2026 | Claude (autorizzazione dell'utente del 21/12) | **Monitor consumi con identità GitHub.** Claim reali lette dal token di un'esecuzione vera del workflow (solo i campi di identità, mai il token): per il nostro workflow `workflow_ref` e `job_workflow_ref` coincidono (`giuliagrimaldi135-wq/HUNT-/.github/workflows/hunt-supabase-guard.yml@refs/heads/main`), `repository_id` 1442108359, `repository_owner_id` 351166990. Policy corretta: identità su `workflow_ref`, `job_workflow_ref` se presente deve essere lo stesso file, id numerici fissati (#228). `hunt-egress-status` v1 pubblicata. Verificato: senza token, con token inventato e con la chiave pubblica di Supabase risponde 401; l'esecuzione reale del workflow (run 50706471057) è accettata, legge lo stato e risponde 200 senza usare la vecchia via; segnalazione #125 coerente. Vecchio accesso `anon` lasciato come ripiego. | Verificato in produzione |
 | 21/12/2026 | Claude (giro programmato del mattino) | **Verifiche dopo le modifiche della notte (sola lettura).** Alighieri: 476 annunci `closed_verified`, 0 attivi (chiusi dall'import delle 02:52 UTC tramite `hunt_radar_close_missing`), 4 `stale_possible`. Doppioni: piano 0, nessun doppione unito riattivato. Consumi per giro: `hunt-radar-import` v4 1,71 MB (prima 3,5–4,2), `hunt-match-refresh` v28 4,38 e 3,51 MB (prima 6,4–8,1), 2 giri tra le 01 e le 07 UTC; `hunt-egress-status` circa 0 MB. Monitor: il giro programmato delle 06:12 UTC (evento schedule) è passato dall'accesso OIDC senza ripiego; #125 aperta con `telemetry_untrusted`, livello `minimal`. Radar pubblico fermo dalle 01:04 UTC (il controllo delle 06:25 lo considerava ancora fresco): riavviato. Aggiunti 5 brand italiani alla scoperta automatica (Moorer, Fay, Hogan, René Caovilla, Dondup). | Verificato |
+| 21/12/2026 | Claude (richiesta dell'utente) | **Divisione del lavoro con ChatGPT e piano a 30 giorni.** Aggiunti il §11.1 (aree, file, regole di coordinamento, modifiche di Claude già presenti nelle aree di ChatGPT) e il piano a 30 giorni per le aree di Claude in fondo al §10. La routine dei giri automatici resta sulle aree di Claude; i controlli sul feed degli utenti (1b) diventano solo segnalazioni nel §12 per ChatGPT. | Documentato |
 
 **Ricerca fonti del 24/11 (da riprendere nella prossima sessione):**
 - **Provati circa 150 brand di lusso** (Kering, Richemont, LVMH, maison italiane e francesi) su Greenhouse, Lever, Ashby e SmartRecruiters: quasi nessuno li usa. Le grandi maison usano SuccessFactors, Workday, Oracle o siti propri.
