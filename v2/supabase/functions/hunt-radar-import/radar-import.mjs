@@ -93,6 +93,9 @@ export function jobRow(job, generatedAt) {
       radar_origin: String(job.origin || ""),
       radar_brand: String(job.brand || ""),
       provider_date: job.published_at ? "posted" : "unknown",
+      // The stored seniority stays "entry_level" when the title gives no level
+      // (what the matcher expects); the app shows "Livello da verificare".
+      level_source: SENIORITY[job.level] ? "title" : "unknown",
       source_verified_at: verified,
     },
   };

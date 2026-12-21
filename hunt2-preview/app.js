@@ -105,6 +105,9 @@ const seniorityLevels=[
 // Old answers from the longer list are shown as the closest of the four.
 const seniorityGroup=v=>({internship:"internship",trainee:"junior",entry_level:"junior",assistant:"junior",junior:"junior",associate:"associate",coordinator_specialist:"associate",mid_level:"associate",manager:"manager",senior_manager:"manager",head_director:"manager"})[v]||"";
 const seniorityLabel=v=>(seniorityLevels.find(([k])=>k===seniorityGroup(v))||[])[1]||"";
+// Level of a vacancy in Italian; unknown when the source title gives no level.
+const JOB_LEVEL_IT={internship:"Stage",trainee:"Trainee",entry_level:"Entry level",assistant:"Assistant",junior:"Junior",associate:"Associate",mid_level:"Esperienza intermedia",manager:"Manager",senior_manager:"Senior manager",head_director:"Direzione"};
+const jobLevelLabel=j=>(j?.metadata?.level_source==="unknown"||!j?.seniority)?"Livello da verificare":(JOB_LEVEL_IT[j.seniority]||"Livello da verificare");
 const radarScopes=[
   ["focused","Solo i miei target","Mostrami quasi esclusivamente i ruoli che scelgo come obiettivo."],
   ["smart","Allarga in modo intelligente","Consigliami anche ruoli vicini che possono essere un buon ponte verso il mio obiettivo."],
@@ -1433,7 +1436,7 @@ async function renderOpportunityFolder(jobId){
      ${otherCompanyOpenings.length?`<details class="brandOtherPositions"><summary>${otherCompanyOpenings.length} altre posizioni del brand fuori dai tuoi target</summary>
         <p>Rilevate nelle fonti dell'azienda, ma non raccomandate automaticamente. Verifica sede, seniority e requisiti.</p>
         <div class="companyOpenRolesList">${otherCompanyOpenings.slice(0,12).map(j=>`<article class="brandJobItem">
-           <div class="brandJobContent"><div class="eyebrow">Fuori dal tuo feed · ${esc(j.seniority||"Livello da verificare")}</div>
+           <div class="brandJobContent"><div class="eyebrow">Fuori dal tuo feed · ${esc(jobLevelLabel(j))}</div>
              <h3>${esc(j.canonical_title)}</h3><p>${esc(j.city||"Località da verificare")} · ${esc(j.role_family||"Altro settore")}</p></div>
            <div class="brandJobActions"><button class="btn" type="button" data-open-dossier="${esc(j.id)}">Apri dossier</button>
              ${safeRadarUrl(j.primary_apply_url)?`<a class="btn primary" href="${esc(j.primary_apply_url)}" target="_blank" rel="noopener noreferrer">Annuncio ufficiale</a>`:""}</div>
