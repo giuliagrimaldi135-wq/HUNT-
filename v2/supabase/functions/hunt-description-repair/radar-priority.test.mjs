@@ -69,3 +69,16 @@ test("microdata career pages: description of the same role only", () => {
   assert.ok(r.description.includes("range reviews") && !r.description.includes("Cookies"));
   assert.equal(extractOfficialDescription(page("Warehouse Operator"), "Junior Merchandiser"), null);
 });
+
+test("candidate read filters cities on the server only with the users' places", async () => {
+  const { cityFilter, withAttempt, radarCandidates } = await import("./radar-priority.mjs");
+  const prefs = [{ primary_role_families: ["Merchandising"], preferred_locations: ["Milano", "Roma"], relocation_locations: ["Parigi"] },
+                 { primary_role_families: ["HR & Talent"], preferred_locations: ["Milano"], relocation_locations: ["New York, NY"] }];
+  assert.equal(cityFilter(prefs), "city.ilike.*milan*,city.ilike.*new york ny*,city.ilike.*paris*,city.ilike.*rome*,remote_mode.eq.remote");
+  assert.equal(cityFilter([...prefs, { primary_role_families: ["Buying"], preferred_locations: [] }]), null);
+  assert.equal(cityFilter([{ preferred_locations: ["Roma (RM)"] }]), "city.ilike.*rome rm*,remote_mode.eq.remote");
+  const light = withAttempt({ id: "1", city: "Milano", role_family: "Merchandising", attempted_at: "2026-12-21T00:00:00Z" });
+  assert.equal(light.metadata.description_repair.attempted_at, "2026-12-21T00:00:00Z");
+  assert.equal(radarCandidates([light], prefs, Date.parse("2026-12-22T00:00:00Z")).length, 0, "retry window still applies");
+  assert.equal(radarCandidates([withAttempt({ id: "2", city: "Milano", role_family: "Merchandising" })], prefs).length, 1);
+});
