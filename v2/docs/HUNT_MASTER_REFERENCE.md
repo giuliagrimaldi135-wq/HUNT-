@@ -696,6 +696,9 @@ Regole di coordinamento:
 
 ---
 
+| 21/12/2026 | ChatGPT (autorizzazione di Giulia) | **Dossier CV e lettere (#238).** PR unita in main, commit `022f2daaaf2cee0c3a4c916b559f27d415934850`; GitHub Pages 50820258779 riuscito. Verificati i blob di sei file effettivamente serviti dal sito, identici al commit. 26 test locali e CI con percorso account simulato: selezione CV coerente con matcher, avvisi per CV non confermato, provenienza delle lettere salvate e blocco della lettera non pertinente. Non eseguito percorso autenticato su account reale. | Frontend pubblicato, asset verificati |
+| 21/12/2026 | ChatGPT | **Requisiti linguistici multilingue (#239).** Italiano, inglese, francese, tedesco, spagnolo: separazione obbligatorio/preferito/negato/alternativo. 127 test unitari, 21 scenari di equivalenza, 47 estratti sintetici e 20 casi CV sintetici; campione pubblico di sviluppo 22/22 casi chiari (prima 8/22), non una stima indipendente della precisione, nessun esempio reale spagnolo. CI 50819974846 verde; merge `cf4c10abab5b9ce16e044b54a8fc5bd6ae5780c5`. Dettagli `v2/docs/HUNT_LANGUAGE_VALIDATION_2026-12-21.md`. Edge v29 resta attiva: nessun secondo deploy, nessun full manuale, nessuna migrazione; prima verificare il cron delle 15:43 UTC / 16:43 Italia, controllo programmato alle 16:55. Claude informato in #239. | Codice in main, matcher multilingue non ancora pubblicato su Supabase |
+
 ## 13. Glossario in parole semplici
 
 - **Repository / GitHub:** l'archivio di tutto il codice, con la storia delle modifiche.
