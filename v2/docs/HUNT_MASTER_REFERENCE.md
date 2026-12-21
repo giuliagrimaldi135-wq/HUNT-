@@ -701,6 +701,8 @@ Regole di coordinamento:
 
 | 21/12/2026 | ChatGPT | **Opportunità: lingue e CV (#240).** Parser condiviso #239 per quattro lingue straniere; avvisi prudenti per requisiti obbligatori, non opzionali/alternativi/negati. Titolo da solo non genera requisito; livelli ambigui o mancanti restano ignoti. La query iniziale per Opportunità non legge più il testo OCR: fallback solo per una bozza legacy attiva e non strutturata, ristretta all'utente e al CV selezionato. Nessun bonus esperienza da CV non confermato; punteggi memorizzati per offerta nel singolo caricamento. 19 test locali verdi, sintassi valida; CI in corso sul commit `b113fcc221c817e4ce019244e333bcb018eec96d`. Nessuna modifica Edge, DB, cron; risparmio effettivo non misurato. | PR aperta, non pubblicata |
 
+| 21/12/2026 | ChatGPT | **Rilascio frontend #240.** CI 50822705727 e 50822705968 verdi (incluso percorso account simulato), merge `e7e475f65370b2da658863800515259396db1014`; Core push 50823445821 e deploy Pages 50823446004 riusciti. Verificati dal sito i blob esatti di index.html, app.js, member-preferences.mjs, feed-cv-policy.mjs e required-languages.mjs. Nessuna modifica Edge/cron/DB; non ancora misurato l'egress effettivo della UI né percorso autenticato su account reale. | Frontend online, asset verificati |
+
 ## 13. Glossario in parole semplici
 
 - **Repository / GitHub:** l'archivio di tutto il codice, con la storia delle modifiche.
