@@ -486,3 +486,22 @@ test("a future-dated signal alone never makes a brand eligible",()=>{
  const now=Date.parse("2026-12-21T10:00:00Z");
  assert.deepEqual(buildOutreachLeads([{...sample,signals:[{date:"2026-12-22",type:"retail_expansion_announcement",description:"Annuncio futuro",url:"https://example.org/future"}]}],[],now),[]);
 });
+
+test("direct Radar listings precede the spontaneous route, with no CV claim or unsafe link",()=>{
+ const lead=buildOutreachLeads([sample],[],Date.parse("2026-11-10"))[0];
+ lead.directVacancies={status:"found",jobs:[{id:"a",title:"Merchandising Intern",city:"Milano",url:"https://careers.example.com/job"},{id:"bad",title:"Unsafe",url:"javascript:alert(1)"}]};
+ const cards=renderOutreachCards([lead]);
+ assert.match(cards,/Prima, valuta gli annunci nel radar/);
+ assert.match(cards,/Merchandising Intern · Milano/);
+ assert.doesNotMatch(cards,/javascript:alert|Unsafe/);
+ const folder=renderOutreachFolder(lead);
+ assert.ok(folder.indexOf("Prima, valuta gli annunci nel radar")<folder.indexOf("Email pronta da personalizzare"));
+ assert.match(folder,/requisiti e disponibilità da verificare/);
+ assert.match(folder,/candidatura spontanea/);
+ for(const status of ["not_found","unlinked","partial","unavailable","needs_preferences"]){
+  const html=renderOutreachFolder({...lead,directVacancies:{status,jobs:[]}});
+  assert.match(html,new RegExp('data-outreach-direct-status="'+status+'"'));
+  assert.doesNotMatch(html,/data-outreach-direct-job=/);
+  assert.match(html,/Email pronta da personalizzare/);
+ }
+});

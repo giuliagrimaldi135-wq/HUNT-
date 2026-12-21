@@ -13,7 +13,8 @@ import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261221-dossier";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
-import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261221-evidence";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261221-direct";
+import {resolveDirectVacancies} from "./outreach-vacancies.mjs?v=20261221-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
 import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261221-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
@@ -1852,8 +1853,8 @@ async function renderOutreach(){
    supabase.from("company_signals").select("id,signal_type,title,summary,source_url,published_at,detected_at,companies(name,is_independent,size_band,careers_url)").order("published_at",{ascending:false,nullsFirst:false}).limit(200),
    supabase.from("user_outreach_drafts").select("outreach_key,brand_name,subject,email_body,status,updated_at,cv_id").eq("user_id",currentUser.id),
    supabase.from("user_cvs").select("id,name,is_default,parsed_profile,target_role_families").eq("user_id",currentUser.id).eq("active",true),
-   supabase.from("profiles").select("display_name,first_name,last_name").eq("user_id",currentUser.id).maybeSingle(),
-   supabase.from("user_personalization").select("career_goal,communication_style,interest_areas").eq("user_id",currentUser.id).maybeSingle(),
+   supabase.from("profiles").select("display_name,first_name,last_name,seniority").eq("user_id",currentUser.id).maybeSingle(),
+   supabase.from("user_personalization").select("career_goal,communication_style,interest_areas,avoid_role_traits").eq("user_id",currentUser.id).maybeSingle(),
   supabase.from("career_preferences").select("primary_role_families,preferred_locations,relocation_locations,preferred_brands,excluded_brands,preferences").eq("user_id",currentUser.id).maybeSingle(),
   // Found automatically every 6 hours in the Fashion News (public data).
   supabase.from("outreach_auto_signals").select("lead").order("latest_at",{ascending:false}).limit(150)
@@ -1864,18 +1865,25 @@ async function renderOutreach(){
    filterOutreachForMember(buildOutreachLeads(allCurated,signalsRes.data||[]),careerRes.data?.primary_role_families||[])
     .filter(l=>!brandMatches(l.brand,careerRes.data?.excluded_brands||[])&&!avoidedSector({},l.brand,careerRes.data?.preferences?.avoid_sectors)),
    careerRes.data?.preferred_locations||[],careerRes.data?.relocation_locations||[]);
- // A small brand can be buried among thousands of general news results. Search for each named brand.
- const newsMatches=await Promise.all(baseLeads.map(async lead=>{
+ // Lookup all currently displayed brands together; no per-brand jobs query and
+ // no CV or posting bodies. Existing drafts and the spontaneous route stay intact.
+ const currentDrafts=Object.fromEntries((draftsRes.data||[]).map(d=>[d.outreach_key,d]));
+ const vacancyLeads=baseLeads.filter(l=>currentDrafts[l.key]?.status!=="archived");
+ const vacancyPromise=careerRes.error||personRes.error||preferencesRes.error||draftsRes.error
+   ?Promise.resolve(Object.fromEntries(vacancyLeads.map(l=>[l.key,{status:"unavailable",jobs:[]}])))
+   :resolveDirectVacancies(supabase,vacancyLeads,{...(careerRes.data||{}),avoid_role_traits:preferencesRes.data?.avoid_role_traits||[]},personRes.data?.seniority,currentUser.id);
+ // A small brand can be buried among thousands of general news results.
+ const [directVacancies,newsMatches]=await Promise.all([vacancyPromise,Promise.all(baseLeads.map(async lead=>{
    const term=String(lead.brand||"").replace(/[%_,().]/g," ").trim().slice(0,80);
    if(!term)return {key:lead.key,data:[]};
    try{
      const result=await supabase.from("world_news_items").select("title,summary,url,published_at").or("title.ilike.%"+term+"%,summary.ilike.%"+term+"%").order("published_at",{ascending:false,nullsFirst:false}).limit(20);
      return {key:lead.key,data:result.data||[],error:result.error};
    }catch(e){return {key:lead.key,data:[],error:e}}
- }));
+ }))]);
  const allLeads=enrichOutreachLeads(baseLeads.map(lead=>{
    const match=newsMatches.find(x=>x.key===lead.key);
-   return attachBrandNews([lead],match?.data||[])[0];
+   return {...attachBrandNews([lead],match?.data||[])[0],directVacancies:directVacancies[lead.key]};
  }),brandSourcesRes||{});
  const siteEmails=contactsRes?.brands||{};
  for(const lead of allLeads){

@@ -1350,3 +1350,9 @@ a.agSecondary{text-decoration:none;display:inline-flex;align-items:center}
 .outIgnored summary{cursor:pointer}
 .outIgnoredRow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.08)}
 .outIgnoredRow button{background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit}
+
+/* Inline alternative to spontaneous applications; keep long job titles usable on mobile. */
+.outDirectVacancies{min-width:0;max-width:100%;margin:12px 0 16px}
+.outDirectVacancies .outSmallNote{margin:6px 0}
+.outDirectVacancies .outEditorialSources{margin:6px 0;min-width:0}
+.outDirectVacancies .outEditorialSources a{max-width:100%;overflow-wrap:anywhere;white-space:normal}

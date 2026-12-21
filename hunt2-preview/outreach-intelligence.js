@@ -1,5 +1,6 @@
 /* Spontanee — evidence-first discovery and folder rendering. No social scraping. */
 import {latestMoment,whatItMeans,whyForYou,timingLever} from "./outreach-why.mjs?v=20261221-evidence";
+import {directVacancyUrl} from "./outreach-vacancies.mjs?v=20261221-1";
 import {TOPICS,bestRecords,experienceSentence,projectSentence,studySentence,skillsSentence,capital} from "./cv-story.mjs?v=20261211-1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const safeLink=value=>{try{const u=new URL(String(value||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
@@ -355,6 +356,27 @@ function sourceCatalog(lead){
 const sourceItem=x=>'<li class="outSourceRow"><div><span class="outSourceType">'+esc(x.type)+'</span><strong>'+esc(x.title)+'</strong>'+
  '<small>'+esc(x.publisher)+(x.date?" · "+esc(dateText(x.date)):"")+(x.verification?" · "+esc(x.verification):"")+'</small></div>'+
  '<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">Apri fonte ↗</a></li>';
+// Radar listings are alternatives to a spontaneous application, not a CV score.
+function directVacancyBlock(lead,compact=false){
+ const lookup=lead.directVacancies;
+ if(!lookup)return "";
+ const jobs=(lookup.jobs||[]).filter(job=>directVacancyUrl(job.url)&&job.title);
+ if(lookup.status==="found"&&jobs.length){
+  const shown=compact?jobs.slice(0,1):jobs;
+  return '<div class="outDirectVacancies" data-outreach-direct-vacancies><p class="outSmallNote"><strong>Prima, valuta gli annunci nel radar</strong></p>'+
+   '<div class="outEditorialSources">'+shown.map(job=>'<a data-outreach-direct-job="'+esc(job.id)+'" href="'+esc(directVacancyUrl(job.url))+'" target="_blank" rel="noopener noreferrer">'+esc(job.title)+(job.city?' · '+esc(job.city):"")+' ↗</a>').join("")+'</div>'+
+   '<p class="outSmallNote">'+(compact?'Area e città coerenti; requisiti da verificare.':'Annunci recenti associati al brand nelle tue aree e città, con requisiti e disponibilità da verificare. Puoi comunque preparare una candidatura spontanea.')+'</p></div>';
+ }
+ if(compact)return "";
+ const messages={
+  needs_preferences:"Completa aree e città nel Profilo per individuare annunci nel radar.",
+  unlinked:"Non abbiamo associato con certezza questo brand al radar delle offerte. Consulta anche il suo sito ufficiale.",
+  unavailable:"Il controllo degli annunci nel radar non è disponibile al momento. Puoi consultare le fonti e preparare una candidatura spontanea.",
+  partial:"La ricerca degli annunci nel radar è parziale: non ne sono stati individuati di pertinenti tra quelli consultati.",
+  not_found:"Non abbiamo individuato altri annunci recenti nelle tue aree e città tra quelli consultati nel radar. Questo non significa che il brand non stia assumendo."
+ };
+ return '<p class="outSmallNote" data-outreach-direct-status="'+esc(lookup.status)+'">'+esc(messages[lookup.status]||messages.unavailable)+'</p>';
+}
 export function renderOutreachCards(leads=[],drafts={}){
  if(!leads.length)return '<section class="outEmpty"><h2>Nessun brand da segnalare per ora.</h2><p>Mostreremo i brand con sviluppi commerciali sostenuti da fonti consultabili.</p></section>';
  return '<div class="outResultsV6">'+leads.map(lead=>{
@@ -371,7 +393,7 @@ export function renderOutreachCards(leads=[],drafts={}){
    '<span class="outEditorialKicker">'+(lead.place?esc(String(lead.place).toUpperCase())+(lead.placeKind==="relocation"?" · CITTÀ PER UN TRASFERIMENTO":" · LA TUA CITTÀ"):"BRAND DA CONTATTARE")+'</span><h2>'+esc(lead.brand)+'</h2>'+
    (status==="applied"||(status==="preparing"&&drafts[lead.key]?.email_body)?'<span class="outDraftStatus">'+esc(status==="applied"?"Contattato":"In preparazione")+'</span>':"")+'</div>'+
    '<div class="outEditorialSignal"><span class="outEditorialKicker">DAL MONDO DEL BRAND · '+esc(dateText(date))+'</span>'+
-   '<h3>'+esc(headline)+'</h3><p>'+esc(summary)+'</p>'+
+   '<h3>'+esc(headline)+'</h3><p>'+esc(summary)+'</p>'+directVacancyBlock(lead,true)+
    '<div class="outEditorialSources">'+unique.slice(0,2).map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.publisher)+' ↗</a>').join("")+'</div></div>'+
    '<div class="outEditorialAction"><button type="button" data-outreach-open="'+esc(lead.key)+'">Apri analisi <span aria-hidden="true">↗</span></button>'+
    (status!=="applied"?'<button type="button" class="outIgnore" data-outreach-ignore="'+esc(lead.key)+'">Ignora</button>':"")+'</div></article>';
@@ -457,7 +479,7 @@ export function renderOutreachFolder(lead,{cvs=[],cvId="",draft=null,person={},p
    '<button type="button" class="folderTab" role="tab" id="outTabNews" aria-selected="false" aria-controls="outNews" data-outreach-jump="news">News & fonti</button></nav>'+
   '<section class="outV3Section outReason outTabPanel" id="outReason" role="tabpanel" aria-labelledby="outTabReason" data-outreach-panel="reason">'+
     '<div class="outSectionIntro"><span class="outSectionKicker">IL BRAND, OGGI</span>'+
-    '<h2>Perché contattare '+esc(lead.brand)+' adesso</h2></div>'+
+    '<h2>Perché contattare '+esc(lead.brand)+' adesso</h2></div>'+directVacancyBlock(lead)+
     '<div class="outBrandInsightGrid">'+
       '<article class="outSignalNarrative">'+
         '<span class="outInsightEyebrow">1 · LA NOTIZIA'+(moment?.date?' · '+esc(dateText(moment.date)):"")+'</span>'+
@@ -475,7 +497,7 @@ export function renderOutreachFolder(lead,{cvs=[],cvId="",draft=null,person={},p
   '<div class="outTabPanel outApplicationPane" id="outApplication" role="tabpanel" aria-labelledby="outTabApplication" data-outreach-panel="application" hidden><section class="outV3Section outV3Application"><div class="outSectionIntro">'+
    '<span class="outSectionKicker">COME CANDIDARTI</span><h2>La tua candidatura a '+esc(lead.brand)+'</h2>'+
    '<p>Quattro passi: il CV giusto, cosa raccontare di te, il messaggio, dove inviarlo. HUNT non invia nulla al posto tuo.'+(draft?.status==="applied"?' <strong>Hai già segnato questa candidatura come inviata.</strong>':"")+'</p></div>'+
-   '<div class="outStep"><span class="outStepNum">1</span><div class="outStepBody"><h3>Il CV da allegare</h3>'+
+   directVacancyBlock(lead)+'<div class="outStep"><span class="outStepNum">1</span><div class="outStepBody"><h3>Il CV da allegare</h3>'+
     '<select id="outCvChoice" aria-label="CV da allegare">'+(cvOptions||'<option value="">Nessun CV caricato</option>')+'</select>'+
     '<p class="outSuggestedCv" id="outSuggestedCv">'+(suggestion?
       'Consigliato: <strong>'+esc(suggestion.name)+'</strong>. '+esc(explainOutreachCvChoice(lead,cvs,suggestion)).replace(/\s+academic project/gi,"")+'':'Carica e conferma un CV dal tuo Profilo.')+'</p>'+
