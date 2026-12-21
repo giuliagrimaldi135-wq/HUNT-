@@ -1,3 +1,4 @@
+import {documentedLanguages} from "./required-languages.mjs";
 const FAMILIES={
  "Merchandising":[/merchandising mix|product mix|assortimento|assortment|product assortment/i,/sell.?in|sell.?out|kpi|sales analysis|retail performance/i,/capsule|collection planning|collezion/i,/showroom/i],
  "Buying":[/open.to.buy|\botb\b|buying budget/i,/buyer|buying|supplier|vendor/i,/assortiment|assortment|product selection/i,/ordini|orders|showroom/i],
@@ -98,17 +99,10 @@ export function matchingCvEvidence(profile,description){
   return {points:Math.min(16,matches.reduce((n,m)=>n+m.points,0)),reasons,gaps,matched:matches.map(m=>m.label)};
 }
 
-const LANGUAGE_NAMES={
- italian:/\b(?:italian|italiano|italiana|italien)\b/i,
- english:/\b(?:english|inglese|anglais|ingles)\b/i,
- french:/\b(?:french|francese|fran[cç]ais)\b/i,
- german:/\b(?:german|tedesco|deutsch|allemand)\b/i,
- spanish:/\b(?:spanish|spagnolo|espa[nñ]ol|espagnol)\b/i
-};
 const LANGUAGE_LABELS={italian:"italiano",english:"inglese",french:"francese",german:"tedesco",spanish:"spagnolo"};
 export function requiredLanguageEvidence(profile,required=[]){
   if(!(profile?.profile_confirmed_by_user||profile?.profile_verified_from_user_history))return {penalty:0,gaps:[]};
-  const names=(Array.isArray(profile.languages)?profile.languages:[]).filter(v=>typeof v==="string").join("; ");
-  const missing=[...new Set(required)].filter(l=>LANGUAGE_NAMES[l]&&!LANGUAGE_NAMES[l].test(names));
-  return {penalty:names.trim()?Math.min(6,missing.length*2):0,gaps:missing.map(l=>"Lingua richiesta nell’annuncio non documentata nel CV: "+LANGUAGE_LABELS[l]+". Da verificare.")};
+  const known=new Set(documentedLanguages(profile.languages));
+  const missing=[...new Set(required)].filter(l=>LANGUAGE_LABELS[l]&&!known.has(l));
+  return {penalty:known.size?Math.min(6,missing.length*2):0,gaps:missing.map(l=>"Lingua richiesta nell’annuncio non documentata nel CV: "+LANGUAGE_LABELS[l]+". Da verificare.")};
 }

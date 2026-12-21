@@ -6,6 +6,7 @@ import { chooseUniqueJobs, freshnessCutoff } from "./recommendation-guard.mjs";
 import { chooseRelevantCvProfile,matchingCvEvidence,requiredLanguageEvidence } from "./cv-evidence.mjs";
 import { supplierRiskNeedsExplicitInterest, fashionSourcingEvidence } from "./role-specialization.mjs";
 import {assessSeniority,isEarlyCareerMismatch} from "./seniority-guard.mjs";
+import {requiredLanguages} from "./required-languages.mjs";
 import {analysisNeedsWrite,matchNeedsWrite,existingRecommendationKey} from "./match-write-policy.mjs";
 import {LIGHT_JOB_COLUMNS,FULL_JOB_COLUMNS,fromCompactLight,lightJob,jobFingerprint,userFingerprint,duplicateCandidateIds,planEvaluation,nextState,priorityScore,canSkipRun} from "./incremental-plan.mjs";
 
@@ -14,7 +15,7 @@ const DAY=86400000;
 const MODEL_VERSION="cv-evidence-v3";
 // Bump whenever scoring/eligibility logic below changes: it forces a FULL
 // evaluation of every user and vacancy on the next run.
-const ENGINE_VERSION="match-engine-2026-12-21.3|"+MODEL_VERSION;
+const ENGINE_VERSION="match-engine-2026-12-21.4|"+MODEL_VERSION;
 
 async function sha256Hex(v:string){
   const b=await crypto.subtle.digest("SHA-256",enc.encode(v));
@@ -53,15 +54,6 @@ function roleFamily(title:string){
   if(/sustainab/.test(t)) return "Sustainability";
   if(/technology|\bit\b|software developer|engineer/.test(t)) return "Technology";
   return null;
-}
-function requiredLanguages(desc:string){
-  const t=desc.toLowerCase();
-  const langs:string[]=[];
-  for(const lang of ["italian","english","french","german","spanish"]){
-    const re=new RegExp("(fluent|fluency|business fluent|professional proficiency|native).{0,25}"+lang+"|"+lang+".{0,25}(required|mandatory|fluent)");
-    if(re.test(t))langs.push(lang);
-  }
-  return langs;
 }
 function specialistSignals(desc:string,title:string){
   const t=(title+" "+desc).toLowerCase();
