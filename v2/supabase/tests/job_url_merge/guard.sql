@@ -28,6 +28,11 @@ do $$ declare j public.jobs; begin
   assert j.metadata ? 'hard_requirements' and j.metadata->>'provider_date'='posted', 'metadata non uniti';
   assert j.role_family='Merchandising' and j.seniority='mid_level', 'classificazione del matcher sovrascritta';
   assert j.first_seen_at='2026-12-01', 'prima osservazione spostata in avanti';
+  -- il matcher riclassifica (scrive hard_requirements): la sua classificazione passa
+  update public.jobs set role_family='Buying', seniority='senior', metadata=metadata||'{"hard_requirements":{"analyzer_version":"eligibility-v2","min_years_experience":5}}' where id=j.id;
+  select * into j from public.jobs where id=j.id;
+  assert j.role_family='Buying' and j.seniority='senior' and (j.metadata->'hard_requirements'->>'min_years_experience')='5', 'riclassificazione del matcher bloccata';
+  update public.jobs set role_family='Merchandising', seniority='mid_level' where id=j.id;
   -- titolo cambiato: l'analisi non vale più, la classificazione nuova passa
   update public.jobs set canonical_title='Senior Buyer', role_family='Retail', metadata='{"discovered_by":"hunt-radar-import-v1"}' where id=j.id;
   select * into j from public.jobs where id=j.id;
