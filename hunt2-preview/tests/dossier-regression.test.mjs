@@ -5,7 +5,7 @@ const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 const cv=readFileSync(new URL("../cv-profile.js",import.meta.url),"utf8");
 const cvWorkspace=readFileSync(new URL("../cv-workspace.js",import.meta.url),"utf8");
 const jobWorkspace=readFileSync(new URL("../job-workspace.js",import.meta.url),"utf8");
-const folderStart=app.indexOf("async function renderOpportunityFolder(jobId){");
+const folderStart=app.indexOf("async function renderOpportunityFolder(jobId,");
 const folderEnd=app.indexOf("function statusLabel(",folderStart);
 const folder=app.slice(folderStart,folderEnd);
 test("Dossier news scorer has a defined company name (regression: Can't find variable)",()=>{
@@ -111,5 +111,10 @@ test("Candidate can return to the same vacancy after reviewing or editing a CV",
  assert.match(app,/async function renderProfile\(fromJobId=null(,notice="")?\)/);
  assert.match(app,/id="profileBackToJob"/);
  assert.match(app,/backToJob\.onclick=\(\)=>openOpportunityFolder\(fromJobId,false\)/);
- assert.match(app,/refresh:\(\)=>renderProfile\(fromJobId\)/);
+ assert.match(app,/refresh:\(\)=>\{if\(isCurrent\(\)\)renderProfile\(fromJobId\)\}/);
+});
+
+test("Dossier discards late private reads before using them",()=>{
+ assert.match(folder,/const row=await getOpportunityDetail\(jobId,isCurrent\);\s*if\(!isCurrent\(\)\)return;/);
+ assert.match(folder,/if\(!isCurrent\(\)\)return;\s*const brandReadIds=/);
 });
