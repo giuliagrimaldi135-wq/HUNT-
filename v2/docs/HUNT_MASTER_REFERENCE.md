@@ -297,6 +297,11 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
   - **Non ancora verificato a runtime**, perché ogni chiamata è bloccata dal 402: va controllato dopo lo sblocco (prime righe in `hunt_ops.function_usage_hourly`).
   - **Rollback:** ripubblicare lo stesso `index.ts` d'avvio puntando al commit `1e59482f1149b628369501eb7a3031610d8bbb72` (codice precedente a #66/#67).
   - Il workflow `hunt-supabase-deploy.yml` resta disponibile per il futuro, se verrà aggiunto il segreto GitHub `SUPABASE_ACCESS_TOKEN` con permesso di scrittura sulle funzioni. Il token salvato nell'ambiente cloud il 24/11 ha solo permessi di lettura e non è servito.
+- **21/12/2026, modifiche applicate in produzione con autorizzazione dell'utente** (dettagli in `HUNT_DOPPIONI_SIMULAZIONE_2026-12-21.md`):
+  - migrazioni `hunt_jobs_identity_guard` (colonna `jobs.canonical_apply_url`, guardia `hunt_jobs_identity_guard`, RPC `hunt_radar_close_missing`, fusione e ritorno indietro) e `hunt_match_light_jobs` (lettura compatta del matcher). Verificato: il codice delle 7 funzioni in produzione coincide con quello testato (impronta md5 senza commenti);
+  - Edge Functions pubblicate con l'`index.ts` d'avvio bloccato al commit: `hunt-radar-import` v3, `hunt-source-discovery` v23, `hunt-successfactors-public` v11 (commit `aa1558181d93e9112726f2f0f54b832bb2ba0658`), `hunt-match-refresh` v28 (commit `0be60495cc101d885946c589c26eab306e7fd64a`). Verificato che si avviano (risposta 401 senza token);
+  - rollback delle funzioni: ripubblicare l'avvio ai commit precedenti `654ce82bba993e40f4597fde7f53677e9a4cac47` (radar-import), `ad9be712099555e46420e86e5802706739862023` (source-discovery, successfactors), `327468531f819215e8385e2bda07176fedafcdf8` (match-refresh);
+  - fusione dei 90 doppioni eseguita (run `675955fe-ff12-4e14-83fd-c6d3d85c9eeb`); ritorno indietro: `select hunt_ops.rollback_job_url_merge('675955fe-ff12-4e14-83fd-c6d3d85c9eeb');`.
 - **Accesso di Claude:** connettore Supabase **collegato dal 24/11** (lettura del database, migrazioni e funzioni, sempre con autorizzazione dell'utente).
 
 ### Vercel
@@ -348,10 +353,16 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
   - messaggi chiari sul 402 nella UI (#62);
   - radar pubblico temporaneo (#63–#65).
 - **24/11:** analisi completa; PR #66 (matching incrementale) e #67 (protezione preventiva dei consumi), con revisione della telemetria e allerta automatica. Vedi §12.
+- **20–21/12:**
+  - falsa fonte Alighieri: causa nel radar (#218) e nell'import, che riscriveva i metadata e cancellava la quarantena (guardia #221);
+  - 90 offerte doppie per la barra finale del link unite senza cancellare righe (#220, #221, #222); i tre scanner cercano le offerte per link normalizzato;
+  - matcher con lettura compatta (#224); classificazione multilingue del radar (#225).
 
 ---
 
 ## 8. Problemi aperti, in ordine di priorità
+
+0. **Aggiornamento 21/12.** Doppioni per link: risolti e protetti. Alighieri: 472 annunci attivi nel database da chiudere con l'import del radar (verifica programmata). Egress: la pausa di budget del 20/12 viene dal matcher (circa 8 MB a giro, 75% del budget); corretti il ciclo radar/matcher sulla classificazione (#221, #222) e il formato di lettura (#224), da misurare nei giorni seguenti. Classificazione: 744 annunci del radar senza area su 5.920 (erano 982).
 
 1. **Supabase bloccato fino all'8/12.**
    - #66 e #67 sono già unite: con autorizzazione, applicare le migrazioni e ridistribuire le funzioni.
@@ -376,7 +387,7 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 9. **Sicurezza:**
    - repository pubblico, da valutare se renderlo privato;
    - protezione contro le password compromesse in Supabase Auth, da verificare;
-   - la funzione pubblica `hunt_egress_alert` espone solo codici di stato.
+   - la funzione pubblica `hunt_egress_alert` espone solo codici di stato. Permessi lasciati invariati su richiesta dell'utente (21/12). Pronta l'alternativa senza chiavi: funzione `hunt-egress-status` con identità OIDC di GitHub e workflow che la prova per prima (#223). Da pubblicare e poi revocare `anon`, con autorizzazione.
 10. **Vercel:** chiarire account e progetto, `build-rate-limit`, ruolo di `v2/web`. Rimandato per decisione dell'utente.
 
 ---
@@ -589,6 +600,7 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 | 20/12/2026 | Claude (analisi completa richiesta dall'utente) | **Causa della falsa fonte Alighieri e annunci rimasti online.** (1) `discover.py` considerava il dominio di un brand britannico come «co.uk»: `career_origins` provava quindi `https://jobs.co.uk` come sottodominio carriere del brand e `same_site` lo riteneva suo. Corretti `registered_root`/`same_site` (suffissi di secondo livello .co.uk, .com.au…) e aggiunto `employer_is_brand`: un sito carriere fuori dal dominio del brand è accettato solo se il JobPosting nomina il brand come datore di lavoro. (2) La fonte disattivata il 20/12 lasciava i suoi 462 annunci in `jobs.json` fino a 7 giorni; ora `refresh.py` toglie subito gli annunci delle fonti con `enabled: false` (l'import li chiude poi nel database). Test in `test_discover.py`. |
 | 20/12/2026 | Claude (analisi completa richiesta dall'utente) | **Report `v2/docs/HUNT_ANALISI_2026-12-20.md`**: stato verificato su codice, radar e database (sola lettura), 9 problemi in ordine di priorità con causa, soluzione, rischi e verifica, e piano di 4 settimane. Punti principali: annunci falsi Alighieri (corretto nel codice, PR #218), 171 doppioni da due catene di raccolta, pausa giornaliera degli scanner per il tetto di egress, punteggi di abbinamento con soli 4 valori, radar sbilanciato su negozi e Stati Uniti, `hunt_egress_alert` eseguibile da `anon`. Nessuna modifica a database, funzioni Edge o cron. |
 | 21/12/2026 | Claude (su richiesta dell'utente, nessuna modifica in produzione) | **Simulazione della fusione dei doppioni** (`v2/docs/HUNT_DOPPIONI_SIMULAZIONE_2026-12-21.md`). Regola prudente `hunt_canonical_apply_url` (tiene JobID, id e maiuscole del percorso): 90 gruppi da 2 righe, non 92/171. SQL proposto in `v2/supabase/sql/proposed/` (non applicato), test locali in `v2/supabase/tests/job_url_merge/` su copia dei 180 annunci reali: nessuna riga cancellata, riferimenti spostati, ritorno indietro con impronta md5 identica su 8 tabelle; 8 rotture volute del codice tutte intercettate. Trovato che radar-import, source-discovery e successfactors annullerebbero in parte la fusione: servono correzioni e deploy prima. `hunt_egress_alert`: revoca ad anon non eseguita perché romperebbe il monitor `hunt-supabase-guard.yml`. | Codice e test presenti; produzione invariata, in attesa di decisione |
+| 21/12/2026 | Claude (autorizzazioni dell'utente del 21/12) | **Doppioni, guardia su jobs, scanner, matcher, classificazione.** (1) Causa Alighieri: alle 14:42 UTC del 20/12 un aggiornamento SQL diretto ha toccato le 476 righe Alighieri; alle 14:52 `hunt-radar-import` le ha riscritte con il file del radar che le conteneva ancora, sostituendo i metadata e rimettendo lo stato attivo (nessuna traccia di quarantena rimasta). (2) Migrazione `hunt_jobs_identity_guard` applicata: colonna `canonical_apply_url`, guardia che conserva quarantena e marcatori di fusione, non riattiva doppioni uniti, non sposta in avanti la prima osservazione, unisce i metadata del radar e conserva la classificazione del matcher (#221, #222). (3) Scanner radar-import, source-discovery, successfactors-public pubblicati: ricerca per link normalizzato, rispetto di `merged_into`, righe del radar non riscritte dagli altri scanner, maison Kering complete. (4) Simulazione ripetuta sui dati del 21/12 (90 coppie, tutte le verifiche superate) e prova in produzione identica (stessa impronta delle coppie); fusione eseguita: 0 righe cancellate nelle 8 tabelle, 0 doppioni rimasti, 90 doppioni chiusi con `merged_into`, aziende, link e date di pubblicazione dei 90 sopravvissuti invariati; aziende Kering verificate su titolo e link (42 su 42). (5) Matcher: lettura compatta pubblicata (#224), misura attesa da circa 5,0 a 2,9 MB di letture per giro. (6) Monitor consumi senza chiavi (OIDC GitHub) pronto e non pubblicato (#223). (7) Radar: classificazione multilingue, senza area da 982 a 744 su 5.920; `level_source` per non presentare come entry level un livello sconosciuto (#225). | Verificato in produzione (1–4); 5 e 7 da misurare nei prossimi giri |
 
 **Ricerca fonti del 24/11 (da riprendere nella prossima sessione):**
 - **Provati circa 150 brand di lusso** (Kering, Richemont, LVMH, maison italiane e francesi) su Greenhouse, Lever, Ashby e SmartRecruiters: quasi nessuno li usa. Le grandi maison usano SuccessFactors, Workday, Oracle o siti propri.
