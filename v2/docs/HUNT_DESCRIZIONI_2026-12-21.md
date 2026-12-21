@@ -43,8 +43,22 @@ Il saldo è negativo: si risparmiano circa 5 MB al giorno e se ne aggiungono cir
 - Il matcher rifà un giro completo ogni 24 ore (`FULL_REFRESH_MS`), che rilegge ogni volta tutte le descrizioni. Più descrizioni recuperiamo, più costa questo giro. Suggerimento per ChatGPT: nel giro completo giornaliero riusare l'impronta della descrizione (già letta con `hunt_match_light_jobs`) e rileggere il testo solo quando l'impronta è cambiata.
 - Nessun ricalcolo completo forzato è stato avviato.
 
+## Lettori per i siti che non davano la descrizione (21/12, PR #236, `hunt-description-repair` v7, commit `2d2da3fa8b150016780090a55e67a48daf3ac354`)
+
+Ho aperto una pagina reale per ogni sito (rispettando robots.txt) e provato l'estrattore sulle pagine fallite in produzione.
+
+| Sito | Cosa ho trovato | Esito |
+|---|---|---|
+| careers.otb.net (SAP SuccessFactors) | Dati strutturati presenti; il lettore esistente estrae 2.650–4.966 caratteri dalle stesse pagine fallite in produzione | Causa del fallimento in produzione non nota: ora viene registrata (`description_repair.reason`) e le pagine vengono riprovate dopo 1 giorno |
+| jobs.todsgroup.com (stessa piattaforma) | Il titolo è solo in `og:title`, non in `itemprop=title` | Lettore corretto: 3.832 caratteri dalla pagina reale |
+| careers.zegnagroup.com (Altamira) | Testo nel blocco `jobDetail__body`, preceduto da una presentazione dell'azienda | Lettore nuovo: 3.450 caratteri, presentazione tolta, pagina di un altro ruolo rifiutata |
+| talents.hermes.com (Oracle Recruiting) | Nella pagina c'è solo un riassunto troncato («People Manag...»); il testo completo arriva da un'interfaccia interna dell'app | Nessun lettore: niente interfacce interne e niente testo parziale |
+| careers.richemont.com | Risponde con una verifica anti-bot di Cloudflare | Nessun lettore: la verifica non si aggira; il motivo `anti_bot` rimanda il tentativo di 14 giorni |
+
+Nuovi tentativi: errori temporanei (HTTP 5xx o 429, timeout, rete) dopo 1 giorno; `anti_bot` dopo 14; gli altri motivi dopo 7. I fallimenti registrati prima del 21/12, senza motivo, vengono riprovati dopo 1 giorno. Verificato: la funzione si avvia (401 senza token). Da verificare dopo il giro delle 16:35 UTC: descrizioni recuperate per sito e consumo.
+
 ## Prossimi passi (area di Claude)
 
-1. Lettori della descrizione per i siti che oggi non la danno (OTB, Zegna, Richemont, Hermès, Tod's), solo dalla pagina ufficiale e senza aggirare protezioni.
+1. Dopo il prossimo giro: leggere i motivi registrati per OTB e decidere se serve altro.
 2. Quando un utente nuovo sceglie città o aree diverse, il filtro si allarga da solo (le preferenze si leggono a ogni giro).
 3. Le offerte fuori dalle preferenze degli utenti restano senza descrizione finché qualcuno non le può ricevere.
