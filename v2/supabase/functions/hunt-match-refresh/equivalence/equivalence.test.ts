@@ -40,6 +40,8 @@ Deno.test("incremental matching equals full evaluation at every step",async()=>{
   assertEquals(byName.stale_job_back_active.jobsEvaluated,1);
   assertEquals(byName.time_passes_2_days.modeReason,"daily_safety_refresh");
   assertEquals(byName.time_passes_10_hours_priority_only.mode,"incremental");
+  // With the database functions, vacancies are read in compact form.
+  for(const s of inc)if(s.body.mode!=="skipped")assertEquals(s.body.jobsRead,"compact",s.name);
   // Every full-mode step still reads everything, like the previous matcher.
   for(const s of full)assertEquals(s.body.mode,"full");
 });
@@ -50,5 +52,6 @@ Deno.test("without the new database functions the matcher behaves as before (alw
     assertEquals(s.status,200,s.name);
     assertEquals(s.body.mode,"full");
     assertEquals(s.body.stateSaved,false);
+    assertEquals(s.body.jobsRead,"paged");
   }
 });

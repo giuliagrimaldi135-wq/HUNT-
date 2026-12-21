@@ -7,7 +7,7 @@ import { chooseRelevantCvProfile } from "./cv-evidence.mjs";
 import { supplierRiskNeedsExplicitInterest, fashionSourcingEvidence } from "./role-specialization.mjs";
 import {seniorityOverrideFromTitle} from "./seniority-guard.mjs";
 import {analysisNeedsWrite,matchNeedsWrite,existingRecommendationKey} from "./match-write-policy.mjs";
-import {LIGHT_JOB_COLUMNS,FULL_JOB_COLUMNS,lightJob,jobFingerprint,userFingerprint,duplicateCandidateIds,planEvaluation,nextState,priorityScore,canSkipRun} from "./incremental-plan.mjs";
+import {LIGHT_JOB_COLUMNS,FULL_JOB_COLUMNS,fromCompactLight,lightJob,jobFingerprint,userFingerprint,duplicateCandidateIds,planEvaluation,nextState,priorityScore,canSkipRun} from "./incremental-plan.mjs";
 
 const enc=new TextEncoder();
 const DAY=86400000;
@@ -244,6 +244,31 @@ function profileEvidence(cv:any,family:string|null){
 
 // Light rows of every fresh vacancy, page by page, at most MAX_ACTIVE_JOBS.
 const MAX_ACTIVE_JOBS=12000;
+// Same vacancies and columns in compact form, with md5(description), from
+// public.hunt_match_light_jobs (one call per 2000 vacancies). null when the
+// function is not available: the caller then reads as before.
+async function readActiveJobsCompact(db:any,cutoff:string,verifiedSince:string){
+  const data:any[]=[],digests=new Map<string,string>();
+  let after:string|null=null;
+  while(data.length<MAX_ACTIVE_JOBS){
+    const page:any=await db.rpc("hunt_match_light_jobs",{p_cutoff:cutoff,p_verified_since:verifiedSince,p_after:after,p_limit:2000});
+    if(page.error||!Array.isArray(page.data))return null;
+    for(const values of page.data){
+      const {row,descriptionMd5}:any=fromCompactLight(values);
+      data.push(row);digests.set(String(row.id),descriptionMd5);
+    }
+    if(page.data.length<2000)break;
+    after=String(page.data[page.data.length-1][0]);
+  }
+  return {data:data.slice(0,MAX_ACTIVE_JOBS),digests,raw:data.length};
+}
+// Compact read first; the paged object read is the fallback.
+async function readActiveJobs(db:any,cutoff:string,verifiedSince:string):Promise<{data:any[]|null,error:any,digests:Map<string,string>|null}>{
+  const compact=await readActiveJobsCompact(db,cutoff,verifiedSince).catch(()=>null);
+  if(compact)return {data:compact.data,error:null,digests:compact.digests};
+  const paged=await readActiveJobsPaged(db,cutoff,verifiedSince);
+  return {...paged,digests:null};
+}
 async function readActiveJobsPaged(db:any,cutoff:string,verifiedSince:string){
   const data:any[]=[];
   for(let from=0;from<MAX_ACTIVE_JOBS;from+=1000){
@@ -285,12 +310,12 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
   if(canSkipRun({state:previousState,engineVersion:ENGINE_VERSION,token:changeToken,nowMs,forceFull:params?.full===true})){
     return new Response(JSON.stringify({ok:true,mode:"skipped",modeReason:"no_input_changed",readBytesEstimate}),{headers:{"content-type":"application/json"}});
   }
-  const [{data:jobs,error:jobsError},{data:prefs,error:prefsError},{data:profiles,error:profilesError},{data:personal,error:personalError},{data:cvs,error:cvsError},{data:existingMatches,error:existingMatchesError}]=await Promise.all([
+  const [{data:jobs,error:jobsError,digests:compactDigests},{data:prefs,error:prefsError},{data:profiles,error:profilesError},{data:personal,error:personalError},{data:cvs,error:cvsError},{data:existingMatches,error:existingMatchesError}]=await Promise.all([
     // Light columns only: descriptions are read below just for vacancies that
     // must be evaluated again (see incremental-plan.mjs).
     // Read page by page (PostgREST returns at most 1,000 rows per request): with
     // the radar import (11/12/2026) there are several thousand fresh vacancies.
-    readActiveJobsPaged(db,cutoff,new Date(nowMs-7*DAY).toISOString()),
+    readActiveJobs(db,cutoff,new Date(nowMs-7*DAY).toISOString()),
     db.from("career_preferences").select("user_id,primary_role_families,preferred_locations,relocation_locations,employment_types,preferences"),
     db.from("profiles").select("user_id,seniority").eq("onboarding_completed",true),
     db.from("user_personalization").select("user_id,interest_areas,avoid_role_traits"),
@@ -318,7 +343,11 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
   // instead of the full description text.
   const digests=new Map<string,string>();
   let digestsAvailable=false;
-  if(lightRows.length){
+  if(compactDigests){
+    // Already read with the compact rows: no separate digest calls.
+    for(const [id,md5] of compactDigests)digests.set(id,md5);
+    digestsAvailable=lightRows.every((j:any)=>digests.has(String(j.id)));
+  }else if(lightRows.length){
     // Blocks of 1000: the RPC reads at most 2000 ids and PostgREST returns at
     // most 1000 rows, so one call for ~5000 radar jobs forced FULL mode (~10 MB).
     let digestFailed=false;
@@ -586,5 +615,5 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
   // Persist the evaluation state only after every write above succeeded.
   const state=nextState({previous:previousState,mode:plan.mode,engineVersion:ENGINE_VERSION,nowMs,uniqueJobIds,jobFps,userFps,evaluated,matchedKeys,token:changeToken});
   const {error:stateError}=await db.rpc("hunt_match_refresh_state_put",{p_state:state});
-  return new Response(JSON.stringify({ok:true,mode:plan.mode,modeReason:plan.reason,changeReasons:plan.reasons,jobsEvaluated:evaluated.size,descriptionsRead:fullRows.size,digestsAvailable,stateSaved:!stateError,readBytesEstimate,priorityOnlyRefreshes,considered,matched,rejected,missingDetails,uniqueVacancies:uniqueJobs.length,duplicateRecommendationsRemoved:duplicatesWithMatches.length,providerOldCandidatesExcluded:provablyOldJobIDs.length,analysisWrites,recommendationWrites,skippedWrites,actualDeletes:[...removeIdsByUser.values()].reduce((n,s)=>n+s.size,0)}),{headers:{"content-type":"application/json"}});
+  return new Response(JSON.stringify({ok:true,jobsRead:compactDigests?"compact":"paged",mode:plan.mode,modeReason:plan.reason,changeReasons:plan.reasons,jobsEvaluated:evaluated.size,descriptionsRead:fullRows.size,digestsAvailable,stateSaved:!stateError,readBytesEstimate,priorityOnlyRefreshes,considered,matched,rejected,missingDetails,uniqueVacancies:uniqueJobs.length,duplicateRecommendationsRemoved:duplicatesWithMatches.length,providerOldCandidatesExcluded:provablyOldJobIDs.length,analysisWrites,recommendationWrites,skippedWrites,actualDeletes:[...removeIdsByUser.values()].reduce((n,s)=>n+s.size,0)}),{headers:{"content-type":"application/json"}});
 }));
