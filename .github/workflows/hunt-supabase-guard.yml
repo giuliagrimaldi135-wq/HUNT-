@@ -49,6 +49,12 @@ jobs:
             // 1. Accesso dedicato: identità firmata da GitHub, nessuna chiave.
             try {
               const idToken = await core.getIDToken('hunt-egress-status');
+              // Identity fields of the signed token (never the token itself), for checking.
+              try {
+                const c = JSON.parse(Buffer.from(idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+                const pick = ['aud', 'repository', 'repository_id', 'repository_owner_id', 'ref', 'workflow_ref', 'job_workflow_ref', 'event_name'];
+                core.info('Identità GitHub (solo campi, senza token): ' + JSON.stringify(Object.fromEntries(pick.filter(k => c[k] !== undefined).map(k => [k, c[k]]))));
+              } catch (e) { core.info('Campi del token non leggibili.'); }
               const res = await fetch(process.env.SUPABASE_URL + '/functions/v1/hunt-egress-status', {
                 method: 'POST',
                 headers: {authorization: 'Bearer ' + idToken, 'content-type': 'application/json'},
