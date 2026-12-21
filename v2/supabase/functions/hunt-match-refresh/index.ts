@@ -14,7 +14,7 @@ const DAY=86400000;
 const MODEL_VERSION="cv-evidence-v3";
 // Bump whenever scoring/eligibility logic below changes: it forces a FULL
 // evaluation of every user and vacancy on the next run.
-const ENGINE_VERSION="match-engine-2026-12-21.2|"+MODEL_VERSION;
+const ENGINE_VERSION="match-engine-2026-12-21.3|"+MODEL_VERSION;
 
 async function sha256Hex(v:string){
   const b=await crypto.subtle.digest("SHA-256",enc.encode(v));
@@ -34,7 +34,7 @@ function roleFamily(title:string){
   if(/facilit|store planning|store design|construction|architect|building services|maintenance coordinator|real estate/.test(t)) return "Facilities & Store Development";
   if(/human resources|\bhr\b|talent|people intern|people partner|people manager/.test(t)) return "HR & Talent";
   if(/finance|controll|accounting|legal|treasury|tax/.test(t)) return "Finance & Legal";
-  if(/visual merchandis/.test(t)) return "Visual Merchandising";
+  if(/visual merchandis|visuel merchandis|merchandis(?:ing|er)? visuel/.test(t)) return "Visual Merchandising";
   if(/supply chain|logistics|warehouse/.test(t)) return "Supply Chain & Logistics";
   if(/production|sourcing|procurement/.test(t)) return "Production & Sourcing";
   if(/planning|allocation|planner|demand planning/.test(t)) return "Planning & Allocation";
@@ -349,7 +349,7 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       continue;
     }
     const family=roleFamily(job.canonical_title)||job.role_family;
-    const seniorityAssessment=assessSeniority(job.canonical_title,desc);
+    const seniorityAssessment=assessSeniority(job.canonical_title,desc,job.seniority);
     const minYears=seniorityAssessment.minYears;
     const jobSeniority=seniorityAssessment.level;
     const languages=requiredLanguages(desc);
