@@ -16,3 +16,16 @@ deno run --allow-env --allow-read --import-map=equivalence/import_map.json holdo
 ```
 
 Il runner restituisce un report JSON leggibile e riproducibile, non interrompe la valutazione per la prima discordanza. I risultati vanno registrati senza modificare retroattivamente le annotazioni. Dopo una correzione, preparare un altro holdout distinto per valutare la generalizzazione.
+
+## Risultati conservati e correzioni
+
+- **Primo corpus fissato prima del test:** commit `d0ab1b222b34ec010bdca8cba56288d4e3f184e3`, risultato grezzo `baseline.json`: 33/41 (8 divergenze, 6 marcate critiche).
+- **Due annotazioni incompatibili con la policy vigente:** H03/H27 supponevano un filtro rigido sui contratti che era stato eliminato il 15/12 per non nascondere annunci a causa di vecchi valori di `employment_types`. Non sono difetti della funzione. Le etichette originali e i risultati grezzi restano intatti. Sul primo corpus ci sono quindi 39 casi applicabili, 6 difetti iniziali (4 critici).
+- Correzioni: descrizioni in inglese con esperienza specifica di settore; riconoscimento delle 5 lingue già selezionabili nel profilo (cinese/mandarino, arabo, russo, portoghese, giapponese) con distinzione obbligatoria/opzionale/alternativa; allineamento UI; +5 punti per modalità remota esplicita fuori città (come trasferimento, meno di città preferita, con limiti geografici da verificare). Nessun ripristino del filtro rigido contratti.
+- **Secondo corpus distinto:** `validation-cases.json`, fissato al commit `26a5ee2602ad62063a1c8eda589b67f3986e090b`, 11 profili e 14 coppie; primo risultato 13/14 in `validation-first.json` (V05: minimo espresso nella forma possessiva inglese). Corretto il caso e aggiunta normalizzazione degli intervalli testuali di anni per rispettare il minimo reale.
+- **Dopo correzioni, replay:** 39/39 applicabili del primo corpus, 14/14 del secondo; 53/53 applicabili in totale, 31 profili/32 CV sintetici; 53/55 grezzi, due etichette in conflitto con policy; zero difetti critici **fra i casi applicabili**. Risultati completi in `final-results.json`. Le repliche dopo correzioni non costituiscono un nuovo holdout indipendente, né attestano prestazioni su CV reali.
+- 108 test locali Node superati; handler eseguito mediante shim delle API Deno, senza rete. CI Deno esegue il vero runner via mock import map e blocca nuove divergenze applicabili. Non implica deploy Edge: il codice candidato è `match-engine-2026-12-21.5`; il cambio di versione produrrà un singolo ricalcolo completo soltanto dopo autorizzazione e coordinamento sui consumi.
+
+```sh
+deno test --allow-run --allow-env --allow-read holdout/holdout.test.ts
+```

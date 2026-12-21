@@ -74,3 +74,28 @@ test("ambiguous roles do not overwrite a previously experienced classification",
   assert.equal(isEarlyCareerMismatch("internship",assessSeniority("Staff Engineer","")),true);
   assert.equal(assessSeniority("HR Intern","","manager").level,"internship");
 });
+
+test("role-specific experience beyond the original vocabulary, without education/optional false positives",()=>{
+ for(const [text,years] of [
+  ["Minimum of 5 years of product development experience required.",5],
+  ["Requires at least 6 years of directly relevant merchandising experience.",6],
+  ["A minimum of 4 years of accounting experience is required.",4],
+  ["At least four years of luxury retail operations management experience.",4],
+  ["Two years of CRM campaign experience required.",2],
+  ["3-5 years of financial reporting experience required.",3],
+  ["3 years of textile development experience preferred.",null],
+  ["Two years of academic studies and no experience required.",null],
+  ["3 years of degree study, no experience required.",null],
+  ["2 years of analytics experience is not required.",null],
+  ["2 years of relevant experience required; 5 years of supplier management experience is a plus.",2],
+ ])assert.equal(extractRequiredYears(text),years,text);
+});
+
+test("possessive years and textual experience ranges use the actual minimum",()=>{
+ assert.equal(extractRequiredYears("Applicants must have at least 5 years' category management experience."),5);
+ assert.equal(extractRequiredYears("5 years’ apparel development experience is desirable."),null);
+ assert.equal(extractRequiredYears("Two to four years of visual merchandising experience required."),2);
+ assert.equal(extractRequiredYears("2 to 4 years of accounting experience."),2);
+ assert.equal(extractRequiredYears("Three–five years of experience."),3);
+ assert.equal(extractRequiredYears("Two to four years of studies."),null);
+});

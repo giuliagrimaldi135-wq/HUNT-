@@ -99,7 +99,7 @@ export function matchingCvEvidence(profile,description){
   return {points:Math.min(16,matches.reduce((n,m)=>n+m.points,0)),reasons,gaps,matched:matches.map(m=>m.label)};
 }
 
-const LANGUAGE_LABELS={italian:"italiano",english:"inglese",french:"francese",german:"tedesco",spanish:"spagnolo"};
+const LANGUAGE_LABELS={italian:"italiano",english:"inglese",french:"francese",german:"tedesco",spanish:"spagnolo",chinese:"cinese",arabic:"arabo",russian:"russo",portuguese:"portoghese",japanese:"giapponese"};
 export function requiredLanguageEvidence(profile,required=[]){
   if(!(profile?.profile_confirmed_by_user||profile?.profile_verified_from_user_history))return {penalty:0,gaps:[]};
   const known=new Set(documentedLanguages(profile.languages));

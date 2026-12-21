@@ -15,7 +15,7 @@ const DAY=86400000;
 const MODEL_VERSION="cv-evidence-v3";
 // Bump whenever scoring/eligibility logic below changes: it forces a FULL
 // evaluation of every user and vacancy on the next run.
-const ENGINE_VERSION="match-engine-2026-12-21.4|"+MODEL_VERSION;
+const ENGINE_VERSION="match-engine-2026-12-21.5|"+MODEL_VERSION;
 
 async function sha256Hex(v:string){
   const b=await crypto.subtle.digest("SHA-256",enc.encode(v));
@@ -443,7 +443,12 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       gaps.push(...languageEvidence.gaps);
       if(preferredHit){score+=7;reasons.push("La sede è una delle tue città preferite.")}
       else if(relocationHit){score+=5;reasons.push("La sede è tra le città in cui sei disponibile a trasferirti.")}
-      else if(job.remote_mode==="remote"){reasons.push("Modalità di lavoro indicata come remota; verifica eventuali limiti geografici.")}
+      else if(job.remote_mode==="remote"){
+        // Explicit remote eligibility already passes the location gate. Give
+        // it the same modest weight as relocation (less than a preferred city),
+        // while stating that country/legal/geographic limits require verification.
+        score+=5;reasons.push("Modalità di lavoro indicata come remota; verifica eventuali limiti geografici.");
+      }
       if(minYears!==null&&capacity!==null&&minYears>capacity)gaps.push("La vacancy richiede almeno "+minYears+" anni di esperienza, da verificare rispetto al CV");
       if(minYears!==null&&capacity===null&&minYears>0)gaps.push("Il CV non documenta un numero di anni verificabile rispetto al requisito richiesto");
       if(specialist.length&&Object.keys(cv||{}).length===0)gaps.push("La vacancy richiede competenze specialistiche che HUNT verificherà sul CV prima di consigliarla con alta confidenza")

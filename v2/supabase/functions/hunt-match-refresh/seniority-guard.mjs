@@ -26,10 +26,22 @@ const WORD_YEARS = {
 // company age, the length of an internship, or a date). Ranges use the lower
 // endpoint. Optional/nice-to-have qualifications are not hard requirements.
 export function extractRequiredYears(description){
+  const numberWords=Object.keys(WORD_YEARS).join("|");
+  const unit="(?:years?|ann[oi]|ans?|anos?|jahr(?:e|en)?)";
+  // Keep the lower endpoint of textual ranges, also when the first endpoint
+  // is a word (e.g. "two to four years"). Normalize only around year units.
+  const wordBeforeUnit=new RegExp("\\b(?:"+numberWords+")\\b(?=\\s*(?:(?:-|to|a|bis)\\s*(?:\\d{1,2}|"+numberWords+")\\s*)?"+unit+"\\b)","g");
+  const rangeBeforeUnit=new RegExp("\\b(\\d{1,2})\\s*(?:to|a|bis)\\s*(\\d{1,2})(?=\\s*"+unit+"\\b)","g");
   const t = normalize(description).replace(/[–—]/g,"-").replace(/&(?:#xa0|#160|nbsp);/g," ")
-    .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|deux|trois|quatre|cinq|dos|tres|cuatro|cinco)\b(?=\s+(?:years?|ann[oi]|ans?|anos?))/g, word => String(WORD_YEARS[word]));
+    .replace(wordBeforeUnit,word=>String(WORD_YEARS[word]))
+    .replace(rangeBeforeUnit,"$1-$2");
   const patterns = [
     /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?(?:['’])?\s+(?:of\s+)?(?:(?:relevant|professional|previous|proven|work|hands-on|practical|solid|buying|merchandising|retail|sales|planning|fashion|industry)\s+)*experience\b/g,
+    // An explicit number of years OF role-specific experience is meaningful
+    // even for roles outside a fixed vocabulary (accounting, product development,
+    // etc.). A bounded phrase avoids crossing clauses, degree or study duration,
+    // alternatives and negations; optional wording is still checked below.
+    /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?(?:\s+of\s+|['’]\s+)(?:(?!(?:and|or|without|no|not|education|degree|study|studies|school|training|preferred|optional)\b)[a-z][a-z-]*\s+){1,5}experience\b/g,
     /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*ann[oi]\s+(?:di\s+)?(?:esperienza|maturat[ia]\s+nel ruolo)\b/g,
     /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*ans?\s+(?:d['’]\s*)?experience\b/g,
     /\bexperience\s+(?:(?:confirmee|professionnelle|significative|pertinente)\s+)?(?:de\s+)?\(?\s*(\d{1,2})\s*(?:(?:-|a)\s*\d{1,2}\s*)?\+?\s*ans?\b/g,
@@ -48,6 +60,7 @@ export function extractRequiredYears(description){
         const after=clause.slice(match.index+match[0].length,match.index+match[0].length+80);
         if(/\b(?:preferred|nice.to.have|desirable|preferibilmente|preferenziale|gradita|souhaite[e]?|deseable)\s*(?:qualifications?|experience)?\s*[:,-]?\s*$/.test(before))continue;
         if(/^\s*(?:(?:in|with|on|within|of|dans|en)\s+[\w -]{1,35}\s*)?(?:,?\s*(?:is|are|would be|considered|constitue)\s+)?(?:preferred|a plus|nice.to.have|desirable|an advantage|preferenziale|gradita|souhaite[e]?|un atout|deseable|von vorteil)\b/.test(after))continue;
+        if(/\b(?:no|not)\s+(?:minimum|requirement(?: of)?|at least)\s*$/.test(before)||/^\s*(?:(?:is|are)\s+)?(?:not\s+(?:required|mandatory|necessary)|optional)\b/.test(after))continue;
         const n = Number(match[1]);
         if(n <= 30) highest = highest === null ? n : Math.max(highest,n);
       }

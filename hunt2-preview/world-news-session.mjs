@@ -1,7 +1,7 @@
 // Fashion News view-local snapshot. Keep the existing source coverage and
 // filters; user-specific read state exists only in this opened view.
 import {newsForYou} from "./personal-feed.mjs?v=20261217-1";
-import {avoidedSector} from "./member-preferences.mjs?v=20261221-feed";
+import {avoidedSector} from "./member-preferences.mjs?v=20261221-lang";
 
 const GLOBAL_COLUMNS="id,theme,title,summary,url,published_at,detected_at,relevance_score,world_news_sources(publisher,region,language)";
 const COMPANY_COLUMNS="id,signal_type,title,summary,source_name,source_url,published_at,detected_at,relevance_score,companies(name)";
