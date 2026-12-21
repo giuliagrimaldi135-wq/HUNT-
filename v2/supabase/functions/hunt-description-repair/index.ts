@@ -1,31 +1,38 @@
 import {meterUsage} from "./usage-meter.mjs";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { extractOfficialDescription, officialText } from "./extract-description.mjs";
+import { extractOfficialDescription, officialText, isBotChallenge } from "./extract-description.mjs";
 import { RADAR_RUNNER, radarCandidates, familiesFor, apiDetailUrl, descriptionHtmlFromApi, cityFilter, RADAR_REPAIR_COLUMNS, withAttempt } from "./radar-priority.mjs";
 const HEADERS={"user-agent":"HUNT/2 official-job-description-check"};
 // Read one vacancy's text from its official source. Redirects are followed
 // only inside the same host (e.g. a trailing slash), never to another site.
-async function readOfficial(job:any):Promise<{description:string,method:string}|null>{
+// Why a page gave no text is recorded (description_repair.reason), so failures
+// can be checked and temporary ones retried sooner (radar-priority.mjs).
+type Read={description:string,method:string}|{reason:string};
+async function readOfficial(job:any):Promise<Read>{
   const url=String(job.primary_apply_url||"");
   const u=new URL(url);
-  if(u.protocol!=="https:"||u.username||u.password)throw Error("invalid_url");
+  if(u.protocol!=="https:"||u.username||u.password)return {reason:"invalid_url"};
   const api=apiDetailUrl(url);
   if(api){
     const res=await fetch(api.url,{redirect:"error",signal:AbortSignal.timeout(7500),headers:{...HEADERS,accept:"application/json"}});
-    if(!res.ok)return null;
+    if(!res.ok)return {reason:"http_"+res.status};
     const text=officialText(descriptionHtmlFromApi(api.kind,await res.json()));
-    return text?{description:text,method:api.kind+"_api"}:null;
+    return text?{description:text,method:api.kind+"_api"}:{reason:"no_description"};
   }
   const res=await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(7500),headers:{...HEADERS,accept:"text/html,application/xhtml+xml"}});
-  if(!res.ok||new URL(res.url||url).hostname!==u.hostname)return null;
-  if(!/text\/html|application\/xhtml\+xml/i.test(res.headers.get("content-type")||""))return null;
-  return extractOfficialDescription(await res.text(),job.canonical_title,job.requisition_id||"");
+  if(new URL(res.url||url).hostname!==u.hostname)return {reason:"redirect_offsite"};
+  const body=/text\/html|application\/xhtml\+xml/i.test(res.headers.get("content-type")||"")?await res.text():"";
+  if(isBotChallenge(body))return {reason:"anti_bot"};
+  if(!res.ok)return {reason:"http_"+res.status};
+  if(!body)return {reason:"not_html"};
+  return extractOfficialDescription(body,job.canonical_title,job.requisition_id||"")||{reason:"no_description"};
 }
 async function repairOne(client:any,job:any,lightRow=false){
-  let result:{description:string,method:string}|null=null;
-  try{result=await readOfficial(job)}catch{result=null}
+  let read:Read;
+  try{read=await readOfficial(job)}catch(e){read={reason:/timeout|abort/i.test(String((e as any)?.name||e))?"timeout":"network"}}
+  const result="description" in read?read:null;
   const at=new Date().toISOString();
-  const repair={status:result?"repaired":"unavailable",attempted_at:at,...(result?{method:result.method}:{})};
+  const repair={status:result?"repaired":"unavailable",attempted_at:at,...(result?{method:result.method}:{reason:(read as any).reason})};
   // A light radar row has no full metadata: only the repair key is sent and the
   // database merges it (guard on radar rows, hunt_jobs_identity_guard).
   const metadata=lightRow?{discovered_by:RADAR_RUNNER,description_repair:repair}:{...(job.metadata||{}),description_repair:repair};

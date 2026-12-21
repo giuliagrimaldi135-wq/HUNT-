@@ -7,6 +7,16 @@
 export const RADAR_RUNNER = "hunt-radar-import-v1";
 export const RADAR_BATCH = 60;
 const RETRY_UNAVAILABLE_MS = 7 * 24 * 3600000;
+// Temporary failures (site busy, timeout) are retried after a day; a bot check
+// after two weeks (never passed by HUNT); everything else after a week.
+const TEMPORARY = /^(?:http_5\d\d|http_429|timeout|network)$/;
+export function retryAfterMs(reason) {
+  // No reason: recorded before 21/12/2026, when failures were not explained;
+  // one retry after a day tells what really happens.
+  if (!reason || TEMPORARY.test(String(reason))) return 24 * 3600000;
+  if (reason === "anti_bot") return 14 * 24 * 3600000;
+  return RETRY_UNAVAILABLE_MS;
+}
 
 // Same neighbourhood rules as hunt-match-refresh (smart radar scope).
 const ADJACENT = {
@@ -72,7 +82,7 @@ export function radarCandidates(jobs, prefs, now = Date.now(), limit = RADAR_BAT
   for (const job of jobs || []) {
     if (String(job.description || "").trim().length >= 250) continue;
     const tried = Date.parse(job.metadata?.description_repair?.attempted_at || "");
-    if (Number.isFinite(tried) && now - tried < RETRY_UNAVAILABLE_MS) continue;
+    if (Number.isFinite(tried) && now - tried < retryAfterMs(job.metadata?.description_repair?.reason)) continue;
     let best = null;
     for (const pref of prefs || []) {
       const r = userRank(job, pref);
@@ -145,9 +155,9 @@ export function cityFilter(prefs) {
 }
 // Columns the radar repair needs: no full metadata (egress), only the retry date.
 export const RADAR_REPAIR_COLUMNS =
-  "id,canonical_title,requisition_id,primary_apply_url,role_family,city,remote_mode,first_seen_at,attempted_at:metadata->description_repair->>attempted_at";
+  "id,canonical_title,requisition_id,primary_apply_url,role_family,city,remote_mode,first_seen_at,attempted_at:metadata->description_repair->>attempted_at,reason:metadata->description_repair->>reason";
 // Shape the light row like the full one radarCandidates() reads.
 export function withAttempt(row) {
-  const { attempted_at, ...rest } = row || {};
-  return { ...rest, metadata: attempted_at ? { description_repair: { attempted_at } } : {} };
+  const { attempted_at, reason, ...rest } = row || {};
+  return { ...rest, metadata: attempted_at ? { description_repair: { attempted_at, ...(reason ? { reason } : {}) } } : {} };
 }

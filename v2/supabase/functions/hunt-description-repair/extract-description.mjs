@@ -41,6 +41,23 @@ function trimJobPage(text){
   if(footer>250&&credible(value.slice(0,footer)))value=value.slice(0,footer).trim();
   return value;
 }
+function ogTitle(html){
+  const m=String(html||"").match(/<meta\b[^>]*property=["']og:title["'][^>]*content=["']([^"']{1,300})["']/i);
+  return m?plain(m[1]):"";
+}
+// "ABOUT <BRAND> ... YOUR ROLE ..." pages: the company introduction is not
+// about the role. Keep the text from the role heading when it exists.
+function skipCompanyIntro(text){
+  const value=String(text||"");
+  if(!/^\s*(?:\.\s*)?about\b/i.test(value))return value;
+  const at=value.search(/\b(?:your role|the role|role overview|job description|main responsibilities|responsibilities)\b/i);
+  return at>0&&credible(value.slice(at))?value.slice(at).trim():value;
+}
+// A bot check (Cloudflare and similar) instead of the page: HUNT never tries
+// to pass it, the vacancy is left for a later, normal visit.
+export function isBotChallenge(html){
+  return /<title>\s*Just a moment\.\.\.\s*<\/title>|challenges\.cloudflare\.com|cf-chl-|Attention Required!/i.test(String(html||"").slice(0,20000));
+}
 // Plain, credible vacancy text from official HTML (an ATS API field), or null.
 export function officialText(html) {
   const value=plain(html);
@@ -78,13 +95,28 @@ export function extractOfficialDescription(html, title, requisitionId="") {
   }
   // schema.org microdata (career sites such as SAP SuccessFactors): the
   // posting's own title and description properties.
+  // The posting's title may be in itemprop="title" (OTB) or only in og:title
+  // and <h1> (Tod's Group, same SAP SuccessFactors career site).
   const titleProp=html.match(/<[a-z0-9]+\b[^>]*itemprop=["']title["'][^>]*>([\s\S]{0,400}?)<\//i);
-  if(titleProp&&sameRole(title,plain(titleProp[1]))){
+  const pageTitle=titleProp?plain(titleProp[1]):ogTitle(html);
+  if(pageTitle&&sameRole(title,pageTitle)&&/itemprop=["']description["']/i.test(html)){
     const at=html.search(/<[a-z0-9]+\b[^>]*itemprop=["']description["'][^>]*>/i);
     if(at>=0){
       const text=trimJobPage(plain(innerElement(html,at)));
       if(credible(text))return {description:text,method:"jobposting_microdata"};
     }
+  }
+  // Altamira career sites (careers.zegnagroup.com): the vacancy text is the
+  // element with class "jobDetail__body"; the title is in og:title
+  // ("<role> in <city> | Careers at ZEGNA").
+  const altamira=html.search(/<[a-z0-9]+\b[^>]*class=["'][^"']*\bjobDetail__body\b[^"']*["'][^>]*>/i);
+  if(altamira>=0){
+    const og=ogTitle(html).replace(/\s*\|\s*careers at .*$/i,"");
+    if(og&&sameRole(title,og)){
+      const text=skipCompanyIntro(plain(innerElement(html,altamira)));
+      if(credible(text))return {description:text,method:"altamira_job_body"};
+    }
+    return null;
   }
   // Fallback only for explicitly marked job-detail blocks on a page whose
   // visible title matches the targeted role. Never use the whole page body.
