@@ -13,7 +13,10 @@ La funzione v29 rileva soprattutto frasi come “fluent English” o “English 
 - Motore .4, modello cv-evidence-v3 e formato hard_requirements invariati: eventuale deploy produrrà un solo giro completo per ricalcolare i nuovi requisiti. Nessuna migrazione o richiesta DB in più.
 
 ## Test locali
-- 44 estratti di annunci etichettati sinteticamente, 20 esempi di campi lingua dei CV interamente sintetici; non sono 20 CV reali né una misura di accuratezza generale.
-- 124 test Node del matcher, 21 scenari del vero handler con Supabase in memoria: snapshot di risultati e analisi identici in modalità incrementale/full/legacy. Caso end-to-end aggiunto: annuncio italiano, inglese obbligatorio e francese gradito; solo inglese negli hard requirements, gap esplicito, una sola offerta rivalutata in modalità incrementale.
+- 47 estratti di annunci etichettati sinteticamente, 20 esempi di campi lingua dei CV interamente sintetici; non sono 20 CV reali né una misura di accuratezza generale.
+- 127 test Node del matcher, 21 scenari del vero handler con Supabase in memoria: snapshot di risultati e analisi identici in modalità incrementale/full/legacy. Caso end-to-end aggiunto: annuncio italiano, inglese obbligatorio e francese gradito; solo inglese negli hard requirements, gap esplicito, una sola offerta rivalutata in modalità incrementale.
 - 5 test CV ranking del dossier PR #238 passati con il modulo condiviso aggiornato.
 - Limiti: sinonimi imprevisti e alternative complesse; non inferisce competenza o livello. Da validare su descrizioni ufficiali campionate e dati sintetici, poi misurare egress nel prossimo rilascio coordinato. Nessun dato personale copiato o elaborato in produzione.
+
+## Verifica su piccolo campione reale (sola lettura, 21/12)
+23 brevi estratti di annunci pubblici recenti e verificati, ottenuti con query aggregata/limitata a stringhe di massimo 450 caratteri, senza CV o utenti. 22 estratti con esito manualmente interpretabile; uno con semplice menzione di conoscenza senza contesto obbligatorio escluso. Vecchio parser: 8/22 corrispondenze esatte; nuovo primo passaggio: 18/22; dopo tre correzioni lessicali, 22/22. Nel campione non sono comparsi estratti spagnoli, quindi per lo spagnolo restano i test sintetici. Questo è un **campione di sviluppo mirato, non indipendente o rappresentativo**: serve a trovare errori, non è una stima di accuratezza. Non sono stati pubblicati gli estratti originali nel repository. Nessun ricalcolo avviato.

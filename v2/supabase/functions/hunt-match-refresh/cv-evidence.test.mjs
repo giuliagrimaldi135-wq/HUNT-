@@ -139,6 +139,9 @@ const languageCases=[
  ["No knowledge of German required; English mandatory.",["english"]],
  ["Excellent verbal and written communication skills in English.",["english"]],
  ["Optional English, French required.",["french"]],
+ ["Fundierte Französischkenntnisse für den Arbeitsalltag.",["french"]],
+ ["Vous possédez de très bonnes compétences linguistiques en allemand.",["german"]],
+ ["Richiesta conoscenza lingua tedesca.",["german"]],
 ];
 for(const [phrase,expected] of languageCases)test("language requirements: "+phrase,()=>assert.deepEqual(requiredLanguages(phrase),expected));
 const cvLanguageCases=[
