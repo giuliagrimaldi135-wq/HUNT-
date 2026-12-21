@@ -38,7 +38,7 @@ export function safeVacancyCandidate(href,label,base){
 }
 const sharedBrands={
  "careers.otb.net":{group:"otb",brands:[["maison margiela","maison-margiela"],["jil sander","jil-sander"],["diesel","diesel"],["marni","marni"]]},
- "www.kering.com":{group:"kering",brands:[["bottega veneta","bottega-veneta"],["saint laurent","saint-laurent"],["balenciaga","balenciaga"],["brioni","brioni"],["gucci","gucci"]]},
+ "www.kering.com":{group:"kering",brands:[["bottega veneta","bottega-veneta"],["saint laurent","saint-laurent"],["balenciaga","balenciaga"],["brioni","brioni"],["gucci","gucci"],["kering eyewear","kering-eyewear"],["pomellato","pomellato"],["boucheron","boucheron"],["qeelin","qeelin"],["ginori","ginori"]]},
  "jobs.monclergroup.com":{group:"moncler",brands:[["stone island","stone-island"],["moncler","moncler"]]}
 };
 function matchesBrand(title,name){
@@ -52,6 +52,16 @@ export function resolveSharedBoardEmployer(url,title,companies){
   const matches=cfg.brands.filter(([name])=>matchesBrand(title,name));
   const slug=matches.length===1?matches[0][1]:cfg.group;
   return (companies||[]).find(c=>c.slug===slug)?.id||null;
+ }catch{return null}
+}
+// true: the title names exactly one maison of a shared group board;
+// false: shared board but no single maison (the group would be a guess);
+// null: not a shared group board.
+export function sharedBoardEmployerIsSpecific(url,title){
+ try{
+  const cfg=sharedBrands[new URL(url).hostname.toLowerCase()];
+  if(!cfg)return null;
+  return cfg.brands.filter(([name])=>matchesBrand(title,name)).length===1;
  }catch{return null}
 }
 export function canRetryReview(candidate,nowMs=Date.now()){

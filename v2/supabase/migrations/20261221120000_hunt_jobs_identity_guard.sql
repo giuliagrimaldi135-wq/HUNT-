@@ -1,12 +1,18 @@
--- PROPOSTA, NON APPLICATA. Questo file non sta in migrations/ e nessuno lo
--- esegue in automatico. Va applicato in produzione solo con autorizzazione
--- esplicita, dopo la simulazione in v2/supabase/tests/job_url_merge/.
+-- Identità delle offerte e fusione dei doppioni (21/12/2026).
 --
--- Cosa fa: trova le offerte attive che hanno lo stesso link ufficiale scritto
--- in due modi (oggi l'unica differenza reale è la barra finale "/") e le unisce
--- in una sola riga. Non cancella niente: la riga doppia viene chiusa e marcata
--- con metadata.merged_into; tutti i valori prima della modifica finiscono nel
--- registro hunt_ops.job_url_merge_log, che permette di tornare indietro.
+-- 1. public.hunt_canonical_apply_url: regola prudente per confrontare i link
+--    ufficiali (JobID, altri parametri e maiuscole del percorso restano).
+-- 2. jobs.canonical_apply_url: colonna calcolata con indice, usata dagli
+--    scanner per trovare un'offerta già presente anche se il link differisce
+--    solo per la barra finale o per parametri di tracciamento.
+-- 3. Guardia su jobs (trigger hunt_jobs_identity_guard): nessuno scanner può
+--    cancellare i marcatori di quarantena o di fusione, riattivare un doppione
+--    unito o spostare in avanti la prima osservazione; l'import del radar unisce
+--    i propri metadata a quelli esistenti invece di sostituirli e non annulla
+--    la classificazione del matcher se il titolo non è cambiato.
+-- 4. Funzioni di fusione e di ritorno indietro con registro. La fusione NON
+--    parte da sola: va chiamata a mano (hunt_ops.merge_duplicate_job_urls(true)).
+-- Nessuna riga viene cancellata.
 
 create schema if not exists hunt_ops;
 
@@ -28,13 +34,90 @@ returns text language sql immutable parallel safe set search_path = '' as $$
               when (select p from m) is null then btrim(p_url)
               else (select lower(p[1]) || '://' || lower(p[2])
                         || regexp_replace(coalesce(p[3], ''), '/+$', '')
-                        || coalesce((select '?' || string_agg(x, '&' order by x)
+                        || coalesce((select '?' || string_agg(x, '&' order by x collate "C")
                                        from unnest(string_to_array(substr(p[4], 2), '&')) as x
                                       where x <> ''
                                         and x !~* '^(utm_[a-z_]+|gclid|fbclid|mc_cid|mc_eid)(=|$)'), '')
                     from m)
          end
 $$;
+
+-- Colonna calcolata e indice per le ricerche degli scanner.
+alter table public.jobs add column if not exists canonical_apply_url text
+  generated always as (public.hunt_canonical_apply_url(primary_apply_url)) stored;
+create index if not exists jobs_canonical_apply_url_idx on public.jobs (canonical_apply_url);
+
+-- Guardia su jobs.
+create or replace function public.hunt_jobs_identity_guard()
+returns trigger language plpgsql set search_path = '' as $$
+declare
+  k text;
+  sticky constant text[] := array['quality_quarantine','merged_into','merged_at','merge_reason',
+                                  'merge_run_id','merged_from','merge_dates'];
+  radar constant text := 'hunt-radar-import-v1';
+begin
+  if coalesce(current_setting('hunt.jobs_guard', true), 'on') = 'off' then
+    return new;
+  end if;
+  -- L'import del radar riscrive l'intera riga: i suoi metadata si aggiungono a
+  -- quelli esistenti (analisi dei requisiti, date, fusione) invece di sostituirli.
+  if new.metadata->>'discovered_by' = radar and old.metadata->>'discovered_by' = radar
+     and new.metadata is distinct from old.metadata then
+    new.metadata := old.metadata || new.metadata;
+    if new.canonical_title is not distinct from old.canonical_title
+       and old.metadata ? 'hard_requirements' then
+      -- Stesso titolo: la classificazione del matcher (che legge anche la
+      -- descrizione) resta; il radar classifica solo dal titolo.
+      new.role_family := coalesce(old.role_family, new.role_family);
+      new.seniority := coalesce(old.seniority, new.seniority);
+    elsif new.canonical_title is distinct from old.canonical_title then
+      new.metadata := new.metadata - 'hard_requirements';
+    end if;
+  end if;
+  -- Marcatori di quarantena e di fusione: nessuno scanner li cancella.
+  foreach k in array sticky loop
+    if old.metadata ? k and not (new.metadata ? k) then
+      new.metadata := new.metadata || jsonb_build_object(k, old.metadata->k);
+    end if;
+  end loop;
+  -- Un doppione unito resta chiuso.
+  if new.metadata ? 'merged_into'
+     and new.state in ('active_verified','active_likely','evergreen_possible') then
+    new.state := old.state;
+    new.closed_at := old.closed_at;
+  end if;
+  -- La prima osservazione non si sposta mai in avanti.
+  if old.first_seen_at is not null and new.first_seen_at > old.first_seen_at then
+    new.first_seen_at := old.first_seen_at;
+  end if;
+  return new;
+end $$;
+drop trigger if exists hunt_jobs_identity_guard on public.jobs;
+create trigger hunt_jobs_identity_guard before update on public.jobs
+  for each row execute function public.hunt_jobs_identity_guard();
+
+-- Chiusura delle offerte del radar sparite dal file, fatta nel database:
+-- la funzione riceve i link normalizzati del file e restituisce solo il numero
+-- di offerte chiuse (prima tornavano alla funzione tutte le righe del radar).
+create or replace function public.hunt_radar_close_missing(p_canonical_urls text[])
+returns integer language plpgsql security definer set search_path = '' as $$
+declare n integer;
+begin
+  -- Un file quasi vuoto non deve chiudere tutto il radar.
+  if coalesce(cardinality(p_canonical_urls), 0) < 500 then
+    raise exception 'radar file too small to close offers (% urls)', coalesce(cardinality(p_canonical_urls), 0);
+  end if;
+  with keep as (select distinct u as k from unnest(p_canonical_urls) u where u is not null),
+  closed as (
+    update public.jobs j set state = 'closed_verified', closed_at = now()
+     where j.metadata->>'discovered_by' = 'hunt-radar-import-v1'
+       and j.state in ('active_verified', 'active_likely')
+       and j.canonical_apply_url is not null
+       and not exists (select 1 from keep where keep.k = j.canonical_apply_url)
+    returning 1)
+  select count(*)::int into n from closed;
+  return n;
+end $$;
 
 -- 2. Registro: una riga per ogni doppione unito, con le immagini "prima".
 create table if not exists hunt_ops.job_url_merge_log (
@@ -82,6 +165,20 @@ language sql stable set search_path = '' as $$
     from ranked l join ranked s on s.k = l.k and s.rn = 1
    where l.n > 1 and l.rn > 1
    order by l.k, l.id
+$$;
+
+-- Provenienza delle date di una riga: cosa sappiamo, da chi, con quale fonte.
+create or replace function hunt_ops.job_date_evidence(j public.jobs)
+returns jsonb language sql immutable set search_path = '' as $$
+  select jsonb_strip_nulls(jsonb_build_object(
+    'job_id', j.id::text,
+    'discovered_by', j.metadata->>'discovered_by',
+    'published_at', j.published_at,
+    'published_at_source', coalesce(j.metadata->>'date_posted_source',
+                                    case j.metadata->>'provider_date' when 'posted' then 'official_posted'
+                                                                      when 'unknown' then 'unknown' end),
+    'first_seen_at', j.first_seen_at,
+    'apply_url', j.primary_apply_url))
 $$;
 
 -- 4. Fusione. p_apply=false (predefinito) restituisce il piano e non scrive.
@@ -159,14 +256,23 @@ begin
       -- Non tocca city e country_code (trigger hunt_fill_country_from_explicit_city).
       update public.jobs j set
         first_seen_at = least(j.first_seen_at, l.first_seen_at),
-        -- data di pubblicazione: la più vecchia tra le due date ufficiali. Un'offerta
-        -- già vista da uno scanner non può essere stata pubblicata dopo.
-        published_at = least(j.published_at, l.published_at),
+        -- Data di pubblicazione: resta quella del sopravvissuto (il radar la rilegge a
+        -- ogni giro dalla pagina ufficiale). Solo se manca si prende quella del
+        -- doppione, e solo se ha una provenienza ufficiale. Le due date, con la loro
+        -- provenienza, restano in metadata.merge_dates.
+        published_at = coalesce(j.published_at,
+                         case when l.metadata->>'date_posted_source' is not null
+                                or l.metadata->>'provider_date' = 'posted'
+                              then l.published_at end),
         description = case when coalesce(btrim(j.description), '') = '' then l.description else j.description end,
         requisition_id = coalesce(nullif(btrim(j.requisition_id), ''), l.requisition_id),
         role_family = coalesce(j.role_family, l.role_family),
-        metadata = j.metadata || jsonb_build_object('merged_from',
-                     coalesce(j.metadata->'merged_from', '[]'::jsonb) || to_jsonb(l.id::text)),
+        metadata = j.metadata || jsonb_build_object(
+                     'merged_from', coalesce(j.metadata->'merged_from', '[]'::jsonb) || to_jsonb(l.id::text),
+                     'merge_dates', coalesce(j.metadata->'merge_dates', '[]'::jsonb)
+                       || case when j.metadata ? 'merge_dates' then '[]'::jsonb
+                               else jsonb_build_array(hunt_ops.job_date_evidence(j)) end
+                       || jsonb_build_array(hunt_ops.job_date_evidence(l))),
         updated_at = now()
        where j.id = s.id;
 
@@ -199,6 +305,9 @@ declare
   g record; n int := 0;
   sb public.jobs; lb public.jobs;
 begin
+  -- Il ritorno indietro rimette i marcatori come erano: la guardia va sospesa
+  -- solo per questa transazione.
+  perform set_config('hunt.jobs_guard', 'off', true);
   for g in select * from hunt_ops.job_url_merge_log
             where run_id = p_run and rolled_back_at is null
             order by seq desc loop
@@ -247,10 +356,21 @@ begin
      where run_id = g.run_id and loser_id = g.loser_id;
     n := n + 1;
   end loop;
+  perform set_config('hunt.jobs_guard', 'on', true);
   return n;
 end $$;
 
-revoke all on function public.hunt_canonical_apply_url(text) from public;
+revoke all on function public.hunt_radar_close_missing(text[]) from public;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    execute 'revoke all on function public.hunt_radar_close_missing(text[]) from anon, authenticated';
+    execute 'grant execute on function public.hunt_radar_close_missing(text[]) to service_role';
+    -- funzione pura usata dalla colonna calcolata: chi scrive in jobs deve poterla eseguire
+    execute 'grant execute on function public.hunt_canonical_apply_url(text) to anon, authenticated, service_role';
+  end if;
+end $$;
 revoke all on function hunt_ops.job_url_merge_plan() from public;
 revoke all on function hunt_ops.merge_duplicate_job_urls(boolean) from public;
 revoke all on function hunt_ops.rollback_job_url_merge(uuid) from public;
+revoke all on function hunt_ops.job_date_evidence(public.jobs) from public;
+revoke all on function public.hunt_jobs_identity_guard() from public;

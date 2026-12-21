@@ -2,10 +2,11 @@ import {meterUsage} from "./usage-meter.mjs";
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { chooseCareerScanBatch } from "./source-health-policy.mjs";
-import { safeVacancyCandidate, resolveSharedBoardEmployer, canRetryReview } from "./candidate-integrity.mjs";
+import { safeVacancyCandidate, resolveSharedBoardEmployer, sharedBoardEmployerIsSpecific, canRetryReview } from "./candidate-integrity.mjs";
 import { normalizedCareerURL, selectUniqueCareerSources } from "./shared-source-policy.mjs";
 import {reviewStatus,invalidVacancyStatus,reviewFailureReason} from "./review-status.mjs";
 import {eligibleAlreadyVerifiedJob,postedWithinTwentyDays} from "./existing-official-job.mjs";
+import {canonicalApplyUrl,IDENTITY_COLUMNS,pickExistingJob,ownedByRadar} from "./job-identity.mjs";
 import {classifyLegacyReviewRecords} from "./review-queue-cleanup.mjs";
 import { parseOfficialPostedDate, extractOfficialJobTitle, extractOfficialJobDescription } from "./successfactors-microdata.mjs";
 import {extractStructuredVacancyLinks} from "./source-jsonld-links.mjs";
@@ -310,21 +311,31 @@ Deno.serve(meterUsage("hunt-source-discovery",async(req)=>{
     .filter((c:any)=>!legacyInvalidIDs.has(c.id));
   const retryIDs=new Set((reviewCandidates||[])
     .filter((c:any)=>canRetryReview(c)).slice(0,6).map((c:any)=>c.id));
-  // Another official ATS scanner may have already verified the exact job.
-  // Use complete official URLs, never title-similarity or shared-group labels.
-  const candidateURLs=[...new Set(cands.map((x:any)=>x.listing_url))];
+  // Another official ATS scanner may have already verified the same job.
+  // Match complete official URLs after normalization (trailing slash,
+  // tracking parameters), never title-similarity or shared-group labels.
+  const candidateURLs=[...new Set(cands.map((x:any)=>canonicalApplyUrl(x.listing_url)).filter(Boolean))];
   const knownByURL=new Map<string,any[]>();
   for(let offset=0;offset<candidateURLs.length;offset+=80){
     const {data:previouslyVerified,error:knownError}=await db.from("jobs")
-      .select("id,primary_apply_url,state,published_at,first_seen_at,last_verified_at,description")
-      .in("primary_apply_url",candidateURLs.slice(offset,offset+80)).limit(200);
+      .select("id,primary_apply_url,canonical_apply_url,state,published_at,first_seen_at,last_verified_at,description,merged_into:metadata->>merged_into")
+      .in("canonical_apply_url",candidateURLs.slice(offset,offset+80)).limit(200);
     if(knownError)return new Response('{"ok":false,"error":"existing_verification_read_failed"}',
       {status:503,headers:{"content-type":"application/json"}});
     for(const verified of previouslyVerified||[]){
-      if(!knownByURL.has(verified.primary_apply_url))knownByURL.set(verified.primary_apply_url,[]);
-      knownByURL.get(verified.primary_apply_url)!.push(verified);
+      if(!knownByURL.has(verified.canonical_apply_url))knownByURL.set(verified.canonical_apply_url,[]);
+      knownByURL.get(verified.canonical_apply_url)!.push(verified);
     }
   }
+  // Identity of one job, following a merge to the surviving row.
+  const jobIdentity=async(id:string)=>{
+    const {data}=await db.from("jobs").select(IDENTITY_COLUMNS).eq("id",id).maybeSingle();
+    if(data?.merged_into){
+      const {data:survivor}=await db.from("jobs").select(IDENTITY_COLUMNS).eq("id",data.merged_into).maybeSingle();
+      return survivor||null;
+    }
+    return data||null;
+  };
 
   const {data:prefs}=await db.from("career_preferences").select("user_id,primary_role_families,preferred_locations,relocation_locations,employment_types,preferences");
   const {data:profiles}=await db.from("profiles").select("user_id,seniority").eq("onboarding_completed",true);
@@ -334,7 +345,7 @@ Deno.serve(meterUsage("hunt-source-discovery",async(req)=>{
   const personalizationMap=new Map((personalizations||[]).map((p:any)=>[p.user_id,p]));
 
   for(const cand of cands){
-    const verified=(knownByURL.get(cand.listing_url)||[])
+    const verified=(knownByURL.get(canonicalApplyUrl(cand.listing_url)||"")||[])
       .find((j:any)=>eligibleAlreadyVerifiedJob(j,cand.listing_url));
     if(verified){
       const {error}=await db.from("job_candidates").update({
@@ -399,6 +410,11 @@ Deno.serve(meterUsage("hunt-source-discovery",async(req)=>{
 
       const {data:existingSource}=await db.from("job_sources").select("job_id").eq("source_id",cand.source_id).eq("listing_url",cand.listing_url).maybeSingle();
       let jobId=existingSource?.job_id||null;
+      if(!jobId){
+        const {data:sameOffer}=await db.from("jobs").select(IDENTITY_COLUMNS)
+          .eq("canonical_apply_url",canonicalApplyUrl(cand.listing_url)).limit(5);
+        jobId=pickExistingJob(sameOffer||[])?.id||null;
+      }
       if(!jobId&&reqId){
         const {data:existingReq}=await db.from("jobs").select("id").eq("company_id",resolvedCompanyId).eq("requisition_id",reqId).maybeSingle();
         jobId=existingReq?.id||null;
@@ -406,6 +422,11 @@ Deno.serve(meterUsage("hunt-source-discovery",async(req)=>{
       if(!jobId){
         const {data:existingTitle}=await db.from("jobs").select("id").eq("company_id",resolvedCompanyId).eq("normalized_title",normalized(title)).eq("city",city).gte("published_at",new Date(Date.now()-60*DAY).toISOString()).limit(1).maybeSingle();
         jobId=existingTitle?.id||null;
+      }
+      let identity:any=null;
+      if(jobId){
+        identity=await jobIdentity(jobId);
+        if(identity)jobId=identity.id;
       }
       if(!jobId){
         const {data:newJob,error:jobErr}=await db.from("jobs").insert({
@@ -422,7 +443,15 @@ Deno.serve(meterUsage("hunt-source-discovery",async(req)=>{
           raw_title:title,raw_location:city,published_at:new Date(jp.datePosted).toISOString(),last_seen_at:new Date().toISOString(),last_verified_at:new Date().toISOString(),active:true
         });
       }else{
-        await db.from("jobs").update({company_id:resolvedCompanyId,role_family:family,requisition_id:reqId||undefined,country_code:countryCode||undefined,state,vacancy_confidence:confidence,confidence_label:label,published_at:new Date(jp.datePosted).toISOString(),last_seen_at:new Date().toISOString(),last_verified_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",jobId);
+        if(ownedByRadar(identity)){
+          // The radar owns this offer (employer, dates, state): only the sighting is recorded.
+          await db.from("jobs").update({last_seen_at:new Date().toISOString(),last_verified_at:new Date().toISOString()}).eq("id",jobId);
+        }else{
+          // A shared group board with no single maison in the title keeps the
+          // employer already stored instead of replacing it with the group.
+          const keepEmployer=sharedBoardEmployerIsSpecific(cand.listing_url,title)===false;
+          await db.from("jobs").update({company_id:keepEmployer?undefined:resolvedCompanyId,role_family:family,requisition_id:reqId||undefined,country_code:countryCode||undefined,state,vacancy_confidence:confidence,confidence_label:label,published_at:new Date(jp.datePosted).toISOString(),last_seen_at:new Date().toISOString(),last_verified_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",jobId);
+        }
         const {data:linked}=await db.from("job_sources").select("id").eq("source_id",cand.source_id).eq("listing_url",cand.listing_url).maybeSingle();
         if(!linked){
           await db.from("job_sources").insert({job_id:jobId,source_id:cand.source_id,external_job_id:reqId,listing_url:cand.listing_url,apply_url:cand.listing_url,requisition_id:reqId,raw_title:title,raw_location:city,published_at:new Date(jp.datePosted).toISOString(),last_seen_at:new Date().toISOString(),last_verified_at:new Date().toISOString(),active:true});

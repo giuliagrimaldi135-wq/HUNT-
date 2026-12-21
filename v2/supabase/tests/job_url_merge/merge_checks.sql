@@ -73,7 +73,11 @@ do $$ declare bad int; begin
   select count(*) into bad from (select distinct survivor_id from pre.plan) p join public.jobs n on n.id = p.survivor_id
    where n.first_seen_at <> (select min(o.first_seen_at) from pre.jobs o join pre.member m on m.id = o.id where m.survivor_id = p.survivor_id)
       or (n.published_at is not null and n.published_at not in (select o.published_at from pre.jobs o join pre.member m on m.id = o.id where m.survivor_id = p.survivor_id and o.published_at is not null))
-      or (n.published_at is null and exists (select 1 from pre.jobs o join pre.member m on m.id = o.id where m.survivor_id = p.survivor_id and o.published_at is not null))
+      or (n.published_at is null and exists (select 1 from pre.jobs o join pre.member m on m.id = o.id where m.survivor_id = p.survivor_id and o.published_at is not null
+            and (o.metadata->>'date_posted_source' is not null or o.metadata->>'provider_date' = 'posted')))
+      or (n.published_at is distinct from (select o.published_at from pre.jobs o where o.id = p.survivor_id)
+            and (select o.published_at from pre.jobs o where o.id = p.survivor_id) is not null)
+      or jsonb_array_length(coalesce(n.metadata->'merge_dates','[]')) <> (select count(*) from pre.member m where m.survivor_id = p.survivor_id)
       or coalesce(n.description,'') not in (select coalesce(o.description,'') from pre.jobs o join pre.member m on m.id = o.id where m.survivor_id = p.survivor_id)
       or (coalesce(btrim(n.description),'') = '' and exists (select 1 from pre.jobs o join pre.member m on m.id = o.id where m.survivor_id = p.survivor_id and coalesce(btrim(o.description),'') <> ''));
   if bad > 0 then raise exception '% sopravvissuti con valori non provenienti dal gruppo', bad; end if;
@@ -91,6 +95,30 @@ do $$ declare bad int; begin
   if bad > 0 then raise exception 'registro incompleto per % doppioni', bad; end if;
 end $$;
 \echo 'OK 2: fusione senza cancellazioni, riferimenti spostati, nessun valore inventato, registro completo'
+
+-- 2bis. Dopo la fusione gli scanner riscrivono come fanno oggi (prova annullata alla fine).
+do $$ begin
+  begin
+    -- radar: riscrive le proprie righe con metadata nuovi e prima osservazione del file
+    update public.jobs j set metadata = jsonb_build_object('discovered_by','hunt-radar-import-v1','provider_date','posted'),
+           first_seen_at = j.first_seen_at + interval '3 days'
+     where j.id in (select distinct survivor_id from pre.plan) and j.metadata->>'discovered_by' = 'hunt-radar-import-v1';
+    -- successfactors / source-discovery: ritrovano il link del doppione e lo riattivano
+    update public.jobs set state = 'active_verified', closed_at = null, metadata = '{"discovered_by":"hunt-successfactors-public-v1"}'
+     where id in (select loser_id from pre.plan);
+    assert not exists (select 1 from hunt_ops.job_url_merge_plan()), 'gli scanner hanno fatto ricomparire doppioni';
+    assert not exists (select 1 from public.jobs j join pre.plan p on p.loser_id = j.id
+                        where j.state <> 'closed_verified' or j.metadata->>'merged_into' <> p.survivor_id::text), 'doppione riattivato';
+    assert not exists (select 1 from public.jobs j join (select distinct survivor_id from pre.plan) p on p.survivor_id = j.id
+                        where not (j.metadata ? 'merged_from') or not (j.metadata ? 'merge_dates')), 'marcatori di fusione persi';
+    assert not exists (select 1 from public.jobs j join (select distinct survivor_id from pre.plan) p on p.survivor_id = j.id
+                        where j.first_seen_at > (select min(o.first_seen_at) from pre.jobs o join pre.member m on m.id = o.id where m.survivor_id = p.survivor_id)),
+           'prima osservazione spostata in avanti';
+    raise exception using errcode = 'HU001', message = 'annulla la prova';
+  exception when sqlstate 'HU001' then null;
+  end;
+end $$;
+\echo 'OK 2bis: le riscritture degli scanner non riattivano doppioni e non cancellano i marcatori'
 
 -- 3. Il cron di pulizia (ogni 5 minuti) cancella i match delle offerte chiuse.
 --    Le righe rimaste sui doppioni devono essere tutte nel registro.

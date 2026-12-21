@@ -1,6 +1,11 @@
 -- Copia fedele (colonne, chiavi, vincoli, ON DELETE) delle tabelle di produzione
 -- che puntano a public.jobs, letta il 21/12/2026. Solo per test locali.
 create extension if not exists pgcrypto;
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname='anon') then create role anon; end if;
+  if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if;
+  if not exists (select 1 from pg_roles where rolname='service_role') then create role service_role; end if;
+end $$;
 create schema if not exists auth;
 create table auth.users(id uuid primary key);
 create table public.companies(id uuid primary key, name text);
@@ -70,3 +75,7 @@ create or replace function public.t_fingerprint() returns table(t text, rows big
   union all select 'applications', count(*), md5(string_agg(x::text, '|' order by x.id)) from public.applications x
   union all select 'user_job_dossiers', count(*), md5(string_agg(x::text, '|' order by x.user_id, x.job_id)) from public.user_job_dossiers x
 $$;
+
+grant usage on schema public to service_role;
+grant select, insert, update on all tables in schema public to service_role;
+grant usage on all sequences in schema public to service_role;

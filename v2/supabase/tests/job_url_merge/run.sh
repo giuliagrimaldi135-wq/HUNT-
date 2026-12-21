@@ -6,9 +6,10 @@ cd "$(dirname "$0")"
 DB=hunt_job_url_merge_test
 q(){ psql -v ON_ERROR_STOP=1 -q -X "$@"; }
 setup(){ q -d postgres -c "drop database if exists $DB" -c "create database $DB"
-  q -d $DB -f schema.sql; q -d $DB -f ../../sql/proposed/20261221_job_url_merge.sql
-  q -d $DB -f ../../sql/proposed/20261221_job_url_merge.sql; }   # idempotente
+  q -d $DB -f schema.sql; q -d $DB -f ../../migrations/20261221120000_hunt_jobs_identity_guard.sql
+  q -d $DB -f ../../migrations/20261221120000_hunt_jobs_identity_guard.sql; }   # idempotente
 echo "== Casi sintetici"; setup
+python3 -c "import json;print(json.dumps(json.load(open('canonical_cases.json'))))" | q -d $DB -f guard.sql
 q -d $DB -f synthetic.sql; q -d $DB -f merge_checks.sql
 if [ "${1:-}" != "" ]; then
   echo "== Copia dei dati reali: $1"; setup
