@@ -232,6 +232,11 @@
   {"brand": "Roberto Cavalli", "website": "https://www.robertocavalli.com"},
   {"brand": "Jimmy Choo", "website": "https://www.jimmychoo.com"},
   {"brand": "Coach", "website": "https://www.coach.com"},
-  {"brand": "Kate Spade", "website": "https://www.katespade.com"}
+  {"brand": "Kate Spade", "website": "https://www.katespade.com"},
+  {"brand": "Moorer", "website": "https://www.moorer.it"},
+  {"brand": "Fay", "website": "https://www.fay.com"},
+  {"brand": "Hogan", "website": "https://www.hogan.com"},
+  {"brand": "René Caovilla", "website": "https://www.renecaovilla.com"},
+  {"brand": "Dondup", "website": "https://www.dondup.com"}
  ]
 }
