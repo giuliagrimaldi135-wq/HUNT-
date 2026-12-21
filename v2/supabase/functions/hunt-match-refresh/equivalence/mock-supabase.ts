@@ -87,6 +87,20 @@ export function createClient(){
         return {data:md5(JSON.stringify([jobs,rows("career_preferences"),rows("profiles"),rows("user_personalization"),rows("user_cvs",(c:any)=>c.active),
           JSON.stringify((db.tables.user_job_matches||[]).map((m:any)=>[m.user_id,m.job_id,m.match_score,m.priority_score,m.reasons,m.gaps,m.model_version]).sort())])),error:null};
       }
+      if(name==="hunt_match_light_jobs"){
+        // Mirrors public.hunt_match_light_jobs(): same filter, id order, arrays.
+        const t=(v:any)=>v?Date.parse(v):NaN,cut=t(args.p_cutoff),ver=t(args.p_verified_since);
+        const md5=(x:string)=>createHash("md5").update(x).digest("hex");
+        const rows=(db.tables.jobs||[]).filter((j:any)=>["active_verified","active_likely"].includes(j.state)&&
+          (t(j.published_at)>=cut||(j.published_at==null&&t(j.first_seen_at)>=cut))&&t(j.last_verified_at)>=ver&&
+          (args.p_after==null||String(j.id)>String(args.p_after)))
+          .sort((a:any,b:any)=>String(a.id).localeCompare(String(b.id))).slice(0,Math.min(Math.max(args.p_limit||1,1),2000));
+        return {data:rows.map((j:any)=>[j.id,j.company_id??null,j.requisition_id??null,j.primary_apply_url??null,j.canonical_title??null,
+          j.role_family??null,j.seniority??null,j.employment_type??null,j.city??null,j.remote_mode??null,j.published_at??null,
+          j.first_seen_at??null,j.last_verified_at??null,j.vacancy_confidence??null,j.state??null,
+          j.metadata?.provider_creation_at==null?null:(typeof j.metadata.provider_creation_at==="object"?JSON.stringify(j.metadata.provider_creation_at):String(j.metadata.provider_creation_at)),
+          structuredClone(j.metadata?.hard_requirements??null),md5(j.description??"")]),error:null};
+      }
       if(name==="hunt_match_refresh_state_get")return {data:db.state?structuredClone(db.state):null,error:null};
       if(name==="hunt_match_refresh_state_put"){db.state=structuredClone(args.p_state);return {data:null,error:null}}
       return {data:null,error:{message:"unknown rpc"}};

@@ -57,6 +57,20 @@ export const LIGHT_JOB_COLUMNS=[
   "provider_creation_at:metadata->>provider_creation_at",
   "hard_requirements:metadata->hard_requirements"
 ].join(",");
+// Order of the values in each row returned by public.hunt_match_light_jobs():
+// the LIGHT columns, then md5(description). Arrays instead of objects: the
+// column names are not repeated for every vacancy (about 40% less egress).
+export const COMPACT_LIGHT_FIELDS=[
+  "id","company_id","requisition_id","primary_apply_url","canonical_title","role_family",
+  "seniority","employment_type","city","remote_mode","published_at","first_seen_at",
+  "last_verified_at","vacancy_confidence","state","provider_creation_at","hard_requirements"
+];
+export function fromCompactLight(values){
+  if(!Array.isArray(values)||values.length!==COMPACT_LIGHT_FIELDS.length+1)throw Error("compact_row_shape");
+  const row={};
+  COMPACT_LIGHT_FIELDS.forEach((k,i)=>{row[k]=values[i]===undefined?null:values[i]});
+  return {row,descriptionMd5:String(values[COMPACT_LIGHT_FIELDS.length]??"")};
+}
 export const FULL_JOB_COLUMNS="id,company_id,requisition_id,primary_apply_url,canonical_title,role_family,seniority,employment_type,city,remote_mode,description,published_at,first_seen_at,last_verified_at,vacancy_confidence,state,metadata";
 
 // Shape a light row like a full row for the existing guards. `metadata` here
