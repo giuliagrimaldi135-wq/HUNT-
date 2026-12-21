@@ -61,6 +61,7 @@ function seed(){
     job({canonical_title:"Assistant Manager, Amazon Merchandising",seniority:"entry_level",description:pad("Merchandising assortment, product mix, stock and sales KPI analysis.")}),
     job({canonical_title:"Merchandising Assistant",description:pad("Merchandising assortment, product mix, stock and sales KPI analysis.")}),
     job({canonical_title:"Merchandising Specialist",seniority:"entry_level",description:pad("Merchandising assortment, product mix, stock and sales KPI analysis.")}),
+    job({canonical_title:"Merchandising Assistant – Materials",description:pad("Develop samples and prototype development using Photoshop.")}),
 
   ];
   db.tables={
@@ -125,6 +126,13 @@ for(const [name,mutate] of steps){
     if(matchFor("Assistant Manager, Amazon Merchandising"))throw Error("senior management vacancy recommended to intern");
     if(!matchFor("Merchandising Assistant"))throw Error("genuine early career vacancy was lost");
     if(!matchFor("Merchandising Specialist")?.gaps?.some((g:string)=>g.includes("non chiariscono il livello")))throw Error("unknown level gap missing");
+    const strong=matchFor("Merchandising Assistant"),weak=matchFor("Merchandising Assistant – Materials");
+    if(!strong||!weak||strong.match_score<=weak.match_score)throw Error("actual CV overlap did not improve ranking within the same role family");
+    if(!strong.reasons.some((r:string)=>r.startsWith("Nell’annuncio e nel CV")))throw Error("documented match reason missing");
+    if(!weak.gaps.some((g:string)=>g.includes("non documenta ancora competenze specifiche")))throw Error("skill gap missing");
+    const noCv=db.tables.user_job_matches.find((m:any)=>m.user_id===U2&&m.job_id===find("HR Intern").id);
+    if(!noCv?.gaps?.some((g:string)=>g.startsWith("CV non confermato")))throw Error("unverified CV warning missing");
+
   }
 
   const descriptionRows=db.requests.filter((r:any)=>r.table==="jobs"&&r.op==="select"&&(r.cols==="*"||/(^|,)description(,|$)/.test(r.cols))).length;
