@@ -61,7 +61,10 @@ begin
   end if;
   -- L'import del radar riscrive l'intera riga: i suoi metadata si aggiungono a
   -- quelli esistenti (analisi dei requisiti, date, fusione) invece di sostituirli.
+  -- Riconosce la riscrittura del radar: metadata del radar senza analisi dei
+  -- requisiti (il matcher invece scrive sempre hard_requirements e passa intatto).
   if new.metadata->>'discovered_by' = radar and old.metadata->>'discovered_by' = radar
+     and not (new.metadata ? 'hard_requirements')
      and new.metadata is distinct from old.metadata then
     new.metadata := old.metadata || new.metadata;
     if new.canonical_title is not distinct from old.canonical_title
