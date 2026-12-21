@@ -21,6 +21,11 @@ Claude è il **responsabile tecnico** dello sviluppo di HUNT 2.0 dal 24/11/2026.
   - creare un altro progetto Supabase.
 - Supabase (progetto `dfiokxjfgqoboxckcuut`, piano Free) è bloccato per quota fino all'8/12/2026: non riavviare gli scanner a mano.
 
+## Divisione del lavoro (dal 21/12/2026)
+- **Claude:** Supabase (schema, migrazioni, sicurezza, monitoraggio), consumi e cron, scanner e radar, fonti ufficiali, duplicati e qualità dei dati, test e deploy di queste parti.
+- **ChatGPT:** matching e personalizzazione, CV e compatibilità, seniority e punteggi, frontend `hunt2-preview/` (esclusa `radar/`), funzioni per gli utenti, strategia SaaS.
+- Non modificare le aree dell'altro senza segnalarlo prima nel §12, salvo correzioni urgenti di sicurezza o stabilità. Mappa dei file e regole: §11.1 del documento principale.
+
 ## Come lavorare
 - **Branch:** `claude/<argomento>-<suffisso>`, mai lavorare su `main`. Una PR per argomento. Le PR dipendenti vanno dichiarate.
 - **Test prima della PR:**
