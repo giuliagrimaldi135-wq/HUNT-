@@ -4,8 +4,9 @@
 // ("Store Operations Business Process Owner" was stored as entry_level, 15/12/2026).
 export function requiresSeniorExperience(title="",level="",description=""){
  const t=String(title).toLowerCase();
- const intern=/\b(internship|intern|stage|stagista|tirocinio|tirocinante|graduate trainee|trainee|apprendist\w*)\b/i.test(t);
- if(/\b(senior|sr\.?|principal|director|direttore|head of|chief|vice president|vp|lead|leader|manager|responsabile|owner|expert|esperto|supervisor|business partner|architect|controller|consultant|coordinatore|coordinator)\b/i.test(t)&&!intern)return true;
+ const intern=/\b(internship|intern|stage|stagiaire|stagista|tirocinio|tirocinante|graduate trainee|trainee|apprendist\w*|praktikum|praktikant(?:in)?|practicas|beca)\b/i.test(t);
+ if(/\b(senior|sr\.?|principal|director|direttore|head of|chief|vice president|vp|lead|leader|manager|responsabile|owner|expert|esperto|supervisor|business partner|people partner|hr partner|talent partner|staff engineer|architect|controller|consultant|coordinatore|coordinator)\b/i.test(t)&&!intern)return true;
+ if(!intern&&/\b(?:hr|human resources|talent acquisition|people)\b.{0,45}\bpartner\b/.test(t))return true;
  if(["manager","senior_manager","head_director","mid_level"].includes(String(level)))return true;
  // Years asked in the posting: 2 or more is not for a first job.
  return !intern&&minYearsAsked(description)>=2;
@@ -33,6 +34,30 @@ export function safeWithoutCvJob(job,primaryRoles=[],userSeniority="entry_level"
  if(String(job.description||"").trim().length<250)return false;
  return /^https:\/\/[^/\s]+/i.test(String(job.primary_apply_url||""));
 }
+// A short description is NOT a CV match. Within the existing, bounded
+// exploration query we may still show an explicitly early-career official
+// vacancy as preliminary, never an unknown-level "entry_level" placeholder.
+export function safePreliminaryJob(job,primaryRoles=[]){
+ if(!job||!Array.isArray(primaryRoles)||!primaryRoles.includes(job.role_family))return false;
+ const title=String(job.canonical_title||"");
+ if(String(job.description||"").trim().length>=250)return false;
+ if(!/\b(?:internship|intern|stagiaire|stage|stagista|tirocinio|tirocinante|trainee|apprentice|apprendist\w*|praktikum|praktikant(?:in)?|practicas|beca|junior|jr|assistant|assistente)\b/i.test(title))return false;
+ if(requiresSeniorExperience(title,job.seniority,job.description)||minYearsAsked(job.description)>=2)return false;
+ if(/\b(?:visual|visuel) merchandis|merchandis(?:ing|er)? visuel/i.test(title)&&job.role_family!=="Visual Merchandising")return false;
+ if(/\b(?:staff engineer|people partner|hr partner|talent partner)\b/i.test(title))return false;
+ const years=job.metadata?.hard_requirements?.min_years_experience;
+ if(years!=null&&Number.isFinite(Number(years))&&Number(years)>=2)return false;
+ return /^https:\/\/[^/\s]+/i.test(String(job.primary_apply_url||""));
+}
+
+// Only the new evidence-based version gets a bounded ranking adjustment;
+// user preferences, learned feedback and freshness keep their existing weight.
+export function evidenceRankBoost(row={}){
+ const score=Number(row.match_score);
+ if(row.noCv||row.exploratory||row.model_version!=="cv-evidence-v3"||row.match_score==null||!Number.isFinite(score))return 0;
+ return Math.max(0,Math.min(6,(score-70)/5));
+}
+
 // Career goals are user-declared. Curated global brand leads are not personally
 // relevant unless the area is explicitly in the member's professional targets.
 export const areaKeys={

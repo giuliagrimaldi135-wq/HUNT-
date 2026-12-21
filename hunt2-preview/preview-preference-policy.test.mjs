@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {requiresSeniorExperience,safeWithoutCvJob,outreachLeadForTargets,filterOutreachForMember} from "./preview-preference-policy.mjs";
+import {requiresSeniorExperience,safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,outreachLeadForTargets,filterOutreachForMember} from "./preview-preference-policy.mjs";
 const job={role_family:"HR & Talent",canonical_title:"HR Recruiting Internship",seniority:"internship",
   description:"Assisting the recruitment and HR team with applicant scheduling, reporting, onboarding and HR projects. ".repeat(5),
   primary_apply_url:"https://example.com/jobs/123",metadata:{}};
@@ -34,4 +34,23 @@ test("roles needing experience are not shown to people looking for a first job",
  assert.equal(requiresSeniorExperience("Merchandising Intern","entry_level","Minimum 3 years of experience."),false);
  assert.equal(requiresSeniorExperience("Stage Coordinatore Eventi","internship"),false);
  assert.equal(requiresSeniorExperience("Junior Buyer","junior"),false);
+});
+
+test("short official vacancies are preliminary only when the title explicitly identifies an early career role",()=>{
+ const short={...job,description:""};
+ assert.equal(safePreliminaryJob(short,["HR & Talent"]),true);
+ assert.equal(safeWithoutCvJob(short,["HR & Talent"]),false);
+ assert.equal(safePreliminaryJob({...short,canonical_title:"HR Specialist",seniority:"entry_level"},["HR & Talent"]),false);
+ assert.equal(safePreliminaryJob({...short,canonical_title:"Assistant Manager HR",seniority:"assistant"},["HR & Talent"]),false);
+ assert.equal(safePreliminaryJob({...short,primary_apply_url:"http://example.com"},["HR & Talent"]),false);
+ assert.equal(safePreliminaryJob({...short,metadata:{hard_requirements:{min_years_experience:3}}},["HR & Talent"]),false);
+ assert.equal(safePreliminaryJob(short,["Buying"]),false);
+ assert.equal(safePreliminaryJob({...short,canonical_title:"Stagiaire Talent Acquisition"},["HR & Talent"]),true);
+});
+test("CV score affects ordering only after the actual new matcher is deployed",()=>{
+ assert.ok(evidenceRankBoost({model_version:"cv-evidence-v3",match_score:91})>evidenceRankBoost({model_version:"cv-evidence-v3",match_score:75}));
+ assert.equal(evidenceRankBoost({model_version:"eligibility-v2",match_score:91}),0);
+ assert.equal(evidenceRankBoost({model_version:"cv-evidence-v3",match_score:91,noCv:true}),0);
+ assert.equal(evidenceRankBoost({model_version:"cv-evidence-v3",match_score:91,exploratory:true}),0);
+ assert.equal(evidenceRankBoost({model_version:"cv-evidence-v3",match_score:100}),6);
 });

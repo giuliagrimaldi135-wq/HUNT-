@@ -38,7 +38,11 @@ Deno.test("incremental matching equals full evaluation at every step",async()=>{
   assertEquals(byName.new_job_published.jobsEvaluated,1);
   assertEquals(byName.match_row_removed_externally.jobsEvaluated,1);
   assertEquals(byName.stale_job_back_active.jobsEvaluated,1);
-  assertEquals(byName.time_passes_2_days.modeReason,"daily_safety_refresh");
+  assertEquals(byName.time_passes_2_days.modeReason,"daily_safety_reconcile");
+  assertEquals(byName.time_passes_2_days.jobsEvaluated,0);
+  assert(byName.time_passes_2_days.descriptionsRead<byName.initial.descriptionsRead/2);
+  assertEquals(byName.time_passes_7_days_weekly_safety.modeReason,"weekly_safety_refresh");
+  assertEquals(byName.time_passes_7_days_weekly_safety.mode,"full");
   assertEquals(byName.time_passes_10_hours_priority_only.mode,"incremental");
   // With the database functions, vacancies are read in compact form.
   for(const s of inc)if(s.body.mode!=="skipped")assertEquals(s.body.jobsRead,"compact",s.name);

@@ -3,7 +3,7 @@ import {inactiveMatchRows} from "./inactive-match-cleanup.mjs";
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { chooseUniqueJobs, freshnessCutoff } from "./recommendation-guard.mjs";
-import { chooseRelevantCvProfile } from "./cv-evidence.mjs";
+import { chooseRelevantCvProfile,matchingCvEvidence,requiredLanguageEvidence } from "./cv-evidence.mjs";
 import { supplierRiskNeedsExplicitInterest, fashionSourcingEvidence } from "./role-specialization.mjs";
 import {assessSeniority,isEarlyCareerMismatch} from "./seniority-guard.mjs";
 import {analysisNeedsWrite,matchNeedsWrite,existingRecommendationKey} from "./match-write-policy.mjs";
@@ -11,10 +11,10 @@ import {LIGHT_JOB_COLUMNS,FULL_JOB_COLUMNS,fromCompactLight,lightJob,jobFingerpr
 
 const enc=new TextEncoder();
 const DAY=86400000;
-const MODEL_VERSION="eligibility-v2";
+const MODEL_VERSION="cv-evidence-v3";
 // Bump whenever scoring/eligibility logic below changes: it forces a FULL
 // evaluation of every user and vacancy on the next run.
-const ENGINE_VERSION="match-engine-2026-12-21.1|"+MODEL_VERSION;
+const ENGINE_VERSION="match-engine-2026-12-21.3|"+MODEL_VERSION;
 
 async function sha256Hex(v:string){
   const b=await crypto.subtle.digest("SHA-256",enc.encode(v));
@@ -34,7 +34,7 @@ function roleFamily(title:string){
   if(/facilit|store planning|store design|construction|architect|building services|maintenance coordinator|real estate/.test(t)) return "Facilities & Store Development";
   if(/human resources|\bhr\b|talent|people intern|people partner|people manager/.test(t)) return "HR & Talent";
   if(/finance|controll|accounting|legal|treasury|tax/.test(t)) return "Finance & Legal";
-  if(/visual merchandis/.test(t)) return "Visual Merchandising";
+  if(/visual merchandis|visuel merchandis|merchandis(?:ing|er)? visuel/.test(t)) return "Visual Merchandising";
   if(/supply chain|logistics|warehouse/.test(t)) return "Supply Chain & Logistics";
   if(/production|sourcing|procurement/.test(t)) return "Production & Sourcing";
   if(/planning|allocation|planner|demand planning/.test(t)) return "Planning & Allocation";
@@ -142,64 +142,6 @@ function roleEvidence(desc:string,title:string,family:string|null,personal:any){
     if(/product development|sample|prototype|materials|fitting|technical specification/.test(t))out.push("product_dev_core");
   }
   return [...new Set(out)];
-}
-
-function flattenProfileText(cv:any){
-  const chunks:string[]=[];
-  for(const e of cv?.experience||[]){
-    chunks.push(String(e.role||""),String(e.company||""));
-    for(const x of e.evidence||[])chunks.push(String(x));
-  }
-  for(const p of cv?.projects||[]){
-    chunks.push(String(p.name||""));
-    for(const x of p.evidence||[])chunks.push(String(x));
-  }
-  for(const x of cv?.tools||[])chunks.push(String(x));
-  return chunks.join(" ").toLowerCase();
-}
-function profileEvidence(cv:any,family:string|null){
-  if(!cv||typeof cv!=="object")return [];
-  // Only cite specific facts actually in a confirmed profile, not a bundle of
-  // adjacent skills inferred from one keyword such as "order" or "client".
-  const t=flattenProfileText(cv);
-  const out:string[]=[];
-  const add=(regex:RegExp,text:string)=>{if(regex.test(t))out.push(text)};
-  if(family==="Merchandising"){
-    add(/merchandising mix/,"Nel CV è documentato un progetto sul merchandising mix");
-    add(/assortment|assortimento/,"Nel CV compaiono attività di assortimento");
-    add(/capsule/,"Nel CV compaiono attività su capsule e collezioni");
-  }
-  if(family==="Buying"){
-    add(/\bbuying\b/,"Nel CV compare un'attività formativa sul buying");
-    add(/assortment|assortimento/,"Nel CV compaiono attività di assortimento");
-    add(/open.to.buy|\botb\b/,"Nel CV è riportato lavoro su OTB");
-  }
-  if(family==="Planning & Allocation"){
-    add(/\bkpi\b/,"Il CV riporta attività legate ai KPI");
-    add(/\bplanning\b|pianificazion/,"Il CV riporta attività di pianificazione");
-    add(/allocation|allocazione/,"Il CV contiene attività di allocazione");
-  }
-  if(family==="Retail & Retail Operations"){
-    // A showroom can be wholesale, sales, or an academic project; it is not
-    // sufficient evidence of store/retail operations on its own.
-    add(/order entry|inserimento (?:degli )?ordini|registrazione ordini/,"Il CV riporta attività di inserimento ordini");
-    add(/store operations|operativit[aà] (?:dei )?negozi/,"Il CV descrive attività operative nella rete retail");
-  }
-  if(family==="Supply Chain & Logistics"){
-    add(/inventory|inventario|\bstock\b/,"Il CV riporta esperienza su stock e inventario");
-    add(/distribution|distribuzion/,"Il CV cita attività di distribuzione");
-    add(/logistics|logistica/,"Il CV cita attività di logistica");
-  }
-  if(family==="E-commerce & Digital"){
-    add(/e-commerce|ecommerce|e-shop/,"Nel CV è documentata un'attività legata all'e-commerce");
-    add(/digital strategy|digital experience/,"Nel CV è riportato un progetto sull'esperienza digitale");
-  }
-  if(family==="Product Management & Development"){
-    add(/product development|sviluppo prodotto/,"Nel CV compaiono attività di sviluppo prodotto");
-    add(/capsule/,"Nel CV è documentato un progetto su capsule e collezioni");
-    add(/costing/,"Nel CV è documentato lavoro sul costing");
-  }
-  return [...new Set(out)].slice(0,2);
 }
 
 // Light rows of every fresh vacancy, page by page, at most MAX_ACTIVE_JOBS.
@@ -407,7 +349,7 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       continue;
     }
     const family=roleFamily(job.canonical_title)||job.role_family;
-    const seniorityAssessment=assessSeniority(job.canonical_title,desc);
+    const seniorityAssessment=assessSeniority(job.canonical_title,desc,job.seniority);
     const minYears=seniorityAssessment.minYears;
     const jobSeniority=seniorityAssessment.level;
     const languages=requiredLanguages(desc);
@@ -483,7 +425,8 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       if(direct){score+=42;reasons.push("Target professionale diretto: "+family)}
       else if(adjacent){score+=20;reasons.push("Ruolo adiacente ai tuoi target, con contenuti professionali collegati")}
       const signals=roleEvidence(desc,job.canonical_title,family,pers);
-      score+=Math.min(15,signals.length*5);
+      // Preference signals are useful, but less informative than actual overlap with a confirmed CV.
+      score+=Math.min(10,signals.length*3);
       if(signals.includes("merch_product"))reasons.push("Il lavoro riguarda direttamente assortimento, collezione o mix prodotto")
       if(signals.includes("merch_performance"))reasons.push("Il ruolo usa vendite, performance, stock o analisi per guidare decisioni di merchandising")
       if(signals.includes("planning_core"))reasons.push("Le attività includono forecast, budget, stock, inventory o allocation")
@@ -499,12 +442,16 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       if(signals.includes("ecom_core"))reasons.push("Le attività sono direttamente legate a e-commerce e merchandising digitale")
       if(signals.includes("ecom_numbers"))reasons.push("La posizione misura performance e conversione del canale digitale")
       if(signals.includes("product_dev_core"))reasons.push("Il ruolo include attività concrete di sviluppo prodotto, campioni o materiali")
-      const cvReasons=profileEvidence(cv,family);
-      if(cvReasons.length){
-        score+=Math.min(10,cvReasons.length*5);
-        reasons.push(...cvReasons);
-      }
-      if(preferredHit||relocationHit)score+=5;
+      const evidence=matchingCvEvidence(cv,desc);
+      score+=evidence.points;
+      reasons.push(...evidence.reasons);
+      gaps.push(...evidence.gaps);
+      const languageEvidence=requiredLanguageEvidence(cv,languages);
+      score-=languageEvidence.penalty;
+      gaps.push(...languageEvidence.gaps);
+      if(preferredHit){score+=7;reasons.push("La sede è una delle tue città preferite.")}
+      else if(relocationHit){score+=5;reasons.push("La sede è tra le città in cui sei disponibile a trasferirti.")}
+      else if(job.remote_mode==="remote"){reasons.push("Modalità di lavoro indicata come remota; verifica eventuali limiti geografici.")}
       if(minYears!==null&&capacity!==null&&minYears>capacity)gaps.push("La vacancy richiede almeno "+minYears+" anni di esperienza, da verificare rispetto al CV");
       if(minYears!==null&&capacity===null&&minYears>0)gaps.push("Il CV non documenta un numero di anni verificabile rispetto al requisito richiesto");
       if(specialist.length&&Object.keys(cv||{}).length===0)gaps.push("La vacancy richiede competenze specialistiche che HUNT verificherà sul CV prima di consigliarla con alta confidenza")
@@ -575,7 +522,7 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       {status:503,headers:{"content-type":"application/json"}});
   }
   // Persist the evaluation state only after every write above succeeded.
-  const state=nextState({previous:previousState,mode:plan.mode,engineVersion:ENGINE_VERSION,nowMs,uniqueJobIds,jobFps,userFps,evaluated,matchedKeys,token:changeToken});
+  const state=nextState({previous:previousState,mode:plan.mode,reason:plan.reason,engineVersion:ENGINE_VERSION,nowMs,uniqueJobIds,jobFps,userFps,evaluated,matchedKeys,token:changeToken});
   const {error:stateError}=await db.rpc("hunt_match_refresh_state_put",{p_state:state});
   return new Response(JSON.stringify({ok:true,jobsRead:compactDigests?"compact":"paged",mode:plan.mode,modeReason:plan.reason,changeReasons:plan.reasons,jobsEvaluated:evaluated.size,descriptionsRead:fullRows.size,digestsAvailable,stateSaved:!stateError,readBytesEstimate,priorityOnlyRefreshes,considered,matched,rejected,missingDetails,uniqueVacancies:uniqueJobs.length,duplicateRecommendationsRemoved:duplicatesWithMatches.length,providerOldCandidatesExcluded:provablyOldJobIDs.length,analysisWrites,recommendationWrites,skippedWrites,actualDeletes:[...removeIdsByUser.values()].reduce((n,s)=>n+s.size,0)}),{headers:{"content-type":"application/json"}});
 }));

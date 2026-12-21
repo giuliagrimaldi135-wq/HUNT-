@@ -4,8 +4,8 @@ const normalize = value => String(value || "").normalize("NFD").replace(/\p{M}/g
 const EARLY = new Set(["internship","trainee","entry_level","assistant","junior"]);
 const INTERNSHIP = /\b(internship|intern|stagiaire|stage|stagista|tirocinio|tirocinante|praktikum|praktikant(?:in)?|practicas|beca)\b/;
 const TRAINEE = /\b(trainee|graduate(?: programme| program)|apprendist\w*|apprentice)\b/;
-const SENIOR = /\b(senior|sr\.?|principal|director|direttore|head of|chief|vice president|vp)\b/;
-const MANAGEMENT = /\b(manager|management lead|lead|leader|supervisor|owner|business partner|responsabile|expert|esperto)\b/;
+const SENIOR = /\b(senior|sr\.?|principal|director|direttore|head of|chief|vice president|vp|staff engineer)\b/;
+const MANAGEMENT = /\b(manager|management lead|lead|leader|supervisor|owner|business partner|people partner|hr partner|talent partner|responsabile|expert|esperto)\b/;
 
 export function seniorityOverrideFromTitle(title){
   const t = normalize(title);
@@ -13,7 +13,7 @@ export function seniorityOverrideFromTitle(title){
   if(SENIOR.test(t)) return "senior_manager";
   // A management role is not junior just because its title says "assistant"
   // (Assistant Manager is distinct from a Merchandising Assistant).
-  if(MANAGEMENT.test(t)) return "manager";
+  if(MANAGEMENT.test(t)||/\b(?:hr|human resources|talent acquisition|people)\b.{0,45}\bpartner\b/.test(t)) return "manager";
   return null;
 }
 
@@ -26,22 +26,28 @@ const WORD_YEARS = {
 // company age, the length of an internship, or a date). Ranges use the lower
 // endpoint. Optional/nice-to-have qualifications are not hard requirements.
 export function extractRequiredYears(description){
-  const t = normalize(description).replace(/[–—]/g,"-")
+  const t = normalize(description).replace(/[–—]/g,"-").replace(/&(?:#xa0|#160|nbsp);/g," ")
     .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|un|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|deux|trois|quatre|cinq|dos|tres|cuatro|cinco)\b(?=\s+(?:years?|ann[oi]|ans?|anos?))/g, word => String(WORD_YEARS[word]));
   const patterns = [
     /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?(?:['’])?\s+(?:of\s+)?(?:(?:relevant|professional|previous|proven|work|hands-on|practical|solid|buying|merchandising|retail|sales|planning|fashion|industry)\s+)*experience\b/g,
     /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*ann[oi]\s+(?:di\s+)?(?:esperienza|maturat[ia]\s+nel ruolo)\b/g,
     /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*ans?\s+(?:d['’]\s*)?experience\b/g,
+    /\bexperience\s+(?:(?:confirmee|professionnelle|significative|pertinente)\s+)?(?:de\s+)?\(?\s*(\d{1,2})\s*(?:(?:-|a)\s*\d{1,2}\s*)?\+?\s*ans?\b/g,
     /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*anos?\s+de\s+experiencia\b/g,
     /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*jahr(?:e|en)?\s+berufserfahrung\b/g,
     /\b(?:at least|minimum(?: of)?|min)\s+(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?\s+in\s+(?:a |an |the )?(?:similar|comparable|relevant|related|professional)\s+(?:role|position|field)\b/g,
     /\b(?:experience|esperienza|experiencia|berufserfahrung)\s+(?:pregressa\s+|maturata\s+|professionale\s+)?(?:di\s+|de\s+|d['’]\s*)?(?:at least\s+|minimum\s+|almeno\s+|minimo\s+|mindestens\s+)?(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*(?:years?|ann[oi]|ans?|anos?|jahr(?:e|en)?)\b/g
   ];
   let highest = null;
-  for(const clause of t.split(/[\n;.!?]+/)){
-    if(/\b(preferred|a plus|nice.to.have|desirable|advantage|preferibilmente|preferenziale|gradita|souhaite[e]?|un atout|deseable|von vorteil)\b/.test(clause)) continue;
+  for(const clause of t.split(/[\n;.!?•]+/)){
     for(const pattern of patterns){
       for(const match of clause.matchAll(pattern)){
+        // Optional wording applies to its own nearby qualification. It must not
+        // discard a separate explicit requirement elsewhere in the same paragraph.
+        const before=clause.slice(Math.max(0,match.index-45),match.index);
+        const after=clause.slice(match.index+match[0].length,match.index+match[0].length+80);
+        if(/\b(?:preferred|nice.to.have|desirable|preferibilmente|preferenziale|gradita|souhaite[e]?|deseable)\s*(?:qualifications?|experience)?\s*[:,-]?\s*$/.test(before))continue;
+        if(/^\s*(?:(?:in|with|on|within|of|dans|en)\s+[\w -]{1,35}\s*)?(?:,?\s*(?:is|are|would be|considered|constitue)\s+)?(?:preferred|a plus|nice.to.have|desirable|an advantage|preferenziale|gradita|souhaite[e]?|un atout|deseable|von vorteil)\b/.test(after))continue;
         const n = Number(match[1]);
         if(n <= 30) highest = highest === null ? n : Math.max(highest,n);
       }
@@ -50,7 +56,7 @@ export function extractRequiredYears(description){
   return highest;
 }
 
-export function assessSeniority(title, description){
+export function assessSeniority(title, description, previousLevel=null){
   const t = normalize(title);
   const minYears = extractRequiredYears(description);
   const override = seniorityOverrideFromTitle(title);
@@ -71,6 +77,11 @@ export function assessSeniority(title, description){
     else if(minYears !== null && minYears >= 3) level = "mid_level";
     else if(!titleLevel && minYears !== null && minYears >= 2) level = "junior";
   }
+  // An ambiguous title and incomplete requirements must not silently downgrade
+  // a previously classified experienced role. An explicit internship/trainee/
+  // junior title can supersede a stale source classification.
+  if(!titleLevel&&["manager","senior_manager","head_director","mid_level"].includes(previousLevel)&&
+    !["manager","senior_manager","head_director","mid_level"].includes(level))level=previousLevel;
   return {level, minYears, levelKnown: titleLevel !== null || minYears !== null};
 }
 

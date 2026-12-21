@@ -50,7 +50,7 @@ test("plan: falls back to FULL whenever certainty is missing",()=>{
   assert.equal(planEvaluation({...base,state:null}).reason,"no_valid_state");
   assert.equal(planEvaluation({...base,state:state(),digestsAvailable:false}).reason,"digest_unavailable");
   assert.equal(planEvaluation({...base,state:state({engine:"old"})}).reason,"no_valid_state");
-  assert.equal(planEvaluation({...base,state:state({full_at:new Date(now-25*3600000).toISOString()})}).reason,"daily_safety_refresh");
+  assert.equal(planEvaluation({...base,state:state({full_at:new Date(now-8*86400000).toISOString()})}).reason,"weekly_safety_refresh");
   assert.equal(planEvaluation({...base,state:state(),userFps:{u1:"b"}}).reason,"user_inputs_changed");
   assert.equal(planEvaluation({...base,state:state(),userFps:{u1:"a",u2:"c"}}).reason,"user_inputs_changed");
   assert.equal(planEvaluation({...base,state:state(),userFps:{}}).reason,"user_inputs_changed");
@@ -105,4 +105,22 @@ test("skip only with identical input digest and a recent full evaluation",async(
   assert.equal(canSkipRun({state:s,engineVersion:"new-engine",token:"T1",nowMs:now}),false);
   assert.equal(canSkipRun({state:s,engineVersion:ENGINE,token:"T1",nowMs:now,forceFull:true}),false);
   assert.equal(canSkipRun({state:state({token:"T1",full_at:new Date(now-25*3600000).toISOString()}),engineVersion:ENGINE,token:"T1",nowMs:now}),false);
+});
+
+test("daily reconciliation reuses unchanged descriptions and repairs missing keys",async()=>{
+  const {canSkipRun}=await import("./incremental-plan.mjs");
+  const old=state({token:"same",full_at:new Date(now-25*3600000).toISOString()});
+  const p=planEvaluation({...base,state:old});
+  assert.equal(p.mode,"incremental");
+  assert.equal(p.reason,"daily_safety_reconcile");
+  assert.equal(p.evaluate.size,0);
+  assert.deepEqual([...planEvaluation({...base,state:old,storedMatchKeys:[]}).evaluate],["j1"]);
+  assert.deepEqual([...planEvaluation({...base,state:old,jobFps:new Map([["j1","f1"],["j2","new"]])}).evaluate],["j2"]);
+  const saved=nextState({previous:old,mode:p.mode,reason:p.reason,engineVersion:ENGINE,nowMs:now,uniqueJobIds:base.uniqueJobIds,jobFps:base.jobFps,userFps:base.userFps,evaluated:p.evaluate,matchedKeys:[],token:"same"});
+  assert.equal(saved.full_at,old.full_at);
+  assert.equal(saved.reconciled_at,new Date(now).toISOString());
+  assert.equal(canSkipRun({state:saved,engineVersion:ENGINE,token:"same",nowMs:now}),true);
+  assert.equal(canSkipRun({state:saved,engineVersion:ENGINE,token:"same",nowMs:now+7*86400000}),false);
+  assert.equal(planEvaluation({...base,state:saved,nowMs:now+7*86400000}).reason,"weekly_safety_refresh");
+  assert.equal(planEvaluation({...base,state:{...saved,reconciled_at:"garbage"}}).reason,"no_valid_state");
 });
