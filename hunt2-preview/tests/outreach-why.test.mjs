@@ -22,5 +22,20 @@ test("why it matters for the person: their city, their areas, their CV", () => {
 });
 
 test("cost of waiting is explained with the real age of the news", () => {
-  assert.match(timingLever(lead, Date.parse("2026-12-11")), /^Sono passati 2 giorni: .*aspettare significa competere/);
+  assert.match(timingLever(lead, Date.parse("2026-12-11")), /^Sono passati 2 giorni dalla data della notizia.*Non sappiamo se il brand stia assumendo/);
+});
+
+test("hiring signals, unknown dates, future events and city aliases are handled conservatively",()=>{
+ const now=Date.parse("2026-12-21");
+ const data={brand:"Example",signalAsOf:now,evidence:[
+ {date:"2026-12-20",type:"hiring",description:"Crescita del team",url:"https://example.org/team"},
+ {date:"2026-12-22",type:"retail_expansion_announcement",description:"Future",url:"https://example.org/future"},
+ {date:"not dated",type:"store",description:"No date",url:"https://example.org/no-date"},
+ {date:"2026-12-20",type:"store",description:"Unsafe",url:"javascript:alert(1)"}
+ ]};
+ assert.equal(latestMoment(data).description,"Crescita del team");
+ assert.match(whatItMeans(data),/non prova che una posizione sia attiva/);
+ assert.match(whatItMeans({}),/senza dedurre attività o assunzioni/);
+ assert.match(whyForYou({...data,cities:["Roma"]},{cities:["Rome"]}),/È a Roma/);
+ assert.doesNotMatch(whyForYou({...data,cities:["Romagna"]},{cities:["Roma"]}),/È a Romagna/);
 });

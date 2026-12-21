@@ -104,7 +104,7 @@ test("Official social profiles are linked as sources, not presented as scanned p
  const mail=composeOutreachEmail(richer).body;
  // Plain opening: who writes, what they ask for, then the brand's latest fact (no sources).
  assert.match(mail,/vi scrivo per proporvi la mia candidatura spontanea per uno stage o una posizione junior/);
- assert.match(mail,/Ho visto che avete aperto da poco il vostro primo negozio/);
+ assert.match(mail,/Mi ha incuriosito la notizia «Nuovo negozio aperto a Milano»/);
  assert.doesNotMatch(mail,/Sto seguendo con interesse|Ho letto su/);
  assert.doesNotMatch(mail,/\(|ho letto su/);
  assert.doesNotMatch(html,/post Instagram acquisiti|post TikTok acquisiti/);
@@ -240,7 +240,7 @@ test("Brand overview uses editorial evidence and interpretation, not the previou
  assert.match(html,/outBrandInsightGrid/);
  assert.match(html,/outSignalNarrative/);
  assert.match(html,/outEditorialInterpretation/);
- assert.match(html,/1 · COSA È SUCCESSO/);
+ assert.match(html,/1 · LA NOTIZIA/);
  assert.match(html,/2 · COSA SIGNIFICA PER IL BRAND/);
  assert.match(html,/3 · PERCHÉ PUÒ INTERESSARTI/);
  assert.match(html,/4 · PERCHÉ SCRIVERE ADESSO/);
@@ -276,7 +276,7 @@ test("Sourced commercial context remains but unresolved flagship warning is not 
  }})[0];
  const html=renderOutreachFolder(checked);
  // An undated story never hides the dated newest fact.
- assert.match(html,/annunciato un nuovo negozio a Milano/);
+ assert.match(html,/Nuovo negozio aperto a Milano/);
  assert.doesNotMatch(html,/Progetto flagship non verificato/);
  assert.match(html,/outEditorialInterpretation/);
 });
@@ -461,4 +461,28 @@ test("Official careers page is shown when there is no verified email; LinkedIn o
  assert.match(html,/label\.example\/careers/);
  assert.match(html,/linkedin\.com\/search\/results\/companies\/\?keywords=Career%20Label/);
  assert.doesNotMatch(html,/mailto:/);
+});
+
+test("announcement, date and source remain aligned without claiming completed openings or hiring",()=>{
+ const now=Date.parse("2026-12-21T12:00:00Z");
+ const original={...sample,cities:["Roma","Milano"],signals:[{date:"2026-12-01",type:"retail_expansion",description:"Apertura a Milano",url:"https://example.org/older"}]};
+ const corporate=[{id:"future",signal_type:"retail_expansion",title:"Apertura a Roma nel 2027",published_at:"2027-01-02",source_url:"https://example.org/future",companies:{name:"Label X"}},
+ {id:"current",signal_type:"retail_expansion_announcement",title:"Annunciato un possibile negozio a Parigi",published_at:"2026-12-20",source_url:"https://example.org/current",companies:{name:"Label X"}}];
+ const lead=buildOutreachLeads([original],corporate,now)[0];
+ assert.equal(lead.latestSignal,"2026-12-20");
+ assert.equal(lead.sourceUrl,"https://example.org/current");
+ const mail=composeOutreachEmail(lead).body;
+ assert.match(mail,/Annunciato un possibile negozio a Parigi/);
+ assert.doesNotMatch(mail,/avete aperto|a Roma|a Milano|Vi allego il mio CV|nel 2027/);
+ const cards=renderOutreachCards([{...lead,previewTitle:"Apertura a Milano",previewSummary:"Vecchia notizia"}]);
+ assert.match(cards,/Annuncio di sviluppo commerciale/);
+ assert.match(cards,/Annunciato un possibile negozio a Parigi/);
+ assert.doesNotMatch(cards,/Vecchia notizia|Apertura a Milano/);
+ const folder=renderOutreachFolder(lead);
+ assert.match(folder,/LA NOTIZIA/);
+ assert.match(folder,/Non sappiamo se il brand stia assumendo/);
+});
+test("a future-dated signal alone never makes a brand eligible",()=>{
+ const now=Date.parse("2026-12-21T10:00:00Z");
+ assert.deepEqual(buildOutreachLeads([{...sample,signals:[{date:"2026-12-22",type:"retail_expansion_announcement",description:"Annuncio futuro",url:"https://example.org/future"}]}],[],now),[]);
 });
