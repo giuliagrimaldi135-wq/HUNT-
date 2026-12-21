@@ -1,7 +1,7 @@
 // Independent labelled benchmark; runs the actual Edge handler against the
 // existing in-memory Supabase transport. No network, no production data.
 import {db} from "../equivalence/mock-supabase.ts";
-const fixture=JSON.parse(await Deno.readTextFile(new URL("./cases.json",import.meta.url)));
+const fixture=JSON.parse(await Deno.readTextFile(new URL(Deno.args[1]||"./cases.json",import.meta.url)));
 const implementation=Deno.args[0]||new URL("../index.ts",import.meta.url).href;
 let handler:any;
 Object.defineProperty(Deno,"serve",{value:(h:any)=>{handler=h;return {}},configurable:true,writable:true});
