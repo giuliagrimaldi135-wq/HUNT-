@@ -11,6 +11,10 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Agnona": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
+ },
  "Akris": {
   "checked": "2026-12-15",
   "result": "no_board_link"
@@ -18,6 +22,11 @@
  "Alanui": {
   "checked": "2026-12-16",
   "result": "no_board_link"
+ },
+ "Alaïa": {
+  "checked": "2026-12-21",
+  "group": "Richemont",
+  "result": "covered_by_group"
  },
  "Alberta Ferretti": {
   "checked": "2026-12-16",
@@ -103,6 +112,10 @@
   "checked": "2026-12-16",
   "result": "site_unreadable"
  },
+ "Boglioli": {
+  "checked": "2026-12-21",
+  "result": "site_unreadable"
+ },
  "Bogner": {
   "checked": "2026-12-15",
   "result": "no_board_link"
@@ -123,6 +136,11 @@
  "Brave Kid": {
   "checked": "2026-12-16",
   "result": "already_known"
+ },
+ "Brioni": {
+  "checked": "2026-12-21",
+  "group": "Kering",
+  "result": "covered_by_group"
  },
  "Brunello Cucinelli": {
   "checked": "2026-12-14",
@@ -175,6 +193,15 @@
   "group": "Richemont",
   "result": "covered_by_group"
  },
+ "Chopard": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
+ },
+ "Coach": {
+  "checked": "2026-12-21",
+  "group": "Tapestry",
+  "result": "covered_by_group"
+ },
  "Coccinelle": {
   "checked": "2026-12-16",
   "result": "no_board_link"
@@ -182,6 +209,10 @@
  "Coperni": {
   "checked": "2026-12-16",
   "result": "site_unreadable"
+ },
+ "Corneliani": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
  },
  "Courrèges": {
   "checked": "2026-12-20",
@@ -195,6 +226,10 @@
   "checked": "2026-12-14",
   "result": "site_unreadable"
  },
+ "De Beers Jewellers": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
+ },
  "Diadora": {
   "checked": "2026-12-16",
   "result": "no_board_link"
@@ -203,6 +238,10 @@
   "checked": "2026-12-14",
   "group": "OTB",
   "result": "covered_by_group"
+ },
+ "Dondup": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
  },
  "Dsquared2": {
   "checked": "2026-12-16",
@@ -243,6 +282,11 @@
  "Falconeri": {
   "checked": "2026-12-16",
   "result": "no_board_link"
+ },
+ "Fay": {
+  "checked": "2026-12-21",
+  "group": "Tod's Group",
+  "result": "covered_by_group"
  },
  "Ferragamo": {
   "checked": "2026-12-14",
@@ -293,9 +337,22 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Goyard": {
+  "checked": "2026-12-21",
+  "result": "added_career_site"
+ },
+ "Graff": {
+  "checked": "2026-12-21",
+  "result": "site_unreadable"
+ },
  "Herno": {
   "checked": "2026-12-14",
   "result": "no_board_link"
+ },
+ "Hogan": {
+  "checked": "2026-12-21",
+  "group": "Tod's Group",
+  "result": "covered_by_group"
  },
  "Holzweiler": {
   "checked": "2026-12-16",
@@ -337,14 +394,28 @@
   "checked": "2026-12-14",
   "result": "site_unreadable"
  },
+ "Jaeger-LeCoultre": {
+  "checked": "2026-12-21",
+  "group": "Richemont",
+  "result": "covered_by_group"
+ },
  "Jil Sander": {
   "checked": "2026-12-16",
   "group": "OTB",
   "result": "covered_by_group"
  },
+ "Jimmy Choo": {
+  "checked": "2026-12-21",
+  "result": "site_unreadable"
+ },
  "K-Way": {
   "checked": "2026-12-16",
   "result": "no_board_link"
+ },
+ "Kate Spade": {
+  "checked": "2026-12-21",
+  "group": "Tapestry",
+  "result": "covered_by_group"
  },
  "Kiton": {
   "checked": "2026-12-16",
@@ -354,8 +425,16 @@
   "checked": "2026-12-16",
   "result": "site_unreadable"
  },
+ "La Perla": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
+ },
  "Lanvin": {
   "checked": "2026-12-15",
+  "result": "no_board_link"
+ },
+ "Lardini": {
+  "checked": "2026-12-21",
   "result": "no_board_link"
  },
  "Lemaire": {
@@ -416,6 +495,10 @@
   "group": "OTB",
   "result": "covered_by_group"
  },
+ "Massimo Alba": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
+ },
  "Matches": {
   "checked": "2026-12-15",
   "result": "site_unreadable"
@@ -427,6 +510,10 @@
  "Me+Em": {
   "checked": "2026-12-15",
   "result": "no_board_link"
+ },
+ "Messika": {
+  "checked": "2026-12-21",
+  "result": "added_career_site"
  },
  "Michael Kors (Capri)": {
   "checked": "2026-12-16",
@@ -448,6 +535,10 @@
  "Monica Vinader": {
   "checked": "2026-12-16",
   "result": "added_career_site"
+ },
+ "Moorer": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
  },
  "Moschino": {
   "checked": "2026-12-14",
@@ -481,8 +572,16 @@
   "checked": "2026-12-14",
   "result": "no_board_link"
  },
+ "Off-White": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
+ },
  "Officine Générale": {
   "checked": "2026-12-16",
+  "result": "no_board_link"
+ },
+ "Omega": {
+  "checked": "2026-12-21",
   "result": "no_board_link"
  },
  "Omnes": {
@@ -507,6 +606,10 @@
  },
  "Pandora": {
   "checked": "2026-12-14",
+  "result": "added_career_site"
+ },
+ "Patek Philippe": {
+  "checked": "2026-12-21",
   "result": "added_career_site"
  },
  "Patrizia Pepe": {
@@ -537,6 +640,11 @@
   "checked": "2026-12-16",
   "result": "site_unreadable"
  },
+ "Piaget": {
+  "checked": "2026-12-21",
+  "group": "Richemont",
+  "result": "covered_by_group"
+ },
  "Pinko": {
   "checked": "2026-12-14",
   "result": "no_board_link"
@@ -558,6 +666,10 @@
   "checked": "2026-12-20",
   "result": "no_board_link"
  },
+ "Rag & Bone": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
+ },
  "Rains": {
   "checked": "2026-12-16",
   "result": "no_board_link"
@@ -570,6 +682,14 @@
   "checked": "2026-12-15",
   "result": "added_career_site"
  },
+ "René Caovilla": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
+ },
+ "Repossi": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
+ },
  "Represent": {
   "checked": "2026-12-16",
   "result": "added_career_site"
@@ -577,6 +697,10 @@
  "Rixo": {
   "checked": "2026-12-15",
   "result": "added"
+ },
+ "Roberto Cavalli": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
  },
  "Roksanda": {
   "checked": "2026-12-16",
@@ -682,6 +806,10 @@
  "The Kooples": {
   "checked": "2026-12-16",
   "result": "added_career_site"
+ },
+ "The Row": {
+  "checked": "2026-12-21",
+  "result": "no_board_link"
  },
  "Tiffany & Co.": {
   "checked": "2026-12-15",

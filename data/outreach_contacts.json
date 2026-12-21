@@ -1735,6 +1735,246 @@
    "email": "",
    "kind": "",
    "source_url": ""
+  },
+  "agnona": {
+   "brand": "Agnona",
+   "website": "https://www.agnona.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "alaa": {
+   "brand": "Alaïa",
+   "website": "https://www.maison-alaia.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "boglioli": {
+   "brand": "Boglioli",
+   "website": "https://www.boglioli.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "brioni": {
+   "brand": "Brioni",
+   "website": "https://www.brioni.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "chopard": {
+   "brand": "Chopard",
+   "website": "https://www.chopard.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "coach": {
+   "brand": "Coach",
+   "website": "https://www.coach.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "corneliani": {
+   "brand": "Corneliani",
+   "website": "https://www.corneliani.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "debeersjewellers": {
+   "brand": "De Beers Jewellers",
+   "website": "https://www.debeers.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "dondup": {
+   "brand": "Dondup",
+   "website": "https://www.dondup.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "fay": {
+   "brand": "Fay",
+   "website": "https://www.fay.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "goyard": {
+   "brand": "Goyard",
+   "website": "https://www.goyard.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "graff": {
+   "brand": "Graff",
+   "website": "https://www.graff.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "hogan": {
+   "brand": "Hogan",
+   "website": "https://www.hogan.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "jaegerlecoultre": {
+   "brand": "Jaeger-LeCoultre",
+   "website": "https://www.jaeger-lecoultre.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "jimmychoo": {
+   "brand": "Jimmy Choo",
+   "website": "https://www.jimmychoo.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "katespade": {
+   "brand": "Kate Spade",
+   "website": "https://www.katespade.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "laperla": {
+   "brand": "La Perla",
+   "website": "https://www.laperla.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "lardini": {
+   "brand": "Lardini",
+   "website": "https://www.lardini.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "massimoalba": {
+   "brand": "Massimo Alba",
+   "website": "https://www.massimoalba.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "messika": {
+   "brand": "Messika",
+   "website": "https://www.messika.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "moorer": {
+   "brand": "Moorer",
+   "website": "https://www.moorer.it",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "offwhite": {
+   "brand": "Off-White",
+   "website": "https://www.off---white.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "omega": {
+   "brand": "Omega",
+   "website": "https://www.omegawatches.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "patekphilippe": {
+   "brand": "Patek Philippe",
+   "website": "https://www.patek.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "piaget": {
+   "brand": "Piaget",
+   "website": "https://www.piaget.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "ragbone": {
+   "brand": "Rag & Bone",
+   "website": "https://www.rag-bone.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "rencaovilla": {
+   "brand": "René Caovilla",
+   "website": "https://www.renecaovilla.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "repossi": {
+   "brand": "Repossi",
+   "website": "https://www.repossi.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "robertocavalli": {
+   "brand": "Roberto Cavalli",
+   "website": "https://www.robertocavalli.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
+  },
+  "therow": {
+   "brand": "The Row",
+   "website": "https://www.therow.com",
+   "checked": "2026-12-21",
+   "email": "",
+   "kind": "",
+   "source_url": ""
   }
  },
  "description": "Email scritte sui siti ufficiali dei brand (pagine contatti e carriere, robots.txt rispettato), solo del dominio del brand, con la pagina dove compaiono. kind=hr: indirizzo per candidature; kind=general: indirizzo generale, non HR. Nessun indirizzo è dedotto o inventato."

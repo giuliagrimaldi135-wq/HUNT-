@@ -962,6 +962,48 @@
       ],
       "brand": "Vivienne Westwood",
       "note": "Trovata automaticamente il 2026-12-20: link pubblicato dal sito ufficiale https://www.viviennewestwood.com/ (5 annunci al controllo)."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Patek Philippe",
+      "sitemap_urls": [
+        "https://careers.patek.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.patek.com"
+      ],
+      "job_url_regex": "^https://careers\\.patek\\.com/job/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-21: sito carriere ufficiale (https://careers.patek.com/) con sitemap pubblica; 19 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Messika",
+      "sitemap_urls": [
+        "https://messika.wd116.myworkdayjobs.com/Careers/siteMap.xml"
+      ],
+      "link_hosts": [
+        "messika.wd116.myworkdayjobs.com"
+      ],
+      "job_url_regex": "^https://messika\\.wd116\\.myworkdayjobs\\.com/Careers/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-21: sito carriere ufficiale (https://messika.wd116.myworkdayjobs.com/en-US/Careers) con sitemap pubblica; 6 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
+    },
+    {
+      "family": "sitemap_jsonld",
+      "brand": "Goyard",
+      "sitemap_urls": [
+        "https://careers.goyard.com/sitemap.xml"
+      ],
+      "link_hosts": [
+        "careers.goyard.com"
+      ],
+      "job_url_regex": "^https://careers\\.goyard\\.com/job/",
+      "brands_from_hiring_org": [],
+      "max_pages_per_run": 30,
+      "note": "Trovato automaticamente il 2026-12-21: sito carriere ufficiale (https://careers.goyard.com) con sitemap pubblica; 21 pagine nella sezione degli annunci, confermati dal JobPosting schema.org della pagina."
     }
   ],
   "verified_note": "Each board verified on 2026-11-24: official public ATS API answered HTTP 200 and the company name matched the brand."
