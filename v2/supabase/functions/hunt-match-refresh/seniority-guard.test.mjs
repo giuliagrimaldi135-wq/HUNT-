@@ -9,3 +9,54 @@ test("genuine internships and entry roles remain eligible",()=>{
  for(const t of ["HR & Office Manager internship","Human Resources Coordinator","Retail Merchandising Intern","Junior Buying Assistant"])
   assert.equal(senior(t),null,t);
 });
+
+import {assessSeniority,extractRequiredYears,isEarlyCareerMismatch} from "./seniority-guard.mjs";
+
+test("assistant managers, process owners, supervisors and leads are not early career",()=>{
+  for(const title of ["Assistant Manager, Amazon Merchandising","Store Operations Business Process Owner","Retail Supervisor","Merchandising Lead","HR Business Partner"]){
+    const assessment=assessSeniority(title,"");
+    assert.equal(assessment.level,"manager",title);
+    assert.equal(isEarlyCareerMismatch("internship",assessment),true,title);
+    assert.equal(isEarlyCareerMismatch("junior",assessment),true,title);
+    assert.equal(isEarlyCareerMismatch("mid_level",assessment),false,title);
+  }
+});
+test("genuine early career titles and internships in management departments remain eligible",()=>{
+  for(const [title,level] of [["Merchandising Assistant","assistant"],["Junior Buyer","junior"],["Retail Operations Intern","internship"],["HR & Office Manager internship","internship"],["Stage Product Management","internship"],["Stagiaire Chef de Produit","internship"],["Graduate Trainee Retail Manager","trainee"]]){
+    const a=assessSeniority(title,"");
+    assert.equal(a.level,level,title);
+    assert.equal(a.levelKnown,true,title);
+    assert.equal(isEarlyCareerMismatch("entry_level",a),false,title);
+  }
+});
+test("international and internal are not internship markers",()=>{
+  assert.equal(assessSeniority("International Retail Manager","").level,"manager");
+  assert.equal(assessSeniority("Graduate Recruitment Manager","").level,"manager");
+  assert.equal(assessSeniority("Internal Controls Specialist","").levelKnown,false);
+});
+test("explicit prior experience wins over misleading junior titles",()=>{
+  const a=assessSeniority("Junior Merchandising Assistant","At least three years of relevant professional experience.");
+  assert.equal(a.minYears,3);
+  assert.equal(a.level,"mid_level");
+  assert.equal(isEarlyCareerMismatch("internship",a),true);
+  assert.equal(isEarlyCareerMismatch("junior",assessSeniority("Buyer","2 years of buying experience.")),true);
+  assert.equal(isEarlyCareerMismatch("junior",assessSeniority("Buyer","2 years of experience.")),true);
+});
+test("use the most demanding explicit qualification and the lower bound of ranges",()=>{
+  assert.equal(extractRequiredYears("1 year of experience with Excel. Minimum 4 years of professional experience."),4);
+  assert.equal(extractRequiredYears("0–2 years of experience."),0);
+  assert.equal(extractRequiredYears("2-4 years' experience."),2);
+  assert.equal(extractRequiredYears("Almeno 3 anni di esperienza."),3);
+  assert.equal(extractRequiredYears("Expérience de 5 ans."),5);
+  assert.equal(extractRequiredYears("3 años de experiencia."),3);
+  assert.equal(extractRequiredYears("Mindestens 2 Jahre Berufserfahrung."),2);
+  assert.equal(extractRequiredYears("Minimum of 3 years in a similar role."),3);
+});
+test("do not turn preferences, study duration or the age of a company into mandatory years",()=>{
+  assert.equal(extractRequiredYears("3 years of experience preferred. A 2 year degree. Founded 20 years ago."),null);
+  assert.equal(extractRequiredYears("At least 2 years of university studies. Six months internship."),null);
+  assert.equal(extractRequiredYears("1 year of experience required; 3 years of experience preferred."),1);
+});
+test("unknown level is a placeholder not proof of entry-level suitability",()=>{
+  assert.deepEqual(assessSeniority("Merchandising Specialist","Responsibilities include sales reporting."),{level:"entry_level",minYears:null,levelKnown:false});
+});
