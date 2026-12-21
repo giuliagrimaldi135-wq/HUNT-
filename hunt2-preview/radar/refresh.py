@@ -81,12 +81,12 @@ def clean(txt, limit=200):
 ROLE_SPECS = [
     # Most specific first. Families = FAMILIES in personal-radar-policy.mjs.
     (r"\b(?:accountant|accounting|accounts payable|controller)\b", "Finance & Legal"),
-    (r"visual merchandis|\bvm\b|vitrin|window design|merchandising visivo", "Visual Merchandising"),
+    (r"visual merchandis|\bvm\b|\bvmd?\b|vitrin|window design|merchandising visivo|marchandiseu\S* visuel|vizualist\w*", "Visual Merchandising"),
     (r"\b(?:hr|hrbp|recruit\w*|human resources|talent acquisition|people partner|risorse umane|"
      r"ressources humaines|personalabteilung|payroll|learning and development|l&d|p&c|"
      r"people (?:&|and) culture|(?<!machine )learning(?! retail)|culture & education|relazioni sindacali|diritto del lavoro|rh|recrutement|(?<!store )training manager|compensation|benefits|"
      r"organi[sz]ational development|employee relations|er specialist|talent intern|sirh|total rewards|"
-     r"charg\S* de formation|donn[ée]es sociales|human resource|(?<!retail )training intern)\b",
+     r"charg\S* de formation|donn[ée]es sociales|human resource|(?<!retail )training intern|r[ée]mun[ée]rations?|avantages sociaux)\b",
      "HR & Talent"),
     (r"\b(?:buying|buyer|purchasing|acquisti|acheteu\w*|achats|einkauf\w*|compras?)\b", "Buying"),
     (r"\b(?:(?<!store )planning|planner|allocation|allocator|forecast\w*|replenishment analyst|pianificazione|planificat\w*)\b",
@@ -101,7 +101,7 @@ ROLE_SPECS = [
      r"area manager wholesale|multibrands?)\b", "Wholesale & Commercial"),
     (r"\b(?:supply chain|logisti\w*|warehouse|transport\w*|distribution|magazzin\w*|entrepôt|lager|"
      r"\w*lagerist\w*|picking|putaway|forklift|\d\w* shift|supply (?:&|and) demand|customs|import|siop|wh admin|approvisionnement|fulfil+ment|pr[ée]parateur de commandes|cariste|"
-     r"demand management|trasport\w*|flussi|douane|magazijn\w*|inventory|stock administrator)\b",
+     r"demand management|trasport\w*|flussi|douane|magazijn\w*|inventory|stock administrator|last mile|zollabwicklung|dc (?:inbound|outbound)\w*|inbound specialist)\b",
      "Supply Chain & Logistics"),
     (r"\b(?:sourcing|production|produzione|manufactur\w*|quality|qualità|qualité|factory|atelier|"
      r"pattern ?maker|modellist\w*|prototip\w*|sample room|craftsman|artisan\w*|watchmaker|"
@@ -112,23 +112,23 @@ ROLE_SPECS = [
      r"packaging (?:&|and) labelling|^mtm specialist|fabric|micro-?m[ée]canicien|programmeur\S* ?r[ée]gleur|r[ée]gleur|dessinateur|movement development|"
      r"conditionnement|laboratoire|m[ée]canicien mod[èe]le|bureau technique|industriali[sz]\w*|"
      r"montaggio|sarta|joaillier|scarnitura|polishing operator|preparation operator|costing|"
-     r"times ?& ?methods|bottega dei mestieri|sample operations|qc|coupeu\w*|polisseu\w*|m[ée]canicien\S*)\b",
+     r"times ?& ?methods|bottega dei mestieri|sample operations|qc|coupeu\w*|polisseu\w*|m[ée]canicien\S*|ironing operator|stiro|sertisseu\S*|authentication associate)\b",
      "Production & Sourcing"),
     (r"\b(?:product development|product developer|product manager|collection development|"
      r"collection coordinat\w*|sviluppo prodotto|chef\S* de produit|product lifecycle|"
-     r"product (?:management|assistant)|category specialist|d[ée]veloppement (?:produit|cuir|trims))\b",
+     r"product (?:management|assistant)|category specialist|d[ée]veloppement (?:produit|cuir|trims)|m?w?rtw development|leather goods development)\b",
      "Product Management & Development"),
     (r"\b(?:crm|clienteling|client development|client relation\w*|customer care|customer service|"
      r"customer experience|"
      r"client service|clientele|loyalty|client (?:engagement|value|activation)|relation visiteurs|private client|customer contact)\b", "CRM & Clienteling"),
     (r"\b(?:ehs|hse|environment,? health,? (?:&|and) safety|health,? (?:&|and)? ?safety\w*|"
-     r"safety officer|physical security|corporate security|s[ée]curit[ée] (?:&|et) s[ûu]ret[ée]|allestimenti|workplace|sst|services g[ée]n[ée]raux)\b",
+     r"safety officer|physical security|corporate security|asset protection|loss prevention|technique de s[ûu]ret[ée]|[ée]lectrom[ée]canicien\S*|s[ée]curit[ée] (?:&|et) s[ûu]ret[ée]|allestimenti|workplace|sst|services g[ée]n[ée]raux)\b",
      "Facilities & Store Development"),  # Before PR: "EHS Communication" is safety work.
     (r"\b(?:pr|communications?|comunicazione|public relations|events?|eventi|vip|"
      r"press|influencer|social media|content|community (?:project )?manager|press\w*|influence)\b", "PR, Communications & Events"),
     (r"\b(?:finance|financial|fp&a|accountant|accounting|account payable|controller|controlling|"
      r"audit\w*|tax|treasury|legal|lawyer|counsel|compliance|contabil\w*|amministrazione|juridique|"
-     r"comptab\w*|accounts receivable|privacy officer|consolidation|cash manager|fiscalit\w*|pension|referendariat|tre?a?sury|cash banking|m&a|book to report|licensing|credit specialist|claims|contr[ôo]leur financier|purchase-to-pay)\b",
+     r"comptab\w*|juriste|analyste financier|contr[ôo]le interne|control interno|internal control|droit (?:social|des affaires)|accounts receivable|privacy officer|consolidation|cash manager|fiscalit\w*|pension|referendariat|tre?a?sury|cash banking|m&a|book to report|licensing|credit specialist|claims|contr[ôo]leur financier|purchase-to-pay)\b",
      "Finance & Legal"),
     (r"^(?!.*(?:cyber|data)).*\b(?:risk|grc|governance)\b", "Finance & Legal"),
     (r"\b(?:marketing|brand management|brand manager|campaign|trade marketing|sem|seo|m[ée]dia|"
@@ -141,6 +141,9 @@ ROLE_SPECS = [
      r"m[ée]diamaticien|erp|system expert|signal processing)\b", "Technology"),
     (r"\b(?:design|designer|creative|graphic|textile|disegnat\w*|créat\w*|art direct\w*|studio|graphiste|video editor|copywriter|retouch\w*)\b",
      "Design & Creative"),
+    # R&D after Technology, Data and Design: "IT Research & Innovation Architect" stays Technology.
+    (r"\b(?:ricerca e sviluppo|recherche (?:&|et) innovation|research (?:&|and) innovation|[ée]valuation sensorielle)\b",
+     "Product Management & Development"),
     (r"\b(?:facility|facilities|maintenance|store development|store planning|construction|"
      r"architect\w*|real estate|manutenzione|ehs|arbeitssicherheit|health (?:&|and) safety)\b",
      "Facilities & Store Development"),
@@ -161,7 +164,10 @@ ROLE_SPECS = [
      r"piso de venta|subgerente|temp sales|^sales\b|h[ôo]te\.?s*s*e? de caisse|verka[üu]f\w*|mini-jobber|elad[óo]|stockist|"
      r"responsable de plancher|(?:prada|miu miu|store|boutique) general manager|client & operations advisor|boh specialist|key ?holder|beauty sales|"
      r"client services advisor|responsable de d[ée]partement|part ?-? ?timer|de loja|welcome host|client consultant|"
-     r"boutique technical advisor|^technical advisor$|part ?-?time sales|client ambassador|style advisor|esth[ée]ticien\S*|beauty consultant", "Retail & Retail Operations"),
+     r"boutique technical advisor|^technical advisor$|part ?-?time sales|client ambassador|style advisor|esth[ée]ticien\S*|beauty consultant|"
+     r"consejer\S* de belleza|美容顾问|prodajni savetnik|pardav\S*|doradc\S*(?:\s*/?-?czyni)? sprzeda\w*|consultor\S* de vendas|"
+     r"directeur\S* (?:de )?magasin|directrice (?:de )?magasin|responsable (?:de )?magasin|chef de rayon|abteilungsleiter\S*|teamleiter\S* fl[äa]che|"
+     r"デパートメントマネージャー|skin care sales|\bsales lead\b|formateur commercial|sales trainer|\btrainer\b|conseill\S* (?:de )?beaut[ée]", "Retail & Retail Operations"),
 ]
 
 
@@ -176,16 +182,16 @@ def role_family(title):
 def seniority(title):
     t = str(title or "").lower()
     if re.search(r"\b(intern|internship|stage|stagiaire|tirocinio|tirocinante|praktikum|praktikant\w*|"
-                 r"pr[áa]cticas|becari[oa]|beca|stagista|thesis)\b", t):
+                 r"pr[áa]cticas|becari[oa]|beca|stagista|thesis|working student|werkstudent\w*)\b", t):
         return "internship"
     if re.search(r"\b(trainee|apprentice\w*|apprendist\w*|alternan\w*|apprenti\w*|graduate program\w*|"
                  r"graduate scheme|ausbildung)\b", t):
         return "trainee"
     if re.search(r"\b(head of|director|directrice|directeur|chief|vice president|vp)\b", t):
         return "head_director"
-    if re.search(r"\b(senior|principal|sr\.)\b", t):
+    if re.search(r"\b(senior|principal|sr)\b", t):
         return "senior_manager"
-    if re.search(r"\b(manager|lead|responsabile|leader)\b", t):
+    if re.search(r"\b(manager|lead|responsabile|leader|\w*leiter\w*)\b", t):
         return "manager"
     if re.search(r"\b(assistant|assistente|assistant\(e\)|assistante|assistent\w*)\b", t):
         return "assistant"

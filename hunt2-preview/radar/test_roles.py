@@ -75,16 +75,16 @@ ROLE_CASES = {
 }
 
 LEVEL_CASES = {
-    "internship": ["CAMPAIGN MANAGER (Praktikum) (W/M/X)", "Stage Compliance di Prodotto",
+    "internship": ["Working Student (m/f/x) Bochum in Part Time", "Werkstudent Business Development (m/w/d)", "CAMPAIGN MANAGER (Praktikum) (W/M/X)", "Stage Compliance di Prodotto",
                    "Prácticas Marketing Madrid", "Merchandising Intern (6 months)", "Tirocinio HR",
                    "Beca People & Culture", "Thesis Collaboration: Style 3D - Pattern Development (m/f/d)"],
     "trainee": ["Contrat en alternance - Assistant RH", "Apprendista commessa", "HR Trainee (m/w/d)"],
     "head_director": ["Head of UX/UI (H/F/X)", "Directrice de boutique"],
-    "senior_manager": ["Senior Finance Analyst"],
-    "manager": ["Store Manager", "PT Floor Leader - Valencia"],
+    "senior_manager": ["Senior Finance Analyst", "Sr Manager, Last Mile Delivery"],
+    "manager": ["Store Manager", "PT Floor Leader - Valencia", "Abteilungsleiter - Gera (m/w/d)", "Teamleiterin Fläche"],
     "assistant": ["Purchasing Assistant", "Assistente di direzione"],
     "junior": ["Sourcing Associate (Fresh Graduate)", "Junior Buyer"],
-    "unspecified": ["Client Advisor", "Sales Associate - Part-Time"],
+    "unspecified": ["Client Advisor", "Sales Associate - Part-Time", "Asset Protection Partner"],
 }
 
 
@@ -125,6 +125,33 @@ FRENCH_CASES_20261206 = {
     "HR & Talent": ["BALENCIAGA Human Resource Intern", "BOUCHERON Training Intern"],
 }
 for _family, _titles in FRENCH_CASES_20261206.items():
+    ROLE_CASES.setdefault(_family, []).extend(_titles)
+
+# 21/12/2026: titoli reali del radar che restavano senza area (982 su 5920).
+for _family, _titles in {
+    "Retail & Retail Operations": [
+        "Full Time Sales Lead", "Doradca / Doradczyni Sprzedaży (Gemini Park)", "Prodajni savetnik (Ada mall Beograd)",
+        "美容顾问-长沙万象城-YSL", "Directeur.rice de magasin", "Directeur Magasin (F/H) - Louvain la Neuve - CDI",
+        "Pardavėja (-s) konsultantė (-as) H&M PC Ozas, Vilnius (20h, laikinai)", "Abteilungsleiter - Gera (m/w/d)",
+        "Kiehl's Since 1851-Part Time Skin Care Sales-Denver, CO (Cherry Creek)", "Consejero/a de Belleza Campaña de Navidad San Sebastián",
+        "Conseiller/Conseillère beauté Horaire souple", "Trainer, Prada, Shanghai", "Formateur commercial (H/F)",
+        "Teamleiter Fläche (all genders) Hamburg", "H&Mデパートメントマネージャー（H&M イオンモール今治新都市）"],
+    "Visual Merchandising": ["Parduotuvės vizualistas (-ė), H&M PLC Panorama, Vilnius (pilnas etatas)",
+                             "H&M Marchandiseur/euse visuel(le)", "VMD Manager"],
+    "Facilities & Store Development": ["Asset Protection Partner", "Manager Technique de Sûreté (H/F)", "Électromécanicien"],
+    "Finance & Legal": ["Juriste Droit des Affaires Contrats Commerciaux & Conformité (f/h) - CDI - Paris",
+                        "Analyste financier Luxe", "Intern Control Interno"],
+    "HR & Talent": ["CDI - Responsable Rémunérations & Avantages Sociaux France (F/H/X)"],
+    "Supply Chain & Logistics": ["Sr. Manager, Last Mile Delivery", "Manager Zollabwicklung (all genders)",
+                                 "[L'Oréal Korea] Sr. DC Inbound Specialist"],
+    "Production & Sourcing": ["Ironing Operator (Celebrities)", "Addetto/a allo stiro", "Digital Authentication Associate - CDD",
+                              "Apprentissage de sertisseur·euse de pierres précieuses CFC"],
+    "Product Management & Development": ["Stage in Ricerca e Sviluppo dei Tessuti",
+                                         "CDD - Chargé.e d'études Evaluation Sensorielle - Recherche & Innovation",
+                                         "BALENCIAGA - MRTW Development intern – Mars 2027 (H/F)"],
+    # Ricerca tecnica resta Tecnologia: la regola R&D viene dopo Tecnologia.
+    "Technology": ["IT Research & Innovation Domain Architect"],
+}.items():
     ROLE_CASES.setdefault(_family, []).extend(_titles)
 
 

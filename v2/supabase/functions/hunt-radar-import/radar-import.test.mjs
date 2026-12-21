@@ -61,3 +61,13 @@ test("only radar jobs missing from the current radar are closed",()=>{
  const rows=[{id:"a",primary_apply_url:"https://x/1"},{id:"b",primary_apply_url:"https://x/2"}];
  assert.deepEqual(jobsToClose(rows,new Set(["https://x/1"])),["b"]);
 });
+
+test("unknown level is stored as entry_level but marked unknown, never claimed from the title", () => {
+  const base = { url: "https://jobs.example.com/a/1", title: "Sales Associate", role: "Retail & Retail Operations", brand: "X" };
+  const unknown = jobRow({ ...base, level: "unspecified" }, "2026-12-21T00:00:00Z");
+  assert.equal(unknown.seniority, "entry_level");
+  assert.equal(unknown.metadata.level_source, "unknown");
+  const known = jobRow({ ...base, title: "Store Manager", level: "manager" }, "2026-12-21T00:00:00Z");
+  assert.equal(known.seniority, "manager");
+  assert.equal(known.metadata.level_source, "title");
+});
