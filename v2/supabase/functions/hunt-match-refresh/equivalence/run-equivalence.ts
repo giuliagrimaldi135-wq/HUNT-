@@ -84,6 +84,7 @@ const steps:[string,()=>void][]=[
   ["initial",()=>{}],
   ["no_change",()=>{}],
   ["no_change_again",()=>{}],
+  ["job_description_multilingual_language_requirements",()=>{find("Buying Intern").description=pad("Buying support, open-to-buy and supplier orders. Ottima conoscenza della lingua inglese. Francese gradito.")}],
   ["job_description_requires_5_years",()=>{find("Buying Intern").description=pad("Buying support. At least 5 years of experience in buying.")}],
   ["job_title_changed",()=>{find("E-commerce Assistant").canonical_title="E-commerce Merchandising Assistant"}],
   ["preferences_add_paris",()=>{db.tables.career_preferences[0].preferred_locations=["Milano","Paris"]}],
@@ -136,6 +137,12 @@ for(const [name,mutate] of steps){
 
   }
 
+  if(name==="job_description_multilingual_language_requirements"){
+    const job=find("Buying Intern"),match=db.tables.user_job_matches.find((m:any)=>m.user_id===U1&&m.job_id===job.id);
+    if(JSON.stringify(job.metadata?.hard_requirements?.required_languages)!==JSON.stringify(["english"]))throw Error("actual handler language extraction not correct");
+    if(!match?.gaps?.some((g:string)=>g.includes("Lingua richiesta")&&g.includes("inglese"))||match.gaps.some((g:string)=>g.includes("Lingua richiesta")&&g.includes("francese")))throw Error("mandatory language gap or optional-language exclusion missing");
+    if(mode==="incremental"&&body.jobsEvaluated!==1)throw Error("changed language requirements must re-evaluate only one job");
+  }
   if(mode==="incremental"&&name==="time_passes_2_days"&&(body.modeReason!=="daily_safety_reconcile"||body.jobsEvaluated>=body.uniqueVacancies))throw Error("daily safety run did not reuse unchanged descriptions");
   if(mode==="incremental"&&name==="time_passes_7_days_weekly_safety"&&body.modeReason!=="weekly_safety_refresh")throw Error("weekly full safety refresh missing");
   const descriptionRows=db.requests.filter((r:any)=>r.table==="jobs"&&r.op==="select"&&(r.cols==="*"||/(^|,)description(,|$)/.test(r.cols))).length;

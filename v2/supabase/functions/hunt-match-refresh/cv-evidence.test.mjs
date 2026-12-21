@@ -88,3 +88,90 @@ test("synthetic combinations produce more than ten distinct evidence scores",()=
   }
   assert.ok(scores.size>=10, "only "+scores.size+" distinct values");
 });
+
+
+// Synthetic labelled excerpts, not a scrape or user CV. These exercise the
+// actual parser imported by the handler. Optional/alternative languages must
+// never become individual hard requirements.
+import {requiredLanguages,documentedLanguages} from "./required-languages.mjs";
+const languageCases=[
+ ["Fluent English and Italian are required. French is a plus.",["italian","english"]],
+ ["Excellent command of English and Italian; Spanish preferred.",["italian","english"]],
+ ["English required and French preferred",["english"]],
+ ["English preferred and French required",["french"]],
+ ["Ottima conoscenza della lingua inglese e italiana. La conoscenza del francese è un plus.",["italian","english"]],
+ ["Buona conoscenza del tedesco, inglese richiesto",["english","german"]],
+ ["Maîtrise de l'anglais et du français exigée. Italien souhaitable.",["english","french"]],
+ ["Sehr gute Deutsch- und Englischkenntnisse. Französisch von Vorteil.",["english","german"]],
+ ["Dominio del inglés y del español; alemán valorable.",["english","spanish"]],
+ ["English or French required",[]],
+ ["English/French required",[]],
+ ["French not required; English mandatory",["english"]],
+ ["Le français est un atout, allemand obligatoire",["german"]],
+ ["Native Italian speaker preferred",[]],
+ ["Native Italian speaker required",["italian"]],
+ ["Required languages: English, French and Italian.",["italian","english","french"]],
+ ["Please submit your CV in English.",[]],
+ ["Fluency in English is not required.",[]],
+ ["B2 Englisch und Französisch erforderlich",["english","french"]],
+ ["Conoscenza della lingua inglese obbligatoria e francese gradito",["english"]],
+ ["The Italian luxury brand seeks candidates with fluent English.",["english"]],
+ ["English (written and spoken) required; Italian is a plus",["english"]],
+ ["English required to work with suppliers, SAP is a plus.",["english"]],
+ ["Excellent knowledge of the English language.",["english"]],
+ ["Conoscenza del francese non richiesta. Inglese fluente.",["english"]],
+ ["English is a must. Spanish desirable.",["english"]],
+ ["Fluent French is preferred but English is required",["english"]],
+ ["Deutsch nicht erforderlich; Spanisch erforderlich.",["spanish"]],
+ ["Le français n'est pas obligatoire. Anglais courant.",["english"]],
+ ["No se requiere alemán; se requiere inglés.",["english"]],
+ ["Italian suppliers and German offices; the brand launches worldwide.",[]],
+ ["English and French training offered.",[]],
+ ["English: B2 minimum; italiano madrelingua.",["italian","english"]],
+ ["Maîtrise de l'anglais et du français.",["english","french"]],
+ ["Ottima conoscenza dell’inglese e del tedesco.",["english","german"]],
+ ["We partner with French brands. Business fluent English.",["english"]],
+ ["Fluent English preferred or Spanish fluency desirable.",[]],
+ ["Fluency in Italian is an advantage; German mandatory.",["german"]],
+ ["Excellent command of Italian and English, French desirable.",["italian","english"]],
+ ["Anglais ou français obligatoire.",[]],
+ ["No English required.",[]],
+ ["No knowledge of German required; English mandatory.",["english"]],
+ ["Excellent verbal and written communication skills in English.",["english"]],
+ ["Optional English, French required.",["french"]],
+ ["Fundierte Französischkenntnisse für den Arbeitsalltag.",["french"]],
+ ["Vous possédez de très bonnes compétences linguistiques en allemand.",["german"]],
+ ["Richiesta conoscenza lingua tedesca.",["german"]],
+];
+for(const [phrase,expected] of languageCases)test("language requirements: "+phrase,()=>assert.deepEqual(requiredLanguages(phrase),expected));
+const cvLanguageCases=[
+ [["Inglese B2"],["english"]],
+ [["Italiano madrelingua"],["italian"]],
+ [["Français C1"],["french"]],
+ [["Deutsch B2"],["german"]],
+ [["Español B1"],["spanish"]],
+ [[{language:"Inglés",level:"C1"}],["english"]],
+ [[{name:"Allemand",level:"B2"}],["german"]],
+ [[{name:"Italiano",level:"C2"}],["italian"]],
+ [["Non parlo inglese"],[]],
+ [["No English"],[]],
+ [["French not spoken"],[]],
+ [["English: none; Italiano C1"],["italian"]],
+ [["No knowledge of SAP"],[]],
+ [["Francés avanzado"],["french"]],
+ [["Spanischkenntnisse"],["spanish"]],
+ [["Anglais B2; Italien C1"],["english","italian"]],
+ [["Alemán B2; inglés C1"],["german","english"]],
+ [["Espagnol", "Français"],["spanish","french"]],
+ [[{language:"English",level:"not spoken"},{language:"Italian",level:"B2"}],["italian"]],
+ [[],[]],
+];
+for(const [values,expected] of cvLanguageCases)test("CV language evidence: "+JSON.stringify(values),()=>assert.deepEqual(documentedLanguages(values).sort(),[...expected].sort()));
+test("multilingual job requirements appear as CV gaps, never as invented skills",()=>{
+ const cv=confirmed([],[],[{language:"Inglés",level:"B2"},"Non parlo tedesco"]);
+ const languages=requiredLanguages("Sehr gute Deutsch- und Englischkenntnisse. Französisch von Vorteil.");
+ const x=requiredLanguageEvidence(cv,languages);
+ assert.equal(x.penalty,2);
+ assert.equal(x.gaps.length,1);
+ assert.match(x.gaps[0],/tedesco.*Da verificare/);
+});
