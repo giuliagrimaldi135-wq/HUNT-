@@ -60,3 +60,17 @@ test("do not turn preferences, study duration or the age of a company into manda
 test("unknown level is a placeholder not proof of entry-level suitability",()=>{
   assert.deepEqual(assessSeniority("Merchandising Specialist","Responsibilities include sales reporting."),{level:"entry_level",minYears:null,levelKnown:false});
 });
+
+test("local optional wording does not hide a prior mandatory requirement",()=>{
+  assert.equal(extractRequiredYears("Requirements 3–5 years of experience in HR, ideally in a generalist role Previous experience with a particular tool is a plus."),3);
+  assert.equal(extractRequiredYears("Preferred: 3 years of experience."),null);
+  assert.equal(extractRequiredYears("2 years of experience in fashion preferred."),null);
+  assert.equal(extractRequiredYears("Expérience confirmée (3 à 5 ans minimum) sur un poste similaire."),3);
+});
+test("ambiguous roles do not overwrite a previously experienced classification",()=>{
+  assert.deepEqual(assessSeniority("HR Systems Administrator","Supports the HR system.","mid_level"),{level:"mid_level",minYears:null,levelKnown:false});
+  assert.equal(isEarlyCareerMismatch("internship",assessSeniority("People Partner","")),true);
+  assert.equal(isEarlyCareerMismatch("internship",assessSeniority("HR Digital Adoption Partner","")),true);
+  assert.equal(isEarlyCareerMismatch("internship",assessSeniority("Staff Engineer","")),true);
+  assert.equal(assessSeniority("HR Intern","","manager").level,"internship");
+});
