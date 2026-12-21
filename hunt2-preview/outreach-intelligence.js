@@ -1,5 +1,5 @@
 /* Spontanee — evidence-first discovery and folder rendering. No social scraping. */
-import {latestMoment,whatItMeans,whyForYou,timingLever} from "./outreach-why.mjs?v=20261211-1";
+import {latestMoment,whatItMeans,whyForYou,timingLever} from "./outreach-why.mjs?v=20261221-evidence";
 import {TOPICS,bestRecords,experienceSentence,projectSentence,studySentence,skillsSentence,capital} from "./cv-story.mjs?v=20261211-1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const safeLink=value=>{try{const u=new URL(String(value||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
@@ -7,22 +7,22 @@ export const emailAddress=value=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value|
 const dateText=value=>{const d=new Date(value||"");return !Number.isNaN(d.getTime())?d.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}):"Data non disponibile"};
 const daysAgo=(value,now)=>{const d=Date.parse(value||"");return Number.isFinite(d)&&d<=now+86400000?Math.max(0,Math.floor((now-d)/86400000)):null};
 const keyName=value=>String(value||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
-const focusType=new Set(["retail_expansion","retail_expansion_announcement","first_permanent_store","first_milan_store","international_pop_up","wholesale_showroom","category_expansion","collection_and_brand_space","shop_in_shop","hiring","investment","showroom_opening","new_market"]);
+
 // A brand is suggested only while its news is recent: an opening from months
 // ago is no longer a reason to write today.
 export const OUTREACH_FRESH_DAYS=45;
-// Commercial events only: profile or contact checks are not news.
-const isFocus=type=>{const t=String(type||"");return focusType.has(t)||(/(store|pop_up|showroom|expansion|investment|launch|wholesale|new_market)/.test(t)&&!/(verification|profile)/.test(t))};
 const typeHeadline=type=>{const t=String(type||"");
+ if(/announcement/.test(t))return "Annuncio di sviluppo commerciale";
+ if(/hiring/.test(t))return "Notizia sul personale";
  if(/first_(permanent|milan)_store/.test(t))return "Primo negozio";
  if(/pop_up/.test(t))return "Nuovo pop-up";
- if(/new_market/.test(t))return "Arrivo in un nuovo mercato";
- if(/retail_expansion|store/.test(t))return "Nuovo negozio";
- if(/showroom|wholesale/.test(t))return "Nuovo showroom o canale wholesale";
- if(/category|collection|launch/.test(t))return "Nuova linea di prodotto";
+ if(/new_market/.test(t))return "Progetto di nuovo mercato";
+ if(/retail_expansion|shop_in_shop/.test(t))return "Sviluppo retail";
+ if(/store/.test(t))return "Progetto negozio";
+ if(/showroom|wholesale/.test(t))return "Sviluppo showroom o wholesale";
+ if(/category|collection|launch/.test(t))return "Novità di prodotto";
  if(/investment/.test(t))return "Nuovo investimento";
  return "Uno sviluppo da conoscere"};
-const newestDate=list=>list.map(x=>x.date).filter(d=>Number.isFinite(Date.parse(d||""))).sort().at(-1)||null;
 function evidenceFor(item){
  const arr=Array.isArray(item.signals)?item.signals:[];
  return arr.map(s=>({description:String(s.description||"").trim(),date:String(s.date||""),type:s.type||"news",url:safeLink(s.url)}))
@@ -34,16 +34,17 @@ export function buildOutreachLeads(curated=[],corporate=[],now=Date.now()){
   const brand=String(item.brand||"").trim(),url=safeLink(item.source_url||item.url);
   const evidence=evidenceFor(item);
   if(!brand||!url||!evidence.length)continue; // No source means no unsolicited outreach recommendation.
-  const recent=evidence.some(x=>{const age=daysAgo(x.date,now);return isFocus(x.type)&&age!==null&&age<=OUTREACH_FRESH_DAYS});
-  if(!recent)continue;
+  const moment=latestMoment({evidence},now);
+  const age=moment?daysAgo(moment.date,now):null;
+  if(age===null||age>OUTREACH_FRESH_DAYS)continue;
   const email=emailAddress(item.contact);
   const key=String(item.key||keyName(brand)).slice(0,180);
   byKey.set(keyName(brand),{
     key,brand,area:String(item.area||"Merchandising / Buying").trim(),
     cities:(Array.isArray(item.cities)?item.cities:[]).map(c=>String(c).trim()).filter(Boolean),
-    whyNow:String(item.why_now||"").trim(),sourceUrl:url,
+    whyNow:moment.description,sourceUrl:moment.url,curatedMomentUrl:moment.url,signalAsOf:now,
     evidence,priority:String(item.priority||"").toLowerCase(),
-    dated:recent,latestSignal:newestDate(evidence.filter(x=>isFocus(x.type))),checkedAt:item.updated_at||null,
+    dated:true,latestSignal:moment.date,checkedAt:item.updated_at||null,
     contactEmail:email,contactSourceUrl:safeLink(item.contact_source_url),contactKind:String(item.contact_kind||""),
     contactDescription:email?"Email indicata nel dossier: verifica sulla pagina ufficiale, non necessariamente recruiting":String(item.contact_hint||item.contact_kind||item.contact||"").trim(),
     careerUrl:safeLink(item.careers_url),signalOrigin:"curated",score:Number(item.score)||0
@@ -59,15 +60,17 @@ export function buildOutreachLeads(curated=[],corporate=[],now=Date.now()){
   const existing=byKey.get(keyName(brand));
   if(existing){
     if(!existing.evidence.some(x=>x.url===e.url))existing.evidence.push(e);
+    const moment=latestMoment(existing,now);
+    if(moment){existing.latestSignal=moment.date;existing.sourceUrl=moment.url;existing.whyNow=moment.description;}
     continue;
   }
   // Only independent/small companies with a targeted commercial signal qualify.
   if(company.is_independent!==true&&!["small","micro","startup"].includes(company.size_band))continue;
-  if(!isFocus(type)||daysAgo(published,now)===null||daysAgo(published,now)>OUTREACH_FRESH_DAYS)continue;
+  if(!latestMoment({evidence:[e]},now)||daysAgo(published,now)>OUTREACH_FRESH_DAYS)continue;
   const key="signal-"+String(signal.id||keyName(brand));
   byKey.set(keyName(brand),{
    key,brand,area:"Da valutare sul tuo profilo",whyNow:e.description,sourceUrl:e.url,
-   evidence:[e],priority:"da valutare",dated:true,latestSignal:published,checkedAt:signal.detected_at||null,
+   evidence:[e],priority:"da valutare",dated:true,latestSignal:published,checkedAt:signal.detected_at||null,signalAsOf:now,
    contactEmail:"",contactSourceUrl:"",contactDescription:"Nessun recapito recruiting verificato",
    careerUrl:safeLink(company.careers_url),signalOrigin:"company",score:0
   });
@@ -193,15 +196,13 @@ export function composeOutreachEmail(lead,cv={},person={},preferences={}){
  const name=normalizeContent(person?.display_name||[person?.first_name,person?.last_name].filter(Boolean).join(" "));
  const company=String(lead.brand||"il brand").trim();
  const subject="Candidatura spontanea — "+focus.label+" | "+company+(name?" | "+name:"");
- // Open naturally with what the brand is doing now (from its newest dated fact).
+ // Reference the dated source's wording instead of deriving an event status or
+ // event city from a classifier label or the brand's other locations.
  const moment=latestMoment(lead);
  const city=(lead.cities||[])[0]||"";
  const where=city?" a "+city:"";
- const t=String(moment?.type||"");
- const seen=!moment?"":/first_(permanent|milan)_store/.test(t)?"Ho visto che avete aperto da poco il vostro primo negozio"+where+".":
-   /pop_up/.test(t)?"Ho visto il vostro pop-up"+where+".":/new_market/.test(t)?"Ho visto che siete arrivati"+(city?" a "+city:" in un nuovo mercato")+".":
-   /showroom|wholesale/.test(t)?"Ho visto che avete aperto un nuovo showroom"+where+".":/category|collection|launch/.test(t)?"Ho visto il lancio della vostra nuova linea.":
-   /investment/.test(t)?"Ho letto della nuova fase di crescita del brand.":"Ho visto la vostra nuova apertura"+where+".";
+ const fact=normalizeContent(moment?.description);
+ const seen=fact&&fact.length<=250?"Mi ha incuriosito la notizia «"+fact.replace(/[.!?]+$/,"")+"».":moment?"Mi ha incuriosito il recente sviluppo del brand descritto nelle notizie.":"";
 
  // The body: only what the confirmed CV says, in the person's own words where possible.
  const wanted=TOPICS.filter(t=>(TOPICS_BY_FOCUS[focus.kind]||TOPICS.map(x=>x.id)).includes(t.id));
@@ -224,13 +225,13 @@ export function composeOutreachEmail(lead,cv={},person={},preferences={}){
  const short=/(brief|sintetic|concise|dirett)/i.test(String(preferences?.communication_style||""));
  // Who I am and what I ask for, then why now (the brand's latest dated fact), said plainly.
  const intro=(name?"mi chiamo "+name+" e vi scrivo":"vi scrivo")+" per proporvi la mia candidatura spontanea per uno stage o una posizione junior nell’area "+roleLabel+(moment?"":where)+".";
- const now=moment?(proof?seen.replace(/\.$/,":")+" in una fase come questa il lavoro su "+work+" diventa centrale, ed è proprio l’ambito su cui ho costruito il mio percorso.":seen):"";
+ const now=moment?seen+" Mi piacerebbe capire se ci fosse spazio per contribuire alle attività di "+work+".":"";
  const paragraph=proof?proof+(skills?" "+capital(skills)+".":""):
    "Il mio interesse professionale è rivolto alle attività di "+goal+".";
- const bridge=normalizeContent(lead.emailBridge);
+ const bridge=moment&&lead.editorial?.some(x=>x.url===moment.url)?normalizeContent(lead.emailBridge):"";
  const when=normalizeContent(preferences?.availability);
- const end=(when?when+" ":"")+(short?"Vi allego il mio CV: se il profilo può esservi utile, sarei felice di conoscervi.":
-  "Se pensate che il mio profilo possa esservi utile, mi farebbe piacere presentarmi con una breve chiamata. Vi allego il mio CV.");
+ const cvLine=cv?.id?"Vi allego il mio CV.":"Sarei felice di condividere il mio CV, se utile.";
+ const end=(when?when+" ":"")+(short?"Se il profilo può esservi utile, sarei felice di conoscervi. ":"Se pensate che il mio profilo possa esservi utile, mi farebbe piacere presentarmi con una breve chiamata. ")+cvLine;
  const body="Buongiorno,\n\n"+intro+(now?" "+now:"")+"\n\n"+paragraph+(bridge?" "+bridge:"")+"\n\n"+end+
   "\n\nGrazie per l’attenzione.\nCordiali saluti"+(name?",\n"+name:"");
  return {subject,body,verifiedCv:evidence.verified,cvId:cv?.id||null,focus:focus.label,proof:evidence.proof};
@@ -357,10 +358,11 @@ const sourceItem=x=>'<li class="outSourceRow"><div><span class="outSourceType">'
 export function renderOutreachCards(leads=[],drafts={}){
  if(!leads.length)return '<section class="outEmpty"><h2>Nessun brand da segnalare per ora.</h2><p>Mostreremo i brand con sviluppi commerciali sostenuti da fonti consultabili.</p></section>';
  return '<div class="outResultsV6">'+leads.map(lead=>{
-  const date=lead.latestSignal||newestDate(lead.evidence||[])||lead.checkedAt;
-  const latest=(lead.evidence||[]).filter(x=>isFocus(x.type)).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
-  const headline=String(lead.previewTitle||typeHeadline(latest?.type));
-  const summary=String(lead.previewSummary||lead.whyNow||"");
+  const latest=latestMoment(lead);
+  const date=latest?.date;
+  const previewCurrent=!lead.curatedMomentUrl||lead.curatedMomentUrl===latest?.url;
+  const headline=String((previewCurrent&&lead.previewTitle)||typeHeadline(latest?.type));
+  const summary=String((previewCurrent&&lead.previewSummary)||latest?.description||"");
   const status=drafts[lead.key]?.status;
   const sources=[...(lead.editorial||[]),...(lead.evidence||[])].filter(x=>safeLink(x.url));
   const unique=[];
@@ -393,13 +395,13 @@ export function renderOutreachFolder(lead,{cvs=[],cvId="",draft=null,person={},p
  const sources=sourceCatalog(lead);
  const priority=String(lead.priority||"").toLowerCase();
  const sourceCount=sources.length;
- const signalDate=(lead.evidence||[]).find(x=>x.date)?.date||lead.checkedAt;
+ const signalDate=latestMoment(lead)?.date;
  const roleTitle=String(lead.area||"Merchandising / Prodotto").split("/").map(x=>x.trim()).filter(Boolean).slice(0,3).join(" & ");
  // The newest dated fact leads; an older editorial story only when nothing newer exists.
  const moment=latestMoment(lead);
- const storyDate=Math.max(0,...(lead.editorial||[]).map(x=>Date.parse(x.date||"")||0));
- const storyIsFresh=lead.outreachStory&&(!moment||storyDate>=Date.parse(moment.date||""));
- const factsText=String(storyIsFresh?lead.outreachStory:(lead.whyNow||moment?.description||lead.evidence[0]?.description||""));
+ const storyIsFresh=lead.outreachStory&&moment&&(!lead.curatedMomentUrl||lead.curatedMomentUrl===moment.url)&&
+   (lead.editorial||[]).some(x=>x.url===moment.url&&Date.parse(x.date)>=Date.parse(moment.date)&&Date.parse(x.date)<=(lead.signalAsOf??Date.now()));
+ const factsText=String(storyIsFresh?lead.outreachStory:(moment?.description||"Nessun segnale datato verificabile."));
  const cvTopic=(()=>{const a=analyzeOutreachCv(lead,selected);return a.confirmed&&a.highlights.length?String(a.highlights[0].topic||"").toLowerCase()+" ("+a.highlights[0].source+")":""})();
  const meaningText=whatItMeans(lead);
  const forYouText=whyForYou(lead,{cities:career.preferred_locations||[],relocation:career.relocation_locations||[],roles:career.primary_role_families||[],cvHighlight:cvTopic});
@@ -458,7 +460,7 @@ export function renderOutreachFolder(lead,{cvs=[],cvId="",draft=null,person={},p
     '<h2>Perché contattare '+esc(lead.brand)+' adesso</h2></div>'+
     '<div class="outBrandInsightGrid">'+
       '<article class="outSignalNarrative">'+
-        '<span class="outInsightEyebrow">1 · COSA È SUCCESSO'+(moment?.date?' · '+esc(dateText(moment.date)):"")+'</span>'+
+        '<span class="outInsightEyebrow">1 · LA NOTIZIA'+(moment?.date?' · '+esc(dateText(moment.date)):"")+'</span>'+
         '<p class="outV3Story">'+esc(factsText)+'</p>'+
         '<div class="outSignalSources">'+press.slice(0,2).map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+
           esc(x.kind==="radar"?"World Radar":x.source)+' ↗</a>').join("")+(moment&&!press.some(x=>x.url===moment.url)?'<a href="'+esc(moment.url)+'" target="_blank" rel="noopener noreferrer">'+esc(sourceHost(moment.url))+' ↗</a>':"")+'</div>'+
@@ -482,7 +484,7 @@ export function renderOutreachFolder(lead,{cvs=[],cvId="",draft=null,person={},p
     '<div id="outCvEvidence">'+renderOutreachCvInsight(lead,selected,cvs)+'</div></div></div></section>'+
   '<section class="outV3Section outLetterSection" id="outLetter"><div class="outSectionIntro">'+
    '<span class="outStepNum">3</span><h2>Email pronta da personalizzare</h2>'+
-   '<p>'+(email.verifiedCv?'Scritta con i dati confermati del tuo CV e con quello che il brand sta facendo adesso.':'Bozza basata sui tuoi interessi: completa la tua esperienza prima di inviarla.')+' Rileggila e aggiungi una frase tua: perché proprio questo brand.</p></div>'+
+   '<p>'+(email.verifiedCv?'Scritta con i dati confermati del tuo CV e con una notizia datata sul brand.':'Bozza basata sui tuoi interessi: completa la tua esperienza prima di inviarla.')+' Rileggila e aggiungi una frase tua: perché proprio questo brand.</p></div>'+
    '<label class="outField">Oggetto<input type="text" id="outSubject" value="'+esc(subject)+'" maxlength="300"></label>'+
    '<label class="outField">Testo email<textarea id="outBody" rows="13">'+esc(body)+'</textarea></label>'+
    '<div class="outEmailActions"><button type="button" data-outreach-save="preparing">Salva la bozza</button>'+
