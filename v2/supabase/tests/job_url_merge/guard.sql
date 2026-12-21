@@ -67,4 +67,14 @@ do $$ begin
 end $$;
 delete from public.jobs where id::text like '91000000%';
 \echo 'OK G2: lo scanner con privilegi normali scrive; il database chiude solo le offerte radar sparite e rifiuta un file troppo piccolo'
+-- hunt-description-repair scrive solo la sua chiave sui righi del radar: il resto dei metadata resta.
+insert into public.jobs(id,company_id,canonical_title,normalized_title,primary_apply_url,state,metadata) values
+ ('92000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-0000000000c9','R','r','https://g.com/r/1','active_verified',
+  '{"discovered_by":"hunt-radar-import-v1","radar_source_key":"k","level_source":"title"}');
+update public.jobs set description='testo ufficiale', metadata='{"discovered_by":"hunt-radar-import-v1","description_repair":{"status":"repaired"}}' where id='92000000-0000-0000-0000-000000000001';
+do $$ begin
+  assert (select metadata->>'radar_source_key'='k' and metadata->>'level_source'='title' and metadata->'description_repair'->>'status'='repaired'
+          from public.jobs where id='92000000-0000-0000-0000-000000000001'), 'metadata persi con la scrittura leggera della riparazione';
+end $$;
+delete from public.jobs where id='92000000-0000-0000-0000-000000000001';
 \echo 'OK G1: quarantena e fusione non si cancellano, doppioni uniti restano chiusi, analisi del matcher conservata'

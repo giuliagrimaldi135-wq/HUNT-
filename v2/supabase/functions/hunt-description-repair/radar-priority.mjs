@@ -5,7 +5,7 @@
 // posting (official ATS API or the official page), never invented.
 
 export const RADAR_RUNNER = "hunt-radar-import-v1";
-export const RADAR_BATCH = 30;
+export const RADAR_BATCH = 60;
 const RETRY_UNAVAILABLE_MS = 7 * 24 * 3600000;
 
 // Same neighbourhood rules as hunt-match-refresh (smart radar scope).
@@ -21,7 +21,7 @@ const ADJACENT = {
   "Wholesale & Commercial": ["Buying", "Merchandising", "Retail & Retail Operations"],
 };
 
-function normalizePlace(v) {
+export function normalizePlace(v) {
   return String(v || "").toLowerCase().trim()
     .replace(/milano\b/g, "milan").replace(/parigi\b/g, "paris")
     .replace(/londra\b/g, "london").replace(/roma\b/g, "rome")
@@ -126,4 +126,28 @@ export function descriptionHtmlFromApi(kind, data) {
   }
   if (kind === "greenhouse") return unescapeHtml(data.content);
   return "";
+}
+
+// Server-side city filter for the candidate read (egress): a PostgREST `or`
+// with one ilike per place chosen by any user, plus remote vacancies. null
+// when some user has no place (every city is then a candidate). The exact
+// rule is still radarCandidates(); this only drops rows it would reject.
+export function cityFilter(prefs) {
+  const places = new Set();
+  for (const p of prefs || []) {
+    const mine = [...(p?.preferred_locations || []), ...(p?.relocation_locations || [])]
+      .map((x) => normalizePlace(x).replace(/[^a-z0-9 \-]/g, "").trim()).filter((x) => x.length > 2);
+    if (!mine.length) return null;
+    mine.forEach((x) => places.add(x));
+  }
+  if (!places.size) return null;
+  return [...places].sort().map((x) => `city.ilike.*${x}*`).concat("remote_mode.eq.remote").join(",");
+}
+// Columns the radar repair needs: no full metadata (egress), only the retry date.
+export const RADAR_REPAIR_COLUMNS =
+  "id,canonical_title,requisition_id,primary_apply_url,role_family,city,remote_mode,first_seen_at,attempted_at:metadata->description_repair->>attempted_at";
+// Shape the light row like the full one radarCandidates() reads.
+export function withAttempt(row) {
+  const { attempted_at, ...rest } = row || {};
+  return { ...rest, metadata: attempted_at ? { description_repair: { attempted_at } } : {} };
 }
