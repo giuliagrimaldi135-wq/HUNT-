@@ -104,6 +104,9 @@ async function healthy(page,errors,label,{allowStaleRadar=false}={}){
 }
 async function openView(page,mobile,view){
  const nav=mobile?".mobileNav":".nav";
+ // The preceding profile step already waits for the profile. Do not trigger
+ // a duplicate fetch and wait 20 seconds for its identical heading.
+ if(view==="profile"&&await page.$(".profilePage")&&await page.$('.nav [data-view="profile"].active'))return;
  const before=await page.textContent(".main h1").catch(()=>"");
  await page.click(`${nav} [data-view="${view}"]`);
  await page.waitForFunction(b=>{const h=document.querySelector(".main h1");return h&&h.textContent!==b},before,{timeout:20000}).catch(()=>{});
@@ -129,7 +132,7 @@ async function memberJourney(browser,base,{email,password,id,role,mobile,label,e
   await page.waitForSelector(".opportunitiesPage",{timeout:30000});
   await healthy(page,errors,"Opportunità");
   const cards=await page.$$eval(".opportunityList .jobCard",x=>x.length);
-  const radar=await page.$eval(".accountRadar .jobCard",x=>x.length);
+  const radar=await page.$$eval(".accountRadar .jobCard",x=>x.length);
   if(MODE==="live"&&role==="no_cv"){
    if(!(await page.locator(".opportunitiesPage").innerText()).includes("Non hai ancora caricato un CV"))throw new Error("Il secondo profilo non è quello di prova senza CV");
    if(await page.$(".opportunityList .matchPill:text-matches('%')")||await page.$("[data-open-dossier]"))throw new Error("Compatibilità CV o dossier mostrati senza CV");
