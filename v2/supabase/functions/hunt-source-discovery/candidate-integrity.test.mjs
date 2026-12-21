@@ -55,3 +55,14 @@ test("accepts verified LVMH individual requisitions but rejects career hub pages
  assert.equal(safeVacancyCandidate("/it/opportunita-di-lavoro/le-nostre-posizioni","Browse all LVMH vacancies",source),null);
  assert.equal(safeVacancyCandidate("https://lvmh-fake.example/en/join-us/our-job-offers/PCD22439","Talent Acquisition",source),null);
 });
+test("Kering board: each maison gets its own employer, never the group by guess", async () => {
+  const { sharedBoardEmployerIsSpecific } = await import("./candidate-integrity.mjs");
+  const kering = [{ id: "k", slug: "kering" }, { id: "ke", slug: "kering-eyewear" }, { id: "po", slug: "pomellato" }, { id: "gu", slug: "gucci" }];
+  const u = "https://www.kering.com/it/talenti/offerte-di-lavoro/europe/x/";
+  assert.equal(resolveSharedBoardEmployer(u, "KERING EYEWEAR Junior Accountant", kering), "ke");
+  assert.equal(resolveSharedBoardEmployer(u, "POMELLATO Client Advisor – Malpensa", kering), "po");
+  assert.equal(resolveSharedBoardEmployer(u, "GUCCI LG Animation Graphic Designer", kering), "gu");
+  assert.equal(sharedBoardEmployerIsSpecific(u, "GUCCI LG Animation Graphic Designer"), true);
+  assert.equal(sharedBoardEmployerIsSpecific(u, "Group Tax Manager"), false);
+  assert.equal(sharedBoardEmployerIsSpecific("https://careers.example.com/x", "Gucci"), null);
+});

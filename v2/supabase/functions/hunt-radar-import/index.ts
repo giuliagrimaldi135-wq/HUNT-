@@ -4,7 +4,8 @@
 // offers get the same matching, dossier and application flow.
 import {meterUsage} from "./usage-meter.mjs";
 import {createClient} from "npm:@supabase/supabase-js@2";
-import {RUNNER,MAX_NEW_PER_RUN,validateRadar,jobRow,resolveCompany,jobsToClose,slugify} from "./radar-import.mjs";
+import {RUNNER,MAX_NEW_PER_RUN,validateRadar,jobRow,resolveCompany,slugify} from "./radar-import.mjs";
+import {canonicalApplyUrl,IDENTITY_COLUMNS,pickExistingJob,groupByCanonical} from "./job-identity.mjs";
 
 const RADAR_URL="https://raw.githubusercontent.com/giuliagrimaldi135-wq/HUNT-/main/hunt2-preview/radar/jobs.json";
 const enc=new TextEncoder();
@@ -48,21 +49,24 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
   const bySlug=new Map<string,any>(),byName=new Map<string,any>();
   for(const c of companies||[]){bySlug.set(String(c.slug),c);byName.set(String(c.name).toLowerCase(),c)}
 
-  // Every radar row, mapped; duplicates by URL kept once.
+  // Every radar row, mapped; the same offer (same normalized official URL,
+  // e.g. with and without the trailing slash) is kept once.
   const rows=new Map<string,{row:any,brand:string}>();
   for(const job of payload.jobs){
    const row=jobRow(job,check.generatedAt);
-   if(row&&!rows.has(row.primary_apply_url))rows.set(row.primary_apply_url,{row,brand:String(job.brand||"")});
+   const key=row&&canonicalApplyUrl(row.primary_apply_url);
+   if(key&&!rows.has(key))rows.set(key,{row,brand:String(job.brand||"")});
   }
   const urls=[...rows.keys()];
 
-  // Which of these URLs are already jobs (written by any scanner).
+  // Which of these offers are already jobs (written by any scanner), matched on
+  // the normalized official URL. Only identity columns are read (egress).
   const existing=new Map<string,any>();
   // Small batches: each URL travels in the request line (long URLs, 414 otherwise).
   for(const part of chunks(urls,30)){
-   const {data,error}=await client.from("jobs").select("id,company_id,primary_apply_url,metadata").in("primary_apply_url",part);
+   const {data,error}=await client.from("jobs").select(IDENTITY_COLUMNS).in("canonical_apply_url",part);
    if(error)throw Error("jobs_lookup_failed: "+String(error.message||error.code||"").slice(0,80));
-   for(const j of data||[])if(!existing.has(j.primary_apply_url))existing.set(j.primary_apply_url,j);
+   for(const [key,list] of groupByCanonical(data||[])){const pick=pickExistingJob(list);if(pick)existing.set(key,pick)}
   }
 
   // Companies missing for new jobs (created as not monitored: no extra scans).
@@ -91,7 +95,7 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
     if(company&&inserts.length<MAX_NEW_PER_RUN)inserts.push({...row,company_id:company.id});
     continue;
    }
-   if(prior.metadata?.discovered_by===RUNNER){
+   if(prior.discovered_by===RUNNER&&!prior.redirected_from){
     // Radar-owned row: rewritten in bulk with what the radar sees now.
     refreshes.push({...row,id:prior.id,company_id:prior.company_id,closed_at:null});
    }
@@ -108,13 +112,10 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
    }
    // Closing is decided only on a fresh radar file.
    if(check.fresh){
-    const mine=await readAll((a,b)=>client.from("jobs").select("id,primary_apply_url")
-      .eq("metadata->>discovered_by",RUNNER).in("state",["active_verified","active_likely"]).order("id").range(a,b));
-    const gone=jobsToClose(mine,new Set(urls));
-    for(const part of chunks(gone,100)){
-     const {error:closeError}=await client.from("jobs").update({state:"closed_verified",closed_at:new Date().toISOString()}).in("id",part);
-     if(closeError)failures++;else closed+=part.length;
-    }
+    // The database closes radar offers missing from the file: no list of
+    // radar jobs travels back to this function (egress).
+    const {data:closedCount,error:closeError}=await client.rpc("hunt_radar_close_missing",{p_canonical_urls:urls});
+    if(closeError)failures++;else closed=Number(closedCount)||0;
    }
   }
   return Response.json({ok:failures===0,dry_run:dry,radar_generated_at:check.generatedAt,radar_fresh:check.fresh,

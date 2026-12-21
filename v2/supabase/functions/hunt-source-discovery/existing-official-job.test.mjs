@@ -22,3 +22,12 @@ test("posting age is rolling 20 days to the minute, not floor(days)",()=>{
  assert.equal(postedWithinTwentyDays("2026-11-18T15:00:00.000Z",now),false);
  assert.equal(eligibleAlreadyVerifiedJob({...good,published_at:"2026-10-28T14:00:00Z"},url,now),false);
 });
+
+test("same offer with or without trailing slash is reused; merged duplicates never are", () => {
+  const now = Date.parse("2026-12-21T00:00:00Z");
+  const job = { state: "active_verified", primary_apply_url: "https://www.kering.com/it/talenti/offerte-di-lavoro/europe/x/",
+    last_verified_at: "2026-12-20T00:00:00Z", published_at: "2026-12-15T00:00:00Z", description: "d".repeat(300) };
+  assert.equal(eligibleAlreadyVerifiedJob(job, "https://www.kering.com/it/talenti/offerte-di-lavoro/europe/x", now), true);
+  assert.equal(eligibleAlreadyVerifiedJob({ ...job, merged_into: "abc" }, "https://www.kering.com/it/talenti/offerte-di-lavoro/europe/x", now), false);
+  assert.equal(eligibleAlreadyVerifiedJob(job, "https://www.kering.com/it/talenti/offerte-di-lavoro/europe/y", now), false);
+});
