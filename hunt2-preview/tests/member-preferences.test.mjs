@@ -147,4 +147,6 @@ test("mandatory language notices do not promote preferences, alternatives or mar
   assert.deepEqual(cvLanguages(["English","French B2","Non parlo tedesco","No knowledge of Chinese"]),[{name:"Inglese",level:"unknown"},{name:"Francese",level:"intermediate"}]);
   assert.deepEqual(missingLanguages({description:"Fluent English required."},{preferences:{languages:cvLanguages(["English"])}}),["Inglese"]);
   assert.deepEqual(cvLanguages(["English, French B2"]),[{name:"Inglese",level:"unknown"},{name:"Francese",level:"unknown"}]);
+  assert.deepEqual(cvLanguages(["English, Italian native"]),[{name:"Inglese",level:"unknown"}]);
+  assert.deepEqual(cvLanguages(["English C1; French B2"]),[{name:"Inglese",level:"fluent"},{name:"Francese",level:"intermediate"}]);
 });

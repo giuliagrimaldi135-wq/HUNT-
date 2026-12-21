@@ -237,22 +237,22 @@ export function cvLanguages(list) {
   if (!Array.isArray(list) || !list.length) return undefined;
   const out = [];
   for (const raw of list) {
-    const t = typeof raw === "string" ? raw : [raw?.name, raw?.language, raw?.level].filter(Boolean).join(" ");
-    const core = documentedLanguages([raw]).map(key=>CORE_DISPLAY[key]).filter(Boolean);
-    const negative = /\b(?:no|without|senza|nessun\w*|non parlo|non conosco|not spoken|cannot speak|do not speak|no hablo)\b/i.test(t);
-    const other = !negative && Object.keys(LANG_WORDS).find(l=>!CORE_NAMES.has(l)&&new RegExp("\\b(?:"+LANG_WORDS[l]+")\\b","i").test(t));
-    // A combined entry may mention multiple languages with ambiguous levels.
-    // Recognize each language without assigning one language's level to another.
-    if(core.length>1){
-      for(const name of core)if(!out.some(x=>x.name===name))out.push({name,level:"unknown"});
-      continue;
+    const text = typeof raw === "string" ? raw : [raw?.name, raw?.language, raw?.level].filter(Boolean).join(" ");
+    for(const t of text.split(/[;\n\r]+/)){
+      const codes = documentedLanguages([t]);
+      const negative = /\b(?:no|without|senza|nessun\w*|non parlo|non conosco|not spoken|cannot speak|do not speak|no hablo)\b/i.test(t);
+      const extras = negative ? [] : Object.keys(LANG_WORDS).filter(l=>!CORE_NAMES.has(l)&&new RegExp("\\b(?:"+LANG_WORDS[l]+")\\b","i").test(t));
+      const names = [...codes.map(key=>CORE_DISPLAY[key]).filter(Boolean),...extras];
+      const ambiguous = codes.length+extras.length>1;
+      const level = ambiguous ? "unknown" : /madrelingua|native|mother/i.test(t) ? "native" : /\b(a1|a2)\b|base|basic|elementar|scolastic/i.test(t) ? "base"
+        : /\b(c1|c2)\b|fluent|fluente|ottim|advanced|avanzat|proficien/i.test(t) ? "fluent"
+        : /\b(b1|b2)\b|intermedi\w*|buon[ao]|good command/i.test(t) ? "intermediate" : "unknown";
+      for(const name of names){
+        const previous=out.find(x=>x.name===name);
+        if(!previous)out.push({name,level});
+        else if(previous.level==="unknown"&&level!=="unknown")previous.level=level;
+      }
     }
-    const name = core[0] || other;
-    if (!name || out.some((x) => x.name === name)) continue;
-    const level = /madrelingua|native|mother/i.test(t) ? "native" : /\b(a1|a2)\b|base|basic|elementar|scolastic/i.test(t) ? "base"
-      : /\b(c1|c2)\b|fluent|fluente|ottim|advanced|avanzat|proficien/i.test(t) ? "fluent"
-      : /\b(b1|b2)\b|intermedi\w*|buon[ao]|good command/i.test(t) ? "intermediate" : "unknown";
-    out.push({ name, level });
   }
   return out.length ? out : undefined;
 }
