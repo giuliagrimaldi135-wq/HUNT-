@@ -522,7 +522,7 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
       {status:503,headers:{"content-type":"application/json"}});
   }
   // Persist the evaluation state only after every write above succeeded.
-  const state=nextState({previous:previousState,mode:plan.mode,engineVersion:ENGINE_VERSION,nowMs,uniqueJobIds,jobFps,userFps,evaluated,matchedKeys,token:changeToken});
+  const state=nextState({previous:previousState,mode:plan.mode,reason:plan.reason,engineVersion:ENGINE_VERSION,nowMs,uniqueJobIds,jobFps,userFps,evaluated,matchedKeys,token:changeToken});
   const {error:stateError}=await db.rpc("hunt_match_refresh_state_put",{p_state:state});
   return new Response(JSON.stringify({ok:true,jobsRead:compactDigests?"compact":"paged",mode:plan.mode,modeReason:plan.reason,changeReasons:plan.reasons,jobsEvaluated:evaluated.size,descriptionsRead:fullRows.size,digestsAvailable,stateSaved:!stateError,readBytesEstimate,priorityOnlyRefreshes,considered,matched,rejected,missingDetails,uniqueVacancies:uniqueJobs.length,duplicateRecommendationsRemoved:duplicatesWithMatches.length,providerOldCandidatesExcluded:provablyOldJobIDs.length,analysisWrites,recommendationWrites,skippedWrites,actualDeletes:[...removeIdsByUser.values()].reduce((n,s)=>n+s.size,0)}),{headers:{"content-type":"application/json"}});
 }));

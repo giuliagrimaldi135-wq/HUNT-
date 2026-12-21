@@ -16,14 +16,17 @@
 //  - a user was added or removed;
 //  - the matching engine version changed;
 //  - no valid state exists, the digest RPC is unavailable, or the last full
-//    evaluation is older than FULL_REFRESH_MS (a daily safety net).
+//    evaluation is older than FULL_REFRESH_MS (a weekly safety net).
+// Every 24 hours reconcile all light rows and recommendation keys, even when
+// the database token is unchanged; only changed or inconsistent jobs need text.
 // Time-dependent priority (posting age, vacancy confidence) is recomputed for
 // every stored recommendation on every run without reading descriptions.
 
 import {vacancyIdentity,strongOfficialBoardIdentity,officialKeringLocaleIdentity,isFreshActionable} from "./recommendation-guard.mjs";
 
 export const STATE_FORMAT=1;
-export const FULL_REFRESH_MS=24*3600000;
+export const DAILY_RECONCILE_MS=24*3600000;
+export const FULL_REFRESH_MS=7*DAILY_RECONCILE_MS;
 const DAY=86400000;
 
 // Same formula previously inline in index.ts. Kept here so the cheap
@@ -127,7 +130,8 @@ export function validState(state,engineVersion){
   return Boolean(state&&typeof state==="object"&&state.format===STATE_FORMAT&&
     state.engine===engineVersion&&state.jobs&&typeof state.jobs==="object"&&
     state.users&&typeof state.users==="object"&&Array.isArray(state.matches)&&
-    Number.isFinite(Date.parse(state.full_at||"")));
+    Number.isFinite(Date.parse(state.full_at||""))&&
+    (state.reconciled_at==null||Number.isFinite(Date.parse(state.reconciled_at))));
 }
 
 function sameUsers(a,b){
@@ -136,14 +140,15 @@ function sameUsers(a,b){
 }
 
 // Decide FULL vs INCREMENTAL and which vacancy ids to evaluate.
-export function planEvaluation({state,engineVersion,nowMs=Date.now(),uniqueJobIds,jobFps,userFps,storedMatchKeys,digestsAvailable,forceFull=false,fullRefreshMs=FULL_REFRESH_MS}){
+export function planEvaluation({state,engineVersion,nowMs=Date.now(),uniqueJobIds,jobFps,userFps,storedMatchKeys,digestsAvailable,forceFull=false,fullRefreshMs=FULL_REFRESH_MS,reconcileMs=DAILY_RECONCILE_MS}){
   const all=new Set(uniqueJobIds.map(String));
   const full=(reason)=>({mode:"full",reason,evaluate:all,reasons:null});
   if(forceFull)return full("requested");
   if(!digestsAvailable)return full("digest_unavailable");
   if(!validState(state,engineVersion))return full("no_valid_state");
-  if(nowMs-Date.parse(state.full_at)>=fullRefreshMs)return full("daily_safety_refresh");
+  if(nowMs-Date.parse(state.full_at)>=fullRefreshMs)return full("weekly_safety_refresh");
   if(!sameUsers(state.users,userFps))return full("user_inputs_changed");
+  const dailyDue=nowMs-Date.parse(state.reconciled_at??state.full_at)>=reconcileMs;
   const expected=new Map();
   for(const key of state.matches){const job=String(key).split("|")[1];if(!expected.has(job))expected.set(job,new Set());expected.get(job).add(String(key))}
   const actual=new Map();
@@ -156,22 +161,23 @@ export function planEvaluation({state,engineVersion,nowMs=Date.now(),uniqueJobId
     const e=expected.get(id)||new Set(),a=actual.get(id)||new Set();
     if(e.size!==a.size||[...e].some(k=>!a.has(k))){evaluate.add(id);reasons.recommendations_diverged++}
   }
-  return {mode:"incremental",reason:"unchanged_users",evaluate,reasons};
+  return {mode:"incremental",reason:dailyDue?"daily_safety_reconcile":"unchanged_users",evaluate,reasons};
 }
 
 // State persisted after a fully successful run. Jobs that left the actionable
 // set are dropped, so a returning vacancy is always evaluated again.
 // Skip the whole run only when the database-side digest of ALL matcher inputs
 // equals the digest stored at the start of the last successful run, and the
-// daily full evaluation is not due. The stored token is the one read BEFORE
+// daily light reconciliation and weekly full evaluation are not due. The stored token is the one read BEFORE
 // that run's reads, so our own writes cause one more (cheap) pass, never a miss.
-export function canSkipRun({state,engineVersion,token,nowMs=Date.now(),forceFull=false,fullRefreshMs=FULL_REFRESH_MS}){
+export function canSkipRun({state,engineVersion,token,nowMs=Date.now(),forceFull=false,fullRefreshMs=FULL_REFRESH_MS,reconcileMs=DAILY_RECONCILE_MS}){
   if(forceFull||!token||!validState(state,engineVersion))return false;
   if(typeof state.token!=="string"||state.token!==token)return false;
-  return nowMs-Date.parse(state.full_at)<fullRefreshMs;
+  return nowMs-Date.parse(state.full_at)<fullRefreshMs&&
+    nowMs-Date.parse(state.reconciled_at??state.full_at)<reconcileMs;
 }
 
-export function nextState({previous,mode,engineVersion,nowMs=Date.now(),uniqueJobIds,jobFps,userFps,evaluated,matchedKeys,token}){
+export function nextState({previous,mode,reason,engineVersion,nowMs=Date.now(),uniqueJobIds,jobFps,userFps,evaluated,matchedKeys,token}){
   const keep=validState(previous,engineVersion)&&mode!=="full";
   const jobs={},matches=new Set();
   for(const id of uniqueJobIds.map(String)){
@@ -183,6 +189,7 @@ export function nextState({previous,mode,engineVersion,nowMs=Date.now(),uniqueJo
   return {
     format:STATE_FORMAT,engine:engineVersion,
     full_at:mode==="full"?new Date(nowMs).toISOString():previous.full_at,
+    reconciled_at:mode==="full"||reason==="daily_safety_reconcile"?new Date(nowMs).toISOString():(previous.reconciled_at??previous.full_at),
     updated_at:new Date(nowMs).toISOString(),token:token??null,
     users:{...userFps},jobs,matches:[...matches].sort()
   };

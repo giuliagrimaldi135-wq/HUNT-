@@ -1,7 +1,7 @@
 import {meterUsage} from "./usage-meter.mjs";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { extractOfficialDescription, officialText } from "./extract-description.mjs";
-import { RADAR_RUNNER, radarCandidates, familiesFor, apiDetailUrl, descriptionHtmlFromApi } from "./radar-priority.mjs";
+import { RADAR_RUNNER, radarCandidates, familiesFor, apiDetailUrl, descriptionHtmlFromApi, cityFilter, RADAR_REPAIR_COLUMNS, withAttempt } from "./radar-priority.mjs";
 const HEADERS={"user-agent":"HUNT/2 official-job-description-check"};
 // Read one vacancy's text from its official source. Redirects are followed
 // only inside the same host (e.g. a trailing slash), never to another site.
@@ -21,11 +21,14 @@ async function readOfficial(job:any):Promise<{description:string,method:string}|
   if(!/text\/html|application\/xhtml\+xml/i.test(res.headers.get("content-type")||""))return null;
   return extractOfficialDescription(await res.text(),job.canonical_title,job.requisition_id||"");
 }
-async function repairOne(client:any,job:any){
+async function repairOne(client:any,job:any,lightRow=false){
   let result:{description:string,method:string}|null=null;
   try{result=await readOfficial(job)}catch{result=null}
   const at=new Date().toISOString();
-  const metadata={...(job.metadata||{}),description_repair:{status:result?"repaired":"unavailable",attempted_at:at,...(result?{method:result.method}:{})}};
+  const repair={status:result?"repaired":"unavailable",attempted_at:at,...(result?{method:result.method}:{})};
+  // A light radar row has no full metadata: only the repair key is sent and the
+  // database merges it (guard on radar rows, hunt_jobs_identity_guard).
+  const metadata=lightRow?{discovered_by:RADAR_RUNNER,description_repair:repair}:{...(job.metadata||{}),description_repair:repair};
   if(result){
     const {error}=await client.from("jobs").update({description:result.description,metadata,updated_at:at}).eq("id",job.id);
     if(!error)return true;
@@ -41,21 +44,23 @@ async function repairRadar(client:any){
   const families=[...new Set((prefs||[]).flatMap((p:any)=>[...familiesFor(p).keys()]))];
   if(!families.length)return {checked:0,repaired:0,unavailable:0};
   const rows:any[]=[];
+  const places=cityFilter(prefs||[]);
   for(let from=0;from<12000;from+=1000){
-    const {data,error}=await client.from("jobs")
-      .select("id,canonical_title,requisition_id,primary_apply_url,role_family,city,remote_mode,first_seen_at,metadata")
+    let q=client.from("jobs")
+      .select(RADAR_REPAIR_COLUMNS)
       .eq("metadata->>discovered_by",RADAR_RUNNER).is("description",null)
-      .in("state",["active_verified","active_likely"]).in("role_family",families)
-      .order("id").range(from,from+999);
+      .in("state",["active_verified","active_likely"]).in("role_family",families);
+    if(places)q=q.or(places);
+    const {data,error}=await q.order("id").range(from,from+999);
     if(error)return {error:"radar_fetch_failed"};
-    rows.push(...(data||[]));
+    rows.push(...(data||[]).map(withAttempt));
     if((data||[]).length<1000)break;
   }
   const pending=radarCandidates(rows,prefs||[]);
   let repaired=0;
   // A few pages at a time: polite to the employer sites, fast enough here.
   for(let i=0;i<pending.length;i+=5){
-    const done=await Promise.all(pending.slice(i,i+5).map(j=>repairOne(client,j)));
+    const done=await Promise.all(pending.slice(i,i+5).map(j=>repairOne(client,j,true)));
     repaired+=done.filter(Boolean).length;
   }
   return {checked:pending.length,repaired,unavailable:pending.length-repaired};

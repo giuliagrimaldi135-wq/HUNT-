@@ -100,6 +100,7 @@ const steps:[string,()=>void][]=[
   ["user_removed_preferences_radar_focused",()=>{db.tables.career_preferences[0].preferences={radar_scope:"focused"}}],
   ["final_no_change",()=>{}],
   ["time_passes_10_hours_priority_only",()=>{offset+=10*3600000;for(const j of db.tables.jobs)if(j.state==="active_verified")j.last_verified_at=iso(0.05)}],
+  ["time_passes_7_days_weekly_safety",()=>{offset+=7*86400000;for(const j of db.tables.jobs)if(j.state==="active_verified")j.last_verified_at=iso(0.05)}],
 ];
 
 function snapshot(){
@@ -135,6 +136,8 @@ for(const [name,mutate] of steps){
 
   }
 
+  if(mode==="incremental"&&name==="time_passes_2_days"&&(body.modeReason!=="daily_safety_reconcile"||body.jobsEvaluated>=body.uniqueVacancies))throw Error("daily safety run did not reuse unchanged descriptions");
+  if(mode==="incremental"&&name==="time_passes_7_days_weekly_safety"&&body.modeReason!=="weekly_safety_refresh")throw Error("weekly full safety refresh missing");
   const descriptionRows=db.requests.filter((r:any)=>r.table==="jobs"&&r.op==="select"&&(r.cols==="*"||/(^|,)description(,|$)/.test(r.cols))).length;
   out.push({name,status:res.status,body,descriptionSelects:descriptionRows,snapshot:snapshot()});
 }
