@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
   issues: write
+  # OIDC: GitHub firma l'identità di questa esecuzione; la funzione
+  # hunt-egress-status accetta solo questo workflow su main. Nessuna chiave salvata.
+  id-token: write
 
 concurrency:
   group: hunt-supabase-guard
@@ -42,7 +45,22 @@ jobs:
               watchdog_not_running: 'Il watchdog non aggiorna lo stato da oltre 90 minuti (cron fermo o database non raggiungibile).',
               guard_not_started: 'La protezione è installata ma il watchdog non ha ancora registrato uno stato.'
             };
-            let result = null, httpStatus = 0;
+            let result = null, httpStatus = 0, via = 'chiave pubblica (accesso precedente)';
+            // 1. Accesso dedicato: identità firmata da GitHub, nessuna chiave.
+            try {
+              const idToken = await core.getIDToken('hunt-egress-status');
+              const res = await fetch(process.env.SUPABASE_URL + '/functions/v1/hunt-egress-status', {
+                method: 'POST',
+                headers: {authorization: 'Bearer ' + idToken, 'content-type': 'application/json'},
+                body: '{}', signal: AbortSignal.timeout(20000)
+              });
+              if (res.status === 402) { result = {ok: false, alerts: ['supabase_restricted_402'], info: []}; via = 'identità GitHub (OIDC)'; }
+              else if (res.ok) { result = await res.json(); via = 'identità GitHub (OIDC)'; }
+              else core.info('Accesso dedicato non disponibile (HTTP ' + res.status + '): uso l\'accesso precedente.');
+            } catch (e) {
+              core.info('Accesso dedicato non riuscito: ' + e.message + '. Uso l\'accesso precedente.');
+            }
+            // 2. Accesso precedente, finché il permesso pubblico resta attivo.
             for (let attempt = 1; attempt <= 3 && !result; attempt++) {
               try {
                 const res = await fetch(process.env.SUPABASE_URL + '/rest/v1/rpc/hunt_egress_alert', {
@@ -75,7 +93,8 @@ jobs:
                 ['Livello scansione', String(result.level || 'n/d')],
                 ['Allerta', alerts.join(', ') || 'nessuna'],
                 ['Informazioni', info.join(', ') || 'nessuna'],
-                ['Ultimo controllo watchdog', String(result.checked_at || 'n/d')]
+                ['Ultimo controllo watchdog', String(result.checked_at || 'n/d')],
+                ['Accesso usato', via]
               ]).write();
             const open = await github.paginate(github.rest.issues.listForRepo, {owner, repo, state: 'open', per_page: 100});
             const incident = open.find(i => !i.pull_request && i.title === title);
