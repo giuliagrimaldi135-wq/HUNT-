@@ -32,6 +32,7 @@ on:
       - "v2/supabase/migrations/**"
       - "v2/supabase/shared/**"
       - "v2/supabase/tests/**"
+      - "v2/supabase/sql/**"
       - "v2/supabase/functions/**"
       - ".github/workflows/hunt-v2-tests.yml"
       - ".github/workflows/hunt-supabase-guard.yml"
@@ -231,3 +232,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply HUNT egress migrations (twice) on stub schemas and run SQL tests
         run: v2/supabase/tests/run_sql_tests.sh
+      - name: Simulate the duplicate-URL merge (proposed SQL, synthetic cases)
+        run: v2/supabase/tests/job_url_merge/run.sh
