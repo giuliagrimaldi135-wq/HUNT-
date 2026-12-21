@@ -252,6 +252,50 @@ async function newMemberJourney(browser,base){
  await context.close();
 }
 
+// Prove late private responses do not replace the current page or leak
+// account A's cached draft after an explicit logout/login in the same window.
+async function privateViewRace(browser,base){
+ const context=await browser.newContext({viewport:{width:1366,height:900}});
+ await prepare(context);
+ const page=await context.newPage();
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const login=async(email,password)=>{
+  await page.fill("#email",email);await page.fill("#password",password);
+  await page.click("#loginBtn");await page.waitForSelector(".shell .main h1",{timeout:30000});
+ };
+ await step(page,"Risposte tardive: navigazione e cambio account",async()=>{
+  await page.goto(base,{waitUntil:"domcontentloaded"});
+  await page.waitForSelector("#authForm");
+  await login("giulia.prova@example.test","prova-e2e-123");
+  await page.waitForSelector(".opportunitiesPage");
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"user_outreach_drafts"}});
+  await page.click('.nav [data-view="outreach"]');
+  await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  await page.click('.nav [data-view="profile"]');
+  await page.waitForSelector(".profileAccountStrip");
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());
+  await page.waitForTimeout(600);
+  if(!await page.$(".profileAccountStrip"))throw new Error("Risposta Brand tardiva ha sostituito il Profilo");
+  // Repeat with a response in flight across logout and account B login.
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"user_outreach_drafts"}});
+  await page.click('.nav [data-view="outreach"]');
+  await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  await page.click('.nav [data-view="profile"]');
+  await page.waitForSelector(".profileAccountStrip");
+  await page.click("#logoutBtn");
+  await page.waitForSelector("#authForm");
+  await login("beta.seconda@example.test","prova-e2e-789");
+  await page.click('.nav [data-view="profile"]');
+  await page.waitForFunction(()=>document.querySelector(".profileAccountStrip")?.textContent.includes("Seconda Prova"));
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());
+  await page.waitForTimeout(600);
+  const own=await page.textContent(".profileAccountStrip").catch(()=>"");
+  if(!own.includes("Seconda Prova")||own.includes("Giulia Prova"))throw new Error("Risposta dell'account precedente ha sostituito i dati del secondo profilo");
+  await healthy(page,errors,"Cambio account");
+ });
+ await context.close();
+}
+
 let prepare=async()=>{};
 async function main(){
  await mkdir(OUT,{recursive:true});
@@ -274,6 +318,13 @@ async function main(){
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true});
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,label:"Iscritta con CV (telefono, dati finti)",expectJobs:true});
    await newMemberJourney(browser,base);
+   const twoAccounts=seedData();
+   const second="22222222-2222-4222-8222-222222222222";
+   twoAccounts.auth_users.push({id:second,email:"beta.seconda@example.test",password:"prova-e2e-789"});
+   twoAccounts.profiles.push({...twoAccounts.profiles[0],user_id:second,first_name:"Seconda",display_name:"Seconda Prova"});
+   twoAccounts.career_preferences.push({...twoAccounts.career_preferences[0],user_id:second});
+   twoAccounts.user_personalization.push({...twoAccounts.user_personalization[0],user_id:second});
+   prepare=fakeWith(twoAccounts);await privateViewRace(browser,base);
    prepare=fakeWith(seedData({staleDb:true}));
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,expectCvNotes:true,
     label:"Giorno dello sblocco: offerte del database scadute (telefono, dati finti)",expectJobs:false});

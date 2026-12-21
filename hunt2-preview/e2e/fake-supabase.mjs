@@ -37,7 +37,16 @@ function query(table){
   limit(n){st.limit=n;return proxy},
   maybeSingle(){st.single="maybe";return proxy},
   single(){st.single="one";return proxy},
-  then(ok,ko){return Promise.resolve().then(run).then(ok,ko)}
+  then(ok,ko){return Promise.resolve().then(()=>{
+   const result=run();
+   // Only the explicit synthetic QA scenario can suspend a completed SELECT.
+   const hold=globalThis.__HUNT_FAKE_HOLD__;
+   if(st.op==="select"&&hold?.table===table&&!hold.started){
+    hold.started=true;
+    return new Promise(resolve=>{hold.release=()=>{hold.done=true;resolve(result)}});
+   }
+   return result;
+  }).then(ok,ko)}
  };
  // Filters the fake does not model (or, ilike, range…) are accepted and ignored.
  const proxy=new Proxy(api,{get(t,k){return k in t?t[k]:(...a)=>{log("ignored",table,String(k));return proxy}}});

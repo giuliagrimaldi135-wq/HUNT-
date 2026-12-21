@@ -30,6 +30,22 @@ const SUPABASE_KEY="sb_publishable_9F3UoJWHMYSKSGqTibcZDg_VMRCGsI_";
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
 const app=document.getElementById("app");
 let currentUser=null;
+// A late response from an earlier screen or account must never replace the
+// current private screen. A generation also covers A -> B -> A navigation.
+let privateViewGeneration=0;
+function invalidatePrivateViews(){privateViewGeneration++}
+function beginPrivateView(){
+ const owner=currentUser?.id, generation=++privateViewGeneration;
+ return ()=>Boolean(owner&&currentUser?.id===owner&&privateViewGeneration===generation);
+}
+function clearPrivateViewState(){
+ invalidatePrivateViews();
+ resetWorldRadar();
+ selectedJobId=null;selectedDossierCvId=null;dossierCvChoices.clear();
+ outreachCache={leads:[],drafts:{},cvs:[],person:{},preferences:{},selectedCv:{},owner:null};
+ agendaMonth=null;agendaStage="active";agendaDay=null;
+ relocationExpanded=false;opportunitySort="priority";
+}
 // Public mode: the official HUNT shows the public radar of official sources
 // without an account (no Supabase calls). Account features stay behind login.
 let publicMode=false;
@@ -124,6 +140,7 @@ const radarScopes=[
 const esc=(s="")=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function authView(message="",bad=false){
+ invalidatePrivateViews();
  app.innerHTML=`<section class="authWrap"><div class="auth">
    <div class="logo">HUNT<span>.</span></div>
    <div class="eyebrow">Fashion & Luxury Career Intelligence</div>
@@ -165,7 +182,13 @@ async function signup(){
  }catch(error){authView(serviceErrorMessage(error),true)}
 }
 
-async function logout(){resetWorldRadar();await supabase.auth.signOut();currentUser=null;authView()}
+async function logout(){
+ clearPrivateViewState();
+ currentUser=null;
+ app.innerHTML='<section class="loading" role="status">Uscita dall’account…</section>';
+ try{const {error}=await supabase.auth.signOut();if(error)throw error;authView()}
+ catch(error){authView("Uscita non completata. Riprova: "+serviceErrorMessage(error),true)}
+}
 
 async function getProfile(){
  const {data,error}=await supabase.from("profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
@@ -180,28 +203,33 @@ async function getPersonalization(){
 }
 
 async function bootstrap(){
+ let isCurrent=()=>true;
  try{
   const {data:{session},error:sessionError}=await supabase.auth.getSession();
   if(sessionError)throw sessionError;
-  if(currentUser?.id!==session?.user?.id)resetWorldRadar();
+  if(currentUser?.id!==session?.user?.id)clearPrivateViewState();
   currentUser=session?.user||null;
   if(!currentUser){authView();return}
   publicMode=false;
+  isCurrent=beginPrivateView();
   const profile=await getProfile();
+  if(!isCurrent())return;
   if(!profile?.onboarding_completed){onboardingView(profile);return}
   const personalization=await getPersonalization();
+  if(!isCurrent())return;
   if(!personalization?.completed){await personalizationView(profile,personalization);return}
   await renderShell();
  }catch(error){
   // A rejected database query must never look like a missing profile:
   // otherwise an existing member wrongly sees onboarding again.
-  authView(serviceErrorMessage(error),true);
+  if(isCurrent())authView(serviceErrorMessage(error),true);
  }
 }
 
 // The same questions as the first access, also used later from the Profile to
 // change areas, level, radar width and cities (existing = saved preferences).
 function onboardingView(profile,existing=null){
+ invalidatePrivateViews();
  const editing=Boolean(existing);
  const chosenRoles=new Set(existing?.primary_role_families||[]);
  const chosenScope=String(existing?.preferences?.radar_scope||"");
@@ -349,10 +377,13 @@ async function saveOnboarding(e,preferredLocations=[],relocationLocations=[],exi
 }
 
 async function personalizationView(profile,personalization,editing=false){
+ if(!currentUser)return;
+ const isCurrent=beginPrivateView();
  const [prefRes,cvRes]=await Promise.all([
    supabase.from("career_preferences").select("*").eq("user_id",currentUser.id).maybeSingle(),
    supabase.from("user_cvs").select("id,name,is_default,active").eq("user_id",currentUser.id).eq("active",true)
  ]);
+ if(!isCurrent())return;
  const pref=prefRes.data||{};
  const cvs=cvRes.data||[];
  const saved=personalization||{},extra=pref.preferences||{};
@@ -474,7 +505,9 @@ async function renderShell(){
  return renderProfile();
 }
 
-async function getOpportunityFeed(limit=100){
+async function getOpportunityFeed(limit=100,isCurrent=()=>true){
+ const owner=currentUser?.id;
+ if(!owner)return null;
  const [matchesRes,hiddenRes,applicationsRes,prefRes,cvsRes,profileRes,personalRes]=await Promise.all([
   supabase.from("user_job_matches").select("job_id,match_score,priority_score,reasons,gaps,model_version").eq("user_id",currentUser.id).order("priority_score",{ascending:false}).limit(limit),
   supabase.from("user_job_feedback").select("job_id,feedback_type,details,created_at,jobs(canonical_title,role_family,city,seniority,companies(name))").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(400),
@@ -484,6 +517,7 @@ async function getOpportunityFeed(limit=100){
   supabase.from("profiles").select("seniority").eq("user_id",currentUser.id).maybeSingle(),
   supabase.from("user_personalization").select("avoid_role_traits,company_preference").eq("user_id",currentUser.id).maybeSingle()
  ]);
+ if(!isCurrent()||currentUser?.id!==owner)return null;
  const error=matchesRes.error||hiddenRes.error||applicationsRes.error||prefRes.error||cvsRes.error||profileRes.error;
  if(error)return {data:[],explore:[],exploreOutside:[],noCv:false,error};
  const noCv=!(cvsRes.data||[]).length;
@@ -494,10 +528,11 @@ async function getOpportunityFeed(limit=100){
  // Only legacy, unstructured CV drafts need the raw OCR text.
  const cvInfo=await resolveFeedCv(cvsRes.data?.[0],async id=>{
   const {data,error}=await supabase.from("user_cvs").select("raw_text:parsed_profile->>raw_text")
-    .eq("user_id",currentUser.id).eq("id",id).eq("active",true).maybeSingle();
+    .eq("user_id",owner).eq("id",id).eq("active",true).maybeSingle();
   if(error)throw error;
   return data?.raw_text??data?.parsed_profile?.raw_text;
  },interpretCvText);
+ if(!isCurrent()||currentUser?.id!==owner)return null;
  const pref={...basePref,preferences:{...(basePref.preferences||{}),languages:cvLanguages(cvInfo.languages)??basePref.preferences?.languages,
    // Still enrolled? Old answers first, otherwise the study dates written in the CV.
    study_status:basePref.preferences?.study_status||cvStudyStatus(cvInfo.education)},
@@ -605,7 +640,9 @@ async function getOpportunityFeed(limit=100){
  return {data:rows,explore,exploreOutside,noCv,error:null,pref,seniority:profileRes.data?.seniority||null};
 }
 
-async function getOpportunityDetail(jobId){
+async function getOpportunityDetail(jobId,isCurrent=()=>true){
+ const owner=currentUser?.id;
+ if(!owner)return null;
  const [{data:job,error:jobError},{data:match},{data:application},{data:personalization},{data:cvs},{data:reposts},{data:dossier},{data:careerPrefs}]=await Promise.all([
    supabase.from("jobs").select("id,company_id,canonical_title,role_family,city,vacancy_confidence,confidence_label,last_verified_at,published_at,first_seen_at,primary_apply_url,state,description,metadata,companies(name,careers_url)").eq("id",jobId).maybeSingle(),
    supabase.from("user_job_matches").select("match_score,priority_score,reasons,gaps").eq("user_id",currentUser.id).eq("job_id",jobId).maybeSingle(),
@@ -616,6 +653,7 @@ async function getOpportunityDetail(jobId){
    supabase.from("user_job_dossiers").select("*").eq("user_id",currentUser.id).eq("job_id",jobId).maybeSingle(),
    supabase.from("career_preferences").select("primary_role_families,secondary_role_families,preferred_locations,relocation_locations,employment_types,preferences").eq("user_id",currentUser.id).maybeSingle()
  ]);
+ if(!isCurrent()||currentUser?.id!==owner)return null;
  if(jobError)throw new Error("La posizione non può essere caricata: "+jobError.message);
  if(!job)throw new Error("Questa posizione non è più disponibile nel database di HUNT.");
  const companyName=String(job.companies?.name||"").trim();
@@ -642,6 +680,7 @@ async function getOpportunityDetail(jobId){
      .in("jobs.state",["active_verified","active_likely"])
      .order("priority_score",{ascending:false}).limit(40)
  ]);
+ if(!isCurrent()||currentUser?.id!==owner)return null;
  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-MAX_OFFER_AGE_DAYS);cutoff.setHours(0,0,0,0);
  const sameJobs=(relatedMatches||[])
    .map(x=>({...x.jobs,match_score:x.match_score,priority_score:x.priority_score}))
@@ -718,13 +757,16 @@ function opportunityCard(row,isNew=false){
 }
 
 async function saveApplication(jobId,status){
+ if(!currentUser)return;
  if(status==="preparing")return openOpportunityFolder(jobId);
- const detail=await getOpportunityDetail(jobId);
- if(!detail)return;
+ const owner=currentUser.id;
+ const detail=await getOpportunityDetail(jobId,()=>currentUser?.id===owner);
+ if(!detail||currentUser?.id!==owner)return;
  const now=new Date().toISOString();
  const {data:existing}=await supabase.from("applications").select("id,metadata").eq("user_id",currentUser.id).eq("job_id",jobId).maybeSingle();
+ if(currentUser?.id!==owner)return;
  const payload={
-   user_id:currentUser.id,
+   user_id:owner,
    job_id:jobId,
    company_id:detail.job.company_id,
    status,
@@ -736,8 +778,10 @@ async function saveApplication(jobId,status){
  const result=existing
    ? await supabase.from("applications").update(payload).eq("id",existing.id)
    : await supabase.from("applications").insert(payload);
+ if(currentUser?.id!==owner)return;
  if(result.error){alert(result.error.message);return}
- await supabase.from("user_job_feedback").insert({user_id:currentUser.id,job_id:jobId,feedback_type:status==="applied"?"apply":"save",details:{source:"opportunity_action"}});
+ await supabase.from("user_job_feedback").insert({user_id:owner,job_id:jobId,feedback_type:status==="applied"?"apply":"save",details:{source:"opportunity_action"}});
+ if(currentUser?.id!==owner)return;
  if(status==="preparing"){
    await openOpportunityFolder(jobId);
    return;
@@ -755,22 +799,26 @@ function ignoreJob(jobId){
  box.querySelectorAll("[data-why]").forEach(b=>b.onclick=()=>saveIgnore(jobId,b.dataset.why));
 }
 async function saveIgnore(jobId,reason){
+ const owner=currentUser?.id;if(!owner)return;
  const {error}=await supabase.from("user_job_feedback").insert({user_id:currentUser.id,job_id:jobId,feedback_type:"hide",details:{source:"opportunity_action",...(reason?{reason}:{})}});
+ if(currentUser?.id!==owner)return;
  if(error){alert(error.message);return}
  currentView="opportunities";
  await renderOpportunities();
 }
 
 async function openOpportunityFolder(jobId,push=true){
- if(!/^[0-9a-f-]{36}$/i.test(String(jobId||"")))return;
+ if(!currentUser||!/^[0-9a-f-]{36}$/i.test(String(jobId||"")))return;
+ const isCurrent=beginPrivateView();
  const previousJob=selectedJobId;
  if(previousJob!==jobId)selectedDossierCvId=dossierCvChoices.get(jobId)||null;
  selectedJobId=jobId;
  app.innerHTML=shell('<div class="folderLoading" role="status"><div class="eyebrow">HUNT · Dossier candidatura</div><h2>Caricamento della posizione…</h2><p>Recupero annuncio, CV, informazioni aziendali e notizie senza modificare lo stato della candidatura.</p></div>');
  try{
-   await renderOpportunityFolder(jobId);
-   if(push&&selectedJobId===jobId)history.pushState({huntFolder:jobId},"","#job="+jobId);
+   await renderOpportunityFolder(jobId,isCurrent);
+   if(isCurrent()&&push&&selectedJobId===jobId)history.pushState({huntFolder:jobId},"","#job="+jobId);
  }catch(error){
+   if(!isCurrent())return;
    console.error("HUNT dossier load failed",error);
    selectedJobId=previousJob;
    app.innerHTML=shell(`<section class="folderLoading folderError" role="alert"><div class="eyebrow">Dossier non disponibile</div><h2>Non siamo riusciti ad aprire questa posizione</h2><p>${esc(error instanceof Error?error.message:String(error))}</p><button type="button" class="btn primary" id="retryDossier">Riprova</button><button type="button" class="btn" id="returnToOpportunities">Torna alle opportunità</button></section>`);
@@ -858,6 +906,7 @@ function publicPrefsForm(profile){
  </form>`;
 }
 async function renderPublicOpportunities(){
+ invalidatePrivateViews();
  publicMode=true;currentView="opportunities";selectedJobId=null;
  const storage=storageOrNull();
  const prefs=publicMemoryPrefs||readPublicPrefs(storage);
@@ -921,10 +970,12 @@ async function renderPublicOpportunities(){
 }
 
 async function renderOpportunities(){
+ if(!currentUser)return;
+ const isCurrent=beginPrivateView();
  currentView="opportunities";
  selectedJobId=null;
  const [feed,latestCheck,recentCheck,radarPayload,cvsRes]=await Promise.all([
-   getOpportunityFeed(250),
+   getOpportunityFeed(250,isCurrent),
    supabase.from("jobs").select("last_verified_at").not("last_verified_at","is",null)
      .order("last_verified_at",{ascending:false}).limit(1),
    null, // was a 24h market count, replaced by "news since your last visit"
@@ -933,6 +984,7 @@ async function renderOpportunities(){
    // The user's own CVs, read only to compare them with the radar offers in this browser.
    supabase.from("user_cvs").select("id,name,is_default,parsed_profile").eq("user_id",currentUser.id).eq("active",true)
  ]);
+ if(!isCurrent())return;
  const userCvs=cvsRes?.error?[]:(cvsRes?.data||[]);
  const latestStatus=radarFreshness(latestCheck.data?.[0]?.last_verified_at);
  const dbStale=Boolean(latestCheck.error)||latestStatus.stale;
@@ -1265,10 +1317,12 @@ function expandedDuties(duties){
    '<ol class="luxDutyList" start="6">'+duties.slice(5).map((t,i)=>'<li><span class="luxDutyOrdinal">'+String(i+6).padStart(2,"0")+'</span>'+esc(t)+'</li>').join("")+'</ol></details>';
 }
 
-async function renderOpportunityFolder(jobId){
+async function renderOpportunityFolder(jobId,isCurrent=beginPrivateView()){
+ if(!currentUser||!isCurrent())return;
  selectedJobId=jobId;
  const preferredLocale="it";
- const row=await getOpportunityDetail(jobId);
+ const row=await getOpportunityDetail(jobId,isCurrent);
+ if(!isCurrent())return;
  if(!row)throw new Error("Dossier non disponibile per questa posizione.");
  const savedCv=(row.cvs||[]).find(x=>x.id===row.dossier?.recommended_cv_id);
  const lastCvUpdate=row.dossier?.generated_from?.cv_updated_at;
@@ -1375,6 +1429,7 @@ async function renderOpportunityFolder(jobId){
  const {data:readRows,error:brandReadError}=companyNews.length
    ?await supabase.from("user_news_reads").select("item_id,source_kind").eq("user_id",currentUser.id).in("item_id",companyNews.map(x=>x.id))
    :{data:[],error:null};
+ if(!isCurrent())return;
  const brandReadIds=new Set((readRows||[]).map(x=>x.source_kind+":"+x.item_id));
  const showInterview=appStatus==="interview";
 
@@ -1600,11 +1655,14 @@ let agendaMonth=null; // {y,m} shown in the calendar
 let agendaStage="active";
 let agendaDay=null;
 async function renderApplications(){
+ if(!currentUser)return;
+ const isCurrent=beginPrivateView();
  currentView="applications";
  const [{data:applications,error},{data:sentOutreach,error:outreachError}]=await Promise.all([
   supabase.from("applications").select("*").eq("user_id",currentUser.id).order("updated_at",{ascending:false}),
   supabase.from("user_outreach_drafts").select("outreach_key,brand_name,status,updated_at").eq("user_id",currentUser.id).eq("status","applied")
  ]);
+ if(!isCurrent())return;
  const apps=(applications||[]).filter(visibleInAgenda);
  const ids=apps.map(x=>x.job_id).filter(Boolean);
  let jobs=[];
@@ -1612,6 +1670,7 @@ async function renderApplications(){
   const res=await supabase.from("jobs").select("id,canonical_title,city,primary_apply_url,companies(name)").in("id",ids);
   jobs=res.data||[];
  }
+ if(!isCurrent())return;
  const byId=new Map(jobs.map(x=>[x.id,x]));
  const brandOf=a=>byId.get(a.job_id)?.companies?.name||a.metadata?.brand||"";
  const roleOf=a=>byId.get(a.job_id)?.canonical_title||a.metadata?.role||"Posizione";
@@ -1735,7 +1794,7 @@ async function renderApplications(){
   (outreachError?'<div class="msg bad">Non riesco a leggere le spontanee: '+esc(outreachError.message)+'</div>':"")+'</div>');
  bindNav();
  document.querySelectorAll("[data-app-folder]").forEach(b=>b.onclick=()=>renderOpportunityFolder(b.dataset.appFolder));
- document.querySelectorAll("[data-outreach-folder]").forEach(b=>b.onclick=async()=>{await renderOutreach();openOutreachFolder(b.dataset.outreachFolder)});
+ document.querySelectorAll("[data-outreach-folder]").forEach(b=>b.onclick=async()=>{if(await renderOutreach())openOutreachFolder(b.dataset.outreachFolder)});
  const addPanel=document.getElementById("agAddPanel");
  document.getElementById("agAddOpen").onclick=()=>{addPanel.hidden=false;document.getElementById("agAddBrand").focus()};
  document.getElementById("agAddClose").onclick=()=>{addPanel.hidden=true};
@@ -1770,6 +1829,7 @@ async function renderApplications(){
    renderApplications();
  });
  const person=await getProfile().catch(()=>null);
+ if(!isCurrent())return;
  const myName=person?.display_name||"";
  const cardOf=el=>el.closest("[data-ag-card]");
  const openPanel=(card,name)=>{card.querySelectorAll(".agPanel").forEach(p=>p.hidden=p.dataset.panel!==name);const p=card.querySelector('[data-panel="'+name+'"]');p?.querySelector("select,input,textarea")?.focus();return p};
@@ -1848,8 +1908,10 @@ async function renderApplications(){
 }
 
 /* Spontanee: rebuild the original HUNT folder using public evidence and private drafts. */
-let outreachCache={leads:[],drafts:{},cvs:[],person:{},preferences:{},selectedCv:{}};
+let outreachCache={leads:[],drafts:{},cvs:[],person:{},preferences:{},selectedCv:{},owner:null};
 async function renderOutreach(){
+ if(!currentUser)return false;
+ const owner=currentUser.id,isCurrent=beginPrivateView();
  currentView="outreach";
  const [curatedRes,brandSourcesRes,contactsRes,signalsRes,draftsRes,cvsRes,personRes,preferencesRes,careerRes,autoRes]=await Promise.all([
    fetch("../data/outreach_signals_public.json?v=20261211-contatti",{cache:"no-store"}).then(async r=>r.ok?await r.json():[]).catch(()=>[]),
@@ -1865,6 +1927,7 @@ async function renderOutreach(){
   // Found automatically every 6 hours in the Fashion News (public data).
   supabase.from("outreach_auto_signals").select("lead").order("latest_at",{ascending:false}).limit(150)
  ]);
+ if(!isCurrent())return false;
  // Hand-checked brands come last so they win over an automatic entry of the same brand.
  const allCurated=[...(autoRes.data||[]).map(x=>x.lead).filter(Boolean),...(Array.isArray(curatedRes)?curatedRes:[])];
  const baseLeads=rankOutreachByPlaces(
@@ -1877,7 +1940,7 @@ async function renderOutreach(){
  const vacancyLeads=baseLeads.filter(l=>currentDrafts[l.key]?.status!=="archived");
  const vacancyPromise=careerRes.error||personRes.error||preferencesRes.error||draftsRes.error
    ?Promise.resolve(Object.fromEntries(vacancyLeads.map(l=>[l.key,{status:"unavailable",jobs:[]}])))
-   :resolveDirectVacancies(supabase,vacancyLeads,{...(careerRes.data||{}),avoid_role_traits:preferencesRes.data?.avoid_role_traits||[]},personRes.data?.seniority,currentUser.id);
+   :resolveDirectVacancies(supabase,vacancyLeads,{...(careerRes.data||{}),avoid_role_traits:preferencesRes.data?.avoid_role_traits||[]},personRes.data?.seniority,owner);
  // A small brand can be buried among thousands of general news results.
  const [directVacancies,newsMatches]=await Promise.all([vacancyPromise,Promise.all(baseLeads.map(async lead=>{
    const term=String(lead.brand||"").replace(/[%_,().]/g," ").trim().slice(0,80);
@@ -1887,6 +1950,7 @@ async function renderOutreach(){
      return {key:lead.key,data:result.data||[],error:result.error};
    }catch(e){return {key:lead.key,data:[],error:e}}
  }))]);
+ if(!isCurrent())return false;
  const allLeads=enrichOutreachLeads(baseLeads.map(lead=>{
    const match=newsMatches.find(x=>x.key===lead.key);
    return {...attachBrandNews([lead],match?.data||[])[0],directVacancies:directVacancies[lead.key]};
@@ -1903,7 +1967,7 @@ async function renderOutreach(){
  // (nothing is deleted) and leaves the list; «Mostra di nuovo» brings it back.
  const ignored=allLeads.filter(l=>drafts[l.key]?.status==="archived");
  const leads=allLeads.filter(l=>drafts[l.key]?.status!=="archived");
- outreachCache={leads,drafts,cvs:(cvsRes.data||[]).map(cv=>({...cv,parsed_profile:withDeclaredLanguages(withCvGaps(cv.parsed_profile||{}),careerRes.data||{})})),person:personRes.data||{},preferences:{...(preferencesRes.data||{}),availability:availabilitySentence(careerRes.data||{})},career:careerRes.data||{},selectedCv:{}};
+ outreachCache={leads,drafts,cvs:(cvsRes.data||[]).map(cv=>({...cv,parsed_profile:withDeclaredLanguages(withCvGaps(cv.parsed_profile||{}),careerRes.data||{})})),person:personRes.data||{},preferences:{...(preferencesRes.data||{}),availability:availabilitySentence(careerRes.data||{})},career:careerRes.data||{},selectedCv:{},owner};
  const errors=[signalsRes.error,draftsRes.error,cvsRes.error,careerRes.error].filter(Boolean).map(e=>e.message);
  const ignoredBox=list=>list.length?'<details class="outIgnored"><summary>'+(list.length===1?"1 brand ignorato":list.length+" brand ignorati")+'</summary>'+list.map(l=>'<div class="outIgnoredRow"><span>'+esc(l.brand)+'</span><button type="button" data-outreach-restore="'+esc(l.key)+'">Mostra di nuovo</button></div>').join("")+'</details>':"";
  app.innerHTML=shell('<div class="outPage"><div class="eyebrow">HUNT / Ricerca brand</div>'+
@@ -1914,15 +1978,20 @@ async function renderOutreach(){
  bindNav();
  document.querySelectorAll("[data-outreach-open]").forEach(button=>button.onclick=()=>openOutreachFolder(button.dataset.outreachOpen));
  const setOutreachStatus=async(key,status)=>{
+   if(!isCurrent())return;
    const lead=allLeads.find(l=>l.key===key);if(!lead)return;
-   const {error}=await supabase.from("user_outreach_drafts").upsert({user_id:currentUser.id,outreach_key:key,brand_name:lead.brand,status,updated_at:new Date().toISOString()},{onConflict:"user_id,outreach_key"});
+   const {error}=await supabase.from("user_outreach_drafts").upsert({user_id:owner,outreach_key:key,brand_name:lead.brand,status,updated_at:new Date().toISOString()},{onConflict:"user_id,outreach_key"});
+   if(!isCurrent())return;
    if(error){alert("Non riesco a salvare: "+error.message);return}
    renderOutreach();
  };
  document.querySelectorAll("[data-outreach-ignore]").forEach(b=>b.onclick=()=>{b.disabled=true;setOutreachStatus(b.dataset.outreachIgnore,"archived")});
  document.querySelectorAll("[data-outreach-restore]").forEach(b=>b.onclick=()=>{b.disabled=true;setOutreachStatus(b.dataset.outreachRestore,"preparing")});
+ return true;
 }
 function openOutreachFolder(key){
+ if(!currentUser||outreachCache.owner!==currentUser.id)return;
+ const isCurrent=beginPrivateView(),owner=currentUser.id;
  currentView="outreach";
  const lead=outreachCache.leads.find(item=>item.key===key);
  if(!lead)return renderOutreach();
@@ -2024,9 +2093,11 @@ function openOutreachFolder(key){
  app.querySelectorAll("[data-outreach-save]").forEach(button=>button.onclick=async()=>{
    const status=button.dataset.outreachSave;
    if(status==="applied"&&!window.confirm("Confermi di aver già inviato personalmente questa candidatura? HUNT non invia messaggi."))return;
-   const payload={user_id:currentUser.id,outreach_key:lead.key,brand_name:lead.brand,cv_id:cv?.value||null,subject:subject.value.trim(),email_body:body.value.trim(),status,updated_at:new Date().toISOString()};
+   if(!isCurrent())return;
+   const payload={user_id:owner,outreach_key:lead.key,brand_name:lead.brand,cv_id:cv?.value||null,subject:subject.value.trim(),email_body:body.value.trim(),status,updated_at:new Date().toISOString()};
    button.disabled=true;
    const {error}=await supabase.from("user_outreach_drafts").upsert(payload,{onConflict:"user_id,outreach_key"});
+   if(!isCurrent())return;
    button.disabled=false;
    if(error){say("Non è stato possibile salvare: "+error.message,true);return}
    outreachCache.drafts[key]=payload;
@@ -2062,6 +2133,7 @@ function trackWorldRadarWrite(owner,promise){
 async function renderWorldRadar(){
   const owner=currentUser?.id;
   if(!owner)return;
+  invalidatePrivateViews();
   currentView="radar";
   const request=++worldRadarRequest;
   const isCurrent=()=>worldRadarIsCurrent(owner,request);
@@ -2151,11 +2223,14 @@ function paintWorldRadar(snapshot,request){
 }
 
 async function renderProfile(fromJobId=null,notice=""){
+ if(!currentUser)return;
+ const isCurrent=beginPrivateView();
  currentView="profile";
  const [p,pref]=await Promise.all([
   getProfile(),
   supabase.from("career_preferences").select("*").eq("user_id",currentUser.id).maybeSingle()
  ]);
+ if(!isCurrent())return;
  const roles=pref.data?.primary_role_families||[];
  const homes=pref.data?.preferred_locations||[],moves=pref.data?.relocation_locations||[];
  app.innerHTML=shell(`<div class="profilePage profileWorkspacePage">
@@ -2192,7 +2267,7 @@ async function renderProfile(fromJobId=null,notice=""){
  document.getElementById("editChoices").onclick=()=>onboardingView(p,pref.data||{});
  mountPushBox(pref.data||{}).catch(()=>{});
  mountLearnedBox().catch(()=>{});
- document.getElementById("editPreferences").onclick=async()=>personalizationView(p,await getPersonalization().catch(()=>null),true);
+ document.getElementById("editPreferences").onclick=async()=>{const preferences=await getPersonalization().catch(()=>null);if(isCurrent())personalizationView(p,preferences,true)};
  const delBox=document.getElementById("deleteConfirm"),delWord=document.getElementById("deleteWord"),delFinal=document.getElementById("deleteFinal");
  document.getElementById("deleteOpen").onclick=()=>{delBox.hidden=false;delWord.focus()};
  document.getElementById("deleteCancel").onclick=()=>{delBox.hidden=true;delWord.value="";delFinal.disabled=true};
@@ -2211,7 +2286,7 @@ async function renderProfile(fromJobId=null,notice=""){
      const {error}=await supabase.rpc("hunt_delete_my_account");
      if(error)throw error;
      await supabase.auth.signOut().catch(()=>{});
-     resetWorldRadar();currentUser=null;
+     clearPrivateViewState();currentUser=null;
      authView("Il tuo account è stato eliminato. Puoi crearne uno nuovo quando vuoi.");
    }catch(e){out.textContent="Non eliminato: "+(e.message||String(e));delFinal.disabled=false}
  };
@@ -2220,10 +2295,10 @@ async function renderProfile(fromJobId=null,notice=""){
  try{
    const {mountCvManager}=await import("./cv-profile.js?v=20261215-3");
    const root=document.getElementById("cvManagerRoot");
-   if(currentView==="profile"&&root)await mountCvManager(root,{supabase,user:currentUser,refresh:()=>renderProfile(fromJobId),roleFamilies:macroAreas});
+   if(isCurrent()&&root)await mountCvManager(root,{supabase,user:currentUser,refresh:()=>{if(isCurrent())renderProfile(fromJobId)},roleFamilies:macroAreas});
  }catch(e){
    const root=document.getElementById("cvManagerRoot");
-   if(root)root.textContent="Impossibile aprire la gestione dei CV: "+(e.message||String(e));
+   if(isCurrent()&&root)root.textContent="Impossibile aprire la gestione dei CV: "+(e.message||String(e));
  }
 }
 
@@ -2271,12 +2346,16 @@ async function mountPushBox(prefRow){
 }
 
 window.addEventListener("popstate",(event)=>{
+ if(!currentUser&&!publicMode)return;
  const jobId=event.state?.huntFolder;
  if(jobId){openOpportunityFolder(jobId,false);return}
  currentView="opportunities";
  if(publicMode){renderPublicOpportunities();return}
  renderOpportunities();
 });
-supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!currentUser){currentUser=session.user;publicMode=false;setTimeout(bootstrap,0)}});
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"&&currentUser){clearPrivateViewState();currentUser=null;authView();return}
+ if(session?.user&&session.user.id!==currentUser?.id){clearPrivateViewState();currentUser=session.user;publicMode=false;setTimeout(bootstrap,0)}
+});
 if(new URLSearchParams(window.location.search).get("view")==="public")renderPublicOpportunities();
 else bootstrap();
