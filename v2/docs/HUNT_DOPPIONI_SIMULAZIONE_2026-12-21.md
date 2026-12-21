@@ -1,6 +1,6 @@
 # Fusione dei doppioni: simulazione e piano di ritorno indietro (21/12/2026)
 
-Stato: **simulata in locale, non applicata**. Nessun dato di produzione è stato modificato. In produzione ho fatto solo letture (`select`) per copiare le righe coinvolte.
+Stato: **eseguita in produzione il 21/12/2026** dopo l'autorizzazione dell'utente, con le condizioni richieste (vedi "Esecuzione" in fondo). La prima parte del documento descrive la simulazione del 21/12 mattina.
 
 ## Cosa contiene il repository
 
@@ -12,7 +12,7 @@ Stato: **simulata in locale, non applicata**. Nessun dato di produzione è stato
 | `v2/supabase/tests/job_url_merge/merge_checks.sql` | Verifiche comuni (elencate sotto). |
 | `v2/supabase/tests/job_url_merge/run.sh` | Esegue tutto su un PostgreSQL locale. Con un file JSON come argomento ripete le verifiche sulla copia dei dati reali. |
 
-La copia dei dati reali (180 offerte, 85 fonti, 408 osservazioni, 12 match, 2 feedback) resta fuori dal repository. Gli id delle persone sono stati sostituiti con un hash prima di uscire dal database.
+La copia dei dati reali (180 offerte, 85 fonti, 408 osservazioni, 12 match, 2 feedback) resta fuori dal repository. La SQL è nella migrazione `v2/supabase/migrations/20261221120000_hunt_jobs_identity_guard.sql` (prima era una proposta in `v2/supabase/sql/proposed/`). Gli id delle persone sono stati sostituiti con un hash prima di uscire dal database.
 
 ## Perché 90 gruppi e non 92 gruppi con 171 righe
 
@@ -43,9 +43,14 @@ Sopravvive sempre la riga del radar (`hunt-radar-import-v1`): in tutti i 90 grup
 
 Nessuna offerta viene cancellata. Il doppione passa a `closed_verified`, con `metadata.merged_into` (id del sopravvissuto), `merged_at`, `merge_reason` e `merge_run_id`.
 
-### Una scelta da confermare: la data di pubblicazione
+### Date: prima osservazione e pubblicazione restano distinte
 
-In 37 coppie le due date ufficiali sono diverse; in 34 la data del radar è più recente, spesso di 29 giorni (OTB). Un'offerta già vista da uno scanner non può essere stata pubblicata dopo, quindi la proposta prende la data più vecchia. Effetto: delle 90 offerte, quelle con data negli ultimi 15 giorni passano da 68 a 42; le altre 26 escono dalla vista "max 15 giorni".
+Su indicazione dell'utente la regola finale non assume che la data più vecchia sia quella giusta.
+- **Prima osservazione** (`first_seen_at`): la più vecchia tra le due righe, perché è un fatto (quando HUNT ha visto l'offerta per la prima volta).
+- **Pubblicazione** (`published_at`): resta quella della riga che sopravvive, che il radar rilegge a ogni giro dalla pagina ufficiale. Solo se manca si usa quella del doppione, e solo se ha una provenienza ufficiale (`date_posted_source` o `provider_date = posted`).
+- **Provenienza:** in `metadata.merge_dates` restano entrambe le date di ogni coppia, con fonte e link.
+
+Nelle 37 coppie con date diverse la data di pubblicazione non cambia.
 
 ## Verifiche automatiche
 
@@ -83,3 +88,33 @@ Ordine proposto, ogni passo solo con autorizzazione:
 Ritorno indietro: `select hunt_ops.rollback_job_url_merge('<run_id>');`. Rimette i `job_id` originali di fonti, osservazioni, feedback, ripubblicazioni, match, candidature e dossier; ripristina le colonne di `jobs` toccate dalla fusione; reinserisce i match, le candidature e i dossier rimasti sui doppioni se il cron di pulizia li ha cancellati. Il registro non viene mai svuotato e segna `rolled_back_at`.
 
 Limite: il ritorno indietro rimette lo stato del momento della fusione. Se dopo la fusione uno scanner ha aggiornato una di quelle colonne, quell'aggiornamento si perde e torna al giro successivo dello scanner.
+
+## Esecuzione del 21/12/2026
+
+Ordine seguito, con le verifiche fatte a ogni passo:
+
+1. Migrazione `hunt_jobs_identity_guard` applicata. Il codice delle 7 funzioni in produzione coincide con quello testato (impronta md5 senza commenti); la colonna `canonical_apply_url` è calcolata su 10.821 offerte su 10.821; il piano trova 90 doppioni.
+2. Guardia su `jobs` attiva: un trigger impedisce a qualsiasi scanner di cancellare quarantena e marcatori di fusione, di riattivare un doppione unito e di spostare in avanti la prima osservazione. I test locali ripetono le riscritture che gli scanner farebbero dopo la fusione (passo 2bis): nessun doppione torna.
+3. Tre scanner corretti e pubblicati (radar-import v3, source-discovery v23, successfactors-public v11), verificati all'avvio.
+4. Simulazione ripetuta sulla copia aggiornata: 90 coppie, tutte le verifiche superate, compreso il ritorno indietro con impronta identica.
+5. Aziende: le 42 offerte che restano sul sito Kering hanno la maison che corrisponde a titolo e link (Gucci 13, Kering Eyewear 13, Kering 7, Bottega Veneta 4, Saint Laurent 2, Pomellato 2, Brioni 1). Gli errori di attribuzione (2 Gucci segnati Kering Eyewear, 12 Kering Eyewear e 2 Pomellato segnati Kering) erano tutti sulle righe doppie, ora chiuse.
+6. Prova in produzione senza scritture: stesse 90 coppie della simulazione (impronta `ae0a198eb44732d8f6de64122c5f6514`), stessi conteggi.
+7. Fusione: run `675955fe-ff12-4e14-83fd-c6d3d85c9eeb`.
+
+Risultato verificato subito dopo:
+
+| Controllo | Esito |
+|---|---|
+| righe in jobs, job_sources, job_observations, repost_events, user_job_matches, user_job_feedback, applications | 10.821 / 1.709 / 76.797 / 18 / 185 / 36 / 10, uguali a prima |
+| offerte attive | da 7.315 a 7.225 (−90) |
+| doppioni rimasti | 0 |
+| doppioni chiusi con `merged_into` corretto | 90 su 90 |
+| sopravvissuti attivi con `merged_from` e due `merge_dates` | 90 su 90 |
+| azienda, link, città, titolo cambiati | 0 |
+| fonti e osservazioni rimaste sui doppioni | 0 |
+| date di pubblicazione cambiate | 0 |
+| descrizioni mancanti sul sopravvissuto quando il doppione l'aveva | 0 |
+
+Il link originale di ogni offerta, con i suoi identificativi, non è stato modificato: la normalizzazione serve solo per confrontare, la colonna `primary_apply_url` resta com'era.
+
+Ritorno indietro, se servisse: `select hunt_ops.rollback_job_url_merge('675955fe-ff12-4e14-83fd-c6d3d85c9eeb');`. È lo stesso codice provato in locale sulla copia reale (impronta identica dopo il ritorno).
