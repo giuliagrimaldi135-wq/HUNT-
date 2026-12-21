@@ -3,10 +3,10 @@
 //
 //   Rehearsal on fake data (no network, no Supabase):
 //     node hunt2-preview/e2e/run-e2e.mjs --mode=fake
-//   Real check after the Supabase unlock, READ-ONLY (login, every section,
-//   one dossier; it never saves, applies, hides, uploads or deletes anything):
-//     HUNT_E2E_EMAIL=... HUNT_E2E_PASSWORD=... node hunt2-preview/e2e/run-e2e.mjs --mode=live
-//   Options: --base=<url of hunt2-preview/>  --out=<folder for screenshots and report>
+//   Authorized live smoke (two dedicated synthetic accounts only): see README.
+//   Application-data reads only; login/logout/refresh are session operations.
+//   Live mode pins the official URL and never takes screenshots.
+//   Options: --out=<folder for report; screenshots only in fake mode>
 //
 // Credentials come only from environment variables and are never printed or saved.
 import {createServer} from "node:http";
@@ -14,9 +14,9 @@ import {readFile,mkdir,writeFile} from "node:fs/promises";
 import {extname,join,normalize,resolve,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createRequire} from "node:module";
+import {LIVE_BASE,liveConfiguration,installLiveReadOnlyGuard} from "./live-read-only.mjs";
 
 const require=createRequire(import.meta.url);
-const {chromium}=require("playwright");
 const HERE=dirname(fileURLToPath(import.meta.url));
 const REPO=resolve(HERE,"..","..");
 const args=Object.fromEntries(process.argv.slice(2).map(a=>a.replace(/^--/,"").split("=")).map(([k,v])=>[k,v??"1"]));
@@ -79,12 +79,13 @@ async function serveRepo(){
  return {server,base:`http://127.0.0.1:${server.address().port}/hunt2-preview/`};
 }
 
-const results=[];
+const results=[],liveGuards=[];
 let shot=0;
 async function step(page,name,fn){
  const started=Date.now();
- try{const detail=await fn();results.push({name,ok:true,ms:Date.now()-started,...(detail?{detail}:{})});console.log("  ✓ "+name+(detail?" — "+detail:""))}
+ try{const detail=await fn();const safeDetail=MODE==="fake"?detail:null;results.push({name,ok:true,ms:Date.now()-started,...(safeDetail?{detail:safeDetail}:{})});console.log("  ✓ "+name+(safeDetail?" — "+safeDetail:""))}
  catch(e){
+  if(MODE==="live"){results.push({name,ok:false,error:"Live check failed; details withheld to protect test credentials and data."});console.log("  ✗ "+name+" — controllo non riuscito (dettagli privati omessi)");return;}
   const file=join(OUT,`fail-${++shot}.png`);
   await page.screenshot({path:file,fullPage:true}).catch(()=>{});
   results.push({name,ok:false,error:String(e?.message||e).split("\n")[0],screenshot:file});
@@ -103,15 +104,19 @@ async function healthy(page,errors,label,{allowStaleRadar=false}={}){
 }
 async function openView(page,mobile,view){
  const nav=mobile?".mobileNav":".nav";
+ // The preceding profile step already waits for the profile. Do not trigger
+ // a duplicate fetch and wait 20 seconds for its identical heading.
+ if(view==="profile"&&await page.$(".profilePage")&&await page.$('.nav [data-view="profile"].active'))return;
  const before=await page.textContent(".main h1").catch(()=>"");
  await page.click(`${nav} [data-view="${view}"]`);
  await page.waitForFunction(b=>{const h=document.querySelector(".main h1");return h&&h.textContent!==b},before,{timeout:20000}).catch(()=>{});
  await page.waitForSelector(".main h1",{timeout:20000});
 }
 
-async function memberJourney(browser,base,{email,password,mobile,label,expectJobs,expectRadar=false,expectCvNotes=false,staleDb=false}){
- const context=await browser.newContext(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1366,height:900}});
- await prepare(context);
+async function memberJourney(browser,base,{email,password,id,role,mobile,label,expectJobs,expectRadar=false,expectCvNotes=false,staleDb=false}){
+ const device=mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1366,height:900}};
+ const context=await browser.newContext({...device,...(MODE==="live"?{serviceWorkers:"block",acceptDownloads:false}:{})});
+ await prepare(context,{email,password,id,role});
  const page=await context.newPage();
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  console.log(`\n${label}`);
@@ -128,6 +133,11 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
   await healthy(page,errors,"Opportunità");
   const cards=await page.$$eval(".opportunityList .jobCard",x=>x.length);
   const radar=await page.$$eval(".accountRadar .jobCard",x=>x.length);
+  if(MODE==="live"&&role==="no_cv"){
+   if(!(await page.locator(".opportunitiesPage").innerText()).includes("Non hai ancora caricato un CV"))throw new Error("Il secondo profilo non è quello di prova senza CV");
+   if(await page.$(".opportunityList .matchPill:text-matches('%')")||await page.$("[data-open-dossier]"))throw new Error("Compatibilità CV o dossier mostrati senza CV");
+  }
+  if(MODE==="live"&&role==="cv"&&!(await page.$("[data-open-dossier]")))throw new Error("Il profilo di prova con CV non ha alcun dossier disponibile");
   if(expectJobs&&cards-radar<1)throw new Error("nessuna posizione dal database nel feed");
   // Own cities first; relocation cities (Paris here) in their own section.
   if(expectJobs){
@@ -137,7 +147,7 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
   }
   if(expectRadar&&!radar)throw new Error("nessuna offerta del radar pubblico per le aree e città del profilo");
   // With an up-to-date database the radar offers are in the main feed: no separate list.
-  if(!staleDb&&radar)throw new Error("lista radar separata mostrata anche con il database aggiornato");
+  if(MODE==="fake"&&!staleDb&&radar)throw new Error("lista radar separata mostrata anche con il database aggiornato");
   const urls=await page.$$eval(".opportunityList .jobCard a.btn.primary",x=>x.map(a=>a.href.split("?")[0]));
   if(new Set(urls).size!==urls.length)throw new Error("la stessa offerta compare due volte");
   // With a CV, every radar card says which CV fits and why (never a percentage).
@@ -152,7 +162,7 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
    await page.waitForSelector(".folderHero, .folderError",{timeout:45000});
    await healthy(page,errors,"Dossier");
    // Cover letter: either written from the confirmed CV, or an honest reason.
-   if(await page.$("#letterGenerate")){
+   if(MODE==="fake"&&await page.$("#letterGenerate")){
     await page.click("#letterGenerate");
     await page.waitForSelector("#letterText, .hwLetterReason",{timeout:15000});
     const text=await page.$eval("#letterText",x=>x.value).catch(()=>"");
@@ -183,14 +193,14 @@ async function memberJourney(browser,base,{email,password,mobile,label,expectJob
    await page.click("#radarRefresh");await page.locator("#radarRefresh").waitFor({timeout:15000});
    const refreshed=await counts();if(refreshed[0]!==before[0]+1||refreshed[1]!==before[1]+1||refreshed[2]!==before[2]+1)throw new Error("Aggiorna non ricarica il feed completo: "+JSON.stringify({before,refreshed}));
    await healthy(page,errors,"Fashion News dopo aggiornamento");
-  }if(MODE==="fake"&&view==="outreach"){const card=page.locator('.outEditorialRow').filter({has:page.locator('[data-outreach-open="fixture-prada"]')});await card.waitFor({timeout:15000});if(!staleDb){if(!(await card.locator("[data-outreach-direct-job]").count()))throw new Error("manca il collegamento al Radar nel brand di prova");await card.locator("[data-outreach-open]").click();await page.locator("#outReason [data-outreach-direct-job]").first().waitFor({timeout:15000});if(await page.locator('#outReason [data-outreach-direct-job="00000000-0000-4000-8000-0000000000a3"]').count())throw new Error("propone di nuovo una candidatura già inviata");await healthy(page,errors,"Annunci diretti brand");}else if(await card.locator("[data-outreach-direct-job]").count())throw new Error("propone un annuncio scaduto");}if(view==="applications"&&!staleDb&&!await page.$(".agItem, .agEmpty"))throw new Error("manca l'agenda delle candidature");if(view==="applications"&&!staleDb&&!await page.$(".agNow"))throw new Error("manca il riquadro «Adesso» nelle candidature");if(view==="applications"&&!staleDb){if(!await page.$(".agGuide"))throw new Error("manca la guida in 3 passi");if(!await page.$('[data-ag-outcome="first_interview"]'))throw new Error("manca la risposta «Mi hanno chiamato per un colloquio»");await page.click('[data-ag-outcome="first_interview"]');if(!await page.isVisible('[data-panel="next"] [data-f="step_at"]'))throw new Error("«Mi hanno chiamato per un colloquio» non chiede la data");await page.click('[data-panel="next"] [data-ag-close]');await page.click("#agAddOpen");if(!await page.isVisible("#agAddBrand"))throw new Error("«Aggiungi una candidatura» non apre il modulo");await page.click("#agAddClose")}if(process.env.HUNT_SHOT&&view==="applications")await page.screenshot({path:process.env.HUNT_SHOT+"/agenda-"+(mobile?"m":"d")+".png",fullPage:true});if(process.env.HUNT_SHOT&&view==="outreach"&&!mobile)await page.screenshot({path:process.env.HUNT_SHOT+"/outreach.png"})});
+  }if(MODE==="fake"&&view==="outreach"){const card=page.locator('.outEditorialRow').filter({has:page.locator('[data-outreach-open="fixture-prada"]')});await card.waitFor({timeout:15000});if(!staleDb){if(!(await card.locator("[data-outreach-direct-job]").count()))throw new Error("manca il collegamento al Radar nel brand di prova");await card.locator("[data-outreach-open]").click();await page.locator("#outReason [data-outreach-direct-job]").first().waitFor({timeout:15000});if(await page.locator('#outReason [data-outreach-direct-job="00000000-0000-4000-8000-0000000000a3"]').count())throw new Error("propone di nuovo una candidatura già inviata");await healthy(page,errors,"Annunci diretti brand");}else if(await card.locator("[data-outreach-direct-job]").count())throw new Error("propone un annuncio scaduto");}if(view==="applications"&&!staleDb&&!await page.$(".agItem, .agEmpty"))throw new Error("manca l'agenda delle candidature");if(view==="applications"&&!staleDb&&!await page.$(".agNow"))throw new Error("manca il riquadro «Adesso» nelle candidature");if(MODE==="fake"&&view==="applications"&&!staleDb){if(!await page.$(".agGuide"))throw new Error("manca la guida in 3 passi");if(!await page.$('[data-ag-outcome="first_interview"]'))throw new Error("manca la risposta «Mi hanno chiamato per un colloquio»");await page.click('[data-ag-outcome="first_interview"]');if(!await page.isVisible('[data-panel="next"] [data-f="step_at"]'))throw new Error("«Mi hanno chiamato per un colloquio» non chiede la data");await page.click('[data-panel="next"] [data-ag-close]');await page.click("#agAddOpen");if(!await page.isVisible("#agAddBrand"))throw new Error("«Aggiungi una candidatura» non apre il modulo");await page.click("#agAddClose")}if(process.env.HUNT_SHOT&&view==="applications")await page.screenshot({path:process.env.HUNT_SHOT+"/agenda-"+(mobile?"m":"d")+".png",fullPage:true});if(process.env.HUNT_SHOT&&view==="outreach"&&!mobile)await page.screenshot({path:process.env.HUNT_SHOT+"/outreach.png"})});
  }
  await step(page,"Modifica aree e città dal Profilo",async()=>{
   await openView(page,mobile,"profile");
   await page.waitForSelector(".pushBox h2",{timeout:15000});
   if(await page.$$eval("[data-push-kind]",x=>x.length)!==4)throw new Error("mancano le 4 scelte delle notifiche");
   if(!await page.$("#editPreferences"))throw new Error("manca «Modifica preferenze»");
-  await page.click("#deleteOpen");if(!await page.isDisabled("#deleteFinal"))throw new Error("«Elimina definitivamente» attivo senza conferma");await page.click("#deleteCancel");
+  if(MODE==="fake"){await page.click("#deleteOpen");if(!await page.isDisabled("#deleteFinal"))throw new Error("«Elimina definitivamente» attivo senza conferma");await page.click("#deleteCancel");}
   await page.click("#editPreferences");await page.waitForSelector('[name="avoid_sector"]',{timeout:15000});
   if(!await page.$('[name="available_from"]')||!await page.$('[name="avoid_trait"]'))throw new Error("mancano le domande di «Conosciamoci»");
   if(await page.$('#personalizationForm input[name="cv"]'))throw new Error("il CV non va chiesto modificando le preferenze");
@@ -298,9 +308,13 @@ async function privateViewRace(browser,base){
 
 let prepare=async()=>{};
 async function main(){
+ // Validate before loading Playwright, touching the output directory or opening a browser.
+ let live=null;
+ if(MODE==="live"){try{live=liveConfiguration(process.env,args.base)}catch(e){console.error(e.message);process.exit(2)}}
+ const {chromium}=require("playwright");
  await mkdir(OUT,{recursive:true});
  const browser=await chromium.launch();
- let server=null,base=args.base||"https://giuliagrimaldi135-wq.github.io/HUNT-/hunt2-preview/";
+ let server=null,base=live?.base||LIVE_BASE;
  try{
   if(MODE==="fake"){
    const served=await serveRepo();server=served.server;base=served.base;
@@ -329,15 +343,21 @@ async function main(){
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,expectCvNotes:true,
     label:"Giorno dello sblocco: offerte del database scadute (telefono, dati finti)",expectJobs:false});
   }else{
-   const email=process.env.HUNT_E2E_EMAIL,password=process.env.HUNT_E2E_PASSWORD;
-   if(!email||!password){console.error("Set HUNT_E2E_EMAIL and HUNT_E2E_PASSWORD (a test account).");process.exit(2)}
-   await memberJourney(browser,base,{email,password,mobile:false,label:"Account reale (computer, sola lettura)",expectJobs:false});
-   await memberJourney(browser,base,{email,password,mobile:true,label:"Account reale (telefono, sola lettura)",expectJobs:false});
+   prepare=async(context,account)=>{liveGuards.push(await installLiveReadOnlyGuard(context,account))};
+   await memberJourney(browser,base,{...live.accounts[0],mobile:false,label:"Account sintetico A (computer, CV)",expectJobs:false});
+   // Stop before opening a second real session if the first revealed a failed gate.
+   if(!results.some(r=>!r.ok)&&!liveGuards.some(g=>g.blocked||g.redirects||g.errors))
+    await memberJourney(browser,base,{...live.accounts[1],mobile:true,label:"Account sintetico B (telefono, senza CV)",expectJobs:false});
   }
  }finally{await browser.close();server?.close()}
- const failed=results.filter(r=>!r.ok);
- await writeFile(join(OUT,"report.json"),JSON.stringify({mode:MODE,base:MODE==="fake"?"local":base,at:new Date().toISOString(),results},null,1));
- console.log(`\n${results.length-failed.length}/${results.length} controlli riusciti · report: ${join(OUT,"report.json")}`);
+ if(MODE==="live"){
+  const stats={static:0,read:0,auth:0,preflight:0,blocked:0,redirects:0,errors:0};
+  for(const guard of liveGuards)for(const key of Object.keys(stats))stats[key]+=guard[key];
+  results.push({name:"Protezione rete live",ok:liveGuards.length===2&&stats.blocked===0&&stats.redirects===0&&stats.errors===0,counts:stats});
+ }
+ const executed=results.filter(r=>!r.skipped),failed=executed.filter(r=>!r.ok),skipped=results.length-executed.length;
+ await writeFile(join(OUT,"report.json"),JSON.stringify({mode:MODE,base:MODE==="fake"?"local":base,at:new Date().toISOString(),results,summary:{executed:executed.length,passed:executed.length-failed.length,skipped,failed:failed.length}},null,1));
+ console.log(`\n${executed.length-failed.length}/${executed.length} controlli eseguiti riusciti · ${skipped} saltati · report: ${join(OUT,"report.json")}`);
  process.exit(failed.length?1:0);
 }
-if(process.argv[1]===fileURLToPath(import.meta.url))main().catch(e=>{console.error(e);process.exit(1)});
+if(process.argv[1]===fileURLToPath(import.meta.url))main().catch(e=>{console.error(MODE==="live"?"Controllo live interrotto (dettagli privati omessi).":e);process.exit(1)});
