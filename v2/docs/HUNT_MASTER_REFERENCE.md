@@ -237,11 +237,11 @@ Le metriche sono fotografie con data, non garanzie. Supabase è bloccato dal 18/
 - **Limiti:**
   - l'analisi è lessicale e a regole, non una lettura semantica completa del CV;
   - non c'è ancora il test su 20 CV e 30 coppie CV–annuncio;
-  - l'apprendimento dai feedback (salva, nascondi, "troppo senior"…) non è implementato.
+  - il frontend usa alcuni feedback (salva, nascondi e motivazioni) per l'ordinamento locale; resta da validare l'effetto sul ranking e l'apprendimento lato motore.
 - **Matching incrementale (#66 e #233, pubblicato):** legge solo ciò che cambia, riconcilia ogni 24 ore e conserva un ricalcolo completo settimanale o immediato in caso di cambio di input utente/motore o stato non affidabile. Equivalenza dimostrata su 20 scenari simulati; misurare il comportamento reale dopo il primo cron.
 
 ### 5.3 Dossier, CV consigliato e cover letter
-- Il dossier funziona nel codice: requisiti prioritari, prove dal CV, scelta del CV, link ufficiale, news del brand. Mancano ancora la QA autenticata end-to-end e la revisione su 30 combinazioni reali.
+- Il dossier è pubblicato (#238, 21/12), con requisiti prioritari, prove dal CV confermato, scelta del CV coerente con il matcher, provenienza delle lettere salvate, link ufficiale e news del brand. Asset e CI con account simulato verificati. Mancano QA autenticata su account di test reale e validazione indipendente del confronto CV–offerta.
 - **Cover letter in pausa** (vedi §3). Le funzioni AI (rifinitura lettera, interpretazione CV) sono pronte ma **disattive**: servirebbe una chiave OpenAI a pagamento, separata dall'abbonamento ChatGPT. Non attivarle senza consenso e un limite di spesa.
 - **OCR dei CV:** avviene nel browser (PDF, DOCX, TXT, immagini; massimo 12 pagine e 8 MB). I dati estratti devono essere confermati dall'utente.
 
@@ -487,6 +487,36 @@ Obiettivo dell'utente (21/12): app completa e commercializzabile entro un mese. 
 - Runbook di backup e ripristino, test di carico leggero, stima dei costi con 50–500 utenti per la decisione su Supabase Pro (decisione dell'utente).
 - **Uscita:** report di prontezza con numeri verificati.
 
+### Piano a 30 giorni (21/12/2026 → 20/01/2027), aree di ChatGPT
+
+**Obiettivo:** una beta HUNT affidabile, verificabile e pronta per una decisione di lancio entro il 20/01. Budget iniziale €0. L'obiettivo commerciale è condizionato ai criteri di uscita, non una garanzia di vendita o conformità.
+
+**Settimana 1 (21–27/12): matching, dossier e flusso Opportunità**
+- #232/#233 v29 e #238/#240 frontend già pubblicati; controllare il primo ricalcolo programmato v29, senza full manuale. #239 multilingue solo dopo esito positivo, CI verde ed egress sostenibile, coordinandosi con Claude.
+- Costruire un holdout indipendente, con almeno 20 CV sintetici e 30 coppie CV–offerta annotate prima della valutazione. Campioni pubblici limitati, nessun CV personale: profili con più CV, livelli junior/senior, lingue obbligatorie/preferite, descrizioni mancanti. Pubblicare conteggi ed errori, non un'accuratezza generalizzata da campioni di sviluppo.
+- Controllare che lettere e dossier usino prove confermate, che il cambio CV non perda una bozza e che le proposte esplorative siano separate da match verificabili.
+- **Uscita:** CI verde, nessun falso positivo grave nei casi annotati (seniority, ruolo, requisito inventato), spiegazioni tracciabili e primo giro cron misurato. Se il campione non supera il gate, correggere e ripetere su un holdout distinto.
+
+**Settimana 2 (28/12–3/1): candidature spontanee e news**
+- #241: data/fonte coerenti, fatti distinti da interpretazioni, nessuna presunzione di assunzione o scadenza inesistente. Conservare il design approvato.
+- Quando esiste una vacancy ufficiale recente e compatibile, rendere visibile il percorso di candidatura diretta prima della spontanea; se non trovata, distinguere «non individuata» da «non esiste». Usare interrogazioni ridotte; segnalare a Claude eventuali esigenze di dati o schema.
+- News per aree, città e brand, deduplica editoriale e fonte originale; verificare che «letto» e preferenze restino individuali.
+- **Uscita:** 30 scenari sintetici/replay verificati, zero contatti o fatti inventati, zero invii automatici e data/fonte per ogni segnale qualificante.
+
+**Settimana 3 (4–10/1): beta privata e qualità multiutente**
+- Percorso reale su due account di test sintetici, con CV confermato e senza CV, desktop e mobile; niente credenziali in chat/repo, niente accesso ad account personali. Coordinare eventuale account dedicato e configurazione sicura con Claude prima di usarlo.
+- Test di isolamento dati, onboarding modificabile, profili multipli, candidature, bozze, news e notifiche. Non aumentare cron o scanner per la beta.
+- Definire invito, feedback volontario e indicatori aggregati: per account, opportunità pertinenti, segnalazioni di falsi positivi, salvataggi/candidature, tempi di utilizzo e costo. Valutare capacità realmente disponibile **prima** di invitare 20–50 persone; ridurre il gruppo se il piano gratuito non basta.
+- Mappare dati personali, accessi, conservazione, esportazione/cancellazione e bozze informative; le modifiche a schema/permessi e la verifica legale di conformità richiedono coordinamento e approvazioni prima del lancio.
+- **Uscita:** test reali sui 2 account sintetici senza errori critici o perdita dati; riscontri beta registrati solo se avviata nel rispetto del budget; checklist privacy e sicurezza con punti ancora da validare.
+
+**Settimana 4 (11–20/1): decisione di lancio**
+- Proposta Free/Pro e costo per utente con stima prudenziale di egress/storage, senza attivare pagamenti, nuove chiavi AI, abbonamenti o spese. Validare prezzi e disponibilità a pagare con la proprietaria e feedback beta, se disponibili.
+- Consolidare guida utente, supporto, checklist operativa con responsabili, report qualità e funzione di arresto/recupero. Confermare i gate infrastruttura e sicurezza con Claude, inclusi backup e 7 giorni di consumi sostenibili.
+- **Uscita:** decisione esplicita GO/NO-GO basata su qualità, egress, accessibilità delle fonti, privacy e capacità beta. Se un requisito critico non è soddisfatto, non dichiarare l'app commercialmente pronta. Nessuna spesa o pubblicazione commerciale senza approvazione di Giulia.
+
+---
+
 ## 11. Regole di lavoro e continuità
 
 - Ogni sessione inizia leggendo `CLAUDE.md` e questo documento, poi verifica repository, CI e (se collegato) database **prima** di dichiarare uno stato.
@@ -702,6 +732,8 @@ Regole di coordinamento:
 | 21/12/2026 | ChatGPT | **Opportunità: lingue e CV (#240).** Parser condiviso #239 per quattro lingue straniere; avvisi prudenti per requisiti obbligatori, non opzionali/alternativi/negati. Titolo da solo non genera requisito; livelli ambigui o mancanti restano ignoti. La query iniziale per Opportunità non legge più il testo OCR: fallback solo per una bozza legacy attiva e non strutturata, ristretta all'utente e al CV selezionato. Nessun bonus esperienza da CV non confermato; punteggi memorizzati per offerta nel singolo caricamento. 19 test locali verdi, sintassi valida; CI in corso sul commit `b113fcc221c817e4ce019244e333bcb018eec96d`. Nessuna modifica Edge, DB, cron; risparmio effettivo non misurato. | PR aperta, non pubblicata |
 
 | 21/12/2026 | ChatGPT | **Rilascio frontend #240.** CI 50822705727 e 50822705968 verdi (incluso percorso account simulato), merge `e7e475f65370b2da658863800515259396db1014`; Core push 50823445821 e deploy Pages 50823446004 riusciti. Verificati dal sito i blob esatti di index.html, app.js, member-preferences.mjs, feed-cv-policy.mjs e required-languages.mjs. Nessuna modifica Edge/cron/DB; non ancora misurato l'egress effettivo della UI né percorso autenticato su account reale. | Frontend online, asset verificati |
+
+| 21/12/2026 | ChatGPT | **Brand da contattare (#241).** Allineate data e fonte del fatto recente; annunci commerciali non trasformati in aperture avvenute, niente presunzioni di assunzione/scadenza, nessuna città inventata nella email. La bozza non dichiara CV allegato se nessuno è selezionato. 45 test locali verdi e cache frontend aggiornata; include test outreach nella CI prima del merge. Commit `062895c0448831db5d50acbf805126f65990f4e7`. Aggiunto al §10 il piano ChatGPT a 30 giorni con gate misurabili, budget €0 e necessità di QA autenticata su account sintetici. Nessuna modifica in produzione a Edge/DB/scanner. | PR aperta, CI in corso |
 
 ## 13. Glossario in parole semplici
 
