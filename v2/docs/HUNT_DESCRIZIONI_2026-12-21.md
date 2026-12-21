@@ -57,8 +57,19 @@ Ho aperto una pagina reale per ogni sito (rispettando robots.txt) e provato l'es
 
 Nuovi tentativi: errori temporanei (HTTP 5xx o 429, timeout, rete) dopo 1 giorno; `anti_bot` dopo 14; gli altri motivi dopo 7. I fallimenti registrati prima del 21/12, senza motivo, vengono riprovati dopo 1 giorno. Verificato: la funzione si avvia (401 senza token). Da verificare dopo il giro delle 16:35 UTC: descrizioni recuperate per sito e consumo.
 
+## Verifica in produzione (21/12, 15:32 UTC, giro avviato su richiesta dell'utente)
+
+Un giro di `hunt-description-repair` v7 avviato a mano con il comando del cron (stesso effetto di un giro programmato).
+
+- Risposta della funzione: 60 offerte del radar provate, **44 descrizioni recuperate** (il giro precedente: 24 su 60), 16 non disponibili; 6 offerte di altri scanner provate, 0 recuperate.
+- Consumo del giro: **0,113 MB** (prima 2,4–2,6 MB).
+- Offerte nelle città e aree degli utenti (608 con la regola larga del filtro): 382 con descrizione, 226 senza; di queste 174 non ancora provate, che arriveranno nei prossimi giri (60 a giro, 3 giri al giorno).
+- Motivi registrati: careers.otb.net risponde **HTTP 403** alle richieste da Supabase (6 pagine), mentre da un'altra rete le stesse pagine si leggono: è un blocco verso i server di Supabase e HUNT non lo aggira. careers.richemont.com da Supabase non mostra la verifica Cloudflare ma la pagina non contiene un testo riconoscibile (`no_description`, 7) e 2 vengono recuperate dal blocco della pagina; timeout su jobs.lever.co (2) e jobs.monclergroup.com (1), riprovati dopo 1 giorno.
+- Zegna e Tod's: nessuna loro offerta in questo lotto (l'ordine segue la vicinanza alle preferenze); il risultato arriverà nei prossimi giri.
+
 ## Prossimi passi (area di Claude)
 
-1. Dopo il prossimo giro: leggere i motivi registrati per OTB e decidere se serve altro.
-2. Quando un utente nuovo sceglie città o aree diverse, il filtro si allarga da solo (le preferenze si leggono a ogni giro).
-3. Le offerte fuori dalle preferenze degli utenti restano senza descrizione finché qualcuno non le può ricevere.
+1. OTB: il sito blocca le richieste dai server di Supabase (HTTP 403). Possibile soluzione senza aggirare nulla: leggere il testo dal radar pubblico su GitHub, che apre già queste pagine, e passarlo all'import. Da valutare con il peso del file pubblico.
+2. Richemont: capire perché la pagina vista da Supabase non contiene un testo riconoscibile, senza aggirare la verifica anti-bot.
+3. Quando un utente nuovo sceglie città o aree diverse, il filtro si allarga da solo (le preferenze si leggono a ogni giro).
+4. Le offerte fuori dalle preferenze degli utenti restano senza descrizione finché qualcuno non le può ricevere.
