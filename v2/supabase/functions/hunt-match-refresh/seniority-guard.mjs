@@ -25,34 +25,37 @@ const WORD_YEARS = {
 // Require words that actually refer to experience (not a degree duration,
 // company age, the length of an internship, or a date). Ranges use the lower
 // endpoint. Optional/nice-to-have qualifications are not hard requirements.
+const numberWords=Object.keys(WORD_YEARS).join("|");
+const unit="(?:years?|ann[oi]|ans?|anos?|jahr(?:e|en)?)";
+// Keep the lower endpoint of textual ranges, also when the first endpoint
+// is a word (e.g. "two to four years"). Normalize only around year units.
+const wordBeforeUnit=new RegExp("\\b(?:"+numberWords+")\\b(?=\\s*(?:(?:-|to|a|bis)\\s*(?:\\d{1,2}|"+numberWords+")\\s*)?"+unit+"\\b)","g");
+const rangeBeforeUnit=new RegExp("\\b(\\d{1,2})\\s*(?:to|a|bis)\\s*(\\d{1,2})(?=\\s*"+unit+"\\b)","g");
+const ANY_YEAR_UNIT=new RegExp("\\b"+unit+"\\b");
+const YEAR_PATTERNS = [
+  /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?(?:['’])?\s+(?:of\s+)?(?:(?:relevant|professional|previous|proven|work|hands-on|practical|solid|buying|merchandising|retail|sales|planning|fashion|industry)\s+)*experience\b/g,
+  // An explicit number of years OF role-specific experience is meaningful
+  // even for roles outside a fixed vocabulary (accounting, product development,
+  // etc.). A bounded phrase avoids crossing clauses, degree or study duration,
+  // alternatives and negations; optional wording is still checked below.
+  /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?(?:\s+of\s+|['’]\s+)(?:(?!(?:and|or|without|no|not|education|degree|study|studies|school|training|preferred|optional)\b)[a-z][a-z-]*\s+){1,5}experience\b/g,
+  /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*ann[oi]\s+(?:di\s+)?(?:esperienza|maturat[ia]\s+nel ruolo)\b/g,
+  /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*ans?\s+(?:d['’]\s*)?experience\b/g,
+  /\bexperience\s+(?:(?:confirmee|professionnelle|significative|pertinente)\s+)?(?:de\s+)?\(?\s*(\d{1,2})\s*(?:(?:-|a)\s*\d{1,2}\s*)?\+?\s*ans?\b/g,
+  /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*anos?\s+de\s+experiencia\b/g,
+  /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*jahr(?:e|en)?\s+berufserfahrung\b/g,
+  /\b(?:at least|minimum(?: of)?|min)\s+(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?\s+in\s+(?:a |an |the )?(?:similar|comparable|relevant|related|professional)\s+(?:role|position|field)\b/g,
+  /\b(?:experience|esperienza|experiencia|berufserfahrung)\s+(?:pregressa\s+|maturata\s+|professionale\s+)?(?:di\s+|de\s+|d['’]\s*)?(?:at least\s+|minimum\s+|almeno\s+|minimo\s+|mindestens\s+)?(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*(?:years?|ann[oi]|ans?|anos?|jahr(?:e|en)?)\b/g
+];
 export function extractRequiredYears(description){
-  const numberWords=Object.keys(WORD_YEARS).join("|");
-  const unit="(?:years?|ann[oi]|ans?|anos?|jahr(?:e|en)?)";
-  // Keep the lower endpoint of textual ranges, also when the first endpoint
-  // is a word (e.g. "two to four years"). Normalize only around year units.
-  const wordBeforeUnit=new RegExp("\\b(?:"+numberWords+")\\b(?=\\s*(?:(?:-|to|a|bis)\\s*(?:\\d{1,2}|"+numberWords+")\\s*)?"+unit+"\\b)","g");
-  const rangeBeforeUnit=new RegExp("\\b(\\d{1,2})\\s*(?:to|a|bis)\\s*(\\d{1,2})(?=\\s*"+unit+"\\b)","g");
-  const t = normalize(description).replace(/[–—]/g,"-").replace(/&(?:#xa0|#160|nbsp);/g," ")
+  const normalized=normalize(description);
+  if(!ANY_YEAR_UNIT.test(normalized))return null;
+  const t = normalized.replace(/[–—]/g,"-").replace(/&(?:#xa0|#160|nbsp);/g," ")
     .replace(wordBeforeUnit,word=>String(WORD_YEARS[word]))
     .replace(rangeBeforeUnit,"$1-$2");
-  const patterns = [
-    /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?(?:['’])?\s+(?:of\s+)?(?:(?:relevant|professional|previous|proven|work|hands-on|practical|solid|buying|merchandising|retail|sales|planning|fashion|industry)\s+)*experience\b/g,
-    // An explicit number of years OF role-specific experience is meaningful
-    // even for roles outside a fixed vocabulary (accounting, product development,
-    // etc.). A bounded phrase avoids crossing clauses, degree or study duration,
-    // alternatives and negations; optional wording is still checked below.
-    /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?(?:\s+of\s+|['’]\s+)(?:(?!(?:and|or|without|no|not|education|degree|study|studies|school|training|preferred|optional)\b)[a-z][a-z-]*\s+){1,5}experience\b/g,
-    /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*ann[oi]\s+(?:di\s+)?(?:esperienza|maturat[ia]\s+nel ruolo)\b/g,
-    /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*ans?\s+(?:d['’]\s*)?experience\b/g,
-    /\bexperience\s+(?:(?:confirmee|professionnelle|significative|pertinente)\s+)?(?:de\s+)?\(?\s*(\d{1,2})\s*(?:(?:-|a)\s*\d{1,2}\s*)?\+?\s*ans?\b/g,
-    /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*anos?\s+de\s+experiencia\b/g,
-    /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*jahr(?:e|en)?\s+berufserfahrung\b/g,
-    /\b(?:at least|minimum(?: of)?|min)\s+(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?\s+in\s+(?:a |an |the )?(?:similar|comparable|relevant|related|professional)\s+(?:role|position|field)\b/g,
-    /\b(?:experience|esperienza|experiencia|berufserfahrung)\s+(?:pregressa\s+|maturata\s+|professionale\s+)?(?:di\s+|de\s+|d['’]\s*)?(?:at least\s+|minimum\s+|almeno\s+|minimo\s+|mindestens\s+)?(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*(?:years?|ann[oi]|ans?|anos?|jahr(?:e|en)?)\b/g
-  ];
   let highest = null;
   for(const clause of t.split(/[\n;.!?•]+/)){
-    for(const pattern of patterns){
+    for(const pattern of YEAR_PATTERNS){
       for(const match of clause.matchAll(pattern)){
         // Optional wording applies to its own nearby qualification. It must not
         // discard a separate explicit requirement elsewhere in the same paragraph.

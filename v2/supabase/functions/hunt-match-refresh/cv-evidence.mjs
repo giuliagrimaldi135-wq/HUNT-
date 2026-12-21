@@ -20,6 +20,9 @@ function evidenceFacts(profile) {
 export function chooseRelevantCvProfile(versions,family,description) {
  const verified=(versions||[]).filter(v=>v?.parsed_profile?.profile_confirmed_by_user||v?.parsed_profile?.profile_verified_from_user_history);
  if(!verified.length)return {};
+ // Selection is invariant when there is only one verified version. Avoid
+ // tokenizing the description and scoring the same evidence twice.
+ if(verified.length===1)return verified[0].parsed_profile;
  const patterns=FAMILIES[family]||[];
  const needs=new Set(String(description||"").toLowerCase().match(/\b[a-z]{5,}\b/g)||[]);
  const ranked=verified.map(v=>{
