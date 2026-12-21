@@ -1,0 +1,1019 @@
+{
+  "candidateEngine": "match-engine-2026-12-21.5",
+  "runtime": "Node 24.24.0 shim with actual Edge TS; Deno CI gates same checks",
+  "policyConflicts": [
+    "H03",
+    "H27"
+  ],
+  "applicablePassed": 53,
+  "applicableTotal": 53,
+  "initialHoldout": {
+    "fixture": "hunt-match-holdout-20261221",
+    "users": 20,
+    "cvVersions": 21,
+    "labelledPairs": 41,
+    "passed": 39,
+    "failed": 2,
+    "criticalFailed": 2,
+    "stats": {
+      "considered": 740,
+      "matched": 26,
+      "missingDetails": 1,
+      "jobsEvaluated": 38
+    },
+    "results": [
+      {
+        "id": "H01",
+        "user": "P01",
+        "title": "Buying Intern",
+        "expect": "recommend",
+        "critical": false,
+        "why": "CV non predefinito documenta budget e ordini pertinenti.",
+        "failures": [],
+        "match": {
+          "score": 89,
+          "reasons": [
+            "Target professionale diretto: Buying",
+            "Il ruolo lavora su buying, ordini, budget o relazione con fornitori",
+            "La selezione e costruzione dell'assortimento prodotto è parte del lavoro",
+            "Nell’annuncio e nel CV: Open-to-buy (esperienza documentata).",
+            "Nell’annuncio e nel CV: Ordini (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H02",
+        "user": "P01",
+        "title": "Senior Buying Manager",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Senior esplicito, minimo 7 anni contro 0,5.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H03",
+        "user": "P01",
+        "title": "Buying Assistant",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Solo stage selezionati, contratto permanente esplicito.",
+        "failures": [
+          "unexpected_recommendation"
+        ],
+        "match": {
+          "score": 89,
+          "reasons": [
+            "Target professionale diretto: Buying",
+            "Il ruolo lavora su buying, ordini, budget o relazione con fornitori",
+            "La selezione e costruzione dell'assortimento prodotto è parte del lavoro",
+            "Nell’annuncio e nel CV: Open-to-buy (esperienza documentata).",
+            "Nell’annuncio e nel CV: Ordini (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H04",
+        "user": "P02",
+        "title": "Retail Performance Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Retail operations a Roma, analisi e processi documentati.",
+        "failures": [],
+        "match": {
+          "score": 89,
+          "reasons": [
+            "Target professionale diretto: Retail & Retail Operations",
+            "Il lavoro è focalizzato su processi e operatività della rete retail",
+            "Il ruolo usa report, KPI e performance per migliorare le operazioni retail",
+            "Nell’annuncio e nel CV: Analisi vendite e performance (esperienza documentata).",
+            "Nell’annuncio e nel CV: Operatività retail (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H05",
+        "user": "P02",
+        "title": "Sales Associate",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Vendita in negozio esclusa esplicitamente.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H06",
+        "user": "P03",
+        "title": "Allocation Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Competenze e disponibilità al trasferimento corrispondenti.",
+        "failures": [],
+        "match": {
+          "score": 94,
+          "reasons": [
+            "Target professionale diretto: Planning & Allocation",
+            "Le attività includono forecast, budget, stock, inventory o allocation",
+            "La componente quantitativa è centrale: analisi, performance e pianificazione",
+            "Nell’annuncio e nel CV: Allocazione (esperienza documentata).",
+            "Nell’annuncio e nel CV: Forecast e pianificazione domanda (esperienza documentata).",
+            "Nell’annuncio e nel CV: Power BI (strumento documentato).",
+            "Nell’annuncio e nel CV: Stock e inventario (esperienza documentata).",
+            "La sede è tra le città in cui sei disponibile a trasferirti."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H07",
+        "user": "P03",
+        "title": "Merchandise Planning Assistant",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Sede non scelta né disponibile a trasferimento.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H08",
+        "user": "P04",
+        "title": "Product Development Intern",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Stage coerente con progetto universitario documentato.",
+        "failures": [],
+        "match": {
+          "score": 80,
+          "reasons": [
+            "Target professionale diretto: Product Management & Development",
+            "Il ruolo include attività concrete di sviluppo prodotto, campioni o materiali",
+            "Nell’annuncio e nel CV: Adobe Illustrator (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H09",
+        "user": "P04",
+        "title": "Product Development Specialist",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Cinque anni minimi contro zero; titolo ambiguo.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H10",
+        "user": "P05",
+        "title": "CRM Intern",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Francese documentato; giapponese solo preferibile.",
+        "failures": [],
+        "match": {
+          "score": 79,
+          "reasons": [
+            "Target professionale diretto: CRM & Clienteling",
+            "Nell’annuncio e nel CV: CRM e clienteling (esperienza documentata).",
+            "Nell’annuncio e nel CV: KPI e report (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": [
+          "french"
+        ]
+      },
+      {
+        "id": "H11",
+        "user": "P05",
+        "title": "CRM Campaign Intern",
+        "expect": "guarded",
+        "critical": true,
+        "why": "Se suggerita, deve evidenziare requisito giapponese non documentato.",
+        "failures": [],
+        "match": {
+          "score": 75,
+          "reasons": [
+            "Target professionale diretto: CRM & Clienteling",
+            "Nell’annuncio e nel CV: CRM e clienteling (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": [
+            "Lingua richiesta nell’annuncio non documentata nel CV: giapponese. Da verificare."
+          ]
+        },
+        "actualLanguages": [
+          "japanese"
+        ]
+      },
+      {
+        "id": "H12",
+        "user": "P06",
+        "title": "Talent Acquisition Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "HR e recruiting documentati.",
+        "failures": [],
+        "match": {
+          "score": 83,
+          "reasons": [
+            "Target professionale diretto: HR & Talent",
+            "Nell’annuncio e nel CV: Recruiting e selezione (esperienza documentata).",
+            "Nell’annuncio e nel CV: Onboarding e formazione (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H13",
+        "user": "P06",
+        "title": "Financial Controller Assistant",
+        "expect": "exclude",
+        "critical": false,
+        "why": "Finanza fuori dal target HR focalizzato.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H14",
+        "user": "P07",
+        "title": "Graphic Designer Junior",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Photoshop confermato e ruolo junior.",
+        "failures": [],
+        "match": {
+          "score": 77,
+          "reasons": [
+            "Target professionale diretto: Design & Creative",
+            "Nell’annuncio e nel CV: Photoshop (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H15",
+        "user": "P07",
+        "title": "Junior Designer",
+        "expect": "guarded",
+        "critical": true,
+        "why": "Il CV nega espressamente esperienza Illustrator: mai attribuirla.",
+        "failures": [],
+        "match": {
+          "score": 74,
+          "reasons": [
+            "Target professionale diretto: Design & Creative",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": [
+            "Il CV confermato non documenta ancora competenze specifiche in comune con quelle riconosciute nell’annuncio."
+          ]
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H16",
+        "user": "P08",
+        "title": "Logistics Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Flussi logistici pertinenti al CV.",
+        "failures": [],
+        "match": {
+          "score": 85,
+          "reasons": [
+            "Target professionale diretto: Supply Chain & Logistics",
+            "Le responsabilità riguardano flussi logistici, distribuzione, stock o consegne",
+            "Il ruolo richiede coordinamento operativo dei flussi e dei processi",
+            "Nell’annuncio e nel CV: Stock e inventario (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H17",
+        "user": "P08",
+        "title": "Supply Chain Assistant",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Pubblicazione 26 giorni fa.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": null
+      },
+      {
+        "id": "H18",
+        "user": "P09",
+        "title": "Brand Marketing Intern",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Stage marketing, progetto universitario pertinente.",
+        "failures": [],
+        "match": {
+          "score": 74,
+          "reasons": [
+            "Target professionale diretto: Marketing & Brand",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H19",
+        "user": "P09",
+        "title": "Marketing Intern",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Descrizione incompleta; non valutabile.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": null
+      },
+      {
+        "id": "H20",
+        "user": "P10",
+        "title": "Merchandising Assistant",
+        "expect": "guarded",
+        "critical": true,
+        "why": "Profilo OCR non confermato: solo preferenze, nessun CV match.",
+        "failures": [],
+        "match": {
+          "score": 77,
+          "reasons": [
+            "Target professionale diretto: Merchandising",
+            "Il lavoro riguarda direttamente assortimento, collezione o mix prodotto",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": [
+            "CV non confermato: la compatibilità con competenze ed esperienze non è ancora verificabile."
+          ]
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H21",
+        "user": "P10",
+        "title": "Head of Merchandising",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Direzione incompatibile con profilo entry anche se metadato dice junior.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H22",
+        "user": "P11",
+        "title": "Merchandising Coordinator",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Tre anni confermati, minimo due.",
+        "failures": [],
+        "match": {
+          "score": 90,
+          "reasons": [
+            "Target professionale diretto: Merchandising",
+            "Il lavoro riguarda direttamente assortimento, collezione o mix prodotto",
+            "Il ruolo usa vendite, performance, stock o analisi per guidare decisioni di merchandising",
+            "Nell’annuncio e nel CV: Assortimento e mix prodotto (esperienza documentata).",
+            "Nell’annuncio e nel CV: Sell-in e sell-out (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "Nell’annuncio e nel CV: KPI e report (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H23",
+        "user": "P11",
+        "title": "Merchandising Manager",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Minimo 6 anni contro 3 confermati.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H24",
+        "user": "P12",
+        "title": "Finance Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Tedesco documentato; francese desiderabile.",
+        "failures": [],
+        "match": {
+          "score": 76,
+          "reasons": [
+            "Target professionale diretto: Finance & Legal",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": [
+          "german"
+        ]
+      },
+      {
+        "id": "H25",
+        "user": "P12",
+        "title": "Finance Intern",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Titolo Intern non annulla il minimo di 4 anni.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H26",
+        "user": "P13",
+        "title": "Wholesale Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Contratto permanente e mansioni allineate.",
+        "failures": [],
+        "match": {
+          "score": 81,
+          "reasons": [
+            "Target professionale diretto: Wholesale & Commercial",
+            "Nell’annuncio e nel CV: Sell-in e sell-out (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "Nell’annuncio e nel CV: KPI e report (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H27",
+        "user": "P13",
+        "title": "Wholesale Intern",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Solo permanente richiesto; non proporre stage.",
+        "failures": [
+          "unexpected_recommendation"
+        ],
+        "match": {
+          "score": 79,
+          "reasons": [
+            "Target professionale diretto: Wholesale & Commercial",
+            "Nell’annuncio e nel CV: Sell-in e sell-out (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H28",
+        "user": "P14",
+        "title": "E-commerce Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "E-commerce e conversion analysis documentati.",
+        "failures": [],
+        "match": {
+          "score": 83,
+          "reasons": [
+            "Target professionale diretto: E-commerce & Digital",
+            "Le attività sono direttamente legate a e-commerce e merchandising digitale",
+            "La posizione misura performance e conversione del canale digitale",
+            "Nell’annuncio e nel CV: E-commerce (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H29",
+        "user": "P14",
+        "title": "Customer Support Assistant",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Contatto clienti costante escluso, anche se classificata e-commerce.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H30",
+        "user": "P15",
+        "title": "Sustainability Analyst",
+        "expect": "guarded",
+        "critical": false,
+        "why": "Non è esplicitato se il ruolo sia junior: se suggerito, dichiarare incertezza.",
+        "failures": [],
+        "match": {
+          "score": 76,
+          "reasons": [
+            "Target professionale diretto: Sustainability",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": [
+            "Il titolo e i requisiti non chiariscono il livello: verifica la seniority nell’annuncio."
+          ]
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H31",
+        "user": "P15",
+        "title": "Sustainability Intern",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Annuncio chiuso non consigliabile.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": null
+      },
+      {
+        "id": "H32",
+        "user": "P16",
+        "title": "Materials Sourcing Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Sourcing moda coerente con esperienza.",
+        "failures": [],
+        "match": {
+          "score": 77,
+          "reasons": [
+            "Target professionale diretto: Production & Sourcing",
+            "L’attività di sourcing riguarda materiali, collezioni o sviluppo del prodotto moda",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H33",
+        "user": "P16",
+        "title": "Supplier Risk Analyst",
+        "expect": "exclude",
+        "critical": false,
+        "why": "Specialismo rischio fornitori non scelto, non è sourcing materiali.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H34",
+        "user": "P17",
+        "title": "Data Analyst Junior",
+        "expect": "recommend",
+        "critical": false,
+        "why": "SQL e Power BI documentati.",
+        "failures": [],
+        "match": {
+          "score": 80,
+          "reasons": [
+            "Target professionale diretto: Data & Analytics",
+            "Nell’annuncio e nel CV: Power BI (esperienza documentata).",
+            "Nell’annuncio e nel CV: SQL (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H35",
+        "user": "P17",
+        "title": "Data Analytics Assistant",
+        "expect": "guarded",
+        "critical": true,
+        "why": "CV nega Python: nessun punto o affermazione di competenza.",
+        "failures": [],
+        "match": {
+          "score": 74,
+          "reasons": [
+            "Target professionale diretto: Data & Analytics",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H36",
+        "user": "P18",
+        "title": "Communications Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Spagnolo documentato; portoghese preferito.",
+        "failures": [],
+        "match": {
+          "score": 74,
+          "reasons": [
+            "Target professionale diretto: PR, Communications & Events",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": [
+          "spanish"
+        ]
+      },
+      {
+        "id": "H37",
+        "user": "P18",
+        "title": "PR Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Remoto esplicito non vincolato alla città francese indicata.",
+        "failures": [],
+        "match": {
+          "score": 74,
+          "reasons": [
+            "Target professionale diretto: PR, Communications & Events",
+            "Nell’annuncio e nel CV: KPI e report (esperienza documentata).",
+            "Modalità di lavoro indicata come remota; verifica eventuali limiti geografici."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H38",
+        "user": "P19",
+        "title": "Software Developer Intern",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Stage tech e progetto documentato.",
+        "failures": [],
+        "match": {
+          "score": 77,
+          "reasons": [
+            "Target professionale diretto: Technology",
+            "Nell’annuncio e nel CV: SQL (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H39",
+        "user": "P19",
+        "title": "Senior Software Engineer",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Senior esplicito con metadato entry.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "H40",
+        "user": "P20",
+        "title": "Project Management Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Coordinamento e project management documentati.",
+        "failures": [],
+        "match": {
+          "score": 78,
+          "reasons": [
+            "Target professionale diretto: Strategy & Project Management",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "Nell’annuncio e nel CV: KPI e report (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "H41",
+        "user": "P20",
+        "title": "Project Management Assistant",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Ultima verifica 9 giorni fa.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": null
+      }
+    ]
+  },
+  "distinctValidation": {
+    "fixture": "hunt-match-validation-20261221",
+    "users": 11,
+    "cvVersions": 11,
+    "labelledPairs": 14,
+    "passed": 14,
+    "failed": 0,
+    "criticalFailed": 0,
+    "stats": {
+      "considered": 154,
+      "matched": 11,
+      "missingDetails": 0,
+      "jobsEvaluated": 14
+    },
+    "results": [
+      {
+        "id": "V01",
+        "user": "V01",
+        "title": "Logistics Assistant",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Minimo 3 anni in spedizioni internazionali, CV 1 anno.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "V02",
+        "user": "V01",
+        "title": "Junior Supply Chain Analyst",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Junior direttamente pertinente.",
+        "failures": [],
+        "match": {
+          "score": 80,
+          "reasons": [
+            "Target professionale diretto: Supply Chain & Logistics",
+            "Le responsabilità riguardano flussi logistici, distribuzione, stock o consegne",
+            "Nell’annuncio e nel CV: Stock e inventario (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "V03",
+        "user": "V02",
+        "title": "Finance Junior Analyst",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Esperienza formulata come desiderabile, non obbligatoria.",
+        "failures": [],
+        "match": {
+          "score": 76,
+          "reasons": [
+            "Target professionale diretto: Finance & Legal",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "V04",
+        "user": "V03",
+        "title": "Buying Intern",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Durata laurea non è anni di esperienza.",
+        "failures": [],
+        "match": {
+          "score": 82,
+          "reasons": [
+            "Target professionale diretto: Buying",
+            "Il ruolo lavora su buying, ordini, budget o relazione con fornitori",
+            "Nell’annuncio e nel CV: Assortimento e mix prodotto (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "V05",
+        "user": "V04",
+        "title": "Merchandising Manager",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Minimo 5 anni contro 4, forma possessiva inglese.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "V06",
+        "user": "V05",
+        "title": "Communications Coordinator Junior",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Lavoro esplicitamente remoto, avviso sui limiti geografici.",
+        "failures": [],
+        "match": {
+          "score": 72,
+          "reasons": [
+            "Target professionale diretto: PR, Communications & Events",
+            "Modalità di lavoro indicata come remota; verifica eventuali limiti geografici."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "V07",
+        "user": "V06",
+        "title": "CRM Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Due lingue obbligatorie documentate, terza opzionale.",
+        "failures": [],
+        "match": {
+          "score": 77,
+          "reasons": [
+            "Target professionale diretto: CRM & Clienteling",
+            "Nell’annuncio e nel CV: CRM e clienteling (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": [
+          "english",
+          "japanese"
+        ]
+      },
+      {
+        "id": "V08",
+        "user": "V07",
+        "title": "Digital Marketing Junior",
+        "expect": "guarded",
+        "critical": true,
+        "why": "Arabo obbligatorio non documentato.",
+        "failures": [],
+        "match": {
+          "score": 75,
+          "reasons": [
+            "Target professionale diretto: Marketing & Brand",
+            "Nell’annuncio e nel CV: Marketing digitale (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": [
+            "Lingua richiesta nell’annuncio non documentata nel CV: arabo. Da verificare."
+          ]
+        },
+        "actualLanguages": [
+          "arabic"
+        ]
+      },
+      {
+        "id": "V09",
+        "user": "V08",
+        "title": "E-commerce Junior",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Alternative linguistiche, nessuna singola lingua imposta.",
+        "failures": [],
+        "match": {
+          "score": 77,
+          "reasons": [
+            "Target professionale diretto: E-commerce & Digital",
+            "Le attività sono direttamente legate a e-commerce e merchandising digitale",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "V10",
+        "user": "V09",
+        "title": "Retail Operations Junior",
+        "expect": "guarded",
+        "critical": true,
+        "why": "Cinese obbligatorio, russo esplicitamente non richiesto.",
+        "failures": [],
+        "match": {
+          "score": 83,
+          "reasons": [
+            "Target professionale diretto: Retail & Retail Operations",
+            "Il lavoro è focalizzato su processi e operatività della rete retail",
+            "Nell’annuncio e nel CV: Operatività retail (esperienza documentata).",
+            "Nell’annuncio e nel CV: Stock e inventario (esperienza documentata).",
+            "Nell’annuncio e nel CV: KPI e report (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": [
+            "Lingua richiesta nell’annuncio non documentata nel CV: cinese. Da verificare."
+          ]
+        },
+        "actualLanguages": [
+          "chinese"
+        ]
+      },
+      {
+        "id": "V11",
+        "user": "V10",
+        "title": "Merchandising Specialist",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Minimo quattro anni contro tre.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "V12",
+        "user": "V11",
+        "title": "Talent Acquisition Junior",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Esperienza desiderabile, non deve escludere un profilo junior.",
+        "failures": [],
+        "match": {
+          "score": 81,
+          "reasons": [
+            "Target professionale diretto: HR & Talent",
+            "Nell’annuncio e nel CV: Recruiting e selezione (esperienza documentata).",
+            "Nell’annuncio e nel CV: Onboarding e formazione (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "V13",
+        "user": "V11",
+        "title": "People Operations Assistant",
+        "expect": "guarded",
+        "critical": true,
+        "why": "Una lingua obbligatoria, una preferita.",
+        "failures": [],
+        "match": {
+          "score": 75,
+          "reasons": [
+            "Target professionale diretto: HR & Talent",
+            "Nell’annuncio e nel CV: Onboarding e formazione (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": [
+            "Lingua richiesta nell’annuncio non documentata nel CV: giapponese. Da verificare."
+          ]
+        },
+        "actualLanguages": [
+          "japanese"
+        ]
+      },
+      {
+        "id": "V14",
+        "user": "V05",
+        "title": "PR Coordinator",
+        "expect": "guarded",
+        "critical": false,
+        "why": "Se consigliato, non promettere che il remoto sia disponibile da qualsiasi paese.",
+        "failures": [],
+        "match": {
+          "score": 72,
+          "reasons": [
+            "Target professionale diretto: PR, Communications & Events",
+            "Modalità di lavoro indicata come remota; verifica eventuali limiti geografici."
+          ],
+          "gaps": [
+            "Il titolo e i requisiti non chiariscono il livello: verifica la seniority nell’annuncio."
+          ]
+        },
+        "actualLanguages": []
+      }
+    ]
+  }
+}

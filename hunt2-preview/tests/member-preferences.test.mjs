@@ -150,3 +150,10 @@ test("mandatory language notices do not promote preferences, alternatives or mar
   assert.deepEqual(cvLanguages(["English, Italian native"]),[{name:"Inglese",level:"unknown"}]);
   assert.deepEqual(cvLanguages(["English C1; French B2"]),[{name:"Inglese",level:"fluent"},{name:"Francese",level:"intermediate"}]);
 });
+
+test("mandatory language scope matches the matcher also for Japanese, Mandarin and Portuguese",()=>{
+ assert.deepEqual(requiredLanguages({description:"French is required and Japanese is a plus."}),["Francese"]);
+ assert.deepEqual(requiredLanguages({description:"Japanese fluency is mandatory. Mandarin or Arabic preferred."}),["Giapponese"]);
+ assert.deepEqual(requiredLanguages({description:"Portuguese is required and Russian desirable."}),["Portoghese"]);
+ assert.deepEqual(cvLanguages(["Japanese B2","Mandarin C1","Português B2","Non parlo russo"]),[{name:"Giapponese",level:"intermediate"},{name:"Cinese",level:"fluent"},{name:"Portoghese",level:"intermediate"}]);
+});

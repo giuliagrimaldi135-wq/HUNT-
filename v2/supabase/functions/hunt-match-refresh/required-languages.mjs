@@ -6,7 +6,12 @@ const NAMES={
  english:"english|ingles(?:e|i|a|as|es)?|anglais(?:e|es)?|englisch(?:e[snmr]?)?(?:kenntnisse)?",
  french:"french|frances(?:e|i|a|as|es)?|francais(?:e|es)?|franzosisch(?:e[snmr]?)?(?:kenntnisse)?",
  german:"german|tedesc(?:o|a|hi|he)|deutsch(?:e[snmr]?)?(?:kenntnisse)?|allemand(?:e|es|s)?|aleman(?:a|es|as)?",
- spanish:"spanish|spagnol(?:o|a|i|e)|espanol(?:a|es|as)?|espagnol(?:e|es|s)?|spanisch(?:e[snmr]?)?(?:kenntnisse)?"
+ spanish:"spanish|spagnol(?:o|a|i|e)|espanol(?:a|es|as)?|espagnol(?:e|es|s)?|spanisch(?:e[snmr]?)?(?:kenntnisse)?",
+ chinese:"chinese|mandarin|cines(?:e|i)|chinois(?:e|es)?|chinesisch(?:e[snmr]?)?(?:kenntnisse)?|chino(?:s|a|as)?",
+ arabic:"arabic|arab(?:o|a|i|e)|arabe(?:s)?|arabisch(?:e[snmr]?)?(?:kenntnisse)?",
+ russian:"russian|russ(?:o|a|i|e)|russe(?:s)?|russisch(?:e[snmr]?)?(?:kenntnisse)?",
+ portuguese:"portuguese|portogh(?:ese|esi)|portug(?:ais|aise|aises|ues|uesa|ueses|uesas)|portugiesisch(?:e[snmr]?)?(?:kenntnisse)?",
+ japanese:"japanese|giappones(?:e|i)|japonais(?:e|es)?|japones(?:a|es|as)?|japanisch(?:e[snmr]?)?(?:kenntnisse)?"
 };
 const LABELS=Object.keys(NAMES);
 const NAME="\\b(?:"+Object.values(NAMES).join("|")+")\\b";

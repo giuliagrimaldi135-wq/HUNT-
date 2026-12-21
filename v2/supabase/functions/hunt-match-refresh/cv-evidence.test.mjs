@@ -175,3 +175,22 @@ test("multilingual job requirements appear as CV gaps, never as invented skills"
  assert.equal(x.gaps.length,1);
  assert.match(x.gaps[0],/tedesco.*Da verificare/);
 });
+
+test("the other five language choices are recognized with local mandatory/optional scope",()=>{
+ for(const [text,want] of [
+  ["French is required and Japanese is a plus.",["french"]],
+  ["Japanese fluency is mandatory for daily communication.",["japanese"]],
+  ["Spanish required; Portuguese desirable.",["spanish"]],
+  ["Mandarin required; Arabic preferred.",["chinese"]],
+  ["Maîtrise du portugais. Russe souhaitable.",["portuguese"]],
+  ["Fluent Russian or Arabic required.",[]],
+  ["Fluent Arabic and English required.",["english","arabic"]],
+  ["Japanese fashion house seeks fluent English.",["english"]],
+  ["No knowledge of Russian required.",[]],
+  ["Japanisch erforderlich. Chinesisch von Vorteil.",["japanese"]],
+ ])assert.deepEqual(requiredLanguages(text),want,text);
+ assert.deepEqual(documentedLanguages(["Giapponese B2","Mandarin C1","Português B2","Non parlo russo","Arabic B1"]).sort(),["arabic","chinese","japanese","portuguese"]);
+ const cv=confirmed([],[],["French B2"]);
+ const fit=requiredLanguageEvidence(cv,["french","japanese"]);
+ assert.equal(fit.penalty,2);assert.equal(fit.gaps.length,1);assert.match(fit.gaps[0],/giapponese/);
+});

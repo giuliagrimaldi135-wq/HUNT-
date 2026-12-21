@@ -8,7 +8,7 @@
 //   preferences.available_from: "now" | "YYYY-MM" (first day of that month)
 //   preferences.languages: [{name, level}]
 
-import {requiredLanguages as coreLanguageRequirements,documentedLanguages} from "../v2/supabase/functions/hunt-match-refresh/required-languages.mjs?v=20261221-4";
+import {requiredLanguages as coreLanguageRequirements,documentedLanguages} from "../v2/supabase/functions/hunt-match-refresh/required-languages.mjs?v=20261221-5";
 
 export const CONTRACT_OPTIONS = [
   ["internship", "Stage (curricolare o extracurricolare)"],
@@ -187,25 +187,12 @@ const LANG_WORDS = {
   Tedesco: "german|tedesco|deutsch", Cinese: "chinese|mandarin|cinese", Arabo: "arabic|arabo", Russo: "russian|russo",
   Portoghese: "portuguese|portoghese", Giapponese: "japanese|giapponese",
 };
-const NEED_BEFORE = "(?:fluent|fluency in|fluently|proficien\\w*|excellent|strong|good|very good|advanced|native|business|working|perfect|ottim[ao]|buon[ao]|fluente|perfett[ao]|madrelingua|conoscenza|padronanza)";
-const NEED_AFTER = "(?:speaker|speaking|is (?:a )?must|required|mandatory|fluent|native|madrelingua|fluente|obbligatori[ao]|richiest[ao]|c1|c2|b2)";
-const asked = (lang, text) => {
-  const w = LANG_WORDS[lang];
-  return new RegExp("\\b" + NEED_BEFORE + "(?:\\s+\\w+){0,4}?\\s+(?:" + w + ")\\b", "i").test(text)
-    || new RegExp("\\b(?:" + w + ")(?:\\s+(?:language|lingua|is|level|livello))?\\s+" + NEED_AFTER + "\\b", "i").test(text);
-};
-
-// Same mandatory-language rules as the staged matcher for the four supported
-// foreign languages. For the other choices, avoid optional/negated requirements
-// and language alternatives instead of treating a title as a qualification.
-const CORE_DISPLAY = {english:"Inglese", french:"Francese", spanish:"Spagnolo", german:"Tedesco"};
-const CORE_NAMES = new Set(Object.values(CORE_DISPLAY));
-const OPTIONAL_OR_NEGATED = /\b(?:preferred|preferable|desirable|nice to have|plus|advantage|not required|not mandatory|not necessary|no knowledge|facoltativ\w*|gradit\w*|preferenzial\w*|non (?:è )?(?:richiest\w*|obbligatori\w*|necessari\w*)|atout|souhaitable|optional\w*|nicht erforderlich|deseable|valorable|or|oppure|oder|ou)\b|\//i;
+// Every current foreign-language choice uses the same conservative parser as
+// the matcher; required and optional clauses cannot contradict one another.
+const CORE_DISPLAY = {english:"Inglese", french:"Francese", spanish:"Spagnolo", german:"Tedesco", chinese:"Cinese", arabic:"Arabo", russian:"Russo", portuguese:"Portoghese", japanese:"Giapponese"};
 export function requiredLanguages(job = {}) {
-  const text = String(job.description || "");
-  const core = new Set(coreLanguageRequirements(text).map(key=>CORE_DISPLAY[key]).filter(Boolean));
-  const clauses = text.split(/[.!?;\n\r•]+/);
-  return Object.keys(LANG_WORDS).filter(l=>CORE_NAMES.has(l)?core.has(l):clauses.some(clause=>asked(l,clause)&&!OPTIONAL_OR_NEGATED.test(clause)));
+  const core = new Set(coreLanguageRequirements(String(job.description || "")).map(key=>CORE_DISPLAY[key]).filter(Boolean));
+  return Object.keys(LANG_WORDS).filter(l=>core.has(l));
 }
 
 export function missingLanguages(job = {}, prefs = {}) {
@@ -240,10 +227,8 @@ export function cvLanguages(list) {
     const text = typeof raw === "string" ? raw : [raw?.name, raw?.language, raw?.level].filter(Boolean).join(" ");
     for(const t of text.split(/[;\n\r]+/)){
       const codes = documentedLanguages([t]);
-      const negative = /\b(?:no|without|senza|nessun\w*|non parlo|non conosco|not spoken|cannot speak|do not speak|no hablo)\b/i.test(t);
-      const extras = negative ? [] : Object.keys(LANG_WORDS).filter(l=>!CORE_NAMES.has(l)&&new RegExp("\\b(?:"+LANG_WORDS[l]+")\\b","i").test(t));
-      const names = [...codes.map(key=>CORE_DISPLAY[key]).filter(Boolean),...extras];
-      const ambiguous = codes.length+extras.length>1;
+      const names = codes.map(key=>CORE_DISPLAY[key]).filter(Boolean);
+      const ambiguous = codes.length>1;
       const level = ambiguous ? "unknown" : /madrelingua|native|mother/i.test(t) ? "native" : /\b(a1|a2)\b|base|basic|elementar|scolastic/i.test(t) ? "base"
         : /\b(c1|c2)\b|fluent|fluente|ottim|advanced|avanzat|proficien/i.test(t) ? "fluent"
         : /\b(b1|b2)\b|intermedi\w*|buon[ao]|good command/i.test(t) ? "intermediate" : "unknown";

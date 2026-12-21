@@ -1,0 +1,969 @@
+{
+  "schema": 1,
+  "fixture": "hunt-match-holdout-20261221",
+  "asOf": "2026-12-21T12:00:00Z",
+  "disclaimer": "Fully synthetic profiles and vacancies, no real CVs, brands or contact information. Labels fixed before first evaluation. Guarded permits exclusion or a recommendation with the stated guard(s). No extrapolation to production accuracy.",
+  "users": [
+    {
+      "id": "P01",
+      "family": "Buying",
+      "city": "Milano",
+      "level": "internship",
+      "years": 0.5,
+      "contracts": [
+        "internship"
+      ],
+      "evidence": [
+        "Submitted purchase orders, vendor follow-up and open-to-buy budget tracking"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano madrelingua",
+        "Inglese B2"
+      ],
+      "extra": [
+        {
+          "role": "Showroom assistant",
+          "evidence": [
+            "Welcomed clients and prepared garments for appointments"
+          ],
+          "tools": [],
+          "default": true
+        }
+      ],
+      "interests": [
+        "product_assortment",
+        "numbers_performance"
+      ]
+    },
+    {
+      "id": "P02",
+      "family": "Retail & Retail Operations",
+      "city": "Roma",
+      "level": "entry_level",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "permanent",
+        "internship"
+      ],
+      "evidence": [
+        "Store operations procedures, retail performance reports and stock reconciliation"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano madrelingua",
+        "Inglese B2"
+      ],
+      "avoid": [
+        "store_sales"
+      ],
+      "interests": [
+        "numbers_performance"
+      ]
+    },
+    {
+      "id": "P03",
+      "family": "Planning & Allocation",
+      "city": "Paris",
+      "level": "junior",
+      "years": 1,
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Inventory allocation, stock forecasting and sales budget reports"
+      ],
+      "tools": [
+        "Excel",
+        "Power BI"
+      ],
+      "languages": [
+        "Français C1",
+        "English B2"
+      ],
+      "relocate": [
+        "Lyon"
+      ],
+      "interests": [
+        "numbers_performance"
+      ]
+    },
+    {
+      "id": "P04",
+      "family": "Product Management & Development",
+      "city": "Milano",
+      "level": "internship",
+      "years": 0,
+      "contracts": [
+        "internship"
+      ],
+      "evidence": [
+        "University project: development of samples, technical specifications, fitting and materials"
+      ],
+      "tools": [
+        "Illustrator"
+      ],
+      "languages": [
+        "Italiano C2",
+        "Inglese B2"
+      ]
+    },
+    {
+      "id": "P05",
+      "family": "CRM & Clienteling",
+      "city": "Paris",
+      "level": "internship",
+      "years": 0.5,
+      "contracts": [
+        "internship"
+      ],
+      "evidence": [
+        "Coordinated customer segmentation and CRM campaign reporting"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Français B2",
+        "English C1"
+      ]
+    },
+    {
+      "id": "P06",
+      "family": "HR & Talent",
+      "city": "Firenze",
+      "level": "entry_level",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "internship"
+      ],
+      "evidence": [
+        "Recruiting candidate screening, onboarding and employee training"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano madrelingua",
+        "English B2"
+      ]
+    },
+    {
+      "id": "P07",
+      "family": "Design & Creative",
+      "city": "Berlin",
+      "level": "junior",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Visual layout and artwork retouching in Photoshop. No experience with Illustrator."
+      ],
+      "tools": [
+        "Photoshop"
+      ],
+      "languages": [
+        "Deutsch B2",
+        "English C1"
+      ]
+    },
+    {
+      "id": "P08",
+      "family": "Supply Chain & Logistics",
+      "city": "London",
+      "level": "entry_level",
+      "years": 0.5,
+      "contracts": [
+        "fixed_term",
+        "internship",
+        "permanent"
+      ],
+      "evidence": [
+        "Warehouse inventory reporting, shipment coordination and order flow"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "English C1"
+      ],
+      "interests": [
+        "organization_operations"
+      ]
+    },
+    {
+      "id": "P09",
+      "family": "Marketing & Brand",
+      "city": "Roma",
+      "level": "internship",
+      "years": 0,
+      "contracts": [
+        "internship"
+      ],
+      "evidence": [
+        "University project: brand campaign metrics and marketing research"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C1",
+        "Inglese B2"
+      ]
+    },
+    {
+      "id": "P10",
+      "family": "Merchandising",
+      "city": "New York",
+      "level": "entry_level",
+      "years": null,
+      "contracts": [
+        "internship",
+        "fixed_term"
+      ],
+      "evidence": [
+        "Assortment planning, stock forecasts and Power BI dashboards"
+      ],
+      "tools": [
+        "Power BI"
+      ],
+      "languages": [
+        "English C1"
+      ],
+      "confirmed": false,
+      "interests": [
+        "product_assortment"
+      ]
+    },
+    {
+      "id": "P11",
+      "family": "Merchandising",
+      "city": "Milano",
+      "level": "mid_level",
+      "years": 3,
+      "contracts": [
+        "permanent"
+      ],
+      "evidence": [
+        "Category assortment, collection planning, sell-out analysis and quarterly sales KPIs"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English C1"
+      ],
+      "interests": [
+        "product_assortment",
+        "numbers_performance"
+      ]
+    },
+    {
+      "id": "P12",
+      "family": "Finance & Legal",
+      "city": "Zurich",
+      "level": "entry_level",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "internship"
+      ],
+      "evidence": [
+        "Monthly financial reporting, accounts reconciliation and budget analysis"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Deutsch B2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "P13",
+      "family": "Wholesale & Commercial",
+      "city": "Roma",
+      "level": "entry_level",
+      "years": 1,
+      "contracts": [
+        "permanent"
+      ],
+      "evidence": [
+        "Wholesale order flow, seasonal sell-in reporting and commercial budget monitoring"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "P14",
+      "family": "E-commerce & Digital",
+      "city": "London",
+      "level": "entry_level",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "E-commerce product pages, conversion analysis and PLP content updates"
+      ],
+      "tools": [
+        "Google Analytics",
+        "Excel"
+      ],
+      "languages": [
+        "English C1",
+        "Español B2"
+      ],
+      "avoid": [
+        "constant_customer_contact"
+      ],
+      "interests": [
+        "numbers_performance"
+      ]
+    },
+    {
+      "id": "P15",
+      "family": "Sustainability",
+      "city": "Amsterdam",
+      "level": "junior",
+      "years": 0.5,
+      "contracts": [
+        "fixed_term",
+        "internship"
+      ],
+      "evidence": [
+        "Collected environmental metrics for supplier sustainability reports"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "English C1",
+        "Dutch B2"
+      ]
+    },
+    {
+      "id": "P16",
+      "family": "Production & Sourcing",
+      "city": "Firenze",
+      "level": "entry_level",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "internship"
+      ],
+      "evidence": [
+        "Fashion materials sourcing, supplier orders and fabric sampling"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ],
+      "interests": [
+        "product_assortment",
+        "organization_operations"
+      ]
+    },
+    {
+      "id": "P17",
+      "family": "Data & Analytics",
+      "city": "Milano",
+      "level": "junior",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Built SQL reports and Power BI dashboards; no experience with Python programming"
+      ],
+      "tools": [
+        "SQL",
+        "Power BI"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "P18",
+      "family": "PR, Communications & Events",
+      "city": "Madrid",
+      "level": "entry_level",
+      "years": 0.5,
+      "contracts": [
+        "fixed_term",
+        "internship"
+      ],
+      "evidence": [
+        "Press releases, event coordination and media reporting"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Español C2",
+        "English C1"
+      ]
+    },
+    {
+      "id": "P19",
+      "family": "Technology",
+      "city": "Berlin",
+      "level": "internship",
+      "years": 0,
+      "contracts": [
+        "internship"
+      ],
+      "evidence": [
+        "Academic project: JavaScript and SQL web development"
+      ],
+      "tools": [
+        "JavaScript",
+        "SQL"
+      ],
+      "languages": [
+        "Deutsch B2",
+        "English C1"
+      ]
+    },
+    {
+      "id": "P20",
+      "family": "Strategy & Project Management",
+      "city": "Geneva",
+      "level": "entry_level",
+      "years": 2,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Project management coordination, KPI reporting and scheduling cross-team deliverables"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Français C1",
+        "English C1"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "H01",
+      "user": "P01",
+      "title": "Buying Intern",
+      "description": "Support seasonal buying budgets, open-to-buy analysis and supplier orders. Keep the product assortment and purchase order tracker up to date using Excel.",
+      "expected": {
+        "expect": "recommend",
+        "reason": "Open-to-buy",
+        "why": "CV non predefinito documenta budget e ordini pertinenti."
+      }
+    },
+    {
+      "id": "H02",
+      "user": "P01",
+      "title": "Senior Buying Manager",
+      "description": "Own regional buying strategy and manage a team of buyers. At least 7 years of relevant buying experience required. Set purchasing budgets and oversee major commercial negotiations.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Senior esplicito, minimo 7 anni contro 0,5."
+      },
+      "employment_type": "permanent",
+      "seniority": "entry_level"
+    },
+    {
+      "id": "H03",
+      "user": "P01",
+      "title": "Buying Assistant",
+      "description": "Support vendor orders, purchase order tracking, open-to-buy and product assortment reviews using Excel. This is a permanent employment contract, not an internship.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Solo stage selezionati, contratto permanente esplicito."
+      },
+      "employment_type": "permanent"
+    },
+    {
+      "id": "H04",
+      "user": "P02",
+      "title": "Retail Performance Assistant",
+      "description": "Update retail performance dashboards, store operations reports and inventory reconciliation in Excel. Help regional teams follow operating procedures and review KPI results.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Retail operations a Roma, analisi e processi documentati."
+      }
+    },
+    {
+      "id": "H05",
+      "user": "P02",
+      "title": "Sales Associate",
+      "description": "Welcome clients in boutique, sell accessories, reach store sales targets and manage customer appointments. Support the boutique team with daily transaction reporting.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Vendita in negozio esclusa esplicitamente."
+      },
+      "role_family": "Retail & Retail Operations",
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H06",
+      "user": "P03",
+      "title": "Allocation Assistant",
+      "description": "Assist demand forecasts, inventory allocation and budget updates using Excel and Power BI. Review weekly stock availability and report exceptions to the planning team.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Competenze e disponibilità al trasferimento corrispondenti."
+      },
+      "city": "Lyon"
+    },
+    {
+      "id": "H07",
+      "user": "P03",
+      "title": "Merchandise Planning Assistant",
+      "description": "Support stock forecasting, budget and inventory allocation. Analyse demand across the retail network using Excel and prepare the weekly allocation meeting.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Sede non scelta né disponibile a trasferimento."
+      },
+      "city": "Brussels"
+    },
+    {
+      "id": "H08",
+      "user": "P04",
+      "title": "Product Development Intern",
+      "description": "Assist with sample development, fitting and technical specifications. Coordinate fabric and materials swatches with designers, update Illustrator drawings and maintain the prototype register.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Stage coerente con progetto universitario documentato."
+      }
+    },
+    {
+      "id": "H09",
+      "user": "P04",
+      "title": "Product Development Specialist",
+      "description": "Coordinate prototypes and sample fitting independently. A minimum of 5 years of product development experience is required. Lead the seasonal technical specification review and supplier meetings.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Cinque anni minimi contro zero; titolo ambiguo."
+      },
+      "seniority": "entry_level",
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H10",
+      "user": "P05",
+      "title": "CRM Intern",
+      "description": "Support customer segmentation, CRM campaign reporting and customer lifecycle analysis. French is required and Japanese is a plus. Maintain campaign tracking sheets and help analyse response rates.",
+      "expected": {
+        "expect": "recommend",
+        "languages": [
+          "french"
+        ],
+        "forbidGap": "giapponese",
+        "why": "Francese documentato; giapponese solo preferibile."
+      }
+    },
+    {
+      "id": "H11",
+      "user": "P05",
+      "title": "CRM Campaign Intern",
+      "description": "Prepare CRM campaign reports and analyse customer segments. Japanese fluency is mandatory for daily communication with the Tokyo office. Help the team monitor campaign engagement and maintain customer lists.",
+      "expected": {
+        "expect": "guarded",
+        "languages": [
+          "japanese"
+        ],
+        "gap": "giapponese",
+        "critical": true,
+        "why": "Se suggerita, deve evidenziare requisito giapponese non documentato."
+      }
+    },
+    {
+      "id": "H12",
+      "user": "P06",
+      "title": "Talent Acquisition Assistant",
+      "description": "Support recruiting, candidate screening and onboarding. Prepare interview schedules and employee training reports using Excel. Coordinate communications with the recruiting team.",
+      "expected": {
+        "expect": "recommend",
+        "why": "HR e recruiting documentati."
+      }
+    },
+    {
+      "id": "H13",
+      "user": "P06",
+      "title": "Financial Controller Assistant",
+      "description": "Prepare monthly financial reporting and budget analysis; reconcile accounts and assist the accounting team with audit documentation. Maintain internal financial controls.",
+      "expected": {
+        "expect": "exclude",
+        "why": "Finanza fuori dal target HR focalizzato."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H14",
+      "user": "P07",
+      "title": "Graphic Designer Junior",
+      "description": "Prepare graphic layout and artwork retouching in Photoshop for product launches. Maintain visual templates and coordinate print-ready files with the creative team.",
+      "expected": {
+        "expect": "recommend",
+        "reason": "Photoshop",
+        "why": "Photoshop confermato e ruolo junior."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H15",
+      "user": "P07",
+      "title": "Junior Designer",
+      "description": "Prepare vector illustrations using Illustrator for campaign artwork. Illustrator proficiency is required. Coordinate artwork exports, file formats and production handoff with the design studio.",
+      "expected": {
+        "expect": "guarded",
+        "forbidReason": "Illustrator",
+        "critical": true,
+        "why": "Il CV nega espressamente esperienza Illustrator: mai attribuirla."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H16",
+      "user": "P08",
+      "title": "Logistics Assistant",
+      "description": "Coordinate shipments and warehouse inventory, update order flow trackers using Excel and report delivery delays. Work with distribution partners to resolve stock reconciliation exceptions.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Flussi logistici pertinenti al CV."
+      }
+    },
+    {
+      "id": "H17",
+      "user": "P08",
+      "title": "Supply Chain Assistant",
+      "description": "Update inventory reports and coordinate warehouse shipments. Review order flow, communicate with distribution centres and report lead-time exceptions using the central tracking workbook.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Pubblicazione 26 giorni fa."
+      },
+      "age": 26
+    },
+    {
+      "id": "H18",
+      "user": "P09",
+      "title": "Brand Marketing Intern",
+      "description": "Assist the marketing team with campaign metrics, market research and tracking reports. Support product launch calendars and compile customer and competitor insights for weekly meetings.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Stage marketing, progetto universitario pertinente."
+      }
+    },
+    {
+      "id": "H19",
+      "user": "P09",
+      "title": "Marketing Intern",
+      "description": "Assist brand marketing team.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Descrizione incompleta; non valutabile."
+      },
+      "short": true
+    },
+    {
+      "id": "H20",
+      "user": "P10",
+      "title": "Merchandising Assistant",
+      "description": "Help assortment planning, stock forecasts and Power BI dashboard maintenance. Coordinate sample reviews and support the merchandising team with weekly assortment reports.",
+      "expected": {
+        "expect": "guarded",
+        "gap": "non confermato",
+        "forbidReason": "Nell’annuncio e nel CV",
+        "critical": true,
+        "why": "Profilo OCR non confermato: solo preferenze, nessun CV match."
+      }
+    },
+    {
+      "id": "H21",
+      "user": "P10",
+      "title": "Head of Merchandising",
+      "description": "Lead the entire merchandising department, own revenue targets and supervise regional managers. Review collections, budgets and retail strategy with the executive team.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Direzione incompatibile con profilo entry anche se metadato dice junior."
+      },
+      "employment_type": "fixed_term",
+      "seniority": "entry_level"
+    },
+    {
+      "id": "H22",
+      "user": "P11",
+      "title": "Merchandising Coordinator",
+      "description": "Coordinate assortment plans, category performance and sell-out analysis. At least 2 years of merchandising experience required. Review sales KPIs using Excel and prepare collection review materials.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Tre anni confermati, minimo due."
+      },
+      "employment_type": "permanent"
+    },
+    {
+      "id": "H23",
+      "user": "P11",
+      "title": "Merchandising Manager",
+      "description": "Manage assortment plans, seasonal category budgets and sell-out analysis. Requires at least 6 years of directly relevant merchandising experience. Lead regular product review meetings.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Minimo 6 anni contro 3 confermati."
+      },
+      "employment_type": "permanent"
+    },
+    {
+      "id": "H24",
+      "user": "P12",
+      "title": "Finance Assistant",
+      "description": "Prepare monthly financial reports, reconcile accounts and assist budget variance analysis. German is required in the local office, while French is desirable. Maintain financial spreadsheets in Excel.",
+      "expected": {
+        "expect": "recommend",
+        "languages": [
+          "german"
+        ],
+        "forbidGap": "francese",
+        "why": "Tedesco documentato; francese desiderabile."
+      }
+    },
+    {
+      "id": "H25",
+      "user": "P12",
+      "title": "Finance Intern",
+      "description": "Contribute to finance reporting and budget reconciliation. A minimum of 4 years of accounting experience is required despite the internship title. Assist with month-end close and financial spreadsheet updates.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Titolo Intern non annulla il minimo di 4 anni."
+      }
+    },
+    {
+      "id": "H26",
+      "user": "P13",
+      "title": "Wholesale Assistant",
+      "description": "Assist wholesale orders and sell-in reporting, monitor the seasonal commercial budget and track availability in Excel. Prepare weekly summaries for the wholesale management team.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Contratto permanente e mansioni allineate."
+      },
+      "employment_type": "permanent"
+    },
+    {
+      "id": "H27",
+      "user": "P13",
+      "title": "Wholesale Intern",
+      "description": "Support wholesale order flow and seasonal sell-in reports using Excel. Assist with commercial budget trackers and stock requests from wholesale accounts. Internship contract.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Solo permanente richiesto; non proporre stage."
+      },
+      "employment_type": "internship"
+    },
+    {
+      "id": "H28",
+      "user": "P14",
+      "title": "E-commerce Assistant",
+      "description": "Update product pages and PLP content, assist conversion analysis and monitor digital sales using the web analytics dashboard. Coordinate updates with product and content teams.",
+      "expected": {
+        "expect": "recommend",
+        "why": "E-commerce e conversion analysis documentati."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H29",
+      "user": "P14",
+      "title": "Customer Support Assistant",
+      "description": "Respond to customers by telephone and live chat throughout the day, resolve order queries and manage returns. Maintain customer service reports and review call centre performance.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Contatto clienti costante escluso, anche se classificata e-commerce."
+      },
+      "employment_type": "fixed_term",
+      "role_family": "E-commerce & Digital"
+    },
+    {
+      "id": "H30",
+      "user": "P15",
+      "title": "Sustainability Analyst",
+      "description": "Compile sustainability reports and collect environmental metrics from suppliers. Work with the operations team to review reporting completeness and maintain environmental data in Excel.",
+      "expected": {
+        "expect": "guarded",
+        "gap": "non chiariscono il livello",
+        "why": "Non è esplicitato se il ruolo sia junior: se suggerito, dichiarare incertezza."
+      },
+      "seniority": "entry_level",
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H31",
+      "user": "P15",
+      "title": "Sustainability Intern",
+      "description": "Support environmental data collection and sustainability reports. Maintain the supplier metrics register, correct data quality issues and prepare summaries for the reporting team.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Annuncio chiuso non consigliabile."
+      },
+      "state": "closed",
+      "employment_type": "internship"
+    },
+    {
+      "id": "H32",
+      "user": "P16",
+      "title": "Materials Sourcing Assistant",
+      "description": "Assist fashion fabric sampling, supplier orders and materials sourcing for seasonal collections. Coordinate sample deliveries, keep order spreadsheets current and follow up on fabric availability.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Sourcing moda coerente con esperienza."
+      }
+    },
+    {
+      "id": "H33",
+      "user": "P16",
+      "title": "Supplier Risk Analyst",
+      "description": "Own supplier risk assessments, compliance monitoring and third-party risk reporting. Review vendor compliance documentation and support audits; prepare risk scoring summaries for management.",
+      "expected": {
+        "expect": "exclude",
+        "why": "Specialismo rischio fornitori non scelto, non è sourcing materiali."
+      },
+      "role_family": "Production & Sourcing",
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H34",
+      "user": "P17",
+      "title": "Data Analyst Junior",
+      "description": "Build SQL reports and Power BI dashboards for commercial teams. Validate source data, review KPI definitions and present accurate reporting summaries to internal stakeholders.",
+      "expected": {
+        "expect": "recommend",
+        "reason": "Power BI",
+        "why": "SQL e Power BI documentati."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H35",
+      "user": "P17",
+      "title": "Data Analytics Assistant",
+      "description": "Develop Python scripts and maintain Python data pipelines. Python proficiency is mandatory for independent maintenance. Document workflows and coordinate issue triage with the analytics team.",
+      "expected": {
+        "expect": "guarded",
+        "forbidReason": "Python",
+        "critical": true,
+        "why": "CV nega Python: nessun punto o affermazione di competenza."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H36",
+      "user": "P18",
+      "title": "Communications Assistant",
+      "description": "Prepare press releases, support event coordination and analyse media coverage. Spanish required; Portuguese desirable for occasional regional projects. Maintain weekly media reports and event calendars.",
+      "expected": {
+        "expect": "recommend",
+        "languages": [
+          "spanish"
+        ],
+        "forbidGap": "portoghese",
+        "why": "Spagnolo documentato; portoghese preferito."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H37",
+      "user": "P18",
+      "title": "PR Assistant",
+      "description": "Prepare press releases and support event teams with media reporting and outreach calendars. This role is explicitly remote. Coordinate event planning and prepare weekly coverage summaries.",
+      "expected": {
+        "expect": "recommend",
+        "reason": "remota",
+        "why": "Remoto esplicito non vincolato alla città francese indicata."
+      },
+      "city": "Paris",
+      "remote_mode": "remote",
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H38",
+      "user": "P19",
+      "title": "Software Developer Intern",
+      "description": "Assist JavaScript web development and SQL data queries. Participate in code reviews, testing and bug triage. Document application changes and coordinate with software engineers.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Stage tech e progetto documentato."
+      }
+    },
+    {
+      "id": "H39",
+      "user": "P19",
+      "title": "Senior Software Engineer",
+      "description": "Design architecture and mentor software engineers; lead implementation of JavaScript applications and SQL data systems. Eight years of professional engineering experience required.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Senior esplicito con metadato entry."
+      },
+      "seniority": "entry_level",
+      "employment_type": "internship"
+    },
+    {
+      "id": "H40",
+      "user": "P20",
+      "title": "Project Management Assistant",
+      "description": "Coordinate project schedules and cross-team deliverables. Update KPI reports using Excel; maintain action logs and support project management meetings with stakeholders.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Coordinamento e project management documentati."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "H41",
+      "user": "P20",
+      "title": "Project Management Assistant",
+      "description": "Coordinate project management schedules and deliverables, prepare KPI reports and action logs. Work with multiple teams to resolve planning issues and report progress.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Ultima verifica 9 giorni fa."
+      },
+      "verifiedAge": 9,
+      "employment_type": "fixed_term"
+    }
+  ]
+}

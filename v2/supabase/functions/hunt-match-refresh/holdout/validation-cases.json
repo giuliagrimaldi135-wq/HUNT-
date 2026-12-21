@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "fixture": "hunt-match-validation-20261221",
+  "asOf": "2026-12-21T12:00:00Z",
+  "disclaimer": "Fully synthetic and distinct from initial holdout; labels committed prior to running the corrected implementation. No contract-only exclusion because it is not an active product rule.",
+  "users": [
+    {
+      "id": "V01",
+      "family": "Supply Chain & Logistics",
+      "city": "Berlin",
+      "level": "junior",
+      "years": 1,
+      "evidence": [
+        "Freight shipment tracking and inventory reconciliation"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Deutsch B2",
+        "English C1"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V02",
+      "family": "Finance & Legal",
+      "city": "Paris",
+      "level": "entry_level",
+      "years": 0.5,
+      "evidence": [
+        "Management accounting support, variance analysis and financial reports"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Français C1",
+        "English B2"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V03",
+      "family": "Buying",
+      "city": "Milano",
+      "level": "internship",
+      "years": 0,
+      "evidence": [
+        "University purchasing project on product assortment and vendor orders"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V04",
+      "family": "Merchandising",
+      "city": "Madrid",
+      "level": "mid_level",
+      "years": 4,
+      "evidence": [
+        "Category management, seasonal assortment planning and sell-out analysis"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Español C2",
+        "English C1"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V05",
+      "family": "PR, Communications & Events",
+      "city": "Roma",
+      "level": "junior",
+      "years": 1,
+      "evidence": [
+        "Organized press events and prepared coverage reports"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English C1"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V06",
+      "family": "CRM & Clienteling",
+      "city": "Tokyo",
+      "level": "entry_level",
+      "years": 1,
+      "evidence": [
+        "CRM segmentation and customer lifecycle reports"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Japanese C1",
+        "English B2"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V07",
+      "family": "Marketing & Brand",
+      "city": "Madrid",
+      "level": "entry_level",
+      "years": 1,
+      "evidence": [
+        "Digital marketing campaigns and reporting"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Español C2",
+        "English B2"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V08",
+      "family": "E-commerce & Digital",
+      "city": "Lisbon",
+      "level": "junior",
+      "years": 1,
+      "evidence": [
+        "E-commerce product pages and online conversion analysis"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Português C2",
+        "English B2"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V09",
+      "family": "Retail & Retail Operations",
+      "city": "Sydney",
+      "level": "entry_level",
+      "years": 1,
+      "evidence": [
+        "Retail operations, retail network reporting and stock management"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Russian C1",
+        "English C1"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V10",
+      "family": "Merchandising",
+      "city": "Firenze",
+      "level": "mid_level",
+      "years": 3,
+      "evidence": [
+        "Collection and womenswear assortment planning, sell-out reporting"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    },
+    {
+      "id": "V11",
+      "family": "HR & Talent",
+      "city": "Paris",
+      "level": "entry_level",
+      "years": 1,
+      "evidence": [
+        "Recruitment and candidate screening; onboarding support"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Français C1",
+        "English B2"
+      ],
+      "contracts": [
+        "internship",
+        "fixed_term",
+        "permanent"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "V01",
+      "user": "V01",
+      "title": "Logistics Assistant",
+      "description": "Coordinate retail freight tracking and communicate with warehouses. Minimum 3 years of international freight forwarding experience required. Monitor stock deliveries using Excel and resolve shipment exceptions.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Minimo 3 anni in spedizioni internazionali, CV 1 anno."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V02",
+      "user": "V01",
+      "title": "Junior Supply Chain Analyst",
+      "description": "Track incoming shipments and warehouse inventory levels. Work with the operations team to investigate order flow discrepancies and produce weekly distribution reports.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Junior direttamente pertinente."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V03",
+      "user": "V02",
+      "title": "Finance Junior Analyst",
+      "description": "Assist management accounting support and prepare monthly financial reports using Excel. Two to four years of management accounting experience desirable, but recent graduates may apply.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Esperienza formulata come desiderabile, non obbligatoria."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V04",
+      "user": "V03",
+      "title": "Buying Intern",
+      "description": "Support assortment and supplier purchase orders using Excel. A three-year degree in business or fashion is preferred. The internship includes weekly purchase order and product review meetings.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Durata laurea non è anni di esperienza."
+      }
+    },
+    {
+      "id": "V05",
+      "user": "V04",
+      "title": "Merchandising Manager",
+      "description": "Own category management and seasonal assortment strategies. Applicants must have at least 5 years' category management experience. Prepare sell-out analysis and coordinate category reviews.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Minimo 5 anni contro 4, forma possessiva inglese."
+      },
+      "employment_type": "permanent"
+    },
+    {
+      "id": "V06",
+      "user": "V05",
+      "title": "Communications Coordinator Junior",
+      "description": "Prepare media reports, assist corporate communications planning and support press events. The position is explicitly remote. Collaborate with the team by video conference and maintain the press calendar.",
+      "expected": {
+        "expect": "recommend",
+        "reason": "remota",
+        "why": "Lavoro esplicitamente remoto, avviso sui limiti geografici."
+      },
+      "city": "Amsterdam",
+      "remote_mode": "remote",
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V07",
+      "user": "V06",
+      "title": "CRM Assistant",
+      "description": "Help with CRM segmentation and customer engagement reporting. Excellent command of Japanese and English; Mandarin is an advantage. Track campaign outcomes and maintain the reporting dashboard.",
+      "expected": {
+        "expect": "recommend",
+        "languages": [
+          "english",
+          "japanese"
+        ],
+        "forbidGap": "cinese",
+        "why": "Due lingue obbligatorie documentate, terza opzionale."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V08",
+      "user": "V07",
+      "title": "Digital Marketing Junior",
+      "description": "Support digital marketing campaigns and report weekly performance metrics. Arabic is essential for the role; Spanish is desirable. Coordinate marketing campaign assets with agencies.",
+      "expected": {
+        "expect": "guarded",
+        "languages": [
+          "arabic"
+        ],
+        "gap": "arabo",
+        "critical": true,
+        "why": "Arabo obbligatorio non documentato."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V09",
+      "user": "V08",
+      "title": "E-commerce Junior",
+      "description": "Assist online product page and conversion analysis. Portuguese or Spanish required. Maintain weekly site performance trackers and coordinate accuracy checks with the commerce team.",
+      "expected": {
+        "expect": "recommend",
+        "languages": [],
+        "why": "Alternative linguistiche, nessuna singola lingua imposta."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V10",
+      "user": "V09",
+      "title": "Retail Operations Junior",
+      "description": "Coordinate retail network reporting and stock management. Russian not required; Chinese required. Assist with daily operations reporting and maintain stock exception trackers for stores.",
+      "expected": {
+        "expect": "guarded",
+        "languages": [
+          "chinese"
+        ],
+        "gap": "cinese",
+        "forbidGap": "russo",
+        "critical": true,
+        "why": "Cinese obbligatorio, russo esplicitamente non richiesto."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V11",
+      "user": "V10",
+      "title": "Merchandising Specialist",
+      "description": "Maintain seasonal womenswear assortments and support category planning reviews. A minimum of four years of womenswear category management experience required. Monitor sell-out reports each week.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Minimo quattro anni contro tre."
+      },
+      "employment_type": "permanent"
+    },
+    {
+      "id": "V12",
+      "user": "V11",
+      "title": "Talent Acquisition Junior",
+      "description": "Help recruitment and candidate screening. Two years of recruitment experience would be an advantage, not a condition of employment. Assist with onboarding schedules and employee documentation.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Esperienza desiderabile, non deve escludere un profilo junior."
+      },
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V13",
+      "user": "V11",
+      "title": "People Operations Assistant",
+      "description": "Support onboarding and employee training. Fluent Portuguese is preferred; Japanese language proficiency is required for coordination with the Japan office. Maintain team onboarding trackers.",
+      "expected": {
+        "expect": "guarded",
+        "languages": [
+          "japanese"
+        ],
+        "gap": "giapponese",
+        "forbidGap": "portoghese",
+        "critical": true,
+        "why": "Una lingua obbligatoria, una preferita."
+      },
+      "role_family": "HR & Talent",
+      "employment_type": "fixed_term"
+    },
+    {
+      "id": "V14",
+      "user": "V05",
+      "title": "PR Coordinator",
+      "description": "Prepare press event schedules and media reports. Fully remote, with the explicit requirement to confirm residence eligibility in the Netherlands before applying. Coordinate press materials with internal stakeholders.",
+      "expected": {
+        "expect": "guarded",
+        "gap": null,
+        "reason": "limiti geografici",
+        "why": "Se consigliato, non promettere che il remoto sia disponibile da qualsiasi paese."
+      },
+      "city": "Amsterdam",
+      "remote_mode": "remote",
+      "employment_type": "fixed_term",
+      "seniority": "entry_level"
+    }
+  ]
+}
