@@ -4,6 +4,8 @@
 // dates and concrete tasks; languages, thanks, "how I can support the … team".
 // Only what the confirmed CV and the posting say. No AI.
 
+import {dateStatus,monthYearLabel,workPeriod} from "./letter-dates.mjs?v=20261222-1";
+
 const list = (v) => (Array.isArray(v) ? v : []);
 const clean = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 export const joinEn = (a) => (a.length > 2 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a.join(" and "));
@@ -15,14 +17,7 @@ const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July
 export const englishDate = (now = Date.now()) => { const d = new Date(now); return d.getDate() + " " + MONTHS_EN[d.getMonth()] + " " + d.getFullYear(); };
 
 // "2025-11", "11/2025", "2025" → "November 2025" / "2025"; "present" → "".
-export function monthYear(v) {
-  const t = clean(v);
-  let m = t.match(/^(\d{4})-(\d{1,2})$/) || null;
-  if (m) return MONTHS_EN[Number(m[2]) - 1] + " " + m[1];
-  m = t.match(/^(\d{1,2})[\/.-](\d{4})$/);
-  if (m) return MONTHS_EN[Number(m[1]) - 1] + " " + m[2];
-  return /^\d{4}$/.test(t) ? t : "";
-}
+export function monthYear(v) { return monthYearLabel(v,"en"); }
 
 // Is this text in English? (to pick the letter's language and to quote bullets)
 export function isEnglish(text) {
@@ -96,11 +91,8 @@ export function studiesEn(edu, now = Date.now()) {
   if (!edu) return "";
   const program = clean(edu.program || edu.degree), school = clean(edu.school);
   if (!program && !school) return "";
-  const end = clean(edu.end).toLowerCase();
-  const running = /in corso|present|current|ongoing/.test(end);
-  const endText = monthYear(end.replace(/^(\d{1,2})\/(\d{4})$/, "$2-$1"));
-  const endMs = /^\d{1,2}\/\d{4}$/.test(end) ? Date.parse(end.split("/")[1] + "-" + end.split("/")[0].padStart(2, "0") + "-28") : /^\d{4}$/.test(end) ? Date.parse(end + "-12-31") : NaN;
-  const when = running ? ", where I'm currently studying" : endText ? (endMs > now ? ", which I'll finish in " + endText : ", which I finished in " + endText) : "";
+  const status=dateStatus(edu.end,now), endText=monthYear(edu.end);
+  const when=status==="ongoing"?", where I'm currently studying":status==="past"?", which I finished in "+endText:status==="future"?", with an expected end in "+endText:status==="current_period"?", with an end date of "+endText:"";
   return "my " + (program ? programEn(program) : "studies") + (school ? " at " + cleanPlace(school) : "") + when;
 }
 
@@ -150,12 +142,8 @@ export const roleWithoutBrand = (role = "", company = "") => {
 const projectLabel = (name) => clean(name).replace(/\s*academic project$/i, "").replace(/\s*project$/i, "").replace(/^progetto\s+/i, "");
 
 // The company's recent news, said as a fact; nothing when it cannot be said plainly.
-function storyLine(story, company) {
-  const t = String(story?.title || "") + " " + String(story?.summary || "");
-  if (/(apre|apertura|inaugur|flagship|opens|opening|new store|boutique)/i.test(t)) return company + " is opening new stores, and the timing feels right to join.";
-  if (/(collection|collezion|launch|lancia)/i.test(t)) return company + " is launching new collections, and the timing feels right to join.";
-  if (/(cresc|growth|record|revenue|ricavi)/i.test(t)) return company + " is growing, and the timing feels right to join.";
-  return "";
+function storyLine(story) {
+  return story?.title ? "I read the news item “"+clean(story.title)+"”." : "";
 }
 
 export function englishLetter({ job, p, person, company, role, wanted, story, contacts, availabilityEn = "", now = Date.now() }) {
@@ -168,7 +156,7 @@ export function englishLetter({ job, p, person, company, role, wanted, story, co
   const edu = list(p.education).find((x) => x && (x.program || x.degree || x.school));
   const p1 = [
     duty ? "At " + company + ", the " + role + " will " + duty + "." : "At " + company + ", you're looking for a " + role + (city ? " in " + city : "") + ".",
-    story ? storyLine(story, company) : "",
+    story ? storyLine(story) : "",
     terms.length ? "I'm applying because this role puts " + joinEn(terms) + " at its center." : "",
     edu ? "That's the work I trained for in " + studiesEn(edu, now) + "." : "",
   ].filter(Boolean).join(" ");
@@ -184,20 +172,20 @@ export function englishLetter({ job, p, person, company, role, wanted, story, co
   ].filter(Boolean).join(" ") : toolsEn(p);
 
   // 3. Work experience: the most relevant first, with dates, then the one before.
-  const jobs = list(p.experience).map((r, i) => ({ r, i, rel: bulletsOf(r).filter((b) => wanted.some((t) => t.re.test(b))).length })).sort((a, b) => b.rel - a.rel || a.i - b.i);
+  const jobs = list(p.experience).filter(r=>workPeriod(r,now,"en").kind!=="future").map((r, i) => ({ r, i, rel: bulletsOf(r).filter((b) => wanted.some((t) => t.re.test(b))).length })).sort((a, b) => b.rel - a.rel || a.i - b.i);
   const main = jobs[0]?.rel ? jobs[0].r : null;
   const before = jobs.find((x) => x.r !== main)?.r || null;
   let p3 = "";
   if (main) {
     const count = (t) => bulletsOf(main).filter((b) => t.re.test(b)).length;
     const side = [...wanted].sort((a, b) => count(b) - count(a))[0];
-    const from = monthYear(main.start), to = main.end === "present" ? "" : monthYear(main.end);
+    const {kind,from,to}=workPeriod(main,now,"en");
     const mainRole = roleEn(main.role);
     const what = mainRole ? "as " + (/^[aeiou]/i.test(mainRole) ? "an " : "a ") + mainRole + " at " + cleanPlace(main.company) : "at " + cleanPlace(main.company);
     p3 = [side ? "The " + (SIDE_EN[side.id] || side.id) + " side of the role is familiar ground." : "",
-      (from && to ? "From " + from + " to " + to + ", I worked " : from ? "Since " + from + ", I've worked " : "I worked ") + what + ".",
+      (kind==="past"&&from&&to ? "From "+from+" to "+to+", I worked " : kind==="ongoing" ? (from?"Since "+from+", I've worked ":"I currently work ") : "My experience includes work ") + what + ".",
       enSentence(recordClausesEn(main, wanted)),
-      before && recordClausesEn(before, []).length ? "Before that, " + (roleEn(before.role) ? "as " + (/^[aeiou]/i.test(roleEn(before.role)) ? "an " : "a ") + roleEn(before.role) + " at " + cleanPlace(before.company) : "at " + cleanPlace(before.company)) + ", " + enSentence(recordClausesEn(before, [], 2)) : "",
+      before && recordClausesEn(before, []).length ? "In another role, " + (roleEn(before.role) ? "as " + (/^[aeiou]/i.test(roleEn(before.role)) ? "an " : "a ") + roleEn(before.role) + " at " + cleanPlace(before.company) : "at " + cleanPlace(before.company)) + ", " + enSentence(recordClausesEn(before, [], 2)) : "",
     ].filter(Boolean).join(" ");
   }
 

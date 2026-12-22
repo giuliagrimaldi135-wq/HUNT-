@@ -505,3 +505,13 @@ test("direct Radar listings precede the spontaneous route, with no CV claim or u
   assert.match(html,/Email pronta da personalizzare/);
  }
 });
+
+test("outreach never claims a credential was awarded on the basis of an ongoing or undated course",()=>{
+ const lead={brand:"Example Maison",area:"merchandising",cities:["Milano"]};
+ for(const end of ["present","in corso","","2030-06","2030-13"]){
+  const cv={parsed_profile:{profile_confirmed_by_user:true,education:[{school:"Example College",program:"Diploma in Fashion Management",end}],experience:[{company:"Example Studio",role:"Intern",evidence:["Gestione dello stock e delle allocazioni"]}]}};
+  const draft=composeOutreachEmail(lead,cv,{display_name:"Test Person"},{});
+  assert.match(draft.body,/Fashion Management/);
+  assert.doesNotMatch(draft.body,/ho conseguito|ho concluso|undefined/i);
+ }
+});

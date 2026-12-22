@@ -36,7 +36,7 @@ test("English posting → English letter with the layout of the user's example",
   assert.match(r.text, /I work in Excel and PowerPoint at an advanced level\./);
   // 3. Work experience with dates and concrete tasks, then the job before.
   assert.match(r.text, /From November 2025 to February 2026, I worked as a Sales Intern at Showroom Example \(Example Group\)\. I entered and managed client orders/);
-  assert.match(r.text, /Before that, as a Secretary at Studio Rossi S\.r\.l\., I kept invoices and records up to date and handled the office agenda\./);
+  assert.match(r.text, /In another role, as a Secretary at Studio Rossi S\.r\.l\., I kept invoices and records up to date and handled the office agenda\./);
   // 4. Languages, start date, thanks, next step.
   assert.match(r.text, /I'm a native Italian speaker with advanced English\. I can start right away\. Thank you for your time\. I look forward to discussing how I can support the Example Maison team\.\n\nSincerely,\nAnna Prova$/);
   assert.doesNotMatch(r.text, BANNED_EN);
@@ -54,7 +54,7 @@ test("Italian posting → Italian letter, same layout, the CV's own words and nu
   // CV bullets written as nouns or results become "ho …" sentences.
   assert.match(r.text, /In un progetto universitario su Gucci ho analizzato le collezioni e i competitor e definito l'assortimento e il piano di merchandising\./);
   assert.match(r.text, /Da novembre 2025 a febbraio 2026 ho lavorato come Sales Intern presso Showroom Example\. Ho gestito lo stock e le allocazioni e ho gestito 120 ordini della campagna vendite\./);
-  assert.match(r.text, /In precedenza, come Segretaria presso Studio Rossi S\.r\.l\., ho gestito fatture e archivio e ho organizzato l'agenda dell'ufficio\./);
+  assert.match(r.text, /In un’altra esperienza, come Segretaria presso Studio Rossi S\.r\.l\., ho gestito fatture e archivio e ho organizzato l'agenda dell'ufficio\./);
   assert.match(r.text, /Parlo italiano come madrelingua e inglese a livello avanzato\. Uso Excel a livello avanzato\. Posso iniziare da subito\./);
   assert.match(r.text, /Cordiali saluti,\nAnna Prova$/);
   assert.doesNotMatch(r.text, BANNED);
@@ -86,14 +86,14 @@ test("vacancy activities, language and duty of the posting", () => {
 test("recent business news of the company; old or gossip news does not count", () => {
   const n = Date.parse("2026-12-11");
   const news = [
-    { title: "Example Maison apre un flagship a Milano", source: "FashionUnited", date: "2026-12-02" },
-    { title: "Best dressed at the gala", source: "Mag", date: "2026-12-10" },
-    { title: "Example Maison opens in Paris", source: "WWD", date: "2026-06-01" },
+    { title: "Example Maison apre un flagship a Milano", source: "FashionUnited", url: "https://example.test/news/1", date: "2026-12-02" },
+    { title: "Best dressed at the gala", source: "Mag", url: "https://example.test/news/2", date: "2026-12-10" },
+    { title: "Example Maison opens in Paris", source: "WWD", url: "https://example.test/news/3", date: "2026-06-01" },
   ];
   assert.equal(pickCompanyNews(news, n).source, "FashionUnited");
   const r = prepareCoverLetter({ job: job(itDescription), cv: itCv, name: "Anna Prova", news, now: n });
-  assert.match(r.text, /Example Maison sta aprendo nuovi spazi e ho visto che cercate una persona per il ruolo di Merchandising Intern/);
-  assert.doesNotMatch(r.text, /«|FashionUnited/);
+  assert.match(r.text, /Ho letto la notizia «Example Maison apre un flagship a Milano»\. Ho visto il vostro annuncio per il ruolo di Merchandising Intern/);
+  assert.doesNotMatch(r.text, /sta aprendo|FashionUnited/);
   assert.ok(r.evidence.some((e) => /Notizia su/.test(e.origin)));
 });
 
@@ -143,4 +143,50 @@ test("a well-written but unrelated Italian CV cannot generate a specialist lette
  const r=prepareCoverLetter({job:job(itDescription),cv:unrelated,name:"Anna Prova",now});
  assert.match(r.reason,/non ci sono esperienze/);
  assert.equal(r.text,undefined);
+});
+
+test("period parsing does not invent an exact end date or ongoing status",async()=>{
+ const {cvPeriod,dateStatus,workPeriod,monthYearLabel}=await import("../letter-dates.mjs");
+ for(const d of ["2027-02","02/2027","02.2027","02-2027"])assert.equal(dateStatus(d,now),"future");
+ for(const d of ["2026-12","12/2026","2026"])assert.equal(dateStatus(d,now),"current_period");
+ for(const d of ["2026-00","2026-13","00/2026","not present","",null])assert.equal(cvPeriod(d).kind,"unknown");
+ for(const d of ["present","presente","in corso","ongoing","oggi","current"])assert.equal(dateStatus(d,now),"ongoing");
+ assert.equal(monthYearLabel("2027-02","en"),"February 2027");
+ assert.equal(workPeriod({start:"2025-11"},now).kind,"unknown");
+ assert.equal(workPeriod({start:"2026-11",end:"2026-01"},now).kind,"unknown");
+ assert.equal(workPeriod({start:"2027-01",end:"present"},now).kind,"future");
+});
+test("future, current-month and missing study end dates never imply graduation",()=>{
+ for(const [cv,description,isEn] of [[itCv,itDescription,false],[enCv,enDescription,true]]){
+  for(const end of ["2027-06","06/2027","2026-12","2026","present","", "2026-13"]){
+   const copy=structuredClone(cv);copy.parsed_profile.education[0].end=end;
+   const r=prepareCoverLetter({job:job(description),cv:copy,name:"Anna Prova",now});
+   assert.ok(r.text,end);
+   assert.doesNotMatch(r.text,/ho conseguito|ho concluso|I finished|undefined/i,end);
+   if(end==="2027-06")assert.match(r.text,isEn?/expected end in June 2027/:/termine previsto a giugno 2027/);
+  }
+ }
+});
+test("missing and future work dates do not become employment claims",()=>{
+ for(const [cv,description] of [[itCv,itDescription],[enCv,enDescription]]){
+  const copy=structuredClone(cv);delete copy.parsed_profile.experience[0].end;
+  const absent=prepareCoverLetter({job:job(description),cv:copy,name:"Anna Prova",now});
+  assert.ok(absent.text);assert.doesNotMatch(absent.text,/Da novembre 2025 lavoro|Since November 2025|Before that|In precedenza/);
+  copy.parsed_profile.experience[0].start="2027-01";copy.parsed_profile.experience[0].end="present";
+  const future=prepareCoverLetter({job:job(description),cv:copy,name:"Anna Prova",now});
+  assert.ok(future.text);assert.doesNotMatch(future.text,/Showroom Example|January 2027|gennaio 2027/);
+ }
+});
+test("news needs a dated source link; plans, closures and speculation stay attributed",()=>{
+ const base={source:"Example News",url:"https://example.test/article",date:"2026-12-10"};
+ const future={...base,date:"2026-12-16",title:"Example Maison opens stores"};
+ const noUrl={...base,url:"",title:"Example Maison opens stores"};
+ const closure={...base,title:"Example Maison announces closure of two boutiques"};
+ assert.equal(pickCompanyNews([future,noUrl],now),null);
+ for(const [cv,description] of [[itCv,itDescription],[enCv,enDescription]]){
+  const r=prepareCoverLetter({job:job(description),cv,name:"Anna Prova",now,news:[future,closure]});
+  assert.match(r.text,/announces closure of two boutiques/);
+  assert.doesNotMatch(r.text,/is opening new stores|sta aprendo nuovi spazi/);
+  assert.ok(r.evidence.some(e=>e.value.includes(base.url)&&e.value.includes(base.date)));
+ }
 });

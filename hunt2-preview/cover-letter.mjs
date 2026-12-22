@@ -2,9 +2,11 @@
 // the vacancy text: only confirmed CV experiences, projects, studies, tools and
 // languages that match what the vacancy asks; nothing is invented. When that
 // evidence is missing, it says why instead of writing.
-import { englishLetter, isEnglish, BANNED_EN, roleWithoutBrand } from "./letter-en.mjs?v=20261215-2";
+import { englishLetter, isEnglish, BANNED_EN, roleWithoutBrand } from "./letter-en.mjs?v=20261222-1";
 import { itClause, studyAreas, cleanPlace, titleCase, cityIt } from "./letter-it.mjs?v=20261215-2";
-import { topicsIn, bestRecords, recordClauses, bulletClause, activitiesSentence, studySentence, experienceSentence, projectSentence, skillsSentence, areaOf, joinIt, capital } from "./cv-story.mjs?v=20261215-1";
+import { topicsIn, bestRecords, recordClauses, bulletClause, activitiesSentence, studySentence, experienceSentence, projectSentence, skillsSentence, areaOf, joinIt, capital } from "./cv-story.mjs?v=20261222-1";
+
+import {workPeriod} from "./letter-dates.mjs?v=20261222-1";
 
 // Same rules as vacancyHighlights() in hunt-application-dossier/index.ts.
 const RULES = [
@@ -32,10 +34,13 @@ const list = (v) => (Array.isArray(v) ? v : []);
 const clean = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 const BUSINESS_NEWS = /(open|apre|apertura|inaugur|flagship|store|negoz|boutique|launch|lancia|collection|collezion|growth|cresc|ricavi|revenue|results|risultat|expan|espansion|acquis|investe|partnership|collabora|nomina|appoint|ceo|director)/i;
 
+function validNewsUrl(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}}
+function newsEvidence(story,company){return {origin:"Notizia su "+company,value:clean(story.title)+" · "+clean(story.source)+" · "+story.date+" · "+story.url};}
+
 // The company's most recent business news (last 75 days), if any.
 export function pickCompanyNews(news = [], now = Date.now()) {
   return (news || [])
-    .filter((n) => n && n.title && n.date && now - Date.parse(n.date) <= 75 * 86400000 && now >= Date.parse(n.date) - 86400000 && BUSINESS_NEWS.test(n.title + " " + (n.summary || "")))
+    .filter((n) => n && n.title && clean(n.title).length<=180 && n.date && clean(n.source) && validNewsUrl(n.url) && now - Date.parse(n.date) <= 75 * 86400000 && now >= Date.parse(n.date) && BUSINESS_NEWS.test(n.title + " " + (n.summary || "")))
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0] || null;
 }
 
@@ -98,7 +103,9 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   if (description.trim().length < 250) return { reason: "L’annuncio disponibile è troppo breve: senza le attività del ruolo la lettera sarebbe generica. Leggi l’annuncio originale." };
   const wanted = topicsIn(description);
   if (!wanted.length || !vacancyHighlights(description).length) return { reason: "Nell’annuncio non ho trovato attività abbastanza precise da collegare al tuo CV: una lettera ora sarebbe generica." };
-  const p = cv.parsed_profile || {};
+  const rawProfile = cv.parsed_profile || {};
+  // Future-dated employment is not evidence of work already performed.
+  const p={...rawProfile,experience:list(rawProfile.experience).filter(r=>workPeriod(r,now).kind!=="future")};
   const { experience, project } = bestRecords(p, wanted);
   // Any language requires at least one record linked to the vacancy. A well-written but unrelated CV is not proof of fit.
   if (!experience && !project) return { reason: "Nel CV scelto non ci sono esperienze o progetti collegati alle attività di questo annuncio. Prova un altro CV o aggiungi le esperienze pertinenti nel Profilo." };
@@ -117,6 +124,7 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
     textEn = textEn.replace(/\s*[—–]\s*/g, ", ");
     const evidenceEn = [...list(p.experience), ...list(p.projects)].flatMap((r) => (list(r.evidence).length ? r.evidence : list(r.bullets)).slice(0, 3).map((value) => ({ origin: clean(r.company || r.name || r.role), value })));
     // An Italian CV gives no English sentences: say so, and how to get a full letter.
+    if(storyEn)evidenceEn.push(newsEvidence(storyEn,company));
     const italianCv = ![...list(p.experience), ...list(p.projects)].some((r) => (list(r.evidence).length ? r.evidence : list(r.bullets)).some((b) => isEnglish(" " + b + " the ")));
     const notice = italianCv ? "Il tuo CV è in italiano: in una lettera in inglese HUNT può usare solo ruoli, date e studi, non le tue frasi. Per una lettera completa carica nel Profilo anche la versione inglese del CV e sceglila qui sopra." : "";
     return { notice, text: textEn, subject: en.subject, evidence: evidenceEn, news: storyEn, header: en.header, file: fileName.replace(/^Lettera di presentazione/, "Cover letter"), lang: "en" };
@@ -129,10 +137,7 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   const terms = [...new Set([...coveredTopics, ...wanted].map((t) => wordAt(description, t.re)).filter(Boolean))].slice(0, 3);
   const city = cityIt(String(job.city || "").split(",")[0].trim());
   const story = pickCompanyNews(news, now);
-  const moment = story ? (/(apre|apertura|inaugur|flagship|negoz|boutique|opens|opening)/i.test(story.title) ? company + " sta aprendo nuovi spazi"
-    : /(cresc|growth|record|aumento|rialzo)/i.test(story.title + " " + (story.summary || "")) ? company + " sta vivendo una fase di crescita"
-    : /(collection|collezion|launch|lancia)/i.test(story.title) ? company + " sta lanciando nuove collezioni"
-    : /(acquis|investe|partnership|collabora)/i.test(story.title) ? company + " sta avviando nuovi progetti" : "") : "";
+
 
   // 1. Hook: a real detail of the company (recent news) or of the posting.
   // Layout of the letter the user showed as an example (15/12/2026):
@@ -140,22 +145,16 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   // 4 languages and tools, start date, thanks. The CV's own words, turned into
   // "ho …" sentences by itClause; nothing else.
   const where = city ? " a " + city : "";
-  const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
-  const meseAnno = (v) => { const t = clean(v); let m = t.match(/^(\d{4})-(\d{1,2})$/); if (m) return MESI[Number(m[2]) - 1] + " " + m[1]; m = t.match(/^(\d{1,2})[\/.-](\d{4})$/); if (m) return MESI[Number(m[1]) - 1] + " " + m[2]; return /^\d{4}$/.test(t) ? t : ""; };
   const bullets = (r) => (list(r?.evidence).length ? r.evidence : list(r?.bullets)).map(clean).filter(Boolean);
   const onTopic = (r) => bullets(r).filter((b) => wanted.some((t) => t.re.test(b))).length;
 
   // 1. Hook, why this role, the main studies with their end.
-  const hook = (moment ? capital(moment) + " e ho visto che cercate una persona per il ruolo di " + role + where + "."
-    : "Ho letto il vostro annuncio per il ruolo di " + role + where + ".")
+  const hook = (story ? "Ho letto la notizia «"+clean(story.title)+"». Ho visto il vostro annuncio per il ruolo di " : "Ho letto il vostro annuncio per il ruolo di ") + role + where + "."
     + (terms.length ? " Parlate di " + joinIt(terms) + "." : "");
   const why = covered.length ? (covered.length === 1 ? "Mi candido perché al centro di questo ruolo c’è " : "Mi candido perché al centro di questo ruolo ci sono ") + joinIt(covered) + ": è il lavoro su cui si è concentrato il mio percorso." : "";
   const edu = list(p.education).find((x) => x && (x.program || x.degree || x.school));
-  const eduEnd = clean(edu?.end).toLowerCase();
-  const eduEndMs = /^\d{1,2}\/\d{4}$/.test(eduEnd) ? Date.parse(eduEnd.split("/")[1] + "-" + eduEnd.split("/")[0].padStart(2, "0") + "-28") : /^\d{4}$/.test(eduEnd) ? Date.parse(eduEnd + "-12-31") : NaN;
-  const studyEnd = /in corso|present|current/.test(eduEnd) ? ", che sto ancora frequentando" : meseAnno(eduEnd) ? (eduEndMs > now ? ", che concluderò a " : ", che ho concluso a ") + meseAnno(eduEnd) : "";
-  const study = edu ? studySentence({ education: [{ ...edu, school: cleanPlace(edu.school) }] }).replace(/\b(diploma|laurea|master) (Triennale|Magistrale|Specialistica|Biennale|Universitario|Universitaria)\b/g, (m, a, b) => a + " " + b.toLowerCase()) : "";
-  const p1 = [hook, why, study ? study + studyEnd + "." : ""].filter(Boolean).join(" ");
+  const study = edu ? studySentence({education:[{...edu,school:cleanPlace(edu.school)}]},now) : "";
+  const p1 = [hook, why, study ? study + "." : ""].filter(Boolean).join(" ");
 
   // 2. Studies and projects: the areas the CV names, then up to two projects (most on topic first).
   const areas = studyAreas(p.projects).slice(0, 4).map((a) => a.toLowerCase());
@@ -173,14 +172,14 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   let p3 = "";
   if (jobs.length) {
     const main = jobs[0].r;
-    const from = meseAnno(main.start), to = main.end === "present" ? "" : meseAnno(main.end);
+    const {kind,from,to}=workPeriod(main,now);
     const what = (clean(main.role) ? "come " + clean(main.role) + " presso " : "presso ") + cleanPlace(main.company);
-    const when = from && to ? "Da " + from + " a " + to + " ho lavorato " + what + "." : from ? "Da " + from + " lavoro " + what + "." : "Ho lavorato " + what + ".";
+    const when = kind==="past"&&from&&to ? "Da "+from+" a "+to+" ho lavorato "+what+"." : kind==="ongoing" ? (from?"Da "+from+" lavoro ":"Attualmente lavoro ")+what+"." : "La mia esperienza comprende attività "+what+".";
     const acts = jobs[0].c.slice(0, 3);
     const prev = jobs.slice(1).find((x) => x.r !== main);
     p3 = [when, capital(joinIt(acts)) + ".",
       numbers.length && !acts.some((a) => numbers.some((n) => a.includes(clean(n).slice(0, 12).toLowerCase()))) ? "In numeri: " + numbers.map(lower1).map((x) => x.replace(/[.;]+$/, "")).join("; ") + "." : "",
-      prev ? "In precedenza, " + (clean(prev.r.role) ? "come " + clean(prev.r.role) + " presso " : "presso ") + cleanPlace(prev.r.company) + ", " + prev.c.slice(0, 2).join(" e ") + "." : ""].filter(Boolean).join(" ");
+      prev ? "In un’altra esperienza, " + (clean(prev.r.role) ? "come " + clean(prev.r.role) + " presso " : "presso ") + cleanPlace(prev.r.company) + ", " + prev.c.slice(0, 2).join(" e ") + "." : ""].filter(Boolean).join(" ");
   }
 
   // 4. Languages and tools from the CV, start date, thanks and next step.
@@ -202,7 +201,7 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   let text = build(paras);
   // Under 300 words: one project, then no "before" job, then no projects.
   if (words(text) > 300 && projectLines.length > 1) { paras = [p1, p2.replace(" " + projectLines[1], ""), p3, p4]; text = build(paras); }
-  if (words(text) > 300) { paras = [p1, paras[1], p3.replace(/ In precedenza, .*$/, ""), p4]; text = build(paras); }
+  if (words(text) > 300) { paras = [p1, paras[1], p3.replace(/ In un’altra esperienza, .*$/, ""), p4]; text = build(paras); }
   if (words(text) > 300) { paras = [p1, "", paras[2], p4]; text = build(paras); }
   text = text.replace(/\s*[—–]\s*/g, ", ");
 
@@ -211,7 +210,7 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
     ...(experience ? quote(experience).map((value) => ({ origin: clean(experience.r.company || experience.r.role), value })) : []),
     ...(project ? quote(project).map((value) => ({ origin: clean(project.r.name).replace(/\s+academic project$/i, ""), value })) : []),
     ...numbers.map((value) => ({ origin: "Risultato scritto nel CV", value })),
-    ...(story ? [{ origin: "Notizia su " + company, value: story.title + (story.source ? " · " + story.source : "") }] : []),
+    ...(story ? [newsEvidence(story,company)] : []),
   ];
   const last = person.split(/\s+/).slice(-1)[0] || person;
   return { text, subject: "Candidatura " + role + ", " + person, evidence, news: story, header,
