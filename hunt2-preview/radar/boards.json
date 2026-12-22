@@ -73,37 +73,10 @@
       "brand": "Guess"
     },
     {
-      "family": "sitemap_jsonld",
+      "family": "curated_web_search",
       "brand": "VF Corporation",
-      "sitemap_urls": [
-        "https://vfc.wd5.myworkdayjobs.com/vfc_careers/siteMap.xml",
-        "https://vfc.wd5.myworkdayjobs.com/northface_careers/siteMap.xml",
-        "https://vfc.wd5.myworkdayjobs.com/timberland_careers/siteMap.xml",
-        "https://vfc.wd5.myworkdayjobs.com/vans_careers/siteMap.xml",
-        "https://vfc.wd5.myworkdayjobs.com/napapijri_careers/siteMap.xml",
-        "https://vfc.wd5.myworkdayjobs.com/kipling_careers/siteMap.xml",
-        "https://vfc.wd5.myworkdayjobs.com/eastpak_careers/siteMap.xml"
-      ],
-      "link_hosts": [
-        "vfc.wd5.myworkdayjobs.com"
-      ],
-      "job_url_regex": "^https://vfc\\.wd5\\.myworkdayjobs\\.com/(?:vfc|northface|timberland|vans|napapijri|kipling|eastpak)_careers/job/EMEA--",
-      "dedupe_regex": "_(R-\\d{8}-\\d{4})",
-      "brands_from_hiring_org": [
-        "The North Face",
-        "Timberland",
-        "Vans",
-        "Napapijri",
-        "Kipling",
-        "Eastpak"
-      ],
-      "group_names": [
-        "VF International S.a.g.l.",
-        "VF International",
-        "VF Corporation"
-      ],
-      "max_pages_per_run": 60,
-      "note": "Workday ufficiale di VF Corporation, sede europea a Stabio (Ticino). Sitemap dichiarate nel robots.txt di vfc.wd5.myworkdayjobs.com (controllo del 22/12/2026 dai server di Supabase): una per il gruppo e una per brand, 100 annunci ciascuna, con identificativi dal 22/01/2025 al 22/12/2026; la pagina annuncio ha il JobPosting schema.org (data, luogo, datore di lavoro). Solo annunci EMEA, per non aggiungere migliaia di posti nei negozi americani. Lo stesso annuncio compare nella sitemap del gruppo (suffisso -1) e in quella del brand: il numero R-AAAAMMGG-NNNN evita i doppioni. Se la sitemap fosse tagliata a 100 voci, un annuncio aperto che esce dall'elenco verrebbe tolto dal radar."
+      "job_url_regex": "^https://vfc\\.wd5\\.myworkdayjobs\\.com/(?:vfc|northface|timberland|vans|napapijri|kipling|eastpak)_careers/job/EMEA--[^?#]+$",
+      "note": "Workday ufficiale di VF Corporation (The North Face, Timberland, Vans, Napapijri, Kipling, Eastpak), sede europea a Stabio (Ticino). Il robots.txt dichiara sitemap pubbliche e le pagine hanno il JobPosting, ma il 22/12/2026 il primo giro del radar su GitHub ha ricevuto una verifica anti-bot di Cloudflare: HUNT non la aggira. Stesso metodo di Chanel e Brunello Cucinelli: offerte ufficiali verificate una per una (pagina aperta, titolo e data dal JobPosting), scritte in curated.json con 'last_seen'; escono dopo 7 giorni se non ricontrollate. Solo annunci EMEA."
     },
     {
       "family": "ats_greenhouse",
