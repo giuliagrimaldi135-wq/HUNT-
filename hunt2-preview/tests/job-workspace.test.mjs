@@ -110,3 +110,14 @@ test("updated CV, changed vacancy and legacy letter are visibly marked for revie
  assert.match(letterSourceNotice({letter_cv_id:"A"},letterCvA,vacancy),/precedente ai controlli/);
  assert.match(letterSourceNotice({},letterCvA,vacancy),/non è identificabile/);
 });
+
+test("historical dossier preserves a saved letter without enabling new preparation",()=>{
+ const html=renderJobWorkspace({...facts,sourceActionable:false,letter:{text:"Bozza conservata",canGenerate:false,notice:"Annuncio chiuso"}});
+ assert.match(html,/Controlla la fonte originale/);
+ assert.doesNotMatch(html,/Vai all’annuncio e candidati|id="letterRegenerate"|id="letterGenerate"/);
+ assert.match(html,/Bozza conservata/);
+ assert.match(html,/id="letterSave"/);
+ assert.match(html,/id="letterCopy"/);
+ assert.match(html,/id="letterWord"/);
+ assert.match(html,/Annuncio chiuso/);
+});

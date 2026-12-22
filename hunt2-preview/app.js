@@ -5,14 +5,14 @@ import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261221-dossier";
 import {letterSourceNotice,saveLetterMetadata} from "./dossier-letter-state.mjs?v=20261221-1";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
-import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-controllo";
+import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261222-dossier-availability";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261221-lang";
 import {FEED_CV_COLUMNS,resolveFeedCv} from "./feed-cv-policy.mjs?v=20261221-1";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,subscriptionRegisteredFor,enablePush,disablePush,disconnectPushOnLogout,testNotification} from "./push-client.mjs?v=20261222-notification-owner";
 import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-chronology";
-import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
+import {isActionablePreviewJob,dossierAvailability} from "./job-actionability.mjs?v=20261222-dossier-availability";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261222-chronology";
 import {resolveDirectVacancies} from "./outreach-vacancies.mjs?v=20261221-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
@@ -306,7 +306,7 @@ async function signup(){
 
 // Supply a token only for the account that started the action. The SDK
 // must never silently use the new account's session for an old request.
-function pushAccountClient(owner,assertCurrent){
+function privateAccountClient(owner,assertCurrent){
  return createClient(SUPABASE_URL,SUPABASE_KEY,{accessToken:async()=>{
   assertCurrent();
   const {data,error}=await supabase.auth.getSession();
@@ -326,7 +326,7 @@ async function logout(){
  app.innerHTML='<section class="loading" role="status">Uscita dall’account…</section>';
  let disconnected=false;
  try{
-  try{disconnected=await disconnectPushOnLogout(pushAccountClient(owner,assertCurrent),owner,assertCurrent)}catch{}
+  try{disconnected=await disconnectPushOnLogout(privateAccountClient(owner,assertCurrent),owner,assertCurrent)}catch{}
   assertCurrent();
   const {data,error:sessionError}=await supabase.auth.getSession();
   assertCurrent();
@@ -908,38 +908,60 @@ function opportunityCard(row,isNew=false){
  </article>`;
 }
 
-async function saveApplication(jobId,status){
+// Read only the fields needed to confirm current availability, without loading CVs
+// or the complete dossier. The account-scoped client refuses a switched session.
+async function readDossierJobState(db,jobId){
+ const {data,error}=await db.from("jobs").select("id,company_id,state,last_verified_at,canonical_title,quality_quarantine:metadata->quality_quarantine").eq("id",jobId).maybeSingle();
+ if(error||!data)throw new Error("Impossibile confermare lo stato dell’annuncio.");
+ return data;
+}
+const savingApplications=new Set();
+async function saveApplication(jobId,status,button){
  if(!currentUser)return;
  if(status==="preparing")return openOpportunityFolder(jobId);
- const owner=currentUser.id;
- const detail=await getOpportunityDetail(jobId,()=>currentUser?.id===owner);
- if(!detail||currentUser?.id!==owner)return;
- const now=new Date().toISOString();
- const {data:existing}=await supabase.from("applications").select("id,metadata").eq("user_id",currentUser.id).eq("job_id",jobId).maybeSingle();
- if(currentUser?.id!==owner)return;
- const payload={
-   user_id:owner,
-   job_id:jobId,
-   company_id:detail.job.company_id,
-   status,
-   applied_at:status==="applied"?now:null,
-   updated_at:now,
-   // Sent: HUNT proposes a follow-up after 12 days in the agenda.
-   ...(status==="applied"?appliedPayload(now,existing?.metadata||{}):{})
- };
- const result=existing
-   ? await supabase.from("applications").update(payload).eq("id",existing.id)
-   : await supabase.from("applications").insert(payload);
- if(currentUser?.id!==owner)return;
- if(result.error){alert(result.error.message);return}
- await supabase.from("user_job_feedback").insert({user_id:owner,job_id:jobId,feedback_type:status==="applied"?"apply":"save",details:{source:"opportunity_action"}});
- if(currentUser?.id!==owner)return;
- if(status==="preparing"){
-   await openOpportunityFolder(jobId);
+ if(status!=="applied")return;
+ const owner=currentUser.id,generation=privateViewGeneration,key=owner+"|"+jobId;
+ const active=()=>currentUser?.id===owner&&privateViewGeneration===generation&&(!button||button.isConnected);
+ const assertCurrent=()=>{if(!active())throw new Error("Sessione cambiata.")};
+ if(savingApplications.has(key)||!active())return;
+ savingApplications.add(key);
+ if(button)button.disabled=true;
+ let recorded=false;
+ try{
+  const db=privateAccountClient(owner,assertCurrent);
+  const [job,existingRes]=await Promise.all([
+    readDossierJobState(db,jobId),
+    db.from("applications").select("id,status,metadata,applied_at").eq("user_id",owner).eq("job_id",jobId).maybeSingle()
+  ]);
+  if(!active())return;
+  if(existingRes.error)throw new Error("Candidatura non disponibile.");
+  const existing=existingRes.data;
+  if(existing&&existing.status!=="preparing"){
+   alert("Candidatura già registrata: lo stato e la data precedenti sono stati conservati.");
+   if(active())await renderApplications();
    return;
+  }
+  if(!dossierAvailability(job).canPrepare&&!confirm("L’annuncio non risulta aperto o verificato di recente. Registra la candidatura solo se l’hai già inviata. Confermi?"))return;
+  if(!active())return;
+  const now=new Date().toISOString();
+  const payload={user_id:owner,job_id:jobId,company_id:job.company_id,status:"applied",applied_at:now,updated_at:now,
+    ...appliedPayload(now,existing?.metadata||{})};
+  const result=existing
+   ?await db.from("applications").update(payload).eq("id",existing.id).eq("user_id",owner).eq("status","preparing").select("id").maybeSingle()
+   :await db.from("applications").insert(payload).select("id").maybeSingle();
+  if(!active())return;
+  if(result.error||!result.data)throw new Error("Candidatura non registrata.");
+  recorded=true;
+  const feedback=await db.from("user_job_feedback").insert({user_id:owner,job_id:jobId,feedback_type:"apply",details:{source:"opportunity_action"}});
+  if(!active())return;
+  if(feedback.error)alert("Candidatura registrata; preferenza non salvata.");
+  if(active())await renderApplications();
+ }catch{
+  if(active())alert(recorded?"Candidatura registrata; aggiornamento successivo non riuscito.":"Impossibile confermare il salvataggio. Controlla l’agenda prima di riprovare.");
+ }finally{
+  savingApplications.delete(key);
+  if(active()&&button)button.disabled=false;
  }
- currentView="applications";
- await renderApplications();
 }
 
 // «Ignora» asks why in one tap: HUNT learns from the answer (role, brand, city, level).
@@ -984,7 +1006,7 @@ async function openOpportunityFolder(jobId,push=true){
 }
 
 function bindOpportunityActions(){
- document.querySelectorAll("[data-applied]").forEach(b=>b.onclick=()=>saveApplication(b.dataset.applied,"applied"));
+ document.querySelectorAll("[data-applied]").forEach(b=>b.onclick=()=>saveApplication(b.dataset.applied,"applied",b));
  document.querySelectorAll("[data-ignore]").forEach(b=>b.onclick=()=>ignoreJob(b.dataset.ignore));
 }
 app.addEventListener("click",event=>{
@@ -1271,9 +1293,11 @@ function chooseCv(row){
 // (or the honest reason why HUNT cannot write one yet).
 function letterSavedAt(iso){const d=new Date(iso||"");return Number.isNaN(d.getTime())?"":d.toLocaleDateString("it-IT",{day:"numeric",month:"long"})+" alle "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}
 function letterState(row,cv){
+ const availability=dossierAvailability(row.job);
  const saved=row.dossier?.ready_to_send_message;
  const from=row.dossier?.generated_from||{};
- if(saved)return {text:saved,subject:row.dossier.ready_to_send_subject||"",savedAt:letterSavedAt(from.letter_saved_at||row.dossier.updated_at),edited:Boolean(from.user_edited),evidence:from.letter_evidence||[],notice:letterSourceNotice(from,cv,row.job),canGenerate:Boolean(verifiedCv(cv)&&String(row.job?.description||"").trim().length>=250)};
+ if(saved)return {text:saved,subject:row.dossier.ready_to_send_subject||"",savedAt:letterSavedAt(from.letter_saved_at||row.dossier.updated_at),edited:Boolean(from.user_edited),evidence:from.letter_evidence||[],notice:[letterSourceNotice(from,cv,row.job),!availability.canPrepare?availability.message:""].filter(Boolean).join(" "),canGenerate:availability.canPrepare&&Boolean(verifiedCv(cv)&&String(row.job?.description||"").trim().length>=250)};
+ if(!availability.canPrepare)return {reason:availability.message,canGenerate:false};
  if(!cv)return {reason:"Carica un CV dal Profilo: la lettera nasce dalle tue esperienze reali.",canGenerate:false};
  if(!verifiedCv(cv))return {reason:"Conferma prima esperienze e progetti di questo CV nel Profilo (pulsante «Verifica i dati del CV» qui a fianco): HUNT non scrive competenze non verificate.",canGenerate:false};
  if(String(row.job?.description||"").trim().length<250)return {reason:"L’annuncio disponibile è troppo breve per preparare una lettera specifica. Consulta il sito ufficiale.",canGenerate:false};
@@ -1293,6 +1317,41 @@ function bindLetter(row,cv,isCurrent){
    if(control)control.disabled=true;
    const originalText=area?.value,originalSubject=subject?.value;
    try{
+   const assertCurrent=()=>{if(!active())throw new Error("Sessione cambiata.")};
+   const fresh=await readDossierJobState(privateAccountClient(owner,assertCurrent),row.job.id);
+   if(!active())return;
+   const titleChanged=fresh.canonical_title!==row.job.canonical_title;
+   row.job.state=fresh.state;
+   row.job.last_verified_at=fresh.last_verified_at;
+   row.job.canonical_title=fresh.canonical_title;
+   row.job.metadata={...row.job.metadata,quality_quarantine:fresh.quality_quarantine??fresh.metadata?.quality_quarantine??null};
+   const availability=dossierAvailability(row.job);
+   if(!availability.canPrepare){
+     const label=document.getElementById("dossierAvailabilityLabel"),notice=document.getElementById("dossierAvailabilityNotice");
+     if(label)label.textContent=availability.label;
+     if(notice){notice.textContent=availability.message;notice.hidden=false}
+     const hero=document.getElementById("dossierHeroLabel"),jump=document.getElementById("jumpToCv");
+     if(hero)hero.textContent="Dossier storico";
+     if(jump)jump.textContent="Consulta il dossier ↓";
+     const applied=document.querySelector(".folderHero [data-applied]"),ignore=document.querySelector(".folderHero [data-ignore]"),source=document.querySelector(".hwOpenSource");
+     if(applied)applied.textContent="Registra candidatura già inviata";
+     if(ignore)ignore.remove();
+     if(source)source.textContent="Controlla la fonte originale ↗";
+     const sourceNote=document.querySelector(".hwSource span"),fit=document.querySelector(".hwRoleFit p");
+     if(sourceNote)sourceNote.textContent="Dal testo acquisito in precedenza: disponibilità della posizione non confermata";
+     if(fit)fit.textContent="Analisi conservata per consultazione; lo stato della posizione non è confermato come aperto.";
+     if(control)control.remove();
+     if(area&&status)status.textContent=availability.message;
+     else redraw({reason:availability.message,canGenerate:false});
+     return;
+   }
+   if(titleChanged){
+     const message="L’annuncio è cambiato. Riapri il dossier per aggiornare i dati prima di generare una lettera.";
+     if(control)control.remove();
+     if(area&&status)status.textContent=message;
+     else redraw({reason:message,canGenerate:false});
+     return;
+   }
    const [personRes,careerRes]=await Promise.all([
      supabase.from("profiles").select("display_name").eq("user_id",owner).maybeSingle(),
      supabase.from("career_preferences").select("preferences").eq("user_id",owner).maybeSingle()
@@ -1533,6 +1592,7 @@ async function renderOpportunityFolder(jobId,isCurrent=beginPrivateView()){
  // The cover-letter feature is paused: viewing a job never regenerates or overwrites a letter.
  if(selectedJobId!==jobId)return;
  const job=row.job;
+ const availability=dossierAvailability(job);
  const brand=job.companies?.name||"Brand";
  const companyName=String(brand).trim();
  const evidence=jobTextEvidence(job.description);
@@ -1640,19 +1700,20 @@ async function renderOpportunityFolder(jobId,isCurrent=beginPrivateView()){
  </div>
 
  <section class="folderHero section">
-  <div class="folderLabel">Preparazione candidatura</div>
+  <div class="folderLabel" id="dossierHeroLabel">${availability.canPrepare?"Preparazione candidatura":"Dossier storico"}</div>
   <div class="eyebrow brandEyebrow">${esc(brand)}</div>
   <h1>${esc(job.canonical_title)}</h1>
   <p class="lead">${esc(job.city||"—")} · ${esc(job.role_family||"—")}</p>
   <div class="heroMeta editorialMeta darkMeta">
    <span class="heroMatch">${haveVerifiedSections?"Analisi su "+factLists.it.requirements.length+" requisiti aziendali":"Analisi basata sul testo acquisito"}</span>
    <span>${esc(ageLabel(job.published_at,job.first_seen_at))}</span>
-   
+   <span id="dossierAvailabilityLabel">${esc(availability.label)}</span>
   </div>
+  <p id="dossierAvailabilityNotice" class="lead" role="status" ${availability.message?"":"hidden"}>${esc(availability.message)}</p>
   <div class="actions">
-   <button class="btn green" type="button" id="jumpToCv">Prepara candidatura ↓</button>
-   <button class="btn darkSecondary" data-applied="${job.id}">Segna come candidata</button>
-   <button class="btn darkGhost" data-ignore="${job.id}">Ignora</button>
+   <button class="btn green" type="button" id="jumpToCv">${availability.canPrepare?"Prepara candidatura ↓":"Consulta il dossier ↓"}</button>
+   <button class="btn darkSecondary" data-applied="${job.id}">${availability.canPrepare?"Segna come candidata":"Registra candidatura già inviata"}</button>
+   ${availability.canPrepare?`<button class="btn darkGhost" data-ignore="${job.id}">Ignora</button>`:""}
   </div>
  </section>
 
@@ -1665,7 +1726,8 @@ async function renderOpportunityFolder(jobId,isCurrent=beginPrivateView()){
  <div data-folder-panel="application">
    ${renderJobWorkspace({
      roleTitle:job.canonical_title,
-     summary:applicationInsight(assessmentIt,cvChecklistIt,factLists.it.duties),
+     summary:availability.canPrepare?applicationInsight(assessmentIt,cvChecklistIt,factLists.it.duties):"Analisi conservata per consultazione; lo stato della posizione non è confermato come aperto.",
+     sourceActionable:availability.canPrepare,
      duties:factLists.it.duties,
      relevant:keyRequirements,
      cvs:(row.cvs||[]).map(x=>({id:x.id,name:x.name||"Curriculum",primary:!!x.is_default,selected:x.id===selectedCv?.id,verified:verifiedCv(x),readable:readableCv(x)})),
@@ -2582,7 +2644,7 @@ async function mountPushBox(prefRow,isCurrent,owner,notice=""){
  const stamp={};box.huntPushMount=stamp;
  const active=()=>isCurrent()&&currentUser?.id===owner&&box.isConnected&&box.huntPushMount===stamp;
  const assertCurrent=()=>{if(!active())throw new Error("Sessione o schermata cambiata.")};
- const scoped=pushAccountClient(owner,assertCurrent);
+ const scoped=privateAccountClient(owner,assertCurrent);
  const support=pushSupport();
  const chosen={...(prefRow.preferences?.notifications||{})};
  let sub=null,registered=false,unknown=false;

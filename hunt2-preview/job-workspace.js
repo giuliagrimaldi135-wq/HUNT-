@@ -136,7 +136,7 @@ export function renderJobWorkspace(data={}){
    '<div class="hwBrief" role="group" aria-label="Attività e requisiti della posizione">'+dutyCol+reqCol+'</div>'+
    '<div class="hwExplorePanels">'+tasks+criteria+'</div>'+
    letterSection(data.letter)+
-   '<footer class="hwSource"><span>'+(data.officiallyVerified?"Dal testo dell’annuncio ufficiale":"Dal testo disponibile dell’annuncio: verifica i dettagli sull’originale")+'</span></footer>'+
+   '<footer class="hwSource"><span>'+(data.sourceActionable===false?"Dal testo acquisito in precedenza: disponibilità della posizione non confermata":data.officiallyVerified?"Dal testo dell’annuncio ufficiale":"Dal testo disponibile dell’annuncio: verifica i dettagli sull’originale")+'</span></footer>'+
   '</div><aside class="hwAside" aria-label="Prepara la candidatura">'+
    '<section class="hwAsideCard"><span class="hwEyebrow">Il tuo dossier</span><h3>Curriculum da utilizzare</h3>'+
    '<p>HUNT propone la versione più pertinente. La scelta finale è tua.</p>'+
@@ -144,6 +144,6 @@ export function renderJobWorkspace(data={}){
    '<select id="dossierCv" aria-label="CV da utilizzare">'+(cvOpts||'<option value="">Nessun CV caricato</option>')+'</select>'+
    '<p class="hwCvState"><span class="hwCvStateDot" aria-hidden="true"></span><span>'+esc(verification)+'</span></p>'+
    '<button class="hwAsideTextAction" type="button" id="reviewRequirementsProfile">'+(chosen&&!chosen.verified?"Verifica i dati del CV":"Gestisci i tuoi CV")+' <span aria-hidden="true">↗</span></button></section>'+
-   (source?'<a href="'+esc(source)+'" target="_blank" rel="noopener noreferrer" class="hwOpenSource">Vai all’annuncio e candidati <span aria-hidden="true">↗</span></a>':"")+
+   (source?'<a href="'+esc(source)+'" target="_blank" rel="noopener noreferrer" class="hwOpenSource">'+(data.sourceActionable===false?"Controlla la fonte originale":"Vai all’annuncio e candidati")+' <span aria-hidden="true">↗</span></a>':"")+
    '</aside></div></section>';
 }
