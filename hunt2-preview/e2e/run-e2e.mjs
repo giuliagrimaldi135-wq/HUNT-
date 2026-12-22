@@ -475,6 +475,53 @@ async function privateViewRace(browser,base){
  await context.close();
 }
 
+async function pushJourney(browser,base){
+ console.log("\nNotifiche: account distinti sullo stesso dispositivo (simulazione isolata)");
+ const context=await browser.newContext({viewport:{width:1366,height:900}});
+ await prepare(context);
+ await context.addInitScript(()=>{
+  const key="__hunt_fake_push_local", endpoint="https://push.invalid/device";
+  if(localStorage.getItem(key)===null)localStorage.setItem(key,"on");
+  const sub={endpoint,toJSON:()=>({endpoint,keys:{p256dh:"synthetic",auth:"synthetic"}}),
+    async unsubscribe(){localStorage.setItem(key,"off");return true}};
+  const reg={pushManager:{async getSubscription(){return localStorage.getItem(key)==="on"?sub:null},
+    async subscribe(){localStorage.setItem(key,"on");return sub}},async showNotification(){}};
+  Object.defineProperty(navigator,"serviceWorker",{value:{getRegistration:async()=>reg,register:async()=>reg,ready:Promise.resolve(reg)},configurable:true});
+  Object.defineProperty(window,"PushManager",{value:function(){},configurable:true});
+  Object.defineProperty(window,"Notification",{value:{permission:"granted",requestPermission:async()=>"granted"},configurable:true});
+ });
+ const page=await context.newPage();
+ const a="11111111-1111-4111-8111-111111111111",b="22222222-2222-4222-8222-222222222222";
+ const login=async(email,password)=>{
+  await page.waitForSelector("#authForm");await page.fill("#email",email);await page.fill("#password",password);
+  await page.click("#loginBtn");await page.waitForSelector(".shell");
+  await page.click('.nav [data-view="profile"]');await page.waitForSelector("#pushMsg");
+ };
+ await step(page,"Notifiche: associazione esplicita, preferenze isolate e logout",async()=>{
+  await page.goto(base);
+  await login("giulia.prova@example.test","prova-e2e-123");
+  if(await page.locator("#pushTest").count())throw Error("Non verificata: notifica di prova visibile per altro account");
+  if(!await page.locator("#pushOn").textContent().then(t=>t.includes("questo account")))throw Error("Manca richiesta di associazione esplicita");
+  await page.click("#pushOn");await page.waitForSelector("#pushTest");
+  const row=await page.evaluate(()=>JSON.parse(localStorage.getItem("__hunt_fake_db")).push_subscriptions[0]);
+  if(row.user_id!==a)throw Error("Registrazione associata all'account errato");
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"career_preferences",op:"update"}});
+  await page.locator('[data-push-kind="jobs"]').uncheck();
+  await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  if(!await page.locator('[data-push-kind="news"]').isDisabled())throw Error("Scrittura concorrente non bloccata");
+  await page.click("#logoutBtn");
+  await login("beta.seconda@example.test","prova-e2e-789");
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());await page.waitForTimeout(100);
+  if(await page.locator("#pushTest").count())throw Error("Notifiche rimaste attive dopo logout");
+  if(!await page.locator('[data-push-kind="jobs"]').isChecked())throw Error("Preferenza ereditata dall'altro account");
+  const state=await page.evaluate(()=>({local:localStorage.getItem("__hunt_fake_push_local"),db:JSON.parse(localStorage.getItem("__hunt_fake_db"))}));
+  if(state.local!=="off"||state.db.push_subscriptions.length!==0)throw Error("Logout non ha rimosso la sottoscrizione");
+  if(state.db.career_preferences.find(r=>r.user_id===a).preferences.notifications.jobs!==false||state.db.career_preferences.find(r=>r.user_id===b).preferences?.notifications?.jobs===false)throw Error("Preferenze non isolate");
+  return "due utenti sintetici, nessuna notifica reale";
+ });
+ await context.close();
+}
+
 async function deletionJourney(browser,base){
  console.log("\nCancellazione account (simulazione isolata; nessun dato reale)");
  const context=await browser.newContext({viewport:{width:1366,height:900}});
@@ -640,6 +687,8 @@ async function main(){
    twoAccounts.user_personalization.push({...twoAccounts.user_personalization[0],user_id:second});
    prepare=fakeWith(twoAccounts);await privateViewRace(browser,base);
    await deletionJourney(browser,base);
+   twoAccounts.push_subscriptions=[{id:"synthetic-push",user_id:second,endpoint:"https://push.invalid/device"}];
+   prepare=fakeWith(twoAccounts);await pushJourney(browser,base);
    prepare=fakeWith(seedData({staleDb:true}));
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,expectCvNotes:true,
     label:"Giorno dello sblocco: offerte del database scadute (telefono, dati finti)",expectJobs:false});
