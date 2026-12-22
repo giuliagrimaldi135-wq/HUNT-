@@ -141,7 +141,7 @@ jobs:
         run: node --test successfactors-microdata.test.mjs
       - name: Test canonical ATS ingestion and safe vacancy lifecycle
         working-directory: v2/supabase/functions/hunt-ats-board-scan
-        run: node --test ats-ingestion-guard.test.mjs ats-source-health.test.mjs ats-egress-policy.test.mjs
+        run: node --test ats-ingestion-guard.test.mjs ats-source-health.test.mjs ats-egress-policy.test.mjs ats-role-family.test.mjs && deno check index.ts
       - name: Test world-wide Lever pagination and authoritative country codes
         working-directory: v2/supabase/functions/hunt-ats-board-scan
         run: node --test ats-world-coverage.test.mjs

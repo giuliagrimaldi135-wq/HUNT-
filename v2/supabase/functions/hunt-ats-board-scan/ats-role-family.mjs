@@ -1,5 +1,5 @@
 export function roleFamily(title) {
- const t=String(title||"").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"");
+ const t=String(title||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"");
  if(/visual merchandis|visual merchandiser|visual merchandising/.test(t))return "Visual Merchandising";
  if(/site merchandis|digital merchandis|e.?commerce|online trading|digital commerce/.test(t))return "E-commerce & Digital";
  if(/planning|allocation|demand planner|forecast|inventory planner|stock analyst|stock controller/.test(t))return "Planning & Allocation";
