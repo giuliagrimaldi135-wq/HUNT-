@@ -152,6 +152,10 @@ async function memberJourney(browser,base,{email,password,id,role,mobile,label,e
    if(!await page.$(".relocationSection"))throw new Error("manca la sezione delle città per un trasferimento");
   }
   if(expectRadar&&!radar)throw new Error("nessuna offerta del radar pubblico per le aree e città del profilo");
+  if(MODE==="fake"&&staleDb){
+   const empty=page.locator(".opportunityList .emptyState");
+   if(!(await empty.locator('[data-view="profile"]').isVisible())||!(await empty.innerText()).includes("fonti ufficiali qui sotto"))throw new Error("Feed personalizzato vuoto: manca spiegazione radar e accesso alle preferenze");
+  }
   // With an up-to-date database the radar offers are in the main feed: no separate list.
   if(MODE==="fake"&&!staleDb&&radar)throw new Error("lista radar separata mostrata anche con il database aggiornato");
   if(MODE==="fake"){
@@ -287,7 +291,9 @@ async function newMemberJourney(browser,base){
  });
  await step(page,"Personalizzazione",async()=>{
   // Only what the CV cannot say: sectors, kinds of work, start date, then the CV.
-  if(await page.$$eval('input[name="avoid_sector"]',x=>x.length)!==6)throw new Error("mancano le scelte dei settori da evitare");
+  if(await page.$eval('input[name="avoid_sector"]',x=>x.length)!==6)throw new Error("mancano le scelte dei settori da evitare");
+  const choicesText=await page.textContent("#personalizationForm");
+  if(!choicesText.includes("nemmeno in sede")||!choicesText.includes("non esclude i ruoli Retail d’ufficio"))throw new Error("Non è chiara la differenza tra settore e attività");
   for(const gone of ["contract","studying","company_preference","preferred_brands","interest_area"])
    if(await page.$('#personalizationForm [name="'+gone+'"]'))throw new Error("domanda tolta ancora presente: "+gone);
   await page.check('input[name="avoid_sector"][value="beauty"]');await page.check('input[name="avoid_trait"][value="store_sales"]');
