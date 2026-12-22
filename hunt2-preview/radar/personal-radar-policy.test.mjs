@@ -36,3 +36,12 @@ test("profile sanitization and robust manual city input",()=>{
  assert.deepEqual(validateProfile({roles:["Merchandising","fake"],cities:["Milano"],level:"invalid"}).roles,["Merchandising"]);
  assert.equal(availableRoleCounts([base,senior],now).Merchandising,1);
 });
+
+test("public Radar matches nearby Ticino jobs only after explicit area selection",()=>{
+ const swiss={...base,id:"ticino-fixture",city:"Stabio - VF Campus"};
+ const strict={...profile,cities:["Lugano"],relocations:[]};
+ const broad={...strict,cities:["Lugano e Ticino"]};
+ assert.equal(scorePreferenceJob(swiss,strict,now),null);
+ assert.ok(scorePreferenceJob(swiss,broad,now));
+ assert.equal(scorePreferenceJob({...swiss,city:"Zurigo"},broad,now),null);
+});
