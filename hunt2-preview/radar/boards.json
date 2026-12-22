@@ -70,7 +70,14 @@
     {
       "family": "ats_workable",
       "board": "guess-europe-sagl",
-      "brand": "Guess"
+      "brand": "Guess",
+      "title_brands": [
+        {
+          "match": "\\brag\\s*(?:&|and)\\s*bone\\b",
+          "brand": "rag & bone"
+        }
+      ],
+      "note": "Bacheca Workable di Guess Europe Sagl (Bioggio). Pubblica anche annunci rag & bone, che il radar attribuisce a rag & bone solo quando il titolo lo dice (22/12/2026: «Rag&Bone - CDI 35H Conseiller(e) de vente - Flagship le Marais», Parigi)."
     },
     {
       "family": "curated_web_search",
