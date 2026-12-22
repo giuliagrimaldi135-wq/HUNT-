@@ -1,3 +1,4 @@
+import { localityTerms } from "./locality.mjs";
 // Small, pure helpers that make the feeds personal: what is new since the last
 // visit, and which fashion news concern the person's cities and brands.
 
@@ -20,24 +21,9 @@ export function lastVisitText(lastVisitIso, now = Date.now()) {
   return "il " + d.toLocaleDateString("it-IT", { day: "numeric", month: "long" });
 }
 
-// Italian and English names of the same city.
-const CITY_ALIASES = {
-  milano: ["milano", "milan"], roma: ["roma", "rome"], parigi: ["parigi", "paris"], londra: ["londra", "london"],
-  firenze: ["firenze", "florence"], venezia: ["venezia", "venice"], napoli: ["napoli", "naples"], torino: ["torino", "turin"],
-  ginevra: ["ginevra", "geneva", "genève"], zurigo: ["zurigo", "zurich", "zürich"], lugano: ["lugano"],
-  "new york": ["new york", "nyc"], monaco: ["monaco"], madrid: ["madrid"], amsterdam: ["amsterdam"], berlino: ["berlino", "berlin"],
-};
-const fold = (v) => " " + String(v || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
-
-export function cityTerms(cities = []) {
-  const out = new Set();
-  for (const c of cities || []) {
-    const key = fold(c).trim();
-    if (key.length < 3) continue;
-    for (const t of CITY_ALIASES[key] || [key]) out.add(fold(t).trim());
-  }
-  return [...out];
-}
+// Match only exact city names/known aliases; the broad Ticino area is opt-in.
+const fold = (v) => " " + String(v || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
+export const cityTerms = localityTerms;
 
 // A city name alone is not enough: "Emily in Paris" or a museum show are not
 // about working there. A city counts when the news is about a business moving
