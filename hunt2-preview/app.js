@@ -16,7 +16,7 @@ import {isActionablePreviewJob,dossierAvailability} from "./job-actionability.mj
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder,renderOutreachHistory,renderOutreachHistoryFolder} from "./outreach-intelligence.js?v=20261222-history";
 import {isSavedOutreachRecord,savedOutreachHistory,persistOutreachDraft} from "./outreach-draft-state.mjs?v=20261222-history";
 import {resolveDirectVacancies} from "./outreach-vacancies.mjs?v=20261221-1";
-import {addChosenCity,findCitySuggestions,ticinoSuggestions} from "./onboarding-locations.mjs?v=20261222-ticino";
+import {addChosenCity,findCitySuggestions,ticinoSuggestions} from "./onboarding-locations.mjs?v=20261223-ticino-area";
 import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261221-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
