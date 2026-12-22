@@ -49,10 +49,13 @@ export async function enablePush(supabase) {
   return sub;
 }
 
-export async function disablePush(supabase) {
+export async function disablePush(supabase, assertCurrent = () => {}) {
+  assertCurrent();
   const sub = await currentSubscription();
+  assertCurrent();
   if (!sub) return;
   const { error } = await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+  assertCurrent();
   if (error) throw new Error("Impossibile rimuovere la registrazione delle notifiche: " + error.message);
   const unsubscribed = await sub.unsubscribe();
   if (!unsubscribed) throw new Error("Il dispositivo non ha confermato la disattivazione delle notifiche.");

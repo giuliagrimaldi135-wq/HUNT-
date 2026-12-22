@@ -475,6 +475,49 @@ async function privateViewRace(browser,base){
  await context.close();
 }
 
+async function deletionJourney(browser,base){
+ console.log("\nCancellazione account (simulazione isolata; nessun dato reale)");
+ const context=await browser.newContext({viewport:{width:1366,height:900}});
+ await prepare(context);
+ const page=await context.newPage();
+ const login=async(email,password)=>{
+  await page.waitForSelector("#authForm");await page.fill("#email",email);await page.fill("#password",password);
+  await page.click("#loginBtn");await page.waitForSelector(".shell");
+  await page.click('.nav [data-view="profile"]');await page.waitForSelector("#deleteOpen");
+  await page.waitForFunction(()=>{const root=document.querySelector("#cvManagerRoot");return root&&root.innerText&&!root.innerText.includes("Apertura del tuo archivio CV")});
+ };
+ await step(page,"Cancellazione: risposta tardiva non tocca l’altro account",async()=>{
+  await page.goto(base);await login("giulia.prova@example.test","prova-e2e-123");
+  await page.click("#deleteOpen");await page.fill("#deleteWord","ELIMINA");
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"user_cvs"}});
+  await page.click("#deleteFinal");await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  if(!await page.isDisabled("#deleteCancel")||!await page.isDisabled("#deleteWord"))throw new Error("Conferma non bloccata");
+  await page.click("#logoutBtn");
+  await login("beta.seconda@example.test","prova-e2e-789");
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());await page.waitForTimeout(300);
+  const state=await page.evaluate(()=>({logs:globalThis.__HUNT_FAKE_LOG__,users:JSON.parse(localStorage.getItem("__hunt_fake_db")).auth_users.length,profile:document.querySelector(".profileAccountStrip")?.textContent}));
+  if(state.logs.some(l=>l.startsWith("remove_files")||l.startsWith("delete_account")||l==="rpc hunt_delete_my_account")||state.users!==2||!state.profile.includes("Seconda Prova"))throw new Error("Cancellazione tardiva ha coinvolto un account");
+ });
+ await step(page,"Cancellazione: fallimento parziale dichiarato e conferma ripetuta",async()=>{
+  await page.click("#logoutBtn");await login("giulia.prova@example.test","prova-e2e-123");
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_DELETE_FAIL__=true});
+  await page.click("#deleteOpen");await page.fill("#deleteWord","ELIMINA");await page.click("#deleteFinal");
+  await page.waitForFunction(()=>document.querySelector("#deleteMsg")?.textContent.includes("potrebbero essere già stati rimossi"));
+  if(!await page.isDisabled("#deleteFinal")||await page.inputValue("#deleteWord")!=="")throw new Error("Riprova senza nuova conferma");
+  const logs=await page.evaluate(()=>globalThis.__HUNT_FAKE_LOG__);
+  if(!logs.includes("remove_files 11111111-1111-4111-8111-111111111111")||!logs.includes("delete_account 11111111-1111-4111-8111-111111111111"))throw new Error("Operazioni non vincolate all'account confermato");
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_DELETE_FAIL__=false});
+  await page.fill("#deleteWord","ELIMINA");await page.click("#deleteFinal");
+  await page.waitForSelector("#authForm");
+  if(!/account è stato eliminato/.test(await page.textContent(".authWrap .msg")))throw new Error("Conferma finale mancante");
+  const users=await page.evaluate(()=>JSON.parse(localStorage.getItem("__hunt_fake_db")).auth_users.map(u=>u.id));
+  if(JSON.stringify(users)!==JSON.stringify(["22222222-2222-4222-8222-222222222222"]))throw new Error("Account errato cancellato nella simulazione");
+  await login("beta.seconda@example.test","prova-e2e-789");
+  if(!/Seconda Prova/.test(await page.textContent(".profileAccountStrip")))throw new Error("Secondo account non accessibile");
+ });
+ await context.close();
+}
+
 async function recoveryJourney(browser,base){
  console.log("\nRecupero password (solo dati finti, nessuna email)");
  const guest=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -596,6 +639,7 @@ async function main(){
    twoAccounts.career_preferences.push({...twoAccounts.career_preferences[0],user_id:second});
    twoAccounts.user_personalization.push({...twoAccounts.user_personalization[0],user_id:second});
    prepare=fakeWith(twoAccounts);await privateViewRace(browser,base);
+   await deletionJourney(browser,base);
    prepare=fakeWith(seedData({staleDb:true}));
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,expectCvNotes:true,
     label:"Giorno dello sblocco: offerte del database scadute (telefono, dati finti)",expectJobs:false});

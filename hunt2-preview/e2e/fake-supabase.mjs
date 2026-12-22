@@ -18,7 +18,7 @@ function save(db){store.setItem(DB_KEY,JSON.stringify(db))}
 const uuid=()=>globalThis.crypto.randomUUID();
 const log=(...a)=>{(globalThis.__HUNT_FAKE_LOG__||(globalThis.__HUNT_FAKE_LOG__=[])).push(a.join(" "))};
 
-function query(table){
+function query(table,beforeRequest=async()=>{}){
  const st={op:"select",payload:null,options:{},filters:[],order:null,limit:null,single:null,head:false,count:false,returning:false};
  const plain=f=>!String(f).includes(".");
  const api={
@@ -37,7 +37,8 @@ function query(table){
   limit(n){st.limit=n;return proxy},
   maybeSingle(){st.single="maybe";return proxy},
   single(){st.single="one";return proxy},
-  then(ok,ko){return Promise.resolve().then(()=>{
+  then(ok,ko){return Promise.resolve().then(async()=>{
+   await beforeRequest();
    const result=run();
    // Only the explicit synthetic QA scenario can suspend a completed request.
    const hold=globalThis.__HUNT_FAKE_HOLD__;
@@ -91,9 +92,15 @@ function query(table){
  return proxy;
 }
 
-export function createClient(){
+export function createClient(_url,_key,options={}){
  const session=()=>{const s=store.getItem(SESSION_KEY);return s?JSON.parse(s):null};
- const start=user=>{const s={access_token:"fake",user};store.setItem(SESSION_KEY,JSON.stringify(s));return s};
+ const start=user=>{const s={access_token:"fake:"+user.id,user};store.setItem(SESSION_KEY,JSON.stringify(s));return s};
+ const scopedOwner=async()=>{
+  if(!options.accessToken)return null;
+  const token=await options.accessToken();
+  if(!String(token).startsWith("fake:"))throw new Error("Missing synthetic owner token");
+  return token.slice(5);
+ };
  return {
   auth:{
    async getSession(){return {data:{session:session()},error:null}},
@@ -132,13 +139,23 @@ export function createClient(){
    },
    async signOut(){store.removeItem(SESSION_KEY);return {error:null}}
   },
-  from:query,
-  rpc:async(name)=>{log("rpc",name);return {data:null,error:null}},
+  from:table=>query(table,scopedOwner),
+  rpc:async(name)=>{
+   const owner=await scopedOwner();
+   log("rpc",name);
+   if(name==="hunt_delete_my_account"){
+    if(!owner)return {data:null,error:{message:"Unscoped account deletion"}};
+    log("delete_account",owner);
+    if(globalThis.__HUNT_FAKE_DELETE_FAIL__)return {data:null,error:{message:"Synthetic deletion failure"}};
+    const db=load();db.auth_users=db.auth_users.filter(u=>u.id!==owner);save(db);
+   }
+   return {data:null,error:null};
+  },
   functions:{invoke:async(name)=>{log("invoke",name);return {data:null,error:{message:"Funzione non disponibile nella prova"}}}},
   storage:{from(){return {
    async upload(path){return {data:{path},error:null}},
    async download(){return {data:new Blob(["Curriculum di prova"],{type:"text/plain"}),error:null}},
-   async remove(){return {data:[],error:null}}
+   async remove(){const owner=await scopedOwner();if(owner)log("remove_files",owner);return {data:[],error:null}}
   }}}
  };
 }
