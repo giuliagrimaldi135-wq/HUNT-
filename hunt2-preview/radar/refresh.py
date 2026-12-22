@@ -390,7 +390,8 @@ SITEMAP_FAMILY = "sitemap_jsonld"
 STATE_FILE = "sitemap-state.json"
 # Vacancy text from the official page, only for boards with
 # "publish_descriptions": true (sites that refuse the Supabase servers, e.g.
-# careers.otb.net answers 403 there). hunt-radar-import copies it into the
+# careers.otb.net answers 403 there, careers.richemont.com often serves no text
+# there). hunt-radar-import copies it into the
 # database for offers that still have no text. Text only, no dates: the file
 # changes only when a job or its text changes.
 DESCRIPTIONS_FILE = "descriptions.json"

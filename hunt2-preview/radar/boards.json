@@ -412,6 +412,7 @@
         "careers.richemont.com"
       ],
       "job_url_regex": "^https://careers\\.richemont\\.com/en/jobs/jr\\d+/",
+      "publish_descriptions": true,
       "brands_from_hiring_org": [
         "Van Cleef & Arpels",
         "Jaeger-LeCoultre",

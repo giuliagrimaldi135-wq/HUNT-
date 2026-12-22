@@ -59,7 +59,7 @@ class DescriptionsFile(unittest.TestCase):
     def test_only_flagged_boards_collect(self):
         boards = json.loads((Path(refresh.__file__).parent / "boards.json").read_text(encoding="utf-8"))
         flagged = [b["brand"] for b in (boards["boards"] if isinstance(boards, dict) else boards) if b.get("publish_descriptions")]
-        self.assertEqual(flagged, ["OTB"])
+        self.assertEqual(sorted(flagged), ["OTB", "Richemont"])
 
 
 if __name__ == "__main__":
