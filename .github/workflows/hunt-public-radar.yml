@@ -17,6 +17,7 @@ on:
 permissions:
   contents: write
   actions: write  # Start the site deployment after publishing new data (see last step).
+  issues: write  # One self-closing issue when a big source stops answering (source-health.json).
 
 concurrency:
   group: hunt-public-radar
@@ -97,6 +98,14 @@ jobs:
               published={j['url'] for j in p['jobs']}
               assert set(texts) <= published, 'descriptions only for published jobs'
               print('Validated', len(texts), 'official descriptions')
+          h=Path('hunt2-preview/radar/source-health.json')
+          if h.exists():
+              health=json.loads(h.read_text())
+              assert set(health) <= {'generated_at','sources','alerts'}
+              for item in health['sources'].values():
+                  assert set(item) <= {'brand','last_ok_at','failing_since','error','jobs'}
+              assert all(set(a) == {'source','kind','text'} for a in health['alerts'])
+              print('Validated source health for', len(health['sources']), 'source(s)')
           PY
       - name: Publish only updated public vacancies
         id: publish
@@ -106,6 +115,7 @@ jobs:
           git add hunt2-preview/radar/jobs.json
           if [ -f hunt2-preview/radar/sitemap-state.json ]; then git add hunt2-preview/radar/sitemap-state.json; fi
           if [ -f hunt2-preview/radar/descriptions.json ]; then git add hunt2-preview/radar/descriptions.json; fi
+          if [ -f hunt2-preview/radar/source-health.json ]; then git add hunt2-preview/radar/source-health.json; fi
           if git diff --cached --quiet; then
             echo 'No public data changes'
             exit 0
@@ -127,6 +137,40 @@ jobs:
           done
           echo "::error::Could not publish the refreshed public radar after 5 attempts"
           exit 1
+      - name: Open or close the alert for sources that stopped
+        if: always() && hashFiles('hunt2-preview/radar/source-health.json') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const health = JSON.parse(fs.readFileSync('hunt2-preview/radar/source-health.json', 'utf8'));
+            const alerts = Array.isArray(health.alerts) ? health.alerts : [];
+            const {owner, repo} = context.repo;
+            const title = 'Radar: fonte ufficiale ferma o vuota';
+            await core.summary.addHeading('HUNT · stato delle fonti del radar')
+              .addList(alerts.length ? alerts.map(a => a.text) : ['Nessuna fonte grande ferma o vuota.']).write();
+            const open = await github.paginate(github.rest.issues.listForRepo, {owner, repo, state: 'open', per_page: 100});
+            const incident = open.find(i => !i.pull_request && i.title === title);
+            if (alerts.length) {
+              const body = [
+                'Il radar ha rilevato fonti ufficiali che non funzionano:',
+                '',
+                ...alerts.map(a => '- ' + a.text),
+                '',
+                'Una fonte è «ferma» quando non risponde da almeno 24 ore e all\'ultimo giro riuscito aveva almeno 10 offerte; è «vuota» quando risponde ma non elenca più offerte e prima ne aveva almeno 20.',
+                'Ogni fonte in timeout viene già riprovata una volta a fine giro. Nessuna protezione anti-bot viene aggirata.',
+                'Dettagli per fonte in `hunt2-preview/radar/source-health.json`. Questo avviso si aggiorna senza commenti e si chiude da solo quando le fonti tornano regolari.'
+              ].join('\n');
+              if (!incident) {
+                await github.rest.issues.create({owner, repo, title, body});
+                core.warning('Aperto avviso: ' + alerts.map(a => a.source).join(', '));
+              } else if (incident.body !== body) {
+                await github.rest.issues.update({owner, repo, issue_number: incident.number, body});
+              }
+            } else if (incident) {
+              await github.rest.issues.update({owner, repo, issue_number: incident.number, state: 'closed'});
+              core.info('Fonti regolari: avviso chiuso.');
+            }
       # A push made with the workflow token does not start other workflows, so the
       # site (pages.yml) would keep serving old vacancies. workflow_dispatch is the
       # documented exception: start the deployment explicitly.

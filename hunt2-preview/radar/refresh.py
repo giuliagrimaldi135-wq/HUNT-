@@ -220,6 +220,13 @@ MAX_LISTING_BYTES = 45_000_000  # Upper bound a board may opt into for one big o
 
 
 RETRY_DELAY_SECONDS = 5
+# A source that times out or drops the connection gets one more try at the end
+# of the run, after this pause (Moncler timed out on every run from 17/12/2026).
+LATE_RETRY_SECONDS = 60
+HEALTH_FILE = "source-health.json"
+# Alert when a source that had at least this many listed jobs has been failing
+# for a day, or when one with at least EMPTY_ALERT_JOBS jobs lists none.
+DOWN_ALERT_JOBS, DOWN_ALERT_HOURS, EMPTY_ALERT_JOBS = 10, 24, 20
 
 
 def fetch(url, accept, max_bytes=None):
@@ -1203,6 +1210,64 @@ def drop_closed(by_url, key, seen):
     return len(closed)
 
 
+def network_failure(exc):
+    """Timeouts, resets and DNS errors: worth one more try later in the run.
+    HTTP answers (404, 403...) and malformed data are not."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return False
+    if isinstance(exc, (TimeoutError, ConnectionError)):
+        return True
+    return isinstance(exc, urllib.error.URLError)
+
+
+def load_health():
+    try:
+        data = json.loads((HERE / HEALTH_FILE).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"sources": {}, "alerts": []}
+    sources = data.get("sources") if isinstance(data, dict) else None
+    return {"sources": sources if isinstance(sources, dict) else {}, "alerts": []}
+
+
+def update_health(health, outcome, jobs, current):
+    """Per source: last successful run, since when it fails, jobs listed at the
+    last success. Alerts: a source with at least DOWN_ALERT_JOBS jobs failing
+    for DOWN_ALERT_HOURS, or one with at least EMPTY_ALERT_JOBS jobs that
+    answers but lists none. Public data only: no personal information."""
+    counts = {}
+    for job in jobs:
+        key = job.get("source_key")
+        if key:
+            counts[key] = counts.get(key, 0) + 1
+    sources, alerts, stamp = dict(health.get("sources") or {}), [], UTC_ISO(current)
+    for key, result in outcome.items():
+        before = sources.get(key) if isinstance(sources.get(key), dict) else {}
+        item = {"brand": result["brand"], "last_ok_at": before.get("last_ok_at"),
+                "failing_since": before.get("failing_since"), "error": None,
+                "jobs": before.get("jobs", 0)}
+        if result["ok"]:
+            now_jobs = counts.get(key, 0)
+            if now_jobs == 0 and (before.get("jobs") or 0) >= EMPTY_ALERT_JOBS:
+                alerts.append({"source": key, "kind": "empty", "text":
+                               f"{result['brand']}: risponde ma non elenca più offerte "
+                               f"(erano {before.get('jobs')})"})
+            item.update(last_ok_at=stamp, failing_since=None, jobs=now_jobs)
+        else:
+            item.update(failing_since=before.get("failing_since") or stamp, error=result.get("error"))
+            since = parse_date(item["failing_since"])
+            hours = (current - dt.datetime.fromisoformat(since.replace("Z", "+00:00"))).total_seconds() / 3600 if since else 0
+            if hours >= DOWN_ALERT_HOURS and (item["jobs"] or 0) >= DOWN_ALERT_JOBS:
+                alerts.append({"source": key, "kind": "down", "text":
+                               f"{result['brand']}: non risponde da {int(hours)} ore "
+                               f"({item['error']}); all'ultimo giro riuscito aveva {item['jobs']} offerte"})
+        sources[key] = item
+    return {"generated_at": stamp, "sources": dict(sorted(sources.items())), "alerts": alerts}
+
+
+def save_health(health):
+    (HERE / HEALTH_FILE).write_text(json.dumps(health, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def refresh():
     file = HERE / "jobs.json"
     configs = json.loads((HERE / "boards.json").read_text(encoding="utf-8"))
@@ -1219,10 +1284,18 @@ def refresh():
     disabled = {source_key(b) for b in configs["boards"] if b.get("enabled") is False}
     for url in [u for u, j in by_url.items() if isinstance(j, dict) and j.get("source_key") in disabled]:
         by_url.pop(url, None)
-    for board in configs["boards"]:
+    outcome = {}
+    queue = [(board, 1) for board in configs["boards"]]
+    waited = False
+    while queue:
+        board, attempt = queue.pop(0)
         if board.get("enabled") is False:
             continue  # Documented in boards.json (e.g. bot challenge); never forced.
-        checked += 1
+        if attempt == 1:
+            checked += 1
+        elif not waited:
+            time.sleep(LATE_RETRY_SECONDS)
+            waited = True
         all_entries = []
         succeeded = False
         try:
@@ -1271,6 +1344,7 @@ def refresh():
             if not succeeded:
                 continue
             successful += 1
+            outcome[source_key(board)] = {"brand": board["brand"], "ok": True}
             if complete and board["family"] not in (SITEMAP_FAMILY, CURATED_FAMILY, SEARCH_FAMILY):
                 closed = drop_closed(by_url, source_key(board), {e["url"] for e in all_entries})
                 if closed:
@@ -1293,11 +1367,19 @@ def refresh():
             print(f"{board['brand']}: {len(all_entries)} official listings checked")
         except AntiBotChallenge as exc:
             errors.append(f"{board['brand']}: AntiBotChallenge ({exc})")
+            outcome[source_key(board)] = {"brand": board["brand"], "ok": False, "error": "AntiBotChallenge"}
             print("SOURCE BLOCKED, NOT RETRIED: "+errors[-1],file=sys.stderr)
         except (ValueError,TypeError,urllib.error.URLError,TimeoutError,
                 json.JSONDecodeError,RuntimeError) as exc:
             reason = getattr(exc, "reason", None) or getattr(exc, "code", None)
+            if attempt == 1 and network_failure(exc):
+                queue.append((board, 2))
+                print(f"SOURCE TIMEOUT, RETRIED AT THE END OF THE RUN: {board['brand']}: "
+                      f"{str(reason or exc)[:120]}", file=sys.stderr)
+                continue
             errors.append(f"{board['brand']}: {type(exc).__name__}")
+            outcome[source_key(board)] = {"brand": board["brand"], "ok": False,
+                                          "error": f"{type(exc).__name__}: {str(reason or exc)[:120]}"}
             if reason:
                 print(f"SOURCE ERROR DETAIL: {board['brand']}: {str(reason)[:120]}", file=sys.stderr)
             print("SOURCE ERROR: "+errors[-1],file=sys.stderr)
@@ -1327,6 +1409,11 @@ def refresh():
     if len(jobs) > MAX_JOBS * 0.9:
         print(f"RADAR LIMIT: {len(jobs)} jobs before the cut, limit {MAX_JOBS}", file=sys.stderr)
     jobs = jobs[:MAX_JOBS]
+    # Written before jobs.json so that jobs.json stays the last file of the run.
+    health = update_health(load_health(), outcome, jobs, current)
+    save_health(health)
+    for alert in health["alerts"]:
+        print("SOURCE ALERT: " + alert["text"], file=sys.stderr)
     result = {
         "format":1,"generated_at":UTC_ISO(current),"last_ats_scan_at":UTC_ISO(current),
         "source":"public_ats_plus_expiring_snapshot",
