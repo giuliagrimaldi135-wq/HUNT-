@@ -1,6 +1,7 @@
 /* Spontanee — evidence-first discovery and folder rendering. No social scraping. */
 import {latestMoment,whatItMeans,whyForYou,timingLever} from "./outreach-why.mjs?v=20261221-evidence";
 import {directVacancyUrl} from "./outreach-vacancies.mjs?v=20261221-1";
+import {isSavedOutreachRecord} from "./outreach-draft-state.mjs?v=20261222-history";
 import {TOPICS,bestRecords,experienceSentence,projectSentence,studySentence,skillsSentence,capital} from "./cv-story.mjs?v=20261222-1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const safeLink=value=>{try{const u=new URL(String(value||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
@@ -398,6 +399,23 @@ export function renderOutreachCards(leads=[],drafts={}){
    '<div class="outEditorialAction"><button type="button" data-outreach-open="'+esc(lead.key)+'">Apri analisi <span aria-hidden="true">↗</span></button>'+
    (status!=="applied"?'<button type="button" class="outIgnore" data-outreach-ignore="'+esc(lead.key)+'">Ignora</button>':"")+'</div></article>';
  }).join("")+'</div>';
+}
+const historyStatus=draft=>draft.status==="applied"?"Inviata":draft.status==="archived"?"Ignorata · testo conservato":"Bozza salvata";
+export function renderOutreachHistory(records=[]){
+ if(!records.length)return "";
+ return '<section class="outV3Section" id="outreachHistory"><div class="outSectionIntro"><h2>Storico di bozze e candidature</h2>'+
+  '<p>Questi testi restano disponibili anche se il brand non compare più tra i suggerimenti attuali. Non sono nuove opportunità.</p></div>'+
+  '<div class="outResultsV6">'+records.filter(isSavedOutreachRecord).map(draft=>'<article class="outEditorialRow"><div class="outEditorialIdentity"><h2>'+esc(draft.brand_name)+'</h2><span class="outDraftStatus">'+esc(historyStatus(draft))+'</span></div>'+
+  '<div class="outEditorialSignal"><span class="outEditorialKicker">'+esc(dateText(draft.updated_at))+'</span><p>'+esc(draft.subject||"Testo conservato")+'</p></div><div class="outEditorialAction"><button type="button" data-outreach-open="'+esc(draft.outreach_key)+'">Consulta lo storico</button></div></article>').join("")+'</div></section>';
+}
+export function renderOutreachHistoryFolder(draft){
+ if(!isSavedOutreachRecord(draft))return "";
+ return '<div class="outFolder outFolderV3"><div class="folderTopbar outTopbar"><button type="button" class="textBack" data-outreach-back>← Brand da contattare</button><span class="outFolderTag">Storico</span></div>'+
+  '<header class="outBrandHero"><h1>'+esc(draft.brand_name)+'</h1><p>'+esc(historyStatus(draft))+' · '+esc(dateText(draft.updated_at))+'</p></header>'+
+  '<section class="outV3Section outLetterSection"><div class="outSectionIntro"><h2>Testo salvato</h2><p>Il brand non compare tra i suggerimenti attuali. Questo non significa che abbia smesso di assumere. Puoi consultare o copiare il testo, senza rigenerarlo da fonti non più attuali.</p></div>'+
+  '<label class="outField">Oggetto<input id="outHistorySubject" readonly value="'+esc(draft.subject||"")+'"></label>'+
+  '<label class="outField">Testo email<textarea id="outHistoryBody" rows="13" readonly>'+esc(draft.email_body||"")+'</textarea></label>'+
+  '<div class="outEmailActions"><button type="button" data-outreach-history-copy>Copia testo salvato</button></div><p id="outHistoryNotice" class="outSaveState" aria-live="polite"></p></section></div>';
 }
 export function renderOutreachBrandEvidence(lead,cv){
  const a=analyzeOutreachCv(lead,cv);

@@ -13,7 +13,8 @@ import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-source-check";
 import {isActionablePreviewJob,dossierAvailability} from "./job-actionability.mjs?v=20261222-dossier-availability";
-import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261222-chronology";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder,renderOutreachHistory,renderOutreachHistoryFolder} from "./outreach-intelligence.js?v=20261222-history";
+import {isSavedOutreachRecord,savedOutreachHistory,persistOutreachDraft} from "./outreach-draft-state.mjs?v=20261222-history";
 import {resolveDirectVacancies} from "./outreach-vacancies.mjs?v=20261221-1";
 import {addChosenCity,findCitySuggestions,ticinoSuggestions} from "./onboarding-locations.mjs?v=20261222-ticino";
 import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261221-1";
@@ -2287,6 +2288,7 @@ async function renderOutreach(){
  // (nothing is deleted) and leaves the list; «Mostra di nuovo» brings it back.
  const ignored=allLeads.filter(l=>drafts[l.key]?.status==="archived");
  const leads=allLeads.filter(l=>drafts[l.key]?.status!=="archived");
+ const history=savedOutreachHistory(allLeads,drafts);
  outreachCache={leads,drafts,cvs:(cvsRes.data||[]).map(cv=>({...cv,parsed_profile:withDeclaredLanguages(withCvGaps(cv.parsed_profile||{}),careerRes.data||{})})),person:personRes.data||{},preferences:{...(preferencesRes.data||{}),availability:availabilitySentence(careerRes.data||{})},career:careerRes.data||{},selectedCv:{},owner};
  const errors=[signalsRes.error,draftsRes.error,cvsRes.error,careerRes.error].filter(Boolean).map(e=>e.message);
  const ignoredBox=list=>list.length?'<details class="outIgnored"><summary>'+(list.length===1?"1 brand ignorato":list.length+" brand ignorati")+'</summary>'+list.map(l=>'<div class="outIgnoredRow"><span>'+esc(l.brand)+'</span><button type="button" data-outreach-restore="'+esc(l.key)+'">Mostra di nuovo</button></div>').join("")+'</details>':"";
@@ -2294,15 +2296,16 @@ async function renderOutreach(){
  '<header class="outPageHeader"><h1>Brand da contattare</h1><p>HUNT individua occasioni concrete per presentarti a marchi indipendenti ed emergenti, anche quando non pubblicano un annuncio.</p></header>'+
  '<div class="outAbout">I brand seguono le aree professionali e le città che hai scelto (prima le tue città, poi quelle per un trasferimento; puoi cambiarle dal Profilo) e compaiono solo con una notizia degli ultimi 45 giorni. I segnali non confermano assunzioni: verifica sempre le fonti e il canale ufficiale. '+(!(cvsRes.data||[]).length?'Puoi esplorare anche senza CV, ma una candidatura personale richiede esperienze documentate.':'')+'</div>'+
  (errors.length?'<div class="msg bad">Alcuni dati non sono disponibili: '+esc(errors.join(" · "))+'</div>':"")+
- (leads.length?renderOutreachCards(leads,drafts)+ignoredBox(ignored):ignored.length?ignoredBox(ignored):'<section class="outEmpty"><h2>Nessun brand con notizie recenti per le tue aree e città.</h2><p>HUNT mostra solo brand con uno sviluppo concreto negli ultimi 45 giorni (un negozio, un pop-up, un nuovo mercato): una notizia di mesi fa non è più un buon motivo per scrivere. La lista si aggiorna ogni giorno.</p></section>')+'</div>');
+ (leads.length?renderOutreachCards(leads,drafts)+ignoredBox(ignored):ignored.length?ignoredBox(ignored):'<section class="outEmpty"><h2>Nessun brand con notizie recenti per le tue aree e città.</h2><p>HUNT mostra solo brand con uno sviluppo concreto negli ultimi 45 giorni (un negozio, un pop-up, un nuovo mercato): una notizia di mesi fa non è più un buon motivo per scrivere. La lista si aggiorna ogni giorno.</p></section>')+renderOutreachHistory(history)+'</div>');
  bindNav();
  document.querySelectorAll("[data-outreach-open]").forEach(button=>button.onclick=()=>openOutreachFolder(button.dataset.outreachOpen));
  const setOutreachStatus=async(key,status)=>{
    if(!isCurrent())return;
    const lead=allLeads.find(l=>l.key===key);if(!lead)return;
-   const {error}=await supabase.from("user_outreach_drafts").upsert({user_id:owner,outreach_key:key,brand_name:lead.brand,status,updated_at:new Date().toISOString()},{onConflict:"user_id,outreach_key"});
+   const assertCurrent=()=>{if(!isCurrent()||currentUser?.id!==owner)throw new Error("Sessione cambiata.")};
+   const {error}=await persistOutreachDraft(privateAccountClient(owner,assertCurrent),{user_id:owner,outreach_key:key,brand_name:lead.brand,status,updated_at:new Date().toISOString()},drafts[key]||null);
    if(!isCurrent())return;
-   if(error){alert("Non riesco a salvare: "+error.message);return}
+   if(error){alert("Non riesco a salvare: "+error.message);renderOutreach();return}
    renderOutreach();
  };
  document.querySelectorAll("[data-outreach-ignore]").forEach(b=>b.onclick=()=>{b.disabled=true;setOutreachStatus(b.dataset.outreachIgnore,"archived")});
@@ -2314,8 +2317,24 @@ function openOutreachFolder(key){
  const isCurrent=beginPrivateView(),owner=currentUser.id;
  currentView="outreach";
  const lead=outreachCache.leads.find(item=>item.key===key);
- if(!lead)return renderOutreach();
  const draft=outreachCache.drafts[key]||null;
+ if(!lead){
+  if(!isSavedOutreachRecord(draft)){
+   app.innerHTML=shell('<div class="outFolder"><button type="button" class="textBack" data-outreach-back>← Brand da contattare</button><p class="msg bad">La candidatura salvata non è disponibile. Aggiorna la lista.</p></div>');
+  }else{
+   app.innerHTML=shell(renderOutreachHistoryFolder(draft));
+   const copy=app.querySelector("[data-outreach-history-copy]");
+   if(copy)copy.onclick=async()=>{
+    if(!isCurrent()||currentUser?.id!==owner)return;
+    const notice=app.querySelector("#outHistoryNotice");
+    try{await navigator.clipboard.writeText("Oggetto: "+String(draft.subject||"")+"\n\n"+String(draft.email_body||""));if(isCurrent())notice.textContent="Testo copiato. HUNT non ha inviato nulla."}
+    catch{if(isCurrent())notice.textContent="Copia non disponibile: seleziona il testo e copialo manualmente."}
+   };
+  }
+  bindNav();
+  const back=app.querySelector("[data-outreach-back]");if(back)back.onclick=renderOutreach;
+  return;
+ }
  const cvs=outreachCache.cvs,person=outreachCache.person,preferences=outreachCache.preferences;
  const cvId=outreachCache.selectedCv[key]||(draft?.cv_id&&cvs.some(c=>c.id===draft.cv_id)?draft.cv_id:null)||chooseOutreachCv(cvs,lead.area,lead)?.id||"";
  app.innerHTML=shell(renderOutreachFolder(lead,{cvs,cvId,draft,person,preferences,career:outreachCache.career||{}}));
@@ -2369,6 +2388,11 @@ function openOutreachFolder(key){
  const cvEvidence=app.querySelector("#outCvEvidence"),brandEvidence=app.querySelector("#outBrandEvidence");
  const say=(message,bad=false)=>{if(!notice)return;notice.textContent=message;notice.classList.toggle("is-error",bad)};
  let activeCvId=cv?.value||"";
+ // An existing draft keeps its original CV reference until explicit regeneration,
+ // even if the original CV was removed and the visible selector has a fallback.
+ let letterCvId=draft&&(draft.subject||draft.email_body)?draft.cv_id||null:activeCvId;
+ if(draft&&(draft.subject||draft.email_body)&&letterCvId!==activeCvId)say("Il CV originale della bozza non è disponibile. Il testo e il riferimento salvati restano invariati finché non generi una nuova versione.");
+ let pendingSave=false;
  const selectedById=id=>cvs.find(x=>x.id===id)||null;
  const draftFor=id=>composeOutreachEmail(lead,selectedById(id),person,preferences);
  const refreshCvExplanation=id=>{
@@ -2381,6 +2405,7 @@ function openOutreachFolder(key){
    const next=draftFor(id);
    subject.value=next.subject;body.value=next.body;
    activeCvId=id;
+   letterCvId=id||null;
    outreachCache.selectedCv[key]=id;
    refreshCvExplanation(id);
    say(next.verifiedCv?"Email aggiornata con esperienza, progetti e obiettivi del CV selezionato.":"Testo aggiornato. Questo CV non ha dati verificati, quindi non sono state aggiunte esperienze.");
@@ -2412,15 +2437,20 @@ function openOutreachFolder(key){
  };
  app.querySelectorAll("[data-outreach-save]").forEach(button=>button.onclick=async()=>{
    const status=button.dataset.outreachSave;
+   if(pendingSave||!isCurrent()||currentUser?.id!==owner)return;
+   const expected=outreachCache.drafts[key]||null;
+   if(expected?.status==="applied"){say("Questa candidatura è già registrata come inviata. Il testo e la data salvati non cambiano.",true);return}
    if(status==="applied"&&!window.confirm("Confermi di aver già inviato personalmente questa candidatura? HUNT non invia messaggi."))return;
    if(!isCurrent())return;
-   const payload={user_id:owner,outreach_key:lead.key,brand_name:lead.brand,cv_id:cv?.value||null,subject:subject.value.trim(),email_body:body.value.trim(),status,updated_at:new Date().toISOString()};
-   button.disabled=true;
-   const {error}=await supabase.from("user_outreach_drafts").upsert(payload,{onConflict:"user_id,outreach_key"});
+   const payload={user_id:owner,outreach_key:lead.key,brand_name:lead.brand,cv_id:letterCvId,subject:subject.value.trim(),email_body:body.value.trim(),status,updated_at:new Date().toISOString()};
+   const assertCurrent=()=>{if(!isCurrent()||currentUser?.id!==owner)throw new Error("Sessione cambiata.")};
+   const controls=[...app.querySelectorAll("[data-outreach-save]")];
+   pendingSave=true;controls.forEach(b=>b.disabled=true);
+   const {data,error}=await persistOutreachDraft(privateAccountClient(owner,assertCurrent),payload,expected);
    if(!isCurrent())return;
-   button.disabled=false;
+   pendingSave=false;controls.forEach(b=>b.disabled=false);
    if(error){say("Non è stato possibile salvare: "+error.message,true);return}
-   outreachCache.drafts[key]=payload;
+   outreachCache.drafts[key]={...expected,...payload,...data};
    say(status==="applied"?"Candidatura registrata come inviata. La ritrovi in Candidature.":"Bozza salvata nel tuo account HUNT.");
  });
 }

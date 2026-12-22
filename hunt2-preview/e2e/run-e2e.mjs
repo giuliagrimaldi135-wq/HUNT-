@@ -673,6 +673,60 @@ async function recoveryJourney(browser,base){
  await expired.close();
 }
 
+async function outreachHistoryJourney(browser,base){
+ const context=await browser.newContext({viewport:{width:1366,height:900}});
+ await prepare(context);
+ const page=await context.newPage();
+ const errors=[];page.on("pageerror",error=>errors.push(error.message));
+ await step(page,"Spontanee: bozze storiche recuperabili anche senza notizia recente",async()=>{
+  await page.goto(base,{waitUntil:"domcontentloaded"});
+  await page.waitForSelector("#authForm");await page.fill("#email","giulia.prova@example.test");await page.fill("#password","prova-e2e-123");await page.click("#loginBtn");
+  await page.waitForSelector(".opportunitiesPage");
+  await openView(page,false,"outreach");
+  await page.waitForSelector('#outreachHistory [data-outreach-open="expired-draft"]');
+  await page.click('#outreachHistory [data-outreach-open="expired-draft"]');
+  await page.waitForSelector("#outHistoryBody");
+  if(await page.inputValue("#outHistoryBody")!=="Testo della bozza storica"||await page.locator("[data-outreach-regenerate],[data-outreach-mailto],[data-outreach-save]").count())throw new Error("Storico non conservato o contatto presentato come attuale");
+  await page.click("[data-outreach-back]");await page.waitForSelector("#outreachHistory");
+  await openView(page,false,"applications");
+  await page.click('[data-outreach-folder="expired-sent"]');await page.waitForSelector("#outHistoryBody");
+  if(await page.inputValue("#outHistoryBody")!=="Testo della candidatura inviata")throw new Error("Candidatura spontanea non recuperabile dall’agenda");
+  await healthy(page,errors,"Storico candidature");
+ });
+ await step(page,"Spontanee: non si sovrascrive una bozza cambiata in altra sessione né una candidatura inviata",async()=>{
+  await page.click("[data-outreach-back]");await page.waitForSelector('[data-outreach-open="fixture-prada"]');
+  await page.click('[data-outreach-open="fixture-prada"]');
+  await page.click("#outTabApplication");
+  await page.waitForSelector("#outBody");
+  await page.fill("#outBody","Prima bozza");
+  await page.click('[data-outreach-save="preparing"]');
+  await page.waitForFunction(()=>document.querySelector("#outSaveState")?.textContent.includes("Bozza salvata"));
+  await page.evaluate(()=>{
+   const db=JSON.parse(localStorage.getItem("__hunt_fake_db"));
+   const draft=db.user_outreach_drafts.find(x=>x.outreach_key==="fixture-prada");
+   draft.updated_at="2026-12-23T00:00:00Z";draft.email_body="Modifica da altra sessione";
+   localStorage.setItem("__hunt_fake_db",JSON.stringify(db));
+  });
+  await page.fill("#outBody","Bozza in scheda superata");
+  await page.click('[data-outreach-save="preparing"]');
+  await page.waitForFunction(()=>document.querySelector("#outSaveState")?.textContent.includes("altra sessione"));
+  const text=await page.evaluate(()=>JSON.parse(localStorage.getItem("__hunt_fake_db")).user_outreach_drafts.find(x=>x.outreach_key==="fixture-prada").email_body);
+  if(text!=="Modifica da altra sessione")throw new Error("Bozza concorrente sovrascritta");
+  await page.click("[data-outreach-back]");await page.waitForSelector('[data-outreach-open="fixture-prada"]');
+  await page.click('[data-outreach-open="fixture-prada"]');await page.click("#outTabApplication");await page.waitForSelector("#outBody");
+  page.once("dialog",d=>d.accept());await page.click('[data-outreach-save="applied"]');
+  await page.waitForFunction(()=>document.querySelector("#outSaveState")?.textContent.includes("registrata come inviata"));
+  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem("__hunt_fake_db")).user_outreach_drafts.find(x=>x.outreach_key==="fixture-prada"));
+  await page.fill("#outBody","Tentativo di sostituire il testo inviato");
+  await page.click('[data-outreach-save="preparing"]');
+  await page.waitForFunction(()=>document.querySelector("#outSaveState")?.textContent.includes("già registrata come inviata"));
+  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem("__hunt_fake_db")).user_outreach_drafts.find(x=>x.outreach_key==="fixture-prada"));
+  if(after.status!=="applied"||after.updated_at!==before.updated_at||after.email_body!==before.email_body)throw new Error("Testo o stato inviato sovrascritto");
+  await healthy(page,errors,"Protezione bozze");
+ });
+ await context.close();
+}
+
 async function staleLetterSourceJourney(browser,base){
  const context=await browser.newContext({viewport:{width:1366,height:900}});
  await prepare(context);
@@ -814,6 +868,11 @@ async function main(){
    twoAccounts.profiles.push({...twoAccounts.profiles[0],user_id:second,first_name:"Seconda",display_name:"Seconda Prova"});
    twoAccounts.career_preferences.push({...twoAccounts.career_preferences[0],user_id:second});
    twoAccounts.user_personalization.push({...twoAccounts.user_personalization[0],user_id:second});
+   const historySeed=seedData();
+   historySeed.user_outreach_drafts.push(
+    {user_id:historySeed.auth_users[0].id,outreach_key:"expired-draft",brand_name:"Maison Storica",status:"preparing",subject:"Bozza vecchia",email_body:"Testo della bozza storica",updated_at:iso(now-60*DAY),cv_id:null},
+    {user_id:historySeed.auth_users[0].id,outreach_key:"expired-sent",brand_name:"Maison Contattata",status:"applied",subject:"Email inviata",email_body:"Testo della candidatura inviata",updated_at:iso(now-61*DAY),cv_id:null});
+   prepare=fakeWith(historySeed);await outreachHistoryJourney(browser,base);
    prepare=fakeWith(twoAccounts);await privateViewRace(browser,base);
    await deletionJourney(browser,base);
    twoAccounts.push_subscriptions=[{id:"synthetic-push",user_id:second,endpoint:"https://push.invalid/device"}];
