@@ -379,14 +379,14 @@
       "link_hosts": [
         "jobs.monclergroup.com"
       ],
-      "job_url_regex": "^https://jobs\\.monclergroup\\.com/jobs/\\d+",
+      "job_url_regex": "^https://jobs\\.monclergroup\\.com/(?:[a-z0-9-]+/)?jobs/\\d+",
       "dedupe_regex": "/jobs/(\\d+)",
       "brands_from_hiring_org": [
         "Stone Island",
         "Moncler"
       ],
       "max_pages_per_run": 60,
-      "note": "Sito carriere ufficiale Moncler Group: sitemap dichiarata nel robots.txt (310 indirizzi, 242 annunci unici il 25/11/2026: stesso annuncio in più lingue), JSON-LD JobPosting. Il vecchio jobs.moncler.com ha il certificato HTTPS scaduto e non viene usato."
+      "note": "Sito carriere ufficiale Moncler Group: sitemap dichiarata nel robots.txt (310 indirizzi, 242 annunci unici il 25/11/2026: stesso annuncio in più lingue), JSON-LD JobPosting. Il vecchio jobs.moncler.com ha il certificato HTTPS scaduto e non viene usato. Dal 22/12/2026 gli annunci compaiono anche sotto percorsi per categoria (/moncler-careers/jobs/<id>): la regola li accetta e il numero dell'annuncio evita i doppioni. Dal 17/12/2026 il sito non risponde ai client automatici (timeout da GitHub, Supabase e dalla sessione di sviluppo): il radar riprova a ogni giro senza aggirare nulla e gli annunci non riverificati escono dopo 7 giorni."
     },
     {
       "family": "sitemap_jsonld",
