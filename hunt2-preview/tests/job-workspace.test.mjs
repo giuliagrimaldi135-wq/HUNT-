@@ -84,7 +84,7 @@ test("Role narrative stays grounded in duties",()=>{
  assert.doesNotMatch(describePosition([],"Retail Intern"),/analisi vendite/i);
 });
 
-import {letterJobFingerprint,letterSourceNotice,saveLetterMetadata} from "../dossier-letter-state.mjs";
+import {letterJobFingerprint,letterSourceNotice,saveLetterMetadata,letterVacancyChanged,letterCvChanged} from "../dossier-letter-state.mjs";
 const letterCvA={id:"A",updated_at:"2026-12-01T10:00:00Z"},letterCvB={id:"B",updated_at:"2026-12-02T10:00:00Z"};
 const vacancy={id:"job",canonical_title:"Buying Intern",description:"Official responsibilities",primary_apply_url:"https://example.com/job"};
 const savedLetter=saveLetterMetadata({cv:letterCvA,job:vacancy,text:"Text A",generatedText:"Text A",generatedEvidence:[{origin:"CV",value:"Order entry"}],now:"2026-12-21T10:00:00Z"});
@@ -128,4 +128,27 @@ test("Only confirmed evidence counts towards the requirement summary; OCR is exp
  assert.match(html,/Indicato nel CV · da confermare/);
  assert.match(html,/Presente nel CV/);
  assert.doesNotMatch(html,/2 di 3 confermati/);
+});
+
+test("letter generation rejects changed description, destination, company and city, not verification timestamps",()=>{
+ const opened={...vacancy,company_id:"companyA",companies:{name:"Maison A"},city:"Milano",last_verified_at:"old"};
+ assert.equal(letterVacancyChanged(opened,{...opened,last_verified_at:"new",description:"  Official   responsibilities  "}),false);
+ for(const patch of [{description:"New responsibilities"},{primary_apply_url:"https://example.com/new"},{canonical_title:"Senior Buyer"},{company_id:"companyB"},{companies:{name:"Maison B"}},{city:"Roma"}]){
+  assert.equal(letterVacancyChanged(opened,{...opened,...patch}),true,JSON.stringify(patch));
+  assert.notEqual(letterJobFingerprint(opened),letterJobFingerprint({...opened,...patch}));
+ }
+});
+test("letter generation requires the selected active CV revision",()=>{
+ const open={id:"A",updated_at:"2026-12-01T10:00:00Z"};
+ assert.equal(letterCvChanged(open,{...open,active:true}),false);
+ for(const fresh of [null,{...open,active:false},{...open,active:true,id:"B"},{...open,active:true,updated_at:null},{...open,active:true,updated_at:"2026-12-22T10:00:00Z"}])assert.equal(letterCvChanged(open,fresh),true);
+});
+
+test("legacy v1 letter fingerprint remains recognizable without claiming a change",()=>{
+ const value=JSON.stringify([vacancy.id,vacancy.canonical_title,vacancy.primary_apply_url,vacancy.description]);
+ let hash=2166136261;
+ for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619)>>>0;
+ const legacy={...savedLetter,letter_job_fingerprint:"v1-"+hash.toString(16).padStart(8,"0")};
+ assert.match(letterSourceNotice(legacy,letterCvA,vacancy),/precedente ai controlli completi/);
+ assert.match(letterSourceNotice(legacy,letterCvA,{...vacancy,description:"Changed"}),/annuncio è cambiato/);
 });

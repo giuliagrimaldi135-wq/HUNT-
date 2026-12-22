@@ -190,3 +190,18 @@ test("news needs a dated source link; plans, closures and speculation stay attri
   assert.ok(r.evidence.some(e=>e.value.includes(base.url)&&e.value.includes(base.date)));
  }
 });
+
+test("a letter quotes only news whose headline explicitly identifies a non-ambiguous company",()=>{
+ const base={source:"Example News",url:"https://example.test/article",date:"2026-12-10"};
+ const wrong={...base,title:"Other Maison opens new boutique",summary:"Example Maison is a competitor"};
+ const prefix={...base,title:"Example Maisonneuve opens a flagship"};
+ const correct={...base,title:"Example Maison announces shop expansion",date:"2026-12-09"};
+ for(const [cv,description] of [[itCv,itDescription],[enCv,enDescription]]){
+  const r=prepareCoverLetter({job:job(description),cv,name:"Anna Prova",now,news:[wrong,prefix,correct]});
+  assert.equal(r.news.title,correct.title);assert.doesNotMatch(r.text,/Other Maison|Maisonneuve/);
+  const noNews=prepareCoverLetter({job:job(description),cv,name:"Anna Prova",now,news:[wrong,prefix]});
+  assert.equal(noNews.news,null);
+  const ambiguous=prepareCoverLetter({job:{...job(description),companies:{name:"Coach"}},cv,name:"Anna Prova",now,news:[{...base,title:"Coach appointed director at football club"}]});
+  assert.equal(ambiguous.news,null);assert.doesNotMatch(ambiguous.text,/football club/);
+ }
+});

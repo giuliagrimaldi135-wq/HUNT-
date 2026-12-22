@@ -673,6 +673,58 @@ async function recoveryJourney(browser,base){
  await expired.close();
 }
 
+async function staleLetterSourceJourney(browser,base){
+ const context=await browser.newContext({viewport:{width:1366,height:900}});
+ await prepare(context);
+ const page=await context.newPage();
+ const errors=[];page.on("pageerror",error=>errors.push(error.message));
+ const job="00000000-0000-4000-8000-0000000000a1",selector='[data-open-dossier="'+job+'"]';
+ await step(page,"Lettera: descrizione cambiata, bozza conservata",async()=>{
+  await page.goto(base,{waitUntil:"domcontentloaded"});
+  await page.waitForSelector("#authForm");
+  await page.fill("#email","giulia.prova@example.test");
+  await page.fill("#password","prova-e2e-123");
+  await page.click("#loginBtn");
+  await page.waitForSelector(".opportunitiesPage");
+  await page.click(selector);
+  await page.waitForSelector("#letterRegenerate");
+  await page.fill("#letterText","Bozza utente da preservare");
+  await page.evaluate(id=>{
+   const db=JSON.parse(localStorage.getItem("__hunt_fake_db"));
+   db.jobs.find(j=>j.id===id).description+=" Updated vacancy duties.";
+   localStorage.setItem("__hunt_fake_db",JSON.stringify(db));
+   globalThis.__HUNT_FAKE_LOG__=[];
+  },job);
+  page.once("dialog",d=>d.accept());
+  await page.click("#letterRegenerate");
+  await page.waitForFunction(()=>document.querySelector("#huntLetter")?.textContent.includes("L’annuncio è cambiato."));
+  if(await page.inputValue("#letterText")!=="Bozza utente da preservare"||await page.locator("#letterRegenerate").count())throw new Error("Bozza sostituita o rigenerazione ancora possibile");
+  const logs=await page.evaluate(()=>globalThis.__HUNT_FAKE_LOG__||[]);
+  if(logs.some(x=>/^query (user_cvs|profiles|career_preferences)|upsert/.test(x)))throw new Error("Letture personali o scritture dopo annuncio cambiato");
+  await healthy(page,errors,"Annuncio modificato");
+ });
+ await step(page,"Lettera: CV aggiornato in altra sessione, rigenerazione sospesa",async()=>{
+  await page.goBack();await page.waitForSelector(".opportunitiesPage");
+  await page.click(selector);
+  await page.waitForSelector("#letterRegenerate");
+  await page.fill("#letterText","Bozza utente con CV precedente");
+  await page.evaluate(()=>{
+   const db=JSON.parse(localStorage.getItem("__hunt_fake_db"));
+   db.user_cvs[0].updated_at="2026-12-22T21:00:00Z";
+   localStorage.setItem("__hunt_fake_db",JSON.stringify(db));
+   globalThis.__HUNT_FAKE_LOG__=[];
+  });
+  page.once("dialog",d=>d.accept());
+  await page.click("#letterRegenerate");
+  await page.waitForFunction(()=>document.querySelector("#huntLetter")?.textContent.includes("Il CV è stato aggiornato"));
+  if(await page.inputValue("#letterText")!=="Bozza utente con CV precedente"||await page.locator("#letterRegenerate").count())throw new Error("Bozza sostituita o rigenerazione ancora possibile");
+  const logs=await page.evaluate(()=>globalThis.__HUNT_FAKE_LOG__||[]);
+  if(!logs.includes("projection user_cvs id,updated_at,active")||logs.some(x=>/^query (profiles|career_preferences)|upsert/.test(x)))throw new Error("Sono stati richiesti dati superflui o eseguite scritture");
+  await healthy(page,errors,"CV modificato");
+ });
+ await context.close();
+}
+
 async function archivedDossierJourney(browser,base){
  const context=await browser.newContext({viewport:{width:1366,height:900}});
  await prepare(context);
@@ -766,6 +818,7 @@ async function main(){
    await deletionJourney(browser,base);
    twoAccounts.push_subscriptions=[{id:"synthetic-push",user_id:second,endpoint:"https://push.invalid/device"}];
    prepare=fakeWith(twoAccounts);await pushJourney(browser,base);
+   await staleLetterSourceJourney(browser,base);
    await archivedDossierJourney(browser,base);
    prepare=fakeWith(seedData({staleDb:true}));
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,expectCvNotes:true,
