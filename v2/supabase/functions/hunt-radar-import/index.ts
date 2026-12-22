@@ -4,10 +4,12 @@
 // offers get the same matching, dossier and application flow.
 import {meterUsage} from "./usage-meter.mjs";
 import {createClient} from "npm:@supabase/supabase-js@2";
-import {RUNNER,MAX_NEW_PER_RUN,validateRadar,jobRow,resolveCompany,slugify} from "./radar-import.mjs";
+import {RUNNER,MAX_NEW_PER_RUN,validateRadar,jobRow,resolveCompany,slugify,descriptionsPayload} from "./radar-import.mjs";
 import {canonicalApplyUrl,IDENTITY_COLUMNS,pickExistingJob,groupByCanonical} from "./job-identity.mjs";
 
 const RADAR_URL="https://raw.githubusercontent.com/giuliagrimaldi135-wq/HUNT-/main/hunt2-preview/radar/jobs.json";
+// Official texts read by the radar on sites that refuse the Supabase servers.
+const DESCRIPTIONS_URL="https://raw.githubusercontent.com/giuliagrimaldi135-wq/HUNT-/main/hunt2-preview/radar/descriptions.json";
 const enc=new TextEncoder();
 async function sha(v:string){return [...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(v)))].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function equal(a:string,b:string){if(a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
@@ -100,7 +102,7 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
     refreshes.push({...row,id:prior.id,company_id:prior.company_id,closed_at:null});
    }
   }
-  let inserted=0,refreshed=0,closed=0,failures=0;
+  let inserted=0,refreshed=0,closed=0,failures=0,descriptionsSet=0;
   if(!dry){
    for(const part of chunks(inserts,200)){
     const {error}=await client.from("jobs").insert(part);
@@ -110,6 +112,18 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
     const {error}=await client.from("jobs").upsert(part,{onConflict:"id"});
     if(error){failures++;console.error("refresh",error.message.slice(0,160))}else refreshed+=part.length;
    }
+   // Texts go only into radar offers that still have none (decided in the
+   // database); the download is from GitHub, not Supabase egress.
+   try{
+    const dres=await fetch(DESCRIPTIONS_URL,{signal:AbortSignal.timeout(20000),headers:{"accept":"application/json","user-agent":"HUNT/2 radar-import"}});
+    if(dres.ok){
+     const texts=descriptionsPayload(await dres.json());
+     if(Object.keys(texts).length){
+      const {data:n,error:de}=await client.rpc("hunt_radar_set_descriptions",{p_texts:texts});
+      if(de)console.error("descriptions",String(de.message||de.code||"").slice(0,120));else descriptionsSet=Number(n)||0;
+     }
+    }
+   }catch(e){console.error("descriptions",String(e).slice(0,120))}
    // Closing is decided only on a fresh radar file.
    if(check.fresh){
     // The database closes radar offers missing from the file: no list of
@@ -120,7 +134,7 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
   }
   return Response.json({ok:failures===0,dry_run:dry,radar_generated_at:check.generatedAt,radar_fresh:check.fresh,
    radar_jobs:payload.jobs.length,mapped:rows.size,already_in_db:existing.size,companies_created:companiesCreated,
-   companies_needed:toCreate.size,new_jobs:dry?inserts.length:inserted,refreshed,closed,failures});
+   companies_needed:toCreate.size,new_jobs:dry?inserts.length:inserted,refreshed,closed,descriptions_set:descriptionsSet,failures});
  }catch(e){
   console.error("HUNT radar-import:",String(e instanceof Error?e.message:e).slice(0,200));
   return Response.json({ok:false,error:String(e instanceof Error?e.message:e).slice(0,120)},{status:500});

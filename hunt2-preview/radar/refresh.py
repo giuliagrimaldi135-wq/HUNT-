@@ -388,6 +388,14 @@ def parse_feed(board, content):
 # ---------------------------------------------------------------------------
 SITEMAP_FAMILY = "sitemap_jsonld"
 STATE_FILE = "sitemap-state.json"
+# Vacancy text from the official page, only for boards with
+# "publish_descriptions": true (sites that refuse the Supabase servers, e.g.
+# careers.otb.net answers 403 there). hunt-radar-import copies it into the
+# database for offers that still have no text. Text only, no dates: the file
+# changes only when a job or its text changes.
+DESCRIPTIONS_FILE = "descriptions.json"
+DESCRIPTION_MIN, DESCRIPTION_MAX = 250, 12000
+COLLECTED_DESCRIPTIONS = {}
 MAX_SITEMAPS = 20
 DEFAULT_PAGES_PER_RUN = 120
 PAGE_DELAY_SECONDS = 1.0
@@ -618,6 +626,71 @@ def microdata_job_posting(text):
     return posting if title else None
 
 
+def _inner_element(text, start):
+    """Inner HTML of the element opening at `start`, balanced on its tag name."""
+    opening = re.match(r"<([a-zA-Z0-9]+)\b[^>]*>", text[start:])
+    if not opening:
+        return ""
+    tag = opening.group(1).lower()
+    depth, pos = 1, start + opening.end()
+    for m in re.finditer(r"<(/?)" + tag + r"\b[^>]*>", text[pos:], re.I):
+        if m.group(0).endswith("/>"):
+            continue
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return text[pos:pos + m.start()]
+    return ""
+
+
+def description_text(fragment):
+    """Readable text of an HTML fragment: paragraphs and list items kept apart."""
+    t = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", str(fragment or ""), flags=re.S | re.I)
+    t = re.sub(r"</?(?:p|li|ul|ol|br|div|h[1-6]|section|article)\b[^>]*>", ". ", t, flags=re.I)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t))
+    t = re.sub(r"\s+", " ", t)
+    t = re.sub(r"(?:\.\s*){2,}", ". ", t).strip(" .")
+    return t[:DESCRIPTION_MAX]
+
+
+def page_description(text, posting=None):
+    """The vacancy's own text: JSON-LD description, else the schema.org
+    microdata element itemprop="description" (SAP SuccessFactors). None when
+    shorter than DESCRIPTION_MIN characters."""
+    if isinstance(text, (bytes, bytearray)):
+        text = text.decode("utf-8", "replace")
+    candidates = []
+    if isinstance(posting, dict) and isinstance(posting.get("description"), str):
+        candidates.append(posting["description"])
+    at = re.search(r'<[a-zA-Z0-9]+\b[^>]*itemprop=["\']description["\'][^>]*>', text or "")
+    if at:
+        candidates.append(_inner_element(text, at.start()))
+    for raw in candidates:
+        value = description_text(raw)
+        if len(value) >= DESCRIPTION_MIN and len(value.split()) >= 45:
+            return value
+    return None
+
+
+def load_descriptions():
+    try:
+        data = json.loads((HERE / DESCRIPTIONS_FILE).read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_descriptions(existing, collected, listed_urls):
+    """Keeps only jobs still listed; a newly read text replaces the old one."""
+    before = {u: t for u, t in existing.items() if isinstance(t, str)}
+    out = {u: t for u, t in before.items() if u in listed_urls}
+    out.update({u: t for u, t in collected.items() if u in listed_urls})
+    if out == before:
+        return len(out)  # Nothing changed: the file is not rewritten.
+    (HERE / DESCRIPTIONS_FILE).write_text(
+        json.dumps({u: out[u] for u in sorted(out)}, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    return len(out)
+
+
 def job_posting_from_html(text):
     """Extract the schema.org JobPosting declared by the page itself
     (JSON-LD first, then HTML microdata)."""
@@ -830,6 +903,10 @@ def scan_sitemap_board(board, state, current, listed_out=None):
                 continue
             state[url] = {"status": "ok", "checked_at": stamp}
             entries.append(entry)
+            if board.get("publish_descriptions"):
+                text = page_description(page, posting)
+                if text:
+                    COLLECTED_DESCRIPTIONS[entry["url"]] = text
             continue
         if errors_in_row >= MAX_CONSECUTIVE_PAGE_ERRORS:
             break  # Site in trouble: stop politely, retry next run.
@@ -1247,6 +1324,9 @@ def refresh():
     temp.replace(file)
     if state_used:
         save_state(sitemap_state)
+    published = {j["url"] for j in jobs if j.get("url")}
+    texts = save_descriptions(load_descriptions(), COLLECTED_DESCRIPTIONS, published)
+    print(f"Descriptions from official pages: {len(COLLECTED_DESCRIPTIONS)} read this run, {texts} published")
     print(f"Public radar: {len(jobs)} listed | {successful}/{checked} boards | "
           f"{discovered} new | {refreshed} reverified, no Supabase API calls.")
 

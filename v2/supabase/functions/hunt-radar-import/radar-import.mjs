@@ -116,3 +116,17 @@ export function resolveCompany(brand, companiesBySlug, companiesByName) {
 export function jobsToClose(importedRows, radarUrls) {
   return importedRows.filter(r => r?.primary_apply_url && !radarUrls.has(r.primary_apply_url)).map(r => r.id);
 }
+
+// Official vacancy texts the public radar read (descriptions.json): only
+// https URLs with a text of 250-12000 characters, at most `max` entries.
+export function descriptionsPayload(data, max = 2000) {
+  const out = {};
+  if (!data || typeof data !== "object" || Array.isArray(data)) return out;
+  for (const [url, text] of Object.entries(data)) {
+    if (Object.keys(out).length >= max) break;
+    if (!/^https:\/\//.test(url) || typeof text !== "string") continue;
+    if (text.length < 250 || text.length > 12000) continue;
+    out[url] = text;
+  }
+  return out;
+}

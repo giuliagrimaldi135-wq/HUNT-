@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {validateRadar,jobRow,resolveCompany,jobsToClose,slugify,trust,RUNNER} from "./radar-import.mjs";
+import {validateRadar,jobRow,resolveCompany,jobsToClose,slugify,trust,RUNNER,descriptionsPayload} from "./radar-import.mjs";
 
 const NOW=Date.parse("2026-12-11T12:00:00Z");
 const job=(o={})=>({id:"x",brand:"Gucci",title:"GUCCI Global Business Planning Intern",role:"Planning & Allocation",level:"internship",
@@ -70,4 +70,13 @@ test("unknown level is stored as entry_level but marked unknown, never claimed f
   const known = jobRow({ ...base, title: "Store Manager", level: "manager" }, "2026-12-21T00:00:00Z");
   assert.equal(known.seniority, "manager");
   assert.equal(known.metadata.level_source, "title");
+});
+
+test("official texts from the radar: https only, 250-12000 characters, bounded", () => {
+  const ok = "x".repeat(300);
+  const out = descriptionsPayload({ "https://careers.otb.net/job/A/1": ok, "http://x/1": ok, "https://x/2": "short",
+    "https://x/3": "y".repeat(12001), "https://x/4": 5 });
+  assert.deepEqual(Object.keys(out), ["https://careers.otb.net/job/A/1"]);
+  assert.deepEqual(descriptionsPayload([ok]), {});
+  assert.equal(Object.keys(descriptionsPayload({ "https://a/1": ok, "https://a/2": ok, "https://a/3": ok }, 2)).length, 2);
 });
