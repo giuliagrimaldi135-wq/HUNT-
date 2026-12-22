@@ -495,7 +495,7 @@ async function pushJourney(browser,base){
  const login=async(email,password)=>{
   await page.waitForSelector("#authForm");await page.fill("#email",email);await page.fill("#password",password);
   await page.click("#loginBtn");await page.waitForSelector(".shell");
-  await page.click('.nav [data-view="profile"]');await page.waitForSelector("#pushMsg");
+  await page.click('.nav [data-view="profile"]');await page.waitForSelector("#pushMsg",{state:"attached"});
  };
  await step(page,"Notifiche: associazione esplicita, preferenze isolate e logout",async()=>{
   await page.goto(base);
