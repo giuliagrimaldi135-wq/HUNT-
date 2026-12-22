@@ -77,3 +77,11 @@ test("the workflow no longer carries the publishable key or the public RPC",()=>
   assert.doesNotMatch(yml,/sb_publishable_/);
   assert.doesNotMatch(yml,/rest\/v1\/rpc\/hunt_egress_alert/);
 });
+test("radar runs start the monitor, which checks at most once every 3 hours for them",()=>{
+  const radar=readFileSync(new URL("../.github/workflows/hunt-public-radar.yml",import.meta.url),"utf8");
+  assert.match(radar,/gh workflow run hunt-supabase-guard\.yml --ref main --repo "\$GITHUB_REPOSITORY" -f source=radar/);
+  assert.match(yml,/needs: decide\n\s+if: needs\.decide\.outputs\.due == 'true'/);
+  assert.match(yml,/\[ "\$SOURCE" = radar \]/);
+  assert.match(yml,/3 hours ago/);
+  assert.match(yml,/select\(\.name == "guard" and \.conclusion == "success"\)/);
+});

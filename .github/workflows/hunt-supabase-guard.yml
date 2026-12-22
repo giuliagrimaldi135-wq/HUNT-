@@ -1,7 +1,8 @@
 name: HUNT Supabase Guard
 # Unattended check of the Supabase egress guard (PR B). Reads ONE small status
 # record (codes and level only, no user data, a few hundred bytes) four times a
-# day through the Edge Function hunt-egress-status, which accepts only this
+# day, and after public radar runs at most once every 3 hours, through the Edge
+# Function hunt-egress-status, which accepts only this
 # workflow's GitHub OIDC identity; public.hunt_egress_alert is not public. Opens a single GitHub issue when the
 # guard needs attention (GitHub e-mails the repository owner), updates it when
 # the codes change, and closes it when everything is back to normal.
@@ -9,9 +10,15 @@ on:
   schedule:
     - cron: "41 */6 * * *"
   workflow_dispatch:
+    inputs:
+      source:
+        description: "manual, or radar when started at the end of a public radar run"
+        required: false
+        default: manual
 
 permissions:
   contents: read
+  actions: read  # The decide job lists this workflow's previous runs.
   issues: write
   # OIDC: GitHub firma l'identità di questa esecuzione; la funzione
   # hunt-egress-status accetta solo questo workflow su main. Nessuna chiave salvata.
@@ -22,7 +29,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Scheduled runs are skipped by GitHub on busy days (22/12/2026: 2 of 4), so
+  # every public radar run also starts this monitor (source=radar). Those extra
+  # starts check only when no real check succeeded in the last 3 hours.
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      due: ${{ steps.last.outputs.due }}
+    steps:
+      - name: Skip a radar start if a check succeeded in the last 3 hours
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.inputs.source }}
+        run: |
+          due=true
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$SOURCE" = radar ]; then
+            cutoff=$(date -u -d '3 hours ago' +%s)
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/hunt-supabase-guard.yml/runs?status=success&per_page=20" \
+              --jq '.workflow_runs[] | "\(.id) \(.created_at)"') || runs=""
+            while read -r id created; do
+              [ -z "$id" ] && continue
+              [ "$id" = "$GITHUB_RUN_ID" ] && continue
+              [ "$(date -u -d "$created" +%s)" -lt "$cutoff" ] && break
+              # A run that skipped its check also ends in success: count only real checks.
+              if [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '[.jobs[] | select(.name == "guard" and .conclusion == "success")] | length')" != 0 ]; then
+                due=false; echo "Ultimo controllo riuscito: giro $id del $created"; break
+              fi
+            done <<< "$runs"
+          fi
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+          echo "Controllo da fare: $due (evento $GITHUB_EVENT_NAME, origine ${SOURCE:-pianificazione})"
   guard:
+    needs: decide
+    if: needs.decide.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:

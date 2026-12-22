@@ -179,3 +179,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+      # GitHub skips scheduled runs of the consumption monitor on busy days; the
+      # radar runs often and reliably, so it starts the monitor too. The monitor
+      # checks only if no check succeeded in the last 3 hours (one tiny read).
+      - name: Start the Supabase consumption monitor
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run hunt-supabase-guard.yml --ref main --repo "$GITHUB_REPOSITORY" -f source=radar || echo "::warning::Monitor dei consumi non avviato"
