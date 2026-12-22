@@ -418,6 +418,60 @@ async function privateViewRace(browser,base){
   if(!own.includes("Seconda Prova")||own.includes("Giulia Prova"))throw new Error("Risposta dell'account precedente ha sostituito i dati del secondo profilo");
   await healthy(page,errors,"Cambio account");
  });
+ await step(page,"Agenda: controlli locali e salvataggi durante il cambio account",async()=>{
+  await page.click("#logoutBtn");await page.waitForSelector("#authForm");
+  await login("giulia.prova@example.test","prova-e2e-123");
+  await page.click('.nav [data-view="applications"]');await page.waitForSelector(".agendaPage");
+  const count=()=>page.evaluate(()=>(globalThis.__HUNT_FAKE_LOG__||[]).filter(x=>x.startsWith("query ")).length);
+  const before=await count(),month=await page.textContent(".agCalHead strong");
+  await page.click('[data-ag-stage="done"]');
+  if(!await page.$('[data-ag-stage="done"].active'))throw new Error("Filtro concluse non applicato");
+  await page.click('[data-ag-stage="active"]');
+  await page.click('[data-ag-month="1"]');
+  if(await page.textContent(".agCalHead strong")===month)throw new Error("Mese successivo non applicato");
+  await page.click('[data-ag-month="-1"]');
+  if(await page.textContent(".agCalHead strong")!==month)throw new Error("Mese precedente non ripristinato");
+  await page.click(".agCalDay.is-today");
+  if(!await page.$(".agDayList"))throw new Error("Giorno del calendario non aperto");
+  await page.click(".agCalDay.is-today");
+  if(await page.$(".agDayList")||await count()!==before)throw new Error("Controlli agenda ricaricano il database");
+  // A second mutation of the same snapshot must not be sent while a save is
+  // pending. The first update itself must still refresh the current view.
+  await page.click('[data-ag-do="details"]');
+  await page.fill('[data-panel="details"] [data-f="notes"]',"Appunto sintetico salvato");
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"applications",op:"update"}});
+  await page.click("[data-ag-save-details]");
+  await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  if(!await page.isDisabled("[data-ag-done]")||!await page.isDisabled('[data-panel="details"] [data-f="notes"]'))throw new Error("Controlli modificabili durante un salvataggio");
+  const updates=await page.evaluate(()=>{const n=globalThis.__HUNT_FAKE_LOG__.filter(x=>x==="query applications update").length;document.querySelector("[data-ag-done]")?.click();return n});
+  await page.waitForTimeout(100);
+  if(await page.evaluate(()=>globalThis.__HUNT_FAKE_LOG__.filter(x=>x==="query applications update").length)!==updates)throw new Error("Due aggiornamenti concorrenti della stessa agenda");
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());
+  await page.waitForFunction(()=>!document.querySelector(".agendaPage")?.hasAttribute("aria-busy")&&document.querySelector('[data-panel="details"]')?.hidden);
+  await page.click('[data-ag-do="details"]');
+  if(await page.locator('[data-panel="details"] [data-f="notes"]').inputValue()!=="Appunto sintetico salvato")throw new Error("Appunto non riletto dopo il salvataggio");
+  await page.click('[data-panel="details"] [data-ag-close]');
+  // Simulate a manual application write whose response arrives after logout.
+  await page.click("#agAddOpen");
+  await page.fill("#agAddBrand","Brand sintetico di prova");
+  await page.fill("#agAddRole","Ruolo sintetico di prova");
+  await page.fill("#agAddCity","Milano");
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"applications",op:"insert"}});
+  await page.click("#agAddSave");await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  await page.click('.nav [data-view="profile"]');await page.waitForSelector(".profileAccountStrip");
+  await page.click("#logoutBtn");await page.waitForSelector("#authForm");
+  await login("beta.seconda@example.test","prova-e2e-789");
+  await page.click('.nav [data-view="profile"]');
+  await page.waitForFunction(()=>document.querySelector(".profileAccountStrip")?.textContent.includes("Seconda Prova"));
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());
+  await page.waitForTimeout(400);
+  const state=await page.evaluate(()=>({
+   profile:document.querySelector(".profileAccountStrip")?.textContent||"",
+   rows:JSON.parse(localStorage.getItem("__hunt_fake_db")).applications.filter(x=>x.metadata?.brand==="Brand sintetico di prova").map(x=>x.user_id)
+  }));
+  if(!state.profile.includes("Seconda Prova")||!state.rows.includes("11111111-1111-4111-8111-111111111111")||state.rows.length!==1)throw new Error("Scrittura tardiva ha coinvolto l'altro account");
+  await healthy(page,errors,"Agenda e cambio account");
+ });
  await context.close();
 }
 

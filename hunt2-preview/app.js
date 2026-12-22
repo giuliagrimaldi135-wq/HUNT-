@@ -1711,11 +1711,12 @@ let agendaStage="active";
 let agendaDay=null;
 async function renderApplications(){
  if(!currentUser)return;
- const isCurrent=beginPrivateView();
+ const owner=currentUser.id,isCurrent=beginPrivateView();
  currentView="applications";
- const [{data:applications,error},{data:sentOutreach,error:outreachError}]=await Promise.all([
-  supabase.from("applications").select("*").eq("user_id",currentUser.id).order("updated_at",{ascending:false}),
-  supabase.from("user_outreach_drafts").select("outreach_key,brand_name,status,updated_at").eq("user_id",currentUser.id).eq("status","applied")
+ const [{data:applications,error},{data:sentOutreach,error:outreachError},personRes]=await Promise.all([
+  supabase.from("applications").select("*").eq("user_id",owner).order("updated_at",{ascending:false}),
+  supabase.from("user_outreach_drafts").select("outreach_key,brand_name,status,updated_at").eq("user_id",owner).eq("status","applied"),
+  Promise.resolve(supabase.from("profiles").select("display_name").eq("user_id",owner).maybeSingle()).catch(()=>({data:null,error:true}))
  ]);
  if(!isCurrent())return;
  const apps=(applications||[]).filter(visibleInAgenda);
@@ -1735,6 +1736,30 @@ async function renderApplications(){
  const fmtDay=iso=>new Date(iso).toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
  const fmtTime=iso=>new Date(iso).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
  const toLocalInput=iso=>{if(!iso)return "";const d=new Date(iso);if(isNaN(d))return "";const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};
+ const myName=personRes.error?"":personRes.data?.display_name||"";
+ const active=el=>isCurrent()&&currentUser?.id===owner&&!!el?.isConnected;
+ let pending=false;
+ // A single mutation per agenda view avoids sending conflicting updates based
+ // on the same history snapshot; navigation and account changes stay allowed.
+ const write=async(button,task,msgEl=null,failLabel="Non salvato")=>{
+   if(!active(button)||button.disabled||pending)return false;
+   pending=true;
+   const locked=[...document.querySelectorAll(".agendaPage input,.agendaPage select,.agendaPage textarea,#agAddOpen,#agAddSave,[data-ag-stage],[data-ag-month],[data-ag-day],[data-ag-done],[data-ag-do],[data-ag-sent],[data-ag-save-next],[data-ag-outcome],[data-ag-save-details]")].filter(el=>!el.disabled);
+   locked.forEach(el=>el.disabled=true);
+   const page=document.querySelector(".agendaPage");page?.setAttribute("aria-busy","true");
+   if(msgEl)msgEl.textContent="Salvataggio…";
+   const fail=message=>{if(!active(button))return;if(msgEl)msgEl.textContent=failLabel+": "+message;else alert(message)};
+   try{
+     const {error}=await task();
+     if(!active(button))return false;
+     if(error){fail(error.message);return false}
+     return true;
+   }catch{fail("Connessione non disponibile. Riprova.");return false}
+   finally{pending=false;if(isCurrent()){locked.forEach(el=>{if(el.isConnected)el.disabled=false});page?.removeAttribute("aria-busy")}}
+ };
+ const reload=()=>{if(isCurrent())renderApplications()};
+ const draw=()=>{
+ if(!isCurrent())return;
  const items=agendaItems(apps,now);
  const agendaHtml=items.length?items.slice(0,8).map(it=>{
    const j=byId.get(it.app.job_id);
@@ -1848,25 +1873,26 @@ async function renderApplications(){
   '<section class="section"><h2>Le prossime date</h2><div class="agTop"><section class="agUpcoming"><ul>'+agendaHtml+'</ul></section>'+calHtml+'</div></section>')+
   (outreachError?'<div class="msg bad">Non riesco a leggere le spontanee: '+esc(outreachError.message)+'</div>':"")+'</div>');
  bindNav();
- document.querySelectorAll("[data-app-folder]").forEach(b=>b.onclick=()=>renderOpportunityFolder(b.dataset.appFolder));
- document.querySelectorAll("[data-outreach-folder]").forEach(b=>b.onclick=async()=>{if(await renderOutreach())openOutreachFolder(b.dataset.outreachFolder)});
+ document.querySelectorAll("[data-app-folder]").forEach(b=>b.onclick=()=>{if(active(b))renderOpportunityFolder(b.dataset.appFolder)});
+ document.querySelectorAll("[data-outreach-folder]").forEach(b=>b.onclick=async()=>{if(!active(b))return;const key=b.dataset.outreachFolder;if(await renderOutreach()&&currentUser?.id===owner&&currentView==="outreach")openOutreachFolder(key)});
  const addPanel=document.getElementById("agAddPanel");
- document.getElementById("agAddOpen").onclick=()=>{addPanel.hidden=false;document.getElementById("agAddBrand").focus()};
- document.getElementById("agAddClose").onclick=()=>{addPanel.hidden=true};
+ document.getElementById("agAddOpen").onclick=()=>{if(!active(addPanel)||pending)return;addPanel.hidden=false;document.getElementById("agAddBrand").focus()};
+ document.getElementById("agAddClose").onclick=()=>{if(active(addPanel)&&!pending)addPanel.hidden=true};
  document.getElementById("agAddSave").onclick=async()=>{
+   if(!active(addPanel)||pending)return;
    const out=document.getElementById("agAddMsg"),btn=document.getElementById("agAddSave");
    const r=manualApplication({brand:document.getElementById("agAddBrand").value,role:document.getElementById("agAddRole").value,city:document.getElementById("agAddCity").value,appliedDay:document.getElementById("agAddDay").value});
    if(r.error){out.textContent=r.error;return}
-   btn.disabled=true;out.textContent="Salvataggio…";
-   const {error:e}=await supabase.from("applications").insert({...r.row,user_id:currentUser.id});
-   if(e){btn.disabled=false;out.textContent="Non salvata: "+e.message;return}
-   agendaStage="active";renderApplications();
+   if(await write(btn,()=>supabase.from("applications").insert({...r.row,user_id:owner}),out,"Non salvata")&&isCurrent()){
+     agendaStage="active";reload();
+   }
  };
- document.querySelectorAll("[data-ag-stage]").forEach(b=>b.onclick=()=>{agendaStage=b.dataset.agStage;renderApplications()});
- document.querySelectorAll("[data-ag-month]").forEach(b=>b.onclick=()=>{const d=new Date(agendaMonth.y,agendaMonth.m+Number(b.dataset.agMonth),1);agendaMonth={y:d.getFullYear(),m:d.getMonth()};agendaDay=null;renderApplications()});
- document.querySelectorAll("[data-ag-day]").forEach(b=>b.onclick=()=>{agendaDay=agendaDay===b.dataset.agDay?null:b.dataset.agDay;renderApplications()});
+ document.querySelectorAll("[data-ag-stage]").forEach(b=>b.onclick=()=>{if(!active(b)||pending)return;agendaStage=b.dataset.agStage;draw()});
+ document.querySelectorAll("[data-ag-month]").forEach(b=>b.onclick=()=>{if(!active(b)||pending)return;const d=new Date(agendaMonth.y,agendaMonth.m+Number(b.dataset.agMonth),1);agendaMonth={y:d.getFullYear(),m:d.getMonth()};agendaDay=null;draw()});
+ document.querySelectorAll("[data-ag-day]").forEach(b=>b.onclick=()=>{if(!active(b)||pending)return;agendaDay=agendaDay===b.dataset.agDay?null:b.dataset.agDay;draw()});
  const byAppId=new Map(apps.map(a=>[String(a.id),a]));
  document.querySelectorAll("[data-ag-ics]").forEach(b=>b.onclick=()=>{
+   if(!active(b))return;
    const a=byAppId.get(b.dataset.agIcs);if(!a)return;
    const j=byId.get(a.job_id),kind=a.metadata?.next_action_kind||"other";
    const ics=icsFor({title:(ACTION_LABEL[kind]||"Promemoria")+": "+title(a),at:a.next_action_at,description:kind==="follow_up"?"Sollecito gentile sulla candidatura inviata.":"Promemoria dalla tua agenda HUNT.",url:j?.primary_apply_url||""});
@@ -1875,25 +1901,15 @@ async function renderApplications(){
    setTimeout(()=>URL.revokeObjectURL(link.href),2000);
  });
  document.querySelectorAll("[data-ag-done]").forEach(b=>b.onclick=async()=>{
+   if(!active(b)||pending)return;
    const a=byAppId.get(b.dataset.agDone);if(!a)return;
    const kind=a.metadata?.next_action_kind||"other",nowIso=new Date().toISOString();
    const history=[...(a.metadata?.history||[]),{at:nowIso,done:kind}];
-   b.disabled=true;
-   const {error}=await supabase.from("applications").update({next_action_at:null,metadata:{...(a.metadata||{}),next_action_kind:null,history},updated_at:nowIso}).eq("id",a.id).eq("user_id",currentUser.id);
-   if(error){b.disabled=false;alert(error.message);return}
-   renderApplications();
+   if(await write(b,()=>supabase.from("applications").update({next_action_at:null,metadata:{...(a.metadata||{}),next_action_kind:null,history},updated_at:nowIso}).eq("id",a.id).eq("user_id",owner)))reload();
  });
- const person=await getProfile().catch(()=>null);
- if(!isCurrent())return;
- const myName=person?.display_name||"";
  const cardOf=el=>el.closest("[data-ag-card]");
  const openPanel=(card,name)=>{card.querySelectorAll(".agPanel").forEach(p=>p.hidden=p.dataset.panel!==name);const p=card.querySelector('[data-panel="'+name+'"]');p?.querySelector("select,input,textarea")?.focus();return p};
- const save=async(a,patch,msgEl)=>{
-   if(msgEl)msgEl.textContent="Salvataggio…";
-   const {error}=await supabase.from("applications").update({...patch,updated_at:new Date().toISOString()}).eq("id",a.id).eq("user_id",currentUser.id);
-   if(error){if(msgEl)msgEl.textContent="Non salvato: "+error.message;else alert(error.message);return false}
-   return true;
- };
+ const save=(a,patch,msgEl,button)=>write(button,()=>supabase.from("applications").update({...patch,updated_at:new Date().toISOString()}).eq("id",a.id).eq("user_id",owner),msgEl);
  const messageFor=(a,kind)=>{
    const base={role:byId.get(a.job_id)?.canonical_title||a.metadata?.role||"la posizione",company:brandOf(a)||"il vostro team",contact:a.metadata?.contact_name||"",name:myName};
    const step=stepOf(a),at=a.metadata?.step_at||a.next_action_at;
@@ -1901,12 +1917,13 @@ async function renderApplications(){
    if(kind==="follow_up_interview")return {title:"Sollecito dopo il colloquio",...followUpAfterInterview({...base,interviewAt:at,step})};
    return {title:"Sollecito sulla candidatura",...followUpAfterApplication({...base,appliedAt:a.applied_at})};
  };
- document.querySelectorAll("[data-ag-close]").forEach(b=>b.onclick=()=>{const p=b.closest(".agPanel");if(p)p.hidden=true});
+ document.querySelectorAll("[data-ag-close]").forEach(b=>b.onclick=()=>{if(!active(b)||pending)return;const p=b.closest(".agPanel");if(p)p.hidden=true});
  document.querySelectorAll("[data-ag-do]").forEach(b=>b.onclick=async()=>{
+   if(!active(b)||pending)return;
    const a=byAppId.get(b.dataset.id),card=cardOf(b);if(!a||!card)return;
    const what=b.dataset.agDo;
    if(what==="next"||what==="details"||what==="outcome"){openPanel(card,what);return}
-   if(what==="sent"){b.disabled=true;const nowIso=new Date().toISOString();if(await save(a,{...appliedPayload(nowIso,a.metadata||{}),metadata:{...appliedPayload(nowIso,a.metadata||{}).metadata,step:"applied"}}))renderApplications();else b.disabled=false;return}
+   if(what==="sent"){const nowIso=new Date().toISOString();if(await save(a,{...appliedPayload(nowIso,a.metadata||{}),metadata:{...appliedPayload(nowIso,a.metadata||{}).metadata,step:"applied"}},null,b))reload();return}
    if(what==="ics"){const j=byId.get(a.job_id),at=a.metadata?.step_at||a.next_action_at;if(!at)return;
      const ics=icsFor({title:STEP_LABEL[stepOf(a)]+": "+title(a),at,description:"Rileggi il dossier su HUNT prima dell’incontro.",url:j?.primary_apply_url||""});
      const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));link.download="hunt-colloquio.ics";document.body.appendChild(link);link.click();link.remove();return}
@@ -1916,33 +1933,36 @@ async function renderApplications(){
      p.querySelector('[data-f="msg_subject"]').value=m.subject;p.querySelector('[data-f="msg_body"]').value=m.body;
      const refresh=()=>{p.querySelector("[data-ag-mailto]").href=mailtoLink({subject:p.querySelector('[data-f="msg_subject"]').value,body:p.querySelector('[data-f="msg_body"]').value})};
      refresh();p.querySelectorAll("input,textarea").forEach(x=>x.oninput=refresh);
+     p.querySelector("[data-ag-mailto]").onclick=e=>{if(!active(b))e.preventDefault()};
    }
  });
  document.querySelectorAll("[data-ag-copy]").forEach(b=>b.onclick=async()=>{
+   if(!active(b))return;
    const p=b.closest(".agPanel"),out=p.querySelector("[data-ag-msg]");
-   try{await navigator.clipboard.writeText(p.querySelector('[data-f="msg_subject"]').value+"\n\n"+p.querySelector('[data-f="msg_body"]').value);out.textContent="Copiato"}catch{out.textContent="Seleziona il testo e copialo a mano"}
+   try{await navigator.clipboard.writeText(p.querySelector('[data-f="msg_subject"]').value+"\n\n"+p.querySelector('[data-f="msg_body"]').value);if(active(b))out.textContent="Copiato"}catch{if(active(b))out.textContent="Seleziona il testo e copialo a mano"}
  });
  document.querySelectorAll("[data-ag-sent]").forEach(b=>b.onclick=async()=>{
+   if(!active(b)||pending)return;
    const a=byAppId.get(b.dataset.agSent),p=b.closest(".agPanel");if(!a)return;
    const kind=p.dataset.kind,nowIso=new Date().toISOString();
    const history=[...(a.metadata?.history||[]),{at:nowIso,sent:kind}];
    const meta={...(a.metadata||{}),history,...(kind==="thank_you"?{thanked:true}:{})};
    // After a follow-up, the next reminder comes a week later.
    const next=kind==="thank_you"?a.next_action_at:new Date(Date.now()+7*86400000).toISOString();
-   b.disabled=true;
-   if(await save(a,{metadata:{...meta,next_action_kind:kind==="thank_you"?a.metadata?.next_action_kind:"follow_up"},next_action_at:next},p.querySelector("[data-ag-msg]")))renderApplications();else b.disabled=false;
+   if(await save(a,{metadata:{...meta,next_action_kind:kind==="thank_you"?a.metadata?.next_action_kind:"follow_up"},next_action_at:next},p.querySelector("[data-ag-msg]"),b))reload();
  });
  document.querySelectorAll("[data-ag-save-next]").forEach(b=>b.onclick=async()=>{
+   if(!active(b)||pending)return;
    const a=byAppId.get(b.dataset.agSaveNext),card=cardOf(b),p=b.closest(".agPanel");if(!a)return;
    const step=p.querySelector('[data-f="step"]').value,when=p.querySelector('[data-f="step_at"]').value,contact=p.querySelector('[data-f="contact"]').value.trim();
    const out=p.querySelector("[data-ag-msg]");
    if(!when){out.textContent="Inserisci la data";return}
    const at=new Date(when).toISOString(),nowIso=new Date().toISOString();
    const meta={...(a.metadata||{}),step,step_at:at,thanked:false,contact_name:contact||a.metadata?.contact_name||"",next_action_kind:step==="offer"?"deadline":"interview",history:[...(a.metadata?.history||[]),{at:nowIso,step,step_at:at}]};
-   b.disabled=true;
-   if(await save(a,{status:statusForStep(step),next_action_at:at,metadata:meta},out))renderApplications();else b.disabled=false;
+   if(await save(a,{status:statusForStep(step),next_action_at:at,metadata:meta},out,b))reload();
  });
  document.querySelectorAll("[data-ag-outcome]").forEach(b=>b.onclick=async()=>{
+   if(!active(b)||pending)return;
    const a=byAppId.get(b.dataset.id);if(!a)return;
    const o=b.dataset.agOutcome,nowIso=new Date().toISOString();
    if(STEP_LABEL[o]){ // next interview step or offer: ask for its date
@@ -1951,15 +1971,16 @@ async function renderApplications(){
      p.querySelector('[data-f="step_at"]').focus();return;
    }
    const meta={...(a.metadata||{}),step:"outcome",outcome:o,next_action_kind:null,history:[...(a.metadata?.history||[]),{at:nowIso,outcome:o}]};
-   b.disabled=true;
-   if(await save(a,{status:statusForStep("outcome",o),next_action_at:null,metadata:meta}))renderApplications();else b.disabled=false;
+   if(await save(a,{status:statusForStep("outcome",o),next_action_at:null,metadata:meta},null,b))reload();
  });
  document.querySelectorAll("[data-ag-save-details]").forEach(b=>b.onclick=async()=>{
+   if(!active(b)||pending)return;
    const a=byAppId.get(b.dataset.agSaveDetails),p=b.closest(".agPanel");if(!a)return;
    const d=p.querySelector('[data-f="applied_at"]').value;
-   b.disabled=true;
-   if(await save(a,{applied_at:d?new Date(d+"T09:00:00").toISOString():a.applied_at,notes:p.querySelector('[data-f="notes"]').value||null,metadata:{...(a.metadata||{}),contact_name:p.querySelector('[data-f="contact_d"]').value.trim()}},p.querySelector("[data-ag-msg]")))renderApplications();else b.disabled=false;
+   if(await save(a,{applied_at:d?new Date(d+"T09:00:00").toISOString():a.applied_at,notes:p.querySelector('[data-f="notes"]').value||null,metadata:{...(a.metadata||{}),contact_name:p.querySelector('[data-f="contact_d"]').value.trim()}},p.querySelector("[data-ag-msg]"),b))reload();
  });
+ };
+ draw();
 }
 
 /* Spontanee: rebuild the original HUNT folder using public evidence and private drafts. */
