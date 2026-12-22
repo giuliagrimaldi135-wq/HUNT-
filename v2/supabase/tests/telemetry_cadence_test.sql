@@ -23,6 +23,20 @@ insert into hunt_ops.function_usage_hourly(bucket, function_name, bytes, request
 values (date_trunc('hour', (select t from tc) - interval '20 hours'), 'hunt-global-news', 115000, 6, 1, 0);
 select pg_temp.check(not (hunt_ops.function_telemetry('hunt-global-news', (select t from tc))->>'trusted')::boolean, 'half the dispatched runs measured => untrusted');
 
+-- 5 giri lanciati e 4 misurati (80 %): affidabile, come la regola sui giri mancanti.
+delete from cron.job_run_details; delete from hunt_ops.function_usage_hourly;
+insert into cron.job_run_details(jobid, status, start_time)
+select j.jobid, 'succeeded', (select t from tc) - make_interval(hours => h)
+from cron.job j, unnest(array[4, 12, 20, 28, 36]) h where j.jobname = 'hunt-global-news-5m';
+insert into hunt_ops.function_usage_hourly(bucket, function_name, bytes, requests, runs, empty_runs)
+select date_trunc('hour', (select t from tc) - make_interval(hours => h)), 'hunt-global-news', 115000, 6, 1, 0 from unnest(array[4, 12, 20, 28]) h;
+select pg_temp.check((hunt_ops.function_telemetry('hunt-global-news', (select t from tc))->>'trusted')::boolean, '4 of 5 dispatched runs measured => trusted');
+delete from hunt_ops.function_usage_hourly where function_name = 'hunt-global-news';
+delete from cron.job_run_details;
+insert into cron.job_run_details(jobid, status, start_time)
+select j.jobid, 'succeeded', (select t from tc) - make_interval(hours => h)
+from cron.job j, unnest(array[20, 44]) h where j.jobname = 'hunt-global-news-5m';
+
 -- Funzione frequente (70 giri lanciati) con solo 2 giri misurati: resta non affidabile.
 insert into cron.job_run_details(jobid, status, start_time)
 select j.jobid, 'succeeded', (select t from tc) - make_interval(mins => 30 * g)
