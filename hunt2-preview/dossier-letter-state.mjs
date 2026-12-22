@@ -1,10 +1,20 @@
 // Keep the source of a saved letter separate from the CV currently selected.
 // Non-cryptographic change indicator only; never use for authorization.
-export function letterJobFingerprint(job={}){
- const value=JSON.stringify([job.id||"",job.canonical_title||"",job.primary_apply_url||"",String(job.description||"").replace(/\s+/g," ").trim()]);
+const vacancyFields=job=>[job.id||"",job.canonical_title||"",job.primary_apply_url||"",String(job.description||"").replace(/\s+/g," ").trim()];
+const fullVacancyFields=job=>[...vacancyFields(job),job.company_id||"",job.companies?.name||"",job.city||""];
+function fingerprint(fields,version){
+ const value=JSON.stringify(fields);
  let hash=2166136261;
  for(let i=0;i<value.length;i++){hash=Math.imul(hash^value.charCodeAt(i),16777619)>>>0}
- return "v1-"+hash.toString(16).padStart(8,"0");
+ return version+"-"+hash.toString(16).padStart(8,"0");
+}
+export function letterJobFingerprint(job={}){return fingerprint(fullVacancyFields(job),"v2")}
+export function letterVacancyChanged(opened={},fresh={}){
+ return JSON.stringify(fullVacancyFields(opened))!==JSON.stringify(fullVacancyFields(fresh));
+}
+export function letterCvChanged(opened,fresh){
+ return !opened?.id||!fresh?.id||opened.id!==fresh.id||fresh.active!==true||
+  !opened.updated_at||!fresh.updated_at||opened.updated_at!==fresh.updated_at;
 }
 const priorCvId=from=>Object.hasOwn(from,"letter_cv_id")?from.letter_cv_id:from.cv_id||null;
 export function letterSourceNotice(from={},cv,job){
@@ -12,7 +22,10 @@ export function letterSourceNotice(from={},cv,job){
  if(!sourceCv)return "Questa lettera è salvata, ma il CV usato per scriverla non è identificabile. Verificala prima dell’invio.";
  if(!cv||sourceCv!==cv.id)return "Questa lettera è stata scritta con un altro CV. Il testo salvato non cambia: seleziona il CV originale oppure genera una nuova versione prima dell’invio.";
  if(from.letter_cv_updated_at&&cv.updated_at&&from.letter_cv_updated_at!==cv.updated_at)return "Il CV è stato aggiornato dopo la stesura della lettera. Verifica il testo o genera una nuova versione.";
- if(from.letter_job_fingerprint&&from.letter_job_fingerprint!==letterJobFingerprint(job))return "L’annuncio è cambiato dopo la stesura della lettera. Verifica i requisiti o genera una nuova versione.";
+ const legacy=String(from.letter_job_fingerprint||"").startsWith("v1-");
+ const currentFingerprint=legacy?fingerprint(vacancyFields(job||{}),"v1"):letterJobFingerprint(job||{});
+ if(from.letter_job_fingerprint&&from.letter_job_fingerprint!==currentFingerprint)return "L’annuncio è cambiato dopo la stesura della lettera. Verifica i requisiti o genera una nuova versione.";
+ if(legacy)return "Questa lettera è precedente ai controlli completi di azienda e sede. Verificala prima dell’invio.";
  if(!from.letter_cv_updated_at||!cv.updated_at||!from.letter_job_fingerprint)return "Questa lettera è precedente ai controlli di aggiornamento di CV e annuncio. Verificala prima dell’invio.";
  return "";
 }

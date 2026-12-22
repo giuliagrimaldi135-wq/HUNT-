@@ -37,10 +37,19 @@ const BUSINESS_NEWS = /(open|apre|apertura|inaugur|flagship|store|negoz|boutique
 function validNewsUrl(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password;}catch{return false;}}
 function newsEvidence(story,company){return {origin:"Notizia su "+company,value:clean(story.title)+" · "+clean(story.source)+" · "+story.date+" · "+story.url};}
 
+// Require the company in the actual quoted headline, not merely in a search
+// hit in the summary. Common single-word brands have ambiguous ordinary meanings;
+// in those cases use the vacancy instead of claiming a news connection.
+const headlineKey=value=>(" "+clean(value).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()+" ");
+const AMBIGUOUS_BRAND=new Set(["ami","on","cos","gap","coach","guess","boss","mango","diesel","acne","target","next","theory"]);
+export function headlineNamesCompany(title,company){
+ const name=headlineKey(company).trim();
+ return name.length>=3&&!AMBIGUOUS_BRAND.has(name)&&headlineKey(title).includes(" "+name+" ");
+}
 // The company's most recent business news (last 75 days), if any.
-export function pickCompanyNews(news = [], now = Date.now()) {
+export function pickCompanyNews(news = [], now = Date.now(), company = null) {
   return (news || [])
-    .filter((n) => n && n.title && clean(n.title).length<=180 && n.date && clean(n.source) && validNewsUrl(n.url) && now - Date.parse(n.date) <= 75 * 86400000 && now >= Date.parse(n.date) && BUSINESS_NEWS.test(n.title + " " + (n.summary || "")))
+    .filter((n) => n && n.title && (company===null||headlineNamesCompany(n.title,company)) && clean(n.title).length<=180 && n.date && clean(n.source) && validNewsUrl(n.url) && now - Date.parse(n.date) <= 75 * 86400000 && now >= Date.parse(n.date) && BUSINESS_NEWS.test(n.title + " " + (n.summary || "")))
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0] || null;
 }
 
@@ -115,7 +124,7 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   const fileName = ("Lettera di presentazione " + company + " " + lastName).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() + ".docx";
   // The letter is written in the language of the posting.
   if (isEnglish(description)) {
-    const storyEn = pickCompanyNews(news, now);
+    const storyEn = pickCompanyNews(news, now, company);
     const availabilityEn = /subito/i.test(availability) ? "I can start right away." : (availability.match(/da ([a-zà-ù]+ \d{4})/i) ? "I'm available from " + englishMonth(availability.match(/da ([a-zà-ù]+ \d{4})/i)[1]) + "." : "");
     const en = englishLetter({ job, p, person, company, role, wanted, story: storyEn, contacts: contactsAll, availabilityEn, now });
     const build = (paras) => [en.header.name + (en.header.contact ? "\n" + en.header.contact : ""), en.header.date, en.header.recipient, en.greeting, ...paras, en.closing].join("\n\n");
@@ -136,7 +145,7 @@ export function prepareCoverLetter({ job = {}, cv = null, name = "", news = [], 
   // The posting's own words for up to 3 activities, covered ones first.
   const terms = [...new Set([...coveredTopics, ...wanted].map((t) => wordAt(description, t.re)).filter(Boolean))].slice(0, 3);
   const city = cityIt(String(job.city || "").split(",")[0].trim());
-  const story = pickCompanyNews(news, now);
+  const story = pickCompanyNews(news, now, company);
 
 
   // 1. Hook: a real detail of the company (recent news) or of the posting.

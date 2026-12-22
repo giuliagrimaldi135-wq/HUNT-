@@ -3,7 +3,7 @@ import { checkRequirements, assessDossier, applicationInsight, newsTeaser } from
 import { interpretCvText, withCvGaps } from "./cv-interpreter.js?v=20261215-4";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261221-dossier";
-import {letterSourceNotice,saveLetterMetadata} from "./dossier-letter-state.mjs?v=20261221-1";
+import {letterSourceNotice,saveLetterMetadata,letterVacancyChanged,letterCvChanged} from "./dossier-letter-state.mjs?v=20261222-source-check";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261222-evidence-guard";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261222-evidence-guard";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261221-lang";
@@ -11,7 +11,7 @@ import {FEED_CV_COLUMNS,resolveFeedCv} from "./feed-cv-policy.mjs?v=20261221-1";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,subscriptionRegisteredFor,enablePush,disablePush,disconnectPushOnLogout,testNotification} from "./push-client.mjs?v=20261222-notification-owner";
 import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
-import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-chronology";
+import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-source-check";
 import {isActionablePreviewJob,dossierAvailability} from "./job-actionability.mjs?v=20261222-dossier-availability";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261222-chronology";
 import {resolveDirectVacancies} from "./outreach-vacancies.mjs?v=20261221-1";
@@ -927,8 +927,9 @@ function opportunityCard(row,isNew=false){
 
 // Read only the fields needed to confirm current availability, without loading CVs
 // or the complete dossier. The account-scoped client refuses a switched session.
-async function readDossierJobState(db,jobId){
- const {data,error}=await db.from("jobs").select("id,company_id,state,last_verified_at,canonical_title,quality_quarantine:metadata->quality_quarantine").eq("id",jobId).maybeSingle();
+async function readDossierJobState(db,jobId,letterSource=false){
+ const fields="id,company_id,state,last_verified_at,canonical_title,quality_quarantine:metadata->quality_quarantine";
+ const {data,error}=await db.from("jobs").select(fields+(letterSource?",description,city,primary_apply_url,companies(name)":"")).eq("id",jobId).maybeSingle();
  if(error||!data)throw new Error("Impossibile confermare lo stato dell’annuncio.");
  return data;
 }
@@ -1335,14 +1336,16 @@ function bindLetter(row,cv,isCurrent){
    const originalText=area?.value,originalSubject=subject?.value;
    try{
    const assertCurrent=()=>{if(!active())throw new Error("Sessione cambiata.")};
-   const fresh=await readDossierJobState(privateAccountClient(owner,assertCurrent),row.job.id);
+   const db=privateAccountClient(owner,assertCurrent);
+   const fresh=await readDossierJobState(db,row.job.id,true);
    if(!active())return;
-   const titleChanged=fresh.canonical_title!==row.job.canonical_title;
+   const sourceChanged=letterVacancyChanged(row.job,fresh);
    row.job.state=fresh.state;
    row.job.last_verified_at=fresh.last_verified_at;
-   row.job.canonical_title=fresh.canonical_title;
+   // Keep the opened source immutable: a previous generated draft must retain
+   // the original fingerprint even if the title changes before it is saved.
    row.job.metadata={...row.job.metadata,quality_quarantine:fresh.quality_quarantine??fresh.metadata?.quality_quarantine??null};
-   const availability=dossierAvailability(row.job);
+   const availability=dossierAvailability({...row.job,canonical_title:fresh.canonical_title});
    if(!availability.canPrepare){
      const label=document.getElementById("dossierAvailabilityLabel"),notice=document.getElementById("dossierAvailabilityNotice");
      if(label)label.textContent=availability.label;
@@ -1362,16 +1365,27 @@ function bindLetter(row,cv,isCurrent){
      else redraw({reason:availability.message,canGenerate:false});
      return;
    }
-   if(titleChanged){
+   if(sourceChanged){
      const message="L’annuncio è cambiato. Riapri il dossier per aggiornare i dati prima di generare una lettera.";
      if(control)control.remove();
      if(area&&status)status.textContent=message;
      else redraw({reason:message,canGenerate:false});
      return;
    }
+   // Check only the chosen CV revision; never retrieve the full CV again here.
+   const cvRes=cv?.id?await db.from("user_cvs").select("id,updated_at,active").eq("id",cv.id).eq("user_id",owner).eq("active",true).maybeSingle():{data:null};
+   if(!active())return;
+   if(cvRes.error)throw new Error("Impossibile confermare la versione del CV.");
+   if(letterCvChanged(cv,cvRes.data)){
+     const message="Il CV è stato aggiornato o non è più disponibile. Riapri il dossier prima di generare una lettera.";
+     if(control)control.remove();
+     if(area&&status)status.textContent=message;
+     else redraw({reason:message,canGenerate:false});
+     return;
+   }
    const [personRes,careerRes]=await Promise.all([
-     supabase.from("profiles").select("display_name").eq("user_id",owner).maybeSingle(),
-     supabase.from("career_preferences").select("preferences").eq("user_id",owner).maybeSingle()
+     db.from("profiles").select("display_name").eq("user_id",owner).maybeSingle(),
+     db.from("career_preferences").select("preferences").eq("user_id",owner).maybeSingle()
    ]);
    if(!active())return;
    if(personRes.error||careerRes.error)throw new Error("Dati del profilo non disponibili.");
