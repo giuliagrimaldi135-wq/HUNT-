@@ -1,6 +1,7 @@
 // Preferences-only ranking. This module NEVER inspects CVs or private data.
 // Users explicitly select job families and cities on their own device.
 import {isEarly,normalized,validPublicJob,parsedDate} from "./radar-policy.mjs";
+import {localityTerms,placeInText,normalizePlace} from "../locality.mjs";
 export const FAMILIES=[
  "Merchandising","Buying","Planning & Allocation","Product Management & Development",
  "Retail & Retail Operations","E-commerce & Digital","Visual Merchandising",
@@ -30,6 +31,7 @@ function locationMatch(job,cities){
  const location=normalizeCity(job.city||"");
  if(!location)return false;
  return cities.some(x=>{
+  if(normalizePlace(x)==="lugano e ticino")return placeInText(job.city||"",localityTerms([x]));
   const pref=normalizeCity(x);
   return pref.length>=3 && (location===pref||location.startsWith(pref+",")||location.includes(","+pref+",")||location.startsWith(pref+" "));
  });
