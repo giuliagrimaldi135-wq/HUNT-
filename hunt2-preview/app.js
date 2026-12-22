@@ -1002,6 +1002,15 @@ async function renderOpportunities(){
  const statusText=useRadarStatus
    ?radarStatus.text+" Le offerte del database di HUNT sono in riverifica: intanto trovi sotto quelle del radar."
    :latestCheck.error?serviceErrorMessage(latestCheck.error):latestStatus.text;
+ // Capture novelty once per actual load, not on local sorting or expansion.
+ const lastVisit=readLastVisit();
+ const fresh=newSinceLastVisit([...(feed.data||[]),...(feed.explore||[])],lastVisit);
+ const noveltyText=!lastVisit?"Ecco le posizioni scelte per te. Da domani qui vedrai cosa è arrivato dopo la tua ultima visita."
+   :fresh.size?(fresh.size===1?"1 nuova posizione per te":fresh.size+" nuove posizioni per te")+" dall’ultima visita ("+lastVisitText(lastVisit)+"). Le trovi segnate come «Nuova»."
+   :"Nessuna nuova posizione dall’ultima visita ("+lastVisitText(lastVisit)+"). HUNT continua a cercare per te.";
+ if(!feed.error)writeLastVisit(new Date().toISOString());
+ const draw=()=>{
+ if(!isCurrent())return;
  const rows=[...(feed.data||[])],explore=[...(feed.explore||[])],outside=[...(feed.exploreOutside||[])];
  if(opportunitySort==="recent"){
    rows.sort((a,b)=>new Date(b.job.published_at||b.job.first_seen_at||0)-new Date(a.job.published_at||a.job.first_seen_at||0));
@@ -1009,12 +1018,6 @@ async function renderOpportunities(){
  // «Più adatte a me» keeps the order built in getOpportunityFeed (CV, choices,
  // what HUNT learned, how new the offer is): the server score alone is almost
  // the same for every offer and used to bury the new ones.
- const lastVisit=readLastVisit();
- const fresh=newSinceLastVisit(rows.concat(explore),lastVisit);
- const noveltyText=!lastVisit?"Ecco le posizioni scelte per te. Da domani qui vedrai cosa è arrivato dopo la tua ultima visita."
-   :fresh.size?(fresh.size===1?"1 nuova posizione per te":fresh.size+" nuove posizioni per te")+" dall’ultima visita ("+lastVisitText(lastVisit)+"). Le trovi segnate come «Nuova»."
-   :"Nessuna nuova posizione dall’ultima visita ("+lastVisitText(lastVisit)+"). HUNT continua a cercare per te.";
- if(!feed.error)writeLastVisit(new Date().toISOString());
  // Own cities first; relocation cities in their own section below.
  const homeRows=rows.filter(x=>x.placeKind!=="relocation"),moveRows=[...rows,...explore].filter(x=>x.placeKind==="relocation");
  const exploreHome=explore.filter(x=>x.placeKind!=="relocation");
@@ -1053,9 +1056,20 @@ async function renderOpportunities(){
  <section class="section stack opportunityList">${feed.error?`<div class="msg bad">${esc(serviceErrorMessage(feed.error))}</div>`:(homeRows.length+exploreHome.length?homeListHtml(homeRows.concat(exploreHome),fresh):`<div class="emptyState"><h3>Nessuna posizione coerente nelle tue città in questo momento.</h3><p>HUNT non consiglia ruoli senior o non coerenti soltanto per riempire il feed. Puoi ampliare le città oppure esplorare sotto le posizioni di altre località.</p></div>`)}</section> ${moveSection}${outside.length?'<section class="section"><div class="eyebrow">Una ricerca più ampia</div><h2>Altre città, stessa area professionale</h2><p class="lead">Questi annunci sono reali, ma si trovano fuori dalle città che hai scelto: sono solo da esplorare, non consigli personali.</p><div class="stack opportunityList">'+outside.map(x=>opportunityCard(x)).join("")+'</div></section>':""}${radarRows.length?'<section class="section accountRadar"><div class="eyebrow">Dalle fonti ufficiali del radar</div><h2>Altre offerte per le tue aree e città</h2><p class="lead">'+(radarCvRanked?'Annunci pubblici dei siti carriere ufficiali, scelti in base alle aree e alle città del tuo profilo e messi in ordine confrontandoli con i tuoi CV: prima quelli collegati alle tue esperienze. Non hanno ancora un dossier né una percentuale di compatibilità: apri l\'annuncio originale per candidarti.':'Annunci pubblici dei siti carriere ufficiali, scelti solo in base alle aree e alle città del tuo profilo. Carica un CV dal Profilo per metterli in ordine in base alle tue esperienze. Apri l\'annuncio originale per candidarti.')+'</p><div class="stack opportunityList">'+radarRows.map(r=>publicCardHtml(r,esc)).join("")+'</div></section>':""}</div>`);
  bindNav();bindOpportunityActions();
  const more=document.getElementById("relocationMore");
- if(more)more.onclick=()=>{relocationExpanded=true;renderOpportunities()};
+ if(more)more.onclick=()=>{
+   if(!isCurrent()||!more.isConnected)return;
+   relocationExpanded=true;
+   draw();
+ };
  const sort=document.getElementById("opportunitySort");
- if(sort)sort.onchange=()=>{opportunitySort=sort.value;renderOpportunities()};
+ if(sort)sort.onchange=()=>{
+   if(!isCurrent()||!sort.isConnected)return;
+   opportunitySort=sort.value;
+   draw();
+   document.getElementById("opportunitySort")?.focus({preventScroll:true});
+ };
+ };
+ draw();
 }
 
 function interestPhrase(personalization){
