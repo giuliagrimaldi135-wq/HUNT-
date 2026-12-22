@@ -15,7 +15,7 @@ import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-chronology";
 import {isActionablePreviewJob,dossierAvailability} from "./job-actionability.mjs?v=20261222-dossier-availability";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261222-chronology";
 import {resolveDirectVacancies} from "./outreach-vacancies.mjs?v=20261221-1";
-import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
+import {addChosenCity,findCitySuggestions,ticinoSuggestions} from "./onboarding-locations.mjs?v=20261222-ticino";
 import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261221-1";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
@@ -406,6 +406,7 @@ function onboardingView(profile,existing=null){
    <div class="locationPicker"><label><div class="eyebrow">Città in cui vuoi lavorare</div><input class="input" id="preferredCity" placeholder="Cerca una città, es. Milano" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="preferredCityOptions"></label><div class="locationResults" id="preferredCityOptions" role="listbox" hidden></div></div>
    <div class="actions"><button class="btn" type="button" id="addPreferredLocation">+ Aggiungi città</button></div>
    <div id="preferredLocationsList" class="tagList"></div>
+   <div id="preferredNearbyCities" hidden></div>
 
    <div style="height:1px;background:var(--line);margin:20px 0"></div>
 
@@ -413,15 +414,25 @@ function onboardingView(profile,existing=null){
    <div class="locationPicker"><label style="display:block;margin-top:12px"><div class="eyebrow">Altre città per un possibile trasferimento</div><input class="input" id="relocationCity" placeholder="Cerca una città, es. Parigi" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="relocationCityOptions"></label><div class="locationResults" id="relocationCityOptions" role="listbox" hidden></div></div>
    <div class="actions"><button class="btn" type="button" id="addRelocationLocation">+ Aggiungi città</button></div>
    <div id="relocationLocationsList" class="tagList"></div>
+   <div id="relocationNearbyCities" hidden></div>
   </section>
   <div id="onMsg"></div><div class="actions"><button class="btn green" type="submit">${editing?"Salva le modifiche":"Continua"}</button><button class="btn" id="logoutOn" type="button">${editing?"Annulla":"Esci"}</button></div>
  </form></div>`;
  const preferredLocations=[...(existing?.preferred_locations||[])];
  const relocationLocations=[...(existing?.relocation_locations||[])];
+ const renderTicinoSuggestions=()=>{
+  for(const [type,selected,other] of [["preferred",preferredLocations,relocationLocations],["relocation",relocationLocations,preferredLocations]]){
+   const container=document.getElementById(type+"NearbyCities");
+   const cities=ticinoSuggestions(selected,other);
+   container.hidden=!cities.length;
+   container.innerHTML=cities.length?'<p class="locationHint">Altri comuni del Ticino: aggiungi solo quelli in cui vuoi lavorare.</p><div class="actions">'+cities.map(city=>'<button type="button" class="btn" data-ticino-city="'+esc(city)+'" data-ticino-kind="'+type+'">+ '+esc(city)+'</button>').join("")+'</div>':"";
+  }
+ };
  const renderLocationTags=(id,items,type)=>{
   document.getElementById(id).innerHTML=items.map((item,index)=>
    '<span class="locationTag">'+esc(item)+'<button type="button" data-remove-location="'+type+'" data-index="'+index+'" aria-label="Rimuovi '+esc(item)+'">×</button></span>'
   ).join("");
+  renderTicinoSuggestions();
  };
  const hideLocationMenu=id=>{
   const list=document.getElementById(id+"Options"),input=document.getElementById(id);
@@ -471,6 +482,12 @@ function onboardingView(profile,existing=null){
  });
 
  document.getElementById("onboarding").onclick=(event)=>{
+   const suggested=event.target.closest("[data-ticino-city]");
+   if(suggested){
+    const picker=pickerConfigs.find(p=>p.type===suggested.dataset.ticinoKind);
+    if(picker)addLocation(picker.id,picker.items,picker.list,picker.type,suggested.dataset.ticinoCity);
+    return;
+   }
    const btn=event.target.closest("[data-remove-location]");
    if(!btn)return;
    const target=btn.dataset.removeLocation==="preferred"?preferredLocations:relocationLocations;
