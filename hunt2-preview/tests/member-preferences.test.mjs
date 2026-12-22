@@ -157,3 +157,23 @@ test("mandatory language scope matches the matcher also for Japanese, Mandarin a
  assert.deepEqual(requiredLanguages({description:"Portuguese is required and Russian desirable."}),["Portoghese"]);
  assert.deepEqual(cvLanguages(["Japanese B2","Mandarin C1","Português B2","Non parlo russo"]),[{name:"Giapponese",level:"intermediate"},{name:"Cinese",level:"fluent"},{name:"Portoghese",level:"intermediate"}]);
 });
+
+test("Beauty is a product division, not a store-floor activity (Prada 21864, Dec 2026)", async () => {
+  const {hiddenReason}=await import("../member-preferences.mjs");
+  const {isStoreFloorRole}=await import("../preview-preference-policy.mjs");
+  const job={canonical_title:"Beauty Retail and Performance Intern",seniority:"internship",description:"Support Beauty retail performance and analyze store sales KPIs and stock flows."};
+  const office={canonical_title:"Retail Analyst Intern",seniority:"internship",description:"HQ retail analyses and collaboration with teams managing boutiques."};
+  const floor={canonical_title:"Beauty Advisor",seniority:"entry_level"};
+  const beauty={preferences:{avoid_sectors:["beauty"]}};
+  const stores={avoid_role_traits:["store_sales"]};
+  // This real public HQ vacancy belongs to the beauty division; respect both
+  // dimensions independently. Do not treat every Retail title as store sales.
+  assert.equal(hiddenReason(job,"1913 Group",beauty),"settore da evitare");
+  assert.equal(hiddenReason(job,"Prada Group",stores),"");
+  assert.equal(hiddenReason(job,"Prada Group",{}),"");
+  assert.equal(isStoreFloorRole(job.canonical_title),false);
+  assert.equal(hiddenReason(office,"Prada Group",{...beauty,...stores}),"");
+  assert.equal(isStoreFloorRole(office.canonical_title),false);
+  assert.equal(hiddenReason(floor,"Prada Group",stores),"lavoro da evitare");
+  assert.equal(isStoreFloorRole(floor.canonical_title),true);
+});
