@@ -11,3 +11,24 @@ export function isActionablePreviewJob(job,cutoffMs,nowMs=Date.now()){
  if(/^\s*TEMPLATE STORE\b/i.test(title)||/\[INSERIRE\b/i.test(title))return false;
  return true;
 }
+
+// Dossiers can be opened from history even after an offer disappears from the
+// feed. Preserve their documents, but distinguish current availability from
+// the stored text. An old publication alone is not proof of closure.
+export function dossierAvailability(job,nowMs=Date.now()){
+ const blocked=(kind,label,message)=>({kind,label,message,canPrepare:false});
+ if(job?.state==="closed_verified")return blocked("closed","Annuncio chiuso",
+   "La fonte non indica più questa posizione come aperta. Puoi consultare il dossier e le eventuali bozze già salvate.");
+ const title=String(job?.canonical_title||"");
+ if(job?.metadata?.quality_quarantine||job?.quality_quarantine||/^\s*TEMPLATE STORE\b/i.test(title)||/\[INSERIRE\b/i.test(title))return blocked("quarantined","Annuncio da verificare",
+   "Questa posizione non è utilizzabile come nuova candidatura. Il dossier resta consultabile.");
+ const verified=Date.parse(job?.last_verified_at||"");
+ if(!job||!["active_verified","active_likely"].includes(job.state)||!Number.isFinite(nowMs)||
+    !Number.isFinite(verified)||verified<nowMs-7*86400000||verified>nowMs)
+   return blocked("unconfirmed","Disponibilità da verificare",
+     "HUNT non ha una conferma recente che la posizione sia aperta. Controlla la fonte originale prima di candidarti; il dossier resta consultabile.");
+ return {kind:job.state==="active_likely"?"likely":"verified",
+   label:job.state==="active_likely"?"Disponibilità da ricontrollare":"Verifica recente",
+   message:job.state==="active_likely"?"Ricontrolla la disponibilità sulla fonte originale prima di candidarti.":"",
+   canPrepare:true};
+}

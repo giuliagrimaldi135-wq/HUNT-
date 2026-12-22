@@ -651,6 +651,61 @@ async function recoveryJourney(browser,base){
  await expired.close();
 }
 
+async function archivedDossierJourney(browser,base){
+ const context=await browser.newContext({viewport:{width:1366,height:900}});
+ await prepare(context);
+ const page=await context.newPage();
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const job="00000000-0000-4000-8000-0000000000a1";
+ const selector='[data-open-dossier="'+job+'"]';
+ await step(page,"Dossier storico: chiusura durante la consultazione e bozza conservata",async()=>{
+  await page.goto(base,{waitUntil:"domcontentloaded"});
+  await page.waitForSelector("#authForm");
+  await page.fill("#email","giulia.prova@example.test");
+  await page.fill("#password","prova-e2e-123");
+  await page.click("#loginBtn");
+  await page.waitForSelector(".opportunitiesPage");
+  await page.click(selector);
+  await page.waitForSelector("#letterRegenerate");
+  await page.fill("#letterText","Bozza sintetica ancora da salvare");
+  await page.evaluate(id=>{
+   const db=JSON.parse(localStorage.getItem("__hunt_fake_db"));
+   db.jobs.find(j=>j.id===id).state="closed_verified";
+   localStorage.setItem("__hunt_fake_db",JSON.stringify(db));
+   globalThis.__HUNT_FAKE_LOG__=[];
+  },job);
+  page.once("dialog",d=>d.accept());
+  await page.click("#letterRegenerate");
+  await page.waitForFunction(()=>document.querySelector("#dossierAvailabilityLabel")?.textContent==="Annuncio chiuso");
+  if(await page.inputValue("#letterText")!=="Bozza sintetica ancora da salvare"||await page.locator("#letterRegenerate").count())throw new Error("Bozza modificata o rigenerazione ancora possibile");
+  if(!/Controlla la fonte originale/.test(await page.textContent(".hwOpenSource")))throw new Error("Link candidatura ancora attivo");
+  const check=await page.evaluate(()=>globalThis.__HUNT_FAKE_LOG__||[]);
+  if(check.some(x=>x.startsWith("query profiles")||x.startsWith("query career_preferences")||x.includes("upsert")))throw new Error("Letture personali o scritture non necessarie dopo chiusura");
+  await page.goBack();await page.waitForSelector(".opportunitiesPage");
+  if(await page.locator(selector).count())throw new Error("Annuncio chiuso rimasto nel feed");
+  await page.goForward();await page.waitForSelector("#letterText");
+  if(await page.inputValue("#letterText")!=="Lettera sintetica già salvata"||await page.locator("#letterRegenerate").count())throw new Error("Lettera storica non conservata al rientro");
+  if(await page.textContent("#dossierAvailabilityLabel")!=="Annuncio chiuso")throw new Error("Stato storico non mostrato alla riapertura");
+  await healthy(page,errors,"Dossier storico");
+ });
+ await step(page,"Candidatura storica: conferma esplicita, senza ricaricare il dossier né azzerare lo stato",async()=>{
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_LOG__=[]});
+  page.once("dialog",d=>d.dismiss());
+  await page.click(".folderHero [data-applied]");
+  await page.waitForFunction(()=>!document.querySelector(".folderHero [data-applied]")?.disabled);
+  const initial=await page.evaluate(id=>JSON.parse(localStorage.getItem("__hunt_fake_db")).applications.filter(x=>x.job_id===id),job);
+  if(initial.length)throw new Error("Candidatura registrata senza conferma");
+  page.once("dialog",d=>d.accept());
+  await page.click(".folderHero [data-applied]");
+  await page.waitForSelector(".agendaPage");
+  const result=await page.evaluate(id=>({rows:JSON.parse(localStorage.getItem("__hunt_fake_db")).applications.filter(x=>x.job_id===id),logs:globalThis.__HUNT_FAKE_LOG__||[]}),job);
+  if(result.rows.length!==1||result.rows[0].status!=="applied")throw new Error("Candidatura storica non registrata correttamente");
+  if(result.logs.some(x=>/^query (user_cvs|company_signals|user_job_dossiers) select/.test(x)))throw new Error("Dossier intero ricaricato per registrare la candidatura");
+  await healthy(page,errors,"Candidatura storica");
+ });
+ await context.close();
+}
+
 let prepare=async()=>{};
 async function main(){
  // Validate before loading Playwright, touching the output directory or opening a browser.
@@ -689,6 +744,7 @@ async function main(){
    await deletionJourney(browser,base);
    twoAccounts.push_subscriptions=[{id:"synthetic-push",user_id:second,endpoint:"https://push.invalid/device"}];
    prepare=fakeWith(twoAccounts);await pushJourney(browser,base);
+   await archivedDossierJourney(browser,base);
    prepare=fakeWith(seedData({staleDb:true}));
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,staleDb:true,expectRadar:true,expectCvNotes:true,
     label:"Giorno dello sblocco: offerte del database scadute (telefono, dati finti)",expectJobs:false});
