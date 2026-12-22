@@ -1086,6 +1086,17 @@ def smartrecruiters_public_url(board, item):
     return f"https://jobs.smartrecruiters.com/{ident}/{posting}"
 
 
+def title_brand(board, title):
+    """A group's board can carry another brand's jobs: Guess Europe also posts
+    for rag & bone ("Rag&Bone - CDI 35H Conseiller(e) de vente", Paris).
+    "title_brands" in boards.json names the brand only when the title says it;
+    otherwise the board's own brand stays (never guessed, see Alighieri 18/12)."""
+    for rule in board.get("title_brands") or []:
+        if re.search(rule["match"], title or "", re.I):
+            return rule["brand"]
+    return None
+
+
 def parse_jobs(board, payload):
     family = board["family"]
     if family == "ats_greenhouse":
@@ -1146,9 +1157,13 @@ def parse_jobs(board, payload):
                 continue
             if not location:
                 location = "Remote" if item.get("isRemote") else ""
-            output.append({"title":title,"city":clean(location,115),
-                           "url":url,"published_at":parse_date(posted),
-                           "country":entry_country})
+            row = {"title":title,"city":clean(location,115),
+                   "url":url,"published_at":parse_date(posted),
+                   "country":entry_country}
+            brand = title_brand(board, title)
+            if brand:
+                row["brand"] = brand
+            output.append(row)
         except (TypeError, KeyError, AttributeError):
             continue
     return output
