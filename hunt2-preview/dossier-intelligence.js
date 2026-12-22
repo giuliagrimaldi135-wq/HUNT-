@@ -44,13 +44,105 @@ function sourceTools(profile){
  };
  return {get};
 }
+// Compare named languages independently; never promote OCR or an adjacent
+// qualification to a confirmed claim. This is a dossier check, not eligibility.
+const languageNames=[
+ ["Inglese",/\b(?:english|inglese|anglais|englisch)\b/g],
+ ["Italiano",/\b(?:italian|italiano|italiana|italien|italienisch)\b/g],
+ ["Francese",/\b(?:french|francese|francais|franzosisch)\b/g],
+ ["Tedesco",/\b(?:german|tedesco|deutsch|allemand)\b/g],
+ ["Spagnolo",/\b(?:spanish|spagnolo|espanol|espagnol)\b/g],
+ ["Cinese",/\b(?:chinese|cinese|mandarin|mandarino|chinois)\b/g],
+ ["Giapponese",/\b(?:japanese|giapponese|japonais)\b/g],
+ ["Arabo",/\b(?:arabic|arabo|arabe)\b/g],
+ ["Portoghese",/\b(?:portuguese|portoghese|portugues|portugais)\b/g]
+];
+function languageMentions(text){
+ const t=fold(text);
+ return languageNames.flatMap(([name,re])=>[...t.matchAll(re)].map(m=>({name,index:m.index,end:m.index+m[0].length}))).filter(m=>!/^\s*(?:market|mercato|marche|markt|mercado|region|territor)\b/.test(t.slice(m.end))).sort((a,b)=>a.index-b.index);
+}
+const cefr=["a1","a2","b1","b2","c1","c2"];
+const explicitLevels=t=>[...new Set([...t.matchAll(/\b([abc][12])\b/g)].map(x=>x[1]))];
+const fluent=t=>/\b(?:fluent|fluency|fluente|fluenza|courant|courante|madrelingua|native|bilingual|bilingue|excellent (?:command|knowledge|proficiency|english|french)|ottim[ao] conoscenza)\b/.test(t);
+const negativeLanguage=t=>/\b(?:not fluent|no knowledge|non parlo|non fluente|nessuna conoscenza|not proficient|no proficiency|no command|none|nessuna)\b/.test(t);
+function languageProof(text,p,confirmed){
+ const t=fold(text),mentions=languageMentions(t);
+ if(!mentions.length)return null;
+ const structured=arr(p.languages),draft=arr(p.draft_profile?.languages);
+ const entries=[...structured.map(x=>({value:x,confirmed})),...(!structured.length?draft.map(x=>({value:x,confirmed:false})):[])].map(x=>{
+  const value=clean(typeof x.value==="string"?x.value:(x.value?.language||x.value?.name||"")+" "+(x.value?.level||""));
+  return {...x,value,folded:fold(value),names:languageMentions(value).map(y=>y.name)};
+ });
+ const levels=explicitLevels(t);
+ const names=[...new Set(mentions.map(x=>x.name))];
+ const parts=names.map(name=>{
+  const index=mentions.findIndex(x=>x.name===name),m=mentions[index];
+  // Levels after a named language are scoped to that language when the source
+  // lists multiple levels. A single level may be shared by the list.
+  const after=t.slice(m.end,mentions[index+1]?.index??t.length);
+  const local=explicitLevels(after);
+  const wanted=levels.length===1?levels[0]:local.length===1?local[0]:null;
+  const ambiguous=levels.length>1&&(!wanted||explicitLevels(t.slice(0,mentions[0].index)).length>0)||local.length>1;
+  const matches=entries.filter(x=>x.names.includes(name)&&!negativeLanguage(x.folded));
+  if(!matches.length)return {type:"missing",proof:name+" non indicato nel CV selezionato"};
+  const match=matches.find(x=>x.confirmed)||matches[0];
+  const evidenceLevels=explicitLevels(match.folded);
+  const evidenceLevel=evidenceLevels.length===1?evidenceLevels[0]:null;
+  const min= wanted ? cefr.indexOf(wanted) : -1;
+  const evidenceRank=evidenceLevel?cefr.indexOf(evidenceLevel):-1;
+  const conflicting=new Set(matches.flatMap(x=>explicitLevels(x.folded))).size>1;
+  const before=t.slice(Math.max(0,m.index-32),m.index);
+  const localWords=before.split(/[,;]|\band\b|\be\b/).at(-1)+" "+after.split(/[,;]|\band\b|\be\b/)[0];
+  const advancedReq=fluent(t)||/\b(?:advanced|avanzat[oa]|proficient|professional working proficiency)\b/.test(localWords);
+  const intermediateReq=/\b(?:intermediate|intermedi[oa])\b/.test(localWords);
+  const basicReq=/\b(?:basic|base|beginner)\b/.test(localWords);
+  const advancedEvidence=fluent(match.folded)||/\b(?:advanced|avanzat[oa]|proficient)\b/.test(match.folded)||evidenceRank>=4;
+  const intermediateEvidence=advancedEvidence||/\b(?:intermediate|intermedi[oa])\b/.test(match.folded)||evidenceRank>=2;
+  const basicEvidence=intermediateEvidence||/\b(?:basic|base|beginner)\b/.test(match.folded)||evidenceRank>=0;
+  const ambiguousDescriptor=Number(advancedReq)+Number(intermediateReq)+Number(basicReq)>1;
+  const sufficient= !ambiguous&&!conflicting&&!ambiguousDescriptor&&(wanted?evidenceRank>=min:advancedReq?advancedEvidence:intermediateReq?intermediateEvidence:basicReq?basicEvidence:true);
+  if(!sufficient)return {type:"partial",proof:match.value+(wanted?" — il livello "+wanted.toUpperCase()+" non è esplicitato o raggiunto":" — livello richiesto da verificare")};
+  return {type:match.confirmed?"found":"detected",proof:match.value};
+ });
+ // A clear list of alternatives is not a requirement to speak every language.
+ // Mixed or ambiguous conjunctions must not be presented as complete matches.
+ const alternative=/\b(?:or|oppure|ou|oder)\b/.test(t);
+ if(alternative&&names.length>1){
+  const best=parts.find(x=>x.type==="found")||parts.find(x=>x.type==="detected");
+  if(best&&!/\b(?:and|e|et|und)\b/.test(t))return {...best,proof:best.proof+" — una delle lingue alternative indicate"};
+  if(best)return {type:"partial",proof:parts.map(x=>x.proof).join(" · ")+" — combinazione di lingue da verificare"};
+ }
+ return combineProof(parts);
+}
+function combineProof(parts){
+ const evidence=parts.filter(x=>x.type!=="missing");
+ const type=parts.every(x=>x.type==="found")?"found":
+  parts.every(x=>["found","detected"].includes(x.type))?"detected":evidence.length?"partial":"missing";
+ return {type,proof:parts.map(x=>x.proof).filter(Boolean).join(" · ")};
+}
+const degreeRequirement=t=>/\b(?:laurea|bachelor|degree|diploma|master(?!\s+data))\b/.test(t);
+function educationProof(t,p,confirmed){
+ const structured=arr(p.education),fallback=arr(p.draft_profile?.education);
+ const list=(structured.length?structured:fallback).map(x=>({
+  qualification:clean(typeof x==="string"?x:[x?.program,x?.degree,x?.qualification].filter(Boolean).join(" ")),
+  school:clean(typeof x==="object"?x?.school:"")
+ }));
+ const master=/magistrale|master.s degree|\bmsc\b|master of science/.test(t);
+ const diploma=/\bdiploma\b/.test(t)&&!/\blaurea\b|\bdegree\b|\bbachelor\b|\bmaster\b/.test(t);
+ const entry=list.find(({qualification:x})=>master?/laurea magistrale|master.s degree|\bmsc\b|master of science/i.test(x):
+  diploma?/\bdiploma\b|\blaurea\b|\bdegree\b|\bbachelor\b|\bmaster\b/i.test(x):/\blaurea\b|\bbachelor\b|\bdegree\b|\bmaster\b/i.test(x));
+ if(!entry)return {type:"missing",proof:"Titolo di studio richiesto non documentato"};
+ const d=[entry.qualification,entry.school].filter(Boolean).join(" · ");
+ if(/econom|finance|business/.test(t)&&!/econom|finance|business/i.test(entry.qualification))return {type:"partial",proof:d+" — indirizzo richiesto da verificare"};
+ return {type:structured.length&&confirmed?"found":"detected",proof:d};
+}
 const cvTitle=x=>clean(x?.name||"un'altra versione").replace(/\.pdf$/i,"");
 export function checkRequirements(requirements,profile,options={}){
  const p=profile||{},confirmed=Boolean(p.profile_confirmed_by_user||p.profile_verified_from_user_history);
  const proofTools=sourceTools(p);
  const rawDraft=p.draft_profile||{};
- const languages=[...arr(p.languages),...(!arr(p.languages).length?arr(rawDraft.languages):[])].map(x=>clean(typeof x==="string"?x:(x?.language||"")+" "+(x?.level||"")));
- const education=[...arr(p.education),...(!arr(p.education).length?arr(rawDraft.education):[])].map(x=>clean((x?.program||"")+" "+(x?.school||"")));
+
+ const education=[...arr(p.education),...(!arr(p.education).length?arr(rawDraft.education):[])].map(x=>clean(typeof x==="string"?x:(x?.program||x?.degree||"")+" "+(x?.school||"")));
  const experience=[...arr(p.experience),...(!arr(p.experience).length?arr(rawDraft.experience):[])].flatMap(x=>arr(x.evidence).map(t=>({origin:x.company||x.role||"Esperienza",text:clean(t)})));
  const projects=[...arr(p.projects),...(!arr(p.projects).length?arr(rawDraft.projects):[])].flatMap(x=>arr(x.evidence).map(t=>({origin:x.name||"Progetto",text:clean(t)})));
  const allEvidence=[...experience.map(x=>({...x,kind:"Esperienza"})),...projects.map(x=>({...x,kind:"Progetto"}))];
@@ -71,7 +163,12 @@ export function checkRequirements(requirements,profile,options={}){
    let type="missing",proof="",suggested_cv_id=null;
    const result=(state,evidence)=>{type=state;proof=evidence||""};
    const hasTool=key=>proofTools.get(key);
-   const requiredTools=["excel","powerpoint"].filter(key=>key==="excel"?/\bexcel\b/.test(t):/power\s*point/.test(t));
+   const toolName=key=>({excel:"Excel",powerpoint:"PowerPoint",word:"Word"})[key];
+   const requiredTools=["excel","powerpoint","word"].filter(key=>key==="excel"?/\bexcel\b/.test(t):key==="powerpoint"?/power\s*point/.test(t):/\b(?:Microsoft |MS )?Word\b/.test(txt)||/\b(?:microsoft|ms)\s+word\b/.test(t));
+   const language=languageProof(t,p,confirmed);
+   const degree=degreeRequirement(t)?educationProof(t,p,confirmed):null;
+   const extraTools=/\b(?:sap|erp|sql|power bi|tableau|adobe|photoshop|illustrator|salesforce)\b/.test(t);
+   const duration=/\b\d+\s*(?:[-–]\s*\d+\s*)?(?:years?|anni)\b/.test(t);
    if(requiredTools.length){
      const present=requiredTools.map(hasTool);
      const found=present.filter(Boolean);
@@ -82,18 +179,11 @@ export function checkRequirements(requirements,profile,options={}){
        const state=needsAdvanced&&!advanced?"partial":present.every(x=>x.confirmed)?"found":"detected";
        result(state,present.map(x=>x.value).join(" · ")+(needsAdvanced&&!advanced?" — livello avanzato non confermato per tutti gli strumenti":""));
      }
-     else if(found.length)result("partial",found.map(x=>x.value).join(" · ")+" presente; "+missing.map(x=>x==="powerpoint"?"PowerPoint":"Excel").join(" e ")+" non trovato nel CV selezionato");
-   }else if(/english|inglese/.test(t)){
-     const a=languages.find(x=>/english|inglese/i.test(x));
-     const needsC1=/\bc1\b|cefr c1|qcer c1/.test(t);
-     if(a){
-       const levelC1=/\bc1\b/i.test(a);
-       result(needsC1&&!levelC1?"partial":confirmed?"found":"detected",a+(needsC1&&!levelC1?" — il livello C1 non è esplicitato":""));
-     }
-   }else if(/laurea|master|bachelor|degree/.test(t)){
-     const needsMaster=/magistrale|master.s degree|\bmsc\b|master of science/.test(t);
-     const d=education.find(x=>needsMaster?/laurea magistrale|master.s degree|\bmsc\b|master of science/i.test(x):/diploma|laurea|bachelor|degree|master/i.test(x));
-     if(d)result(/econom|finance|business/.test(t)&&!/econom|finance|business/i.test(d)?"partial":confirmed?"found":"detected",d);
+     else if(found.length)result("partial",found.map(x=>x.value).join(" · ")+" presente; "+missing.map(toolName).join(" e ")+" non trovato nel CV selezionato");
+   }else if(language){
+     result(language.type,language.proof);
+   }else if(degree){
+     result(degree.type,degree.proof);
    }else if(/capacita analitiche|analytical skills|interpretare dati|commercial insights|capacita numeriche|numerical|orientamento commerciale|commercial mindset/.test(t)){
      const hit=allEvidence.find(x=>/\bkpi\b|analisi comparativa|comparative analysis|data analysis|analisi dei dati|\bbudget\b|costing/.test(fold(x.text)));
      if(hit)result("partial",brief(evidenceHint(hit),130));
@@ -126,7 +216,7 @@ export function checkRequirements(requirements,profile,options={}){
    }
    // A different CV is only relevant when the selected one has NO evidence.
    // Never overwrite a local Excel/PowerPoint match with an "other CV" result.
-   if(requiredTools.length&&type==="missing"){
+   if(requiredTools.length&&type==="missing"&&!language&&!degree&&!extraTools&&!duration){
      const other=altCvs.find(cv=>requiredTools.every(key=>{
        const match=sourceTools(cv.parsed_profile).get(key);
        return Boolean(match&&(!/ottim|excellent|advanced|avanzat|molto buon/i.test(t)||/avanzat|advanced|expert/i.test(match.value)));
@@ -134,10 +224,21 @@ export function checkRequirements(requirements,profile,options={}){
      if(other){
        const matches=requiredTools.map(key=>sourceTools(other.parsed_profile).get(key));
        type="alternate";
-       proof="Indicato nel CV «"+cvTitle(other)+"»: "+matches.map(x=>x.value).join(" · ");
+       proof="Indicato nel CV «"+cvTitle(other)+"»: "+matches.map(x=>x.value+(x.confirmed?"":" (da confermare)")).join(" · ");
        suggested_cv_id=other.id||null;
      }
    }
+   // If a line combines explicitly named qualifications, all must be
+   // accounted for; never report Excel alone as evidence for English or a degree.
+   const components=[];
+   if(requiredTools.length)components.push({type,proof:proof||requiredTools.map(toolName).join(" e ")+" non documentati"});
+   if(language)components.push(language);
+   if(degree)components.push(degree);
+   if(components.length&&extraTools)
+     components.push({type:"missing",proof:"Altri strumenti richiesti: verifica le prove nel CV"});
+   if(components.length&&duration)
+     components.push({type:"missing",proof:"Durata dell’esperienza richiesta da verificare"});
+   if(components.length>1){const total=combineProof(components);result(total.type,total.proof);suggested_cv_id=null}
    const label=type==="found"?"Presente nel CV":
      type==="detected"?"Indicato nel CV · da confermare":
      type==="alternate"?"Solo in un altro CV":
@@ -156,8 +257,8 @@ export function assessDossier(job,profile,duties,checks,incomplete,language="it"
  const ex=arr(p.experience).length?arr(p.experience):arr(draft.experience);
  const pr=arr(p.projects).length?arr(p.projects):arr(draft.projects);
  const evidence=[
-  ...ex.flatMap(x=>arr(x.evidence).map(t=>({origin:x.company||x.role||"",kind:"experience",text:clean(t)}))),
-  ...pr.flatMap(x=>arr(x.evidence).map(t=>({origin:x.name||"",kind:"project",text:clean(t)})))
+  ...ex.flatMap(x=>arr(x.evidence).map(t=>({origin:x.company||x.role||"",kind:"experience",text:clean(t),confirmed:verified&&arr(p.experience).length>0}))),
+  ...pr.flatMap(x=>arr(x.evidence).map(t=>({origin:x.name||"",kind:"project",text:clean(t),confirmed:verified&&arr(p.projects).length>0})))
  ];
  const categories=[
   {re:/assort|selezione|prodotto|product|merchandis/,it:"selezione e assortimento dei prodotti",en:"product selection and assortment",proof:/assort|merchandis|product mix|capsule|collezion/},
@@ -185,18 +286,18 @@ export function assessDossier(job,profile,duties,checks,incomplete,language="it"
   why=it
    ?(chosen.kind==="project"?"Il progetto «"+origin+"»":"L'esperienza presso "+origin)+" documenta attività collegate a "+matchedArea+"."
    :(chosen.kind==="project"?"The "+origin+" project":"Experience at "+origin)+" documents work related to "+matchedArea+".";
-  if(!verified)why+=" "+(it?"Il testo del CV deve ancora essere confermato.":"The CV evidence still needs confirmation.");
+  if(!chosen.confirmed)why+=" "+(it?"Il testo del CV deve ancora essere confermato.":"The CV evidence still needs confirmation.");
  }else why=it?"Nel CV selezionato non emerge ancora un collegamento documentato con queste responsabilità.":"The selected CV does not yet provide direct evidence for these duties.";
- const unresolved=arr(checks).filter(x=>x.type==="missing"||x.type==="partial");
+ const unresolved=arr(checks).filter(x=>["missing","partial","detected"].includes(x.type));
  const alternate=arr(checks).filter(x=>x.type==="alternate");
  const shortRequirement=x=>brief(x.text,92);
- const significant=unresolved.filter(x=>/master|magistral|english|inglese|c1|excel|powerpoint|degree|anni|years/i.test(x.text));
+ const significant=unresolved.filter(x=>languageMentions(x.text).length||/master|magistral|excel|powerpoint|degree|anni|years/i.test(x.text));
  const judgement=incomplete
   ?(it?"Analisi preliminare: annuncio incompleto":"Preliminary review: incomplete vacancy")
   :significant.length
     ?(it?"Attività pertinenti, requisiti da verificare":"Relevant duties, qualifications need review")
     :chosen
-      ?(it?"Esperienze coerenti con le attività del ruolo":"Experience aligns with the role's duties")
+      ?chosen.confirmed?(it?"Esperienze coerenti con le attività del ruolo":"Experience aligns with the role's duties"):(it?"Collegamento da confermare nel CV":"CV evidence needs confirmation")
       :(it?"Coerenza ancora da dimostrare":"Role fit not yet established");
  const watchParts=[];
  if(unresolved.length)watchParts.push((it?"Da verificare: ":"To verify: ")+unresolved.slice(0,3).map(shortRequirement).join(" · "));
@@ -230,10 +331,10 @@ export function applicationInsight(assessment,checks=[],duties=[]){
     ?"Il collegamento più concreto con il tuo CV è il progetto "+project[1]+": una base formativa pertinente, pur diversa dall'esperienza professionale richiesta per alcune attività."
     :proof.replace(/ documenta attività collegate a /," permette di valorizzare attività connesse a ");
  }else fit="Nel CV selezionato non emerge ancora un'esperienza chiaramente collegata a queste responsabilità.";
- const hard=arr(checks).filter(x=>["missing","partial"].includes(x.type)&&/\banni\b|years|\bc1\b|advanced|avanzat|laurea magistrale|degree/i.test(fold(x.text)));
+ const hard=arr(checks).filter(x=>["missing","partial","detected"].includes(x.type)&&/\banni\b|years|\b[abc][12]\b|english|inglese|francese|french|advanced|avanzat|laurea magistrale|degree/i.test(fold(x.text)));
  const final=hard.length
    ?"Un elemento da considerare è "+list(hard.slice(0,2).map(x=>clean(x.text).replace(/[.;]+$/,""))).toLowerCase()+": il curriculum scelto non ne documenta pienamente il possesso."
-   :"L'interesse per il ruolo è motivabile con queste esperienze, distinguendo ciò che hai già svolto da ciò che vorresti imparare.";
+   :hasProof?"L'interesse per il ruolo è motivabile con queste esperienze, distinguendo ciò che hai già svolto da ciò che vorresti imparare.":"La pertinenza dell’esperienza va verificata confrontando i requisiti con le informazioni confermate del CV.";
  return [focus,fit,final].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
 }
 

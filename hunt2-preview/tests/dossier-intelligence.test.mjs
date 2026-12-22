@@ -117,3 +117,52 @@ test("Why apply is one coherent CV-backed explanation and does not overclaim aca
  assert.doesNotMatch(paragraph,/Il lavoro|Il tuo punto di partenza|Prima di candidarti/);
  assert.ok(paragraph.length>120);
 });
+
+test("Mixed software and language requirements need evidence for both",()=>{
+ const requirement="Excel avanzato e inglese C1";
+ const excel={profile_confirmed_by_user:true,tools:["Excel (avanzato)"]};
+ const first=checkRequirements([requirement],excel)[0];
+ assert.equal(first.type,"partial");
+ assert.match(first.proof,/Excel/);assert.match(first.proof,/Inglese non indicato/);
+ assert.equal(checkRequirements([requirement],{...excel,languages:["English B2"]})[0].type,"partial");
+ assert.equal(checkRequirements([requirement],{...excel,languages:[{name:"English",level:"C1"}]})[0].type,"found");
+ for(const other of ["Excel and SAP","Excel and Word","Excel and 2 years of experience","Excel and university degree"])
+  assert.equal(checkRequirements([other],excel)[0].type,"partial",other);
+});
+test("Languages are independent and an explicitly higher CEFR level meets a lower threshold",()=>{
+ const confirmed={profile_confirmed_by_user:true,languages:["English C1","Français C2"]};
+ assert.equal(checkRequirements(["French C1"],confirmed)[0].type,"found");
+ assert.equal(checkRequirements(["English B2 and French C1"],confirmed)[0].type,"found");
+ assert.equal(checkRequirements(["English C1 and German B2"],confirmed)[0].type,"partial");
+ assert.equal(checkRequirements(["German B2"],confirmed)[0].type,"missing");
+ assert.equal(checkRequirements(["C1 English and B2 French"],confirmed)[0].type,"partial"); // unclear association, review
+ assert.equal(checkRequirements(["Italian B2 or English B2"],confirmed)[0].type,"found");
+ assert.equal(checkRequirements(["Fluent French"],{...confirmed,languages:["French B1"]})[0].type,"partial");
+ assert.equal(checkRequirements(["English C1"],{...confirmed,languages:["English C1","English B2"]})[0].type,"partial");
+ assert.equal(checkRequirements(["English C1"],{...confirmed,languages:["English C1 not fluent"]})[0].type,"missing");
+});
+test("A language or degree present only in draft remains unconfirmed even with a confirmed CV",()=>{
+ const p={profile_confirmed_by_user:true,experience:[{role:"Office intern",evidence:["Reporting"]}],draft_profile:{
+  languages:["English C1"],education:[{degree:"Bachelor degree in Economics"}]}};
+ const checks=checkRequirements(["English C1","University degree in Economics"],p);
+ assert.deepEqual(checks.map(x=>x.type),["detected","detected"]);
+ const review=assessDossier({},p,["Reporting"],checks,false);
+ assert.match(review.watch,/Da verificare/);
+ assert.doesNotMatch(review.watch,/Non emergono lacune/);
+ assert.equal(checkRequirements(["Bachelor degree"],{profile_confirmed_by_user:true,education:[{program:"High school diploma"}]})[0].type,"missing");
+ assert.equal(checkRequirements(["Bachelor degree"],{profile_confirmed_by_user:true,education:[{degree:"Bachelor degree"}]})[0].type,"found");
+});
+test("OCR-only professional evidence cannot inherit confirmation from a different CV section",()=>{
+ const p={profile_confirmed_by_user:true,tools:["Excel"],draft_profile:{projects:[{name:"Synthetic project",evidence:["Assortment planning"]}]}};
+ const review=assessDossier({},p,["Assortment planning"],[],false);
+ assert.match(review.why,/deve ancora essere confermato/);
+ assert.doesNotMatch(applicationInsight(review,[]),/collegamento più concreto/);
+});
+
+test("A school name alone is not proof of a degree; proficiency words require documented level",()=>{
+ const p={profile_confirmed_by_user:true,education:[{school:"Master Degree Institute",program:"Workshop"}],languages:["English","French B1"]};
+ assert.equal(checkRequirements(["Bachelor degree"],p)[0].type,"missing");
+ assert.equal(checkRequirements(["Advanced English"],p)[0].type,"partial");
+ assert.equal(checkRequirements(["Intermediate French"],p)[0].type,"found");
+ assert.equal(checkRequirements(["English basic"],p)[0].type,"partial");
+});
