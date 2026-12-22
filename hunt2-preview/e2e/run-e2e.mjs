@@ -320,6 +320,79 @@ async function privateViewRace(browser,base){
   await page.waitForSelector("#authForm");
   await login("giulia.prova@example.test","prova-e2e-123");
   await page.waitForSelector(".opportunitiesPage");
+  await page.click('[data-open-dossier="00000000-0000-4000-8000-0000000000a1"]');
+  await page.locator("#letterText").waitFor();
+  // Save the confirmed synthetic text while the response is delayed; typing
+  // again must not falsely label the newer edit as saved.
+  await page.fill("#letterSubject","Oggetto sintetico confermato");
+  await page.fill("#letterText","Lettera sintetica confermata");
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"user_job_dossiers",op:"upsert"}});
+  await page.click("#letterSave");
+  await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  await page.fill("#letterSubject","Oggetto sintetico non salvato");
+  await page.fill("#letterText","Lettera sintetica non salvata");
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());
+  await page.waitForFunction(()=>document.querySelector("#letterStatus")?.textContent.includes("modifiche non salvate")&& !document.querySelector("#letterSave")?.disabled);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("__hunt_fake_db")).user_job_dossiers.find(d=>d.job_id==="00000000-0000-4000-8000-0000000000a1"));
+  if(saved.ready_to_send_subject!=="Oggetto sintetico confermato"||saved.ready_to_send_message!=="Lettera sintetica confermata")throw new Error("Non salva la versione confermata della lettera");
+  // A normal export still works; an export whose profile read arrives after a
+  // view/account switch must not download anything.
+  const normalDownload=page.waitForEvent("download");
+  await page.click("#letterWord");
+  const download=await normalDownload;
+  if(!download.suggestedFilename().endsWith("Prova.docx"))throw new Error("Nome Word inatteso");
+  await download.cancel();
+  await page.click('[data-folder-tab="company"]');
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"user_news_reads",op:"upsert"}});
+  await page.locator('[data-brand-news-action="read"]').first().click();
+  await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  await page.click("#backToFeed");await page.waitForSelector(".opportunitiesPage");
+  await page.click('[data-open-dossier="00000000-0000-4000-8000-0000000000a2"]');
+  await page.waitForSelector(".folderHero");
+  await page.click('[data-folder-tab="company"]');await page.click("#brandReadToggle");
+  await page.waitForSelector('[data-brand-news-action="unread"]');
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());
+  await page.waitForTimeout(300);
+  if(!await page.$('[data-brand-news-action="unread"]'))throw new Error("Risposta notizie tardiva ha sovrascritto l'archivio del nuovo dossier");
+  // Keep the old dossier visible during an intentionally delayed navigation.
+  await page.click("#backToFeed");await page.waitForSelector(".opportunitiesPage");
+  await page.click('[data-open-dossier="00000000-0000-4000-8000-0000000000a1"]');
+  await page.waitForSelector("#letterWord");
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"profiles"}});
+  let lateDownloads=0;page.on("download",()=>lateDownloads++);
+  await page.click("#letterWord");
+  await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  await page.click('.nav [data-view="profile"]');
+  await page.waitForSelector(".profileAccountStrip");
+  await page.click("#logoutBtn");
+  await page.waitForSelector("#authForm");
+  await login("beta.seconda@example.test","prova-e2e-789");
+  await page.click('.nav [data-view="profile"]');
+  await page.waitForFunction(()=>document.querySelector(".profileAccountStrip")?.textContent.includes("Seconda Prova"));
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());
+  await page.waitForTimeout(400);
+  if(lateDownloads!==0)throw new Error("Download privato eseguito dopo cambio account");
+  // Return to A for the independent, existing late-render scenario.
+  await page.click("#logoutBtn");await page.waitForSelector("#authForm");
+  await login("giulia.prova@example.test","prova-e2e-123");
+  await page.click('.nav [data-view="opportunities"]');
+  await page.waitForSelector(".opportunitiesPage");
+  await page.click('[data-open-dossier="00000000-0000-4000-8000-0000000000a1"]');
+  await page.locator("#letterSave").waitFor();
+  await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"user_outreach_drafts"}});
+  await page.click('.nav [data-view="outreach"]');
+  await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
+  const oldSave=await page.evaluate(()=>{
+   const count=()=>globalThis.__HUNT_FAKE_LOG__.filter(x=>x==="query user_job_dossiers upsert").length;
+   const before=count(),button=document.getElementById("letterSave");
+   if(!button)throw new Error("Scenario: vecchio dossier non più visibile");
+   button.click();return before;
+  });
+  await page.waitForTimeout(100);
+  if(await page.evaluate(()=>globalThis.__HUNT_FAKE_LOG__.filter(x=>x==="query user_job_dossiers upsert").length)!==oldSave)throw new Error("Dossier invalidato ha avviato un salvataggio");
+  await page.evaluate(()=>globalThis.__HUNT_FAKE_HOLD__.release());
+  await page.waitForSelector(".outEditorialRow");
+  await page.click('.nav [data-view="opportunities"]');await page.waitForSelector(".opportunitiesPage");
   await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"user_outreach_drafts"}});
   await page.click('.nav [data-view="outreach"]');
   await page.waitForFunction(()=>globalThis.__HUNT_FAKE_HOLD__?.started);
@@ -375,6 +448,7 @@ async function main(){
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,label:"Iscritta con CV (telefono, dati finti)",expectJobs:true});
    await newMemberJourney(browser,base);
    const twoAccounts=seedData();
+   twoAccounts.user_job_dossiers.push({user_id:"11111111-1111-4111-8111-111111111111",job_id:"00000000-0000-4000-8000-0000000000a1",recommended_cv_id:"00000000-0000-4000-8000-0000000000f1",ready_to_send_message:"Lettera sintetica già salvata",ready_to_send_subject:"Oggetto sintetico",generated_from:{},updated_at:iso(now-DAY)});
    const second="22222222-2222-4222-8222-222222222222";
    twoAccounts.auth_users.push({id:second,email:"beta.seconda@example.test",password:"prova-e2e-789"});
    twoAccounts.profiles.push({...twoAccounts.profiles[0],user_id:second,first_name:"Seconda",display_name:"Seconda Prova"});

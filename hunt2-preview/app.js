@@ -1128,64 +1128,98 @@ function letterState(row,cv){
  if(String(row.job?.description||"").trim().length<250)return {reason:"L’annuncio disponibile è troppo breve per preparare una lettera specifica. Consulta il sito ufficiale.",canGenerate:false};
  return {canGenerate:true};
 }
-function bindLetter(row,cv){
+function bindLetter(row,cv,isCurrent){
+ const owner=currentUser?.id,email=currentUser?.email||"";
+ if(!owner||!isCurrent())return;
  const box=document.getElementById("huntLetter");
  if(!box)return;
- const redraw=state=>{if(!box.isConnected||selectedJobId!==row.job.id)return;box.outerHTML=letterSection(state);bindLetter(row,cv)};
+ const active=()=>isCurrent()&&currentUser?.id===owner&&box.isConnected&&selectedJobId===row.job.id;
+ const redraw=state=>{if(!active())return false;box.outerHTML=letterSection(state);bindLetter(row,cv,isCurrent);return true};
  const write=async()=>{
-   const [person,{data:career}]=await Promise.all([getProfile(),supabase.from("career_preferences").select("preferences").eq("user_id",currentUser.id).maybeSingle()]);
-   const name=person?.display_name||"";
+   if(!active())return;
+   const control=gen||again;
+   if(control?.disabled)return;
+   if(control)control.disabled=true;
+   const originalText=area?.value,originalSubject=subject?.value;
+   try{
+   const [personRes,careerRes]=await Promise.all([
+     supabase.from("profiles").select("display_name").eq("user_id",owner).maybeSingle(),
+     supabase.from("career_preferences").select("preferences").eq("user_id",owner).maybeSingle()
+   ]);
+   if(!active())return;
+   if(personRes.error||careerRes.error)throw new Error("Dati del profilo non disponibili.");
+   const name=personRes.data?.display_name||"",career=careerRes.data;
    // Recent company news (official signals and press) for the opening of the letter.
    const news=[...(row.signals||[]).map(x=>({title:x.title,summary:x.summary,source:x.source_name||"",url:x.source_url,date:x.published_at})),
      ...(row.brandMedia||[]).map(x=>({title:x.title,summary:x.summary,source:x.evidence?.original_publisher||x.world_news_sources?.publisher||"",url:x.url,date:x.published_at}))];
    // Languages declared in «Conosciamoci» count even when the CV does not list them.
    const cvWithLanguages=cv?{...cv,parsed_profile:withDeclaredLanguages(withCvGaps(cv.parsed_profile||{}),career||{})}:cv;
-   const r=prepareCoverLetter({job:row.job,cv:cvWithLanguages,name,news,availability:availabilitySentence(career||{}),email:currentUser?.email||""});
-   if(!box.isConnected||selectedJobId!==row.job.id)return;
+   const r=prepareCoverLetter({job:row.job,cv:cvWithLanguages,name,news,availability:availabilitySentence(career||{}),email});
+   if(!active())return;
+   if(area&&(area.value!==originalText||subject?.value!==originalSubject)){if(status)status.textContent="Le tue modifiche non sono state sostituite.";return}
    if(r.reason){if(area&&status){status.textContent=r.reason;return}redraw({reason:r.reason,canGenerate:false});return}
-   redraw({text:r.text,subject:r.subject,evidence:r.evidence,notice:r.notice||"",canGenerate:true});
-   const nextArea=document.getElementById("letterText");if(nextArea){nextArea.dataset.generated=r.text;nextArea.dataset.generatedEvidence=JSON.stringify(r.evidence||[])}
+   if(redraw({text:r.text,subject:r.subject,evidence:r.evidence,notice:r.notice||"",canGenerate:true})){
+     const nextArea=document.getElementById("letterText");if(nextArea){nextArea.dataset.generated=r.text;nextArea.dataset.generatedEvidence=JSON.stringify(r.evidence||[])}
+   }
+   }catch{
+     if(active()){if(status)status.textContent="Generazione non riuscita. Riprova.";else redraw({reason:"Generazione non riuscita. Riprova.",canGenerate:true})}
+   }finally{if(active()&&control)control.disabled=false}
  };
  const gen=document.getElementById("letterGenerate");
  if(gen)gen.onclick=write;
  const again=document.getElementById("letterRegenerate");
- if(again)again.onclick=()=>{if(confirm("Generare una nuova versione della lettera da CV, annuncio e notizie dell’azienda? Il testo qui sotto verrà sostituito; quello già salvato resta finché non premi «Salva»."))write()};
+ if(again)again.onclick=()=>{if(active()&&confirm("Generare una nuova versione della lettera da CV, annuncio e notizie dell’azienda? Il testo qui sotto verrà sostituito; quello già salvato resta finché non premi «Salva»."))write()};
  const area=document.getElementById("letterText"),subject=document.getElementById("letterSubject"),status=document.getElementById("letterStatus");
- const dirty=()=>{if(status)status.textContent="Modifiche non salvate"};
+ const dirty=()=>{if(active()&&status)status.textContent="Modifiche non salvate"};
  if(area)area.oninput=dirty;
  if(subject)subject.oninput=dirty;
  // Word document with the layout the user chose (Calibri 11, name 16 bold, 1-inch margins).
  const word=document.getElementById("letterWord");
  if(word)word.onclick=async()=>{
+   if(!active()||word.disabled)return;
    const text=String(area?.value||"").trim();
    if(!text){if(status)status.textContent="La lettera è vuota";return}
+   word.disabled=true;
+   try{
    const {letterDocx}=await import("./docx-letter.mjs?v=20261215-2");
-   const person=(await getProfile())?.display_name||"";
+   if(!active())return;
+   const personRes=await supabase.from("profiles").select("display_name").eq("user_id",owner).maybeSingle();
+   if(!active())return;
+   if(personRes.error)throw new Error("Profilo non disponibile.");
+   const person=personRes.data?.display_name||"";
    const company=String(row.job?.companies?.name||"").trim();
    const file=((/^Dear\b/m.test(text)?"Cover letter ":"Lettera di presentazione ")+company+" "+(person.split(/\s+/).slice(-1)[0]||"")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()+".docx";
    const blob=new Blob([letterDocx(text,person)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
    const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=file;document.body.appendChild(link);link.click();
    setTimeout(()=>{URL.revokeObjectURL(link.href);link.remove()},1000);
    if(status)status.textContent="Scaricata: "+file;
+   }catch{if(active()&&status)status.textContent="Download non riuscito. Riprova."}
+   finally{if(active())word.disabled=false}
  };
  const copy=document.getElementById("letterCopy");
  if(copy)copy.onclick=async()=>{
-   try{await navigator.clipboard.writeText((subject?.value?subject.value+"\n\n":"")+(area?.value||""));if(status)status.textContent="Copiata negli appunti"}
-   catch{if(status)status.textContent="Copia non riuscita: seleziona il testo e copialo a mano"}
+   if(!active())return;
+   try{await navigator.clipboard.writeText((subject?.value?subject.value+"\n\n":"")+(area?.value||""));if(active()&&status)status.textContent="Copiata negli appunti"}
+   catch{if(active()&&status)status.textContent="Copia non riuscita: seleziona il testo e copialo a mano"}
  };
  const save=document.getElementById("letterSave");
  if(save)save.onclick=async()=>{
-   const text=String(area?.value||"").trim();
+   if(!active()||save.disabled)return;
+   const text=String(area?.value||"").trim(),subjectText=String(subject?.value||"").trim();
    if(!text){if(status)status.textContent="La lettera è vuota";return}
    save.disabled=true;if(status)status.textContent="Salvataggio…";
-   const now=new Date().toISOString();
-   const from=saveLetterMetadata({previous:row.dossier?.generated_from,cv,job:row.job,text,now,generatedText:area?.dataset.generated||null,generatedEvidence:area?.dataset.generatedEvidence?JSON.parse(area.dataset.generatedEvidence):null});
-   const {error}=await supabase.from("user_job_dossiers").upsert({user_id:currentUser.id,job_id:row.job.id,recommended_cv_id:row.dossier?.recommended_cv_id||cv?.id||null,
-     ready_to_send_subject:String(subject?.value||"").trim()||null,ready_to_send_message:text,generated_from:from,updated_at:now},{onConflict:"user_id,job_id"});
-   save.disabled=false;
-   if(error){if(status)status.textContent="Non salvata: "+error.message;return}
-   row.dossier={...(row.dossier||{}),ready_to_send_message:text,ready_to_send_subject:subject?.value||"",generated_from:from,updated_at:now};
-   if(status)status.textContent="Salvata il "+letterSavedAt(now)+(from.user_edited?" · con le tue modifiche":"");
+   try{
+     const now=new Date().toISOString();
+     const from=saveLetterMetadata({previous:row.dossier?.generated_from,cv,job:row.job,text,now,generatedText:area?.dataset.generated||null,generatedEvidence:area?.dataset.generatedEvidence?JSON.parse(area.dataset.generatedEvidence):null});
+     const {error}=await supabase.from("user_job_dossiers").upsert({user_id:owner,job_id:row.job.id,recommended_cv_id:row.dossier?.recommended_cv_id||cv?.id||null,
+       ready_to_send_subject:subjectText||null,ready_to_send_message:text,generated_from:from,updated_at:now},{onConflict:"user_id,job_id"});
+     if(!active())return;
+     if(error){if(status)status.textContent="Non salvata: "+error.message;return}
+     row.dossier={...(row.dossier||{}),ready_to_send_message:text,ready_to_send_subject:subjectText,generated_from:from,updated_at:now};
+     const changed=String(area?.value||"").trim()!==text||String(subject?.value||"").trim()!==subjectText;
+     if(status)status.textContent=changed?"Versione precedente salvata · modifiche non salvate":"Salvata il "+letterSavedAt(now)+(from.user_edited?" · con le tue modifiche":"");
+   }catch{if(active()&&status)status.textContent="Salvataggio non riuscito. Riprova."}
+   finally{if(active())save.disabled=false}
  };
 }
 async function requestDossier(jobId,language="en",cvId=null,forceRegenerate=false){
@@ -1334,6 +1368,7 @@ function expandedDuties(duties){
 
 async function renderOpportunityFolder(jobId,isCurrent=beginPrivateView()){
  if(!currentUser||!isCurrent())return;
+ const owner=currentUser.id;
  selectedJobId=jobId;
  const preferredLocale="it";
  const row=await getOpportunityDetail(jobId,isCurrent);
@@ -1558,6 +1593,7 @@ async function renderOpportunityFolder(jobId,isCurrent=beginPrivateView()){
  let brandFeedFilter="all";
  let brandShowAll=false;
  const renderBrandFeed=()=>{
+   if(!isCurrent())return;
    const area=document.getElementById("brandNewsList");
    const counter=document.getElementById("brandNewsCounter");
    const toggle=document.getElementById("brandReadToggle");
@@ -1585,13 +1621,14 @@ async function renderOpportunityFolder(jobId,isCurrent=beginPrivateView()){
      </article>`;
    }).join(""):`<div class="emptyState"><h3>${brandArchive?"Nessuna notizia nell'archivio":"Nessuna nuova notizia da leggere"}</h3><p>${brandArchive?"Puoi tornare alle notizie attive.":"HUNT continuerà a cercare notizie sulle fonti aziendali e internazionali collegate."}</p></div>`;
    area.querySelectorAll("[data-brand-news-action]").forEach(button=>button.onclick=async()=>{
-     if(brandReadError)return;
+     if(brandReadError||!isCurrent()||!button.isConnected||button.disabled)return;
      const kind=button.dataset.brandNewsKind,id=button.dataset.brandNewsId,action=button.dataset.brandNewsAction;
      if(!["industry","company"].includes(kind)||!/^[0-9a-f-]{36}$/i.test(id))return;
      button.disabled=true;
      const result=action==="read"
-       ?await supabase.from("user_news_reads").upsert({user_id:currentUser.id,source_kind:kind,item_id:id},{onConflict:"user_id,source_kind,item_id",ignoreDuplicates:true})
-       :await supabase.from("user_news_reads").delete().eq("user_id",currentUser.id).eq("source_kind",kind).eq("item_id",id);
+       ?await supabase.from("user_news_reads").upsert({user_id:owner,source_kind:kind,item_id:id},{onConflict:"user_id,source_kind,item_id",ignoreDuplicates:true})
+       :await supabase.from("user_news_reads").delete().eq("user_id",owner).eq("source_kind",kind).eq("item_id",id);
+     if(!isCurrent())return;
      if(result.error){
        const err=document.getElementById("brandNewsError");if(err){err.hidden=false;err.textContent=result.error.message}
        button.disabled=false;return;
@@ -1636,9 +1673,10 @@ async function renderOpportunityFolder(jobId,isCurrent=beginPrivateView()){
  };
  exploreButtons.forEach(b=>b.onclick=()=>setExploration(b.dataset.huntExplore));
  document.querySelectorAll("[data-hunt-explore-close]").forEach(b=>b.onclick=()=>setExploration(null));
- bindLetter(row,selectedCv);
+ bindLetter(row,selectedCv,isCurrent);
  const dossierCvSelector=document.getElementById("dossierCv");
  if(dossierCvSelector)dossierCvSelector.onchange=async()=>{
+   if(!isCurrent()||!dossierCvSelector.isConnected)return;
    const next=dossierCvSelector.value;
    selectedDossierCvId=next;
    dossierCvChoices.set(jobId,next);
@@ -1648,14 +1686,16 @@ async function renderOpportunityFolder(jobId,isCurrent=beginPrivateView()){
  };
  const profileButton=document.getElementById("reviewRequirementsProfile");
  if(profileButton)profileButton.onclick=async()=>{
+   if(!isCurrent()||!profileButton.isConnected)return;
    if(profileButton.textContent.includes("Verifica")){
      const cvId=dossierCvSelector?.value;
      if(cvId){
        const {requestCvVerification}=await import("./cv-profile.js?v=20261215-3");
+       if(!isCurrent()||!profileButton.isConnected)return;
        requestCvVerification(cvId);
      }
    }
-   await renderProfile(jobId);
+   if(isCurrent())await renderProfile(jobId);
  };
 
 }
