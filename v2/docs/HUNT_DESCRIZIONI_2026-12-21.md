@@ -67,9 +67,15 @@ Un giro di `hunt-description-repair` v7 avviato a mano con il comando del cron (
 - Motivi registrati: careers.otb.net risponde **HTTP 403** alle richieste da Supabase (6 pagine), mentre da un'altra rete le stesse pagine si leggono: è un blocco verso i server di Supabase e HUNT non lo aggira. careers.richemont.com da Supabase non mostra la verifica Cloudflare ma la pagina non contiene un testo riconoscibile (`no_description`, 7) e 2 vengono recuperate dal blocco della pagina; timeout su jobs.lever.co (2) e jobs.monclergroup.com (1), riprovati dopo 1 giorno.
 - Zegna e Tod's: nessuna loro offerta in questo lotto (l'ordine segue la vicinanza alle preferenze); il risultato arriverà nei prossimi giri.
 
+## OTB tramite il radar su GitHub (22/12, PR #257)
+
+careers.otb.net risponde HTTP 403 ai server di Supabase ma non al radar su GitHub, che apre già le pagine. Per le bacheche con `publish_descriptions` (oggi solo OTB) il radar salva il testo dell'annuncio dalla pagina ufficiale in `hunt2-preview/radar/descriptions.json`: solo offerte pubblicate, senza date, file riscritto solo quando cambia. `hunt-radar-import` (v5, commit `0a148cb75e9952c6e9349d16a3549520d855f071`) lo scarica da GitHub (non è egress di Supabase) e lo passa a `public.hunt_radar_set_descriptions`, che scrive solo nelle offerte del radar attive senza descrizione e non sostituisce mai un testo.
+
+Verificato il 22/12: il primo file pubblicato ha 7 testi OTB (1.771–11.255 caratteri); nel database 7 offerte hanno il metodo `radar_official_page`; offerte OTB attive con testo 57 su 119. Le altre arrivano man mano che il radar riapre le pagine (ogni 2 giorni, al massimo 60 a giro).
+
 ## Prossimi passi (area di Claude)
 
-1. OTB: il sito blocca le richieste dai server di Supabase (HTTP 403). Possibile soluzione senza aggirare nulla: leggere il testo dal radar pubblico su GitHub, che apre già queste pagine, e passarlo all'import. Da valutare con il peso del file pubblico.
+1. OTB: fatto il 22/12 tramite il radar (vedi sopra); controllare nei prossimi giorni che le 119 offerte attive arrivino al testo.
 2. Richemont: capire perché la pagina vista da Supabase non contiene un testo riconoscibile, senza aggirare la verifica anti-bot.
 3. Quando un utente nuovo sceglie città o aree diverse, il filtro si allarga da solo (le preferenze si leggono a ogni giro).
 4. Le offerte fuori dalle preferenze degli utenti restano senza descrizione finché qualcuno non le può ricevere.
