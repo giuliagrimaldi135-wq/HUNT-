@@ -291,7 +291,7 @@ async function newMemberJourney(browser,base){
  });
  await step(page,"Personalizzazione",async()=>{
   // Only what the CV cannot say: sectors, kinds of work, start date, then the CV.
-  if(await page.$eval('input[name="avoid_sector"]',x=>x.length)!==6)throw new Error("mancano le scelte dei settori da evitare");
+  if(await page.$$eval('input[name="avoid_sector"]',x=>x.length)!==6)throw new Error("mancano le scelte dei settori da evitare");
   const choicesText=await page.textContent("#personalizationForm");
   if(!choicesText.includes("nemmeno in sede")||!choicesText.includes("non esclude i ruoli Retail d’ufficio"))throw new Error("Non è chiara la differenza tra settore e attività");
   for(const gone of ["contract","studying","company_preference","preferred_brands","interest_area"])
