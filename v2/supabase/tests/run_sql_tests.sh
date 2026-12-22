@@ -24,4 +24,8 @@ for m in v2/supabase/migrations/20261212100000_hunt_push_notifications.sql v2/su
   q -f "$m"; q -f "$m"   # idempotent
 done
 q -f v2/supabase/tests/push_notifications_test.sql
+# 2026-12-22: telemetry follows each function's cron cadence.
+q -f v2/supabase/migrations/20261222100000_hunt_telemetry_cadence.sql
+q -f v2/supabase/migrations/20261222100000_hunt_telemetry_cadence.sql   # idempotent
+q -f v2/supabase/tests/telemetry_cadence_test.sql
 echo "All HUNT SQL tests passed"
