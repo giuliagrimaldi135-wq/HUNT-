@@ -312,7 +312,7 @@
    "country": "FR",
    "published_at": null,
    "found_at": "2026-12-11",
-   "last_seen": "2026-12-11",
+   "last_seen": "2026-12-22",
    "found_via": "ricerca web"
   },
   {
@@ -410,6 +410,42 @@
    "found_via": "ricerca web",
    "url": "https://cc.wd3.myworkdayjobs.com/en-US/ChanelCareers/job/Fashion-Advisor-TEMPORARY-CONTRACT---BOUTIQUE-MILANO-MONTENAPOLEONE_JOBREQ00118909",
    "title": "Fashion Advisor TEMPORARY CONTRACT - BOUTIQUE MILANO MONTENAPOLEONE"
+  },
+  {
+   "source": "LVMH (lvmh.com)",
+   "brand": "LVMH",
+   "url": "https://www.lvmh.com/en/join-us/our-job-offers/LVMH03148",
+   "title": "Internship - Talent & HR Projects Assistant",
+   "city": "Paris",
+   "country": "FR",
+   "published_at": null,
+   "found_at": "2026-12-22",
+   "last_seen": "2026-12-22",
+   "found_via": "ricerca web"
+  },
+  {
+   "source": "LVMH (lvmh.com)",
+   "brand": "Fendi",
+   "url": "https://www.lvmh.com/it/opportunita-di-lavoro/le-nostre-posizioni/FEND04750",
+   "title": "Finance Controlling Internship",
+   "city": "Roma",
+   "country": "IT",
+   "published_at": null,
+   "found_at": "2026-12-22",
+   "last_seen": "2026-12-22",
+   "found_via": "ricerca web"
+  },
+  {
+   "source": "LVMH (lvmh.com)",
+   "brand": "Sephora",
+   "url": "https://www.lvmh.com/en/join-us/our-job-offers/288443",
+   "title": "HR Learning Intern",
+   "city": "Milano",
+   "country": "IT",
+   "published_at": null,
+   "found_at": "2026-12-22",
+   "last_seen": "2026-12-22",
+   "found_via": "ricerca web"
   }
  ]
 }
