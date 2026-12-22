@@ -22,7 +22,7 @@ function query(table){
  const st={op:"select",payload:null,options:{},filters:[],order:null,limit:null,single:null,head:false,count:false,returning:false};
  const plain=f=>!String(f).includes(".");
  const api={
-  select(_cols,opts={}){if(st.op!=="select")st.returning=true;if(opts.head)st.head=true;if(opts.count)st.count=true;return proxy},
+  select(_cols,opts={}){st.columns=_cols;if(st.op!=="select")st.returning=true;if(opts.head)st.head=true;if(opts.count)st.count=true;return proxy},
   insert(p){st.op="insert";st.payload=p;return proxy},
   upsert(p,opts={}){st.op="upsert";st.payload=p;st.options=opts;return proxy},
   update(p){st.op="update";st.payload=p;return proxy},
@@ -52,6 +52,7 @@ function query(table){
  const proxy=new Proxy(api,{get(t,k){return k in t?t[k]:(...a)=>{log("ignored",table,String(k));return proxy}}});
  function run(){
   log("query",table,st.op);
+  if(st.op==="select")log("projection",table,st.columns||"*");
   const db=load();
   const rows=db[table]||(db[table]=[]);
   const match=r=>st.filters.every(f=>f(r));
