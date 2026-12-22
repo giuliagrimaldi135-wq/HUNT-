@@ -148,6 +148,10 @@ async function memberJourney(browser,base,{email,password,id,role,mobile,label,e
   if(expectRadar&&!radar)throw new Error("nessuna offerta del radar pubblico per le aree e città del profilo");
   // With an up-to-date database the radar offers are in the main feed: no separate list.
   if(MODE==="fake"&&!staleDb&&radar)throw new Error("lista radar separata mostrata anche con il database aggiornato");
+  if(MODE==="fake"){
+   const fullReads=await page.evaluate(()=>(globalThis.__HUNT_FAKE_LOG__||[]).filter(x=>x==="projection user_cvs id,name,is_default,parsed_profile").length);
+   if(fullReads!==(staleDb?1:0))throw new Error("Letture CV completi per il radar di emergenza inattese: "+fullReads);
+  }
   const urls=await page.$$eval(".opportunityList .jobCard a.btn.primary",x=>x.map(a=>a.href.split("?")[0]));
   if(new Set(urls).size!==urls.length)throw new Error("la stessa offerta compare due volte");
   // With a CV, every radar card says which CV fits and why (never a percentage).

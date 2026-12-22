@@ -20,6 +20,7 @@ import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExpe
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
 import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
+import {resolveOpportunityRadar} from "./opportunity-radar-fallback.mjs?v=20261222-1";
 import {newSinceLastVisit,lastVisitText} from "./personal-feed.mjs?v=20261217-1";
 import {fetchWorldNewsSnapshot,selectWorldNews,saveWorldNewsRead,newsReadKey} from "./world-news-session.mjs?v=20261221-2";
 import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,monthGrid,dayKey,icsFor,STEPS,STEP_LABEL,stepOf,statusForStep,isInterviewStep,visibleInAgenda,suggestedMessage,timelineOf,nowStep,quickChoices,manualApplication} from "./applications-agenda.mjs?v=20261212-1";
@@ -974,25 +975,25 @@ async function renderOpportunities(){
  const isCurrent=beginPrivateView();
  currentView="opportunities";
  selectedJobId=null;
- const [feed,latestCheck,recentCheck,radarPayload,cvsRes]=await Promise.all([
+ const owner=currentUser.id;
+ const [feed,latestCheck]=await Promise.all([
    getOpportunityFeed(250,isCurrent),
    supabase.from("jobs").select("last_verified_at").not("last_verified_at","is",null)
-     .order("last_verified_at",{ascending:false}).limit(1),
-   null, // was a 24h market count, replaced by "news since your last visit"
-   // Static public radar (official sources, refreshed every 6 hours): no Supabase traffic.
-   loadPublicPayload().catch(()=>null),
-   // The user's own CVs, read only to compare them with the radar offers in this browser.
-   supabase.from("user_cvs").select("id,name,is_default,parsed_profile").eq("user_id",currentUser.id).eq("active",true)
+     .order("last_verified_at",{ascending:false}).limit(1)
  ]);
- if(!isCurrent())return;
- const userCvs=cvsRes?.error?[]:(cvsRes?.data||[]);
+ if(!isCurrent()||!feed)return;
  const latestStatus=radarFreshness(latestCheck.data?.[0]?.last_verified_at);
  const dbStale=Boolean(latestCheck.error)||latestStatus.stale;
- // The radar offers are now imported into HUNT's database and reach the main
- // feed with compatibility and dossier. The separate radar list is only a
- // fallback while the database is behind (e.g. right after a quota unlock).
- const radarRows=dbStale?rankRadarWithCvs(accountRadarRows(feed,radarPayload,60),userCvs).slice(0,24):[];
- const radarCvRanked=userCvs.length>0;
+ // The public radar is only a fallback while the database is behind.
+ // Read full CVs only if there are additional relevant offers to rank.
+ const {radarRows,radarPayload,radarCvRanked}=await resolveOpportunityRadar({
+   dbStale,feed,isCurrent,
+   loadPublicPayload,
+   candidateRows:payload=>accountRadarRows(feed,payload,60),
+   loadCvs:()=>supabase.from("user_cvs").select("id,name,is_default,parsed_profile").eq("user_id",owner).eq("active",true),
+   rank:rankRadarWithCvs
+ });
+ if(!isCurrent())return;
  // When HUNT's own database is behind (e.g. right after the Supabase unlock) but the
  // public radar shown below is fresh, say so instead of a misleading red warning.
  const radarStatus=radarPayload?publicFreshness(radarPayload.last_ats_scan_at||radarPayload.generated_at):null;
