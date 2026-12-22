@@ -1,11 +1,11 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { checkRequirements, assessDossier, applicationInsight, newsTeaser } from "./dossier-intelligence.js?v=20261109-145";
+import { checkRequirements, assessDossier, applicationInsight, newsTeaser } from "./dossier-intelligence.js?v=20261222-evidence-guard";
 import { interpretCvText, withCvGaps } from "./cv-interpreter.js?v=20261215-4";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261221-dossier";
 import {letterSourceNotice,saveLetterMetadata} from "./dossier-letter-state.mjs?v=20261221-1";
-import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261109-145";
-import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261222-dossier-availability";
+import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261222-evidence-guard";
+import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261222-evidence-guard";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261221-lang";
 import {FEED_CV_COLUMNS,resolveFeedCv} from "./feed-cv-policy.mjs?v=20261221-1";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,subscriptionRegisteredFor,enablePush,disablePush,disconnectPushOnLogout,testNotification} from "./push-client.mjs?v=20261222-notification-owner";

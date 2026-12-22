@@ -31,7 +31,7 @@ test("Duties and requirements are visible at once, with the full list on demand"
  assert.match(html,/class="hwBrief"/);
  assert.match(html,/Cosa farai/);
  assert.match(html,/Cosa ti chiedono/);
- assert.match(html,/1 di 2 già nel tuo CV/);
+ assert.match(html,/0 di 2 confermati nel CV/);
  assert.doesNotMatch(html,/class="hwExploreChoice"|Per approfondire/);
  // first four duties visible, the fifth only in the complete list
  const brief=html.slice(html.indexOf('class="hwBrief"'),html.indexOf("hwExplorePanels"));
@@ -43,7 +43,7 @@ test("Duties and requirements are visible at once, with the full list on demand"
 });
 test("Without a CV no 'already in your CV' count is claimed",()=>{
  const html=renderJobWorkspace({...facts,cvs:[]});
- assert.doesNotMatch(html,/già nel tuo CV/);
+ assert.doesNotMatch(html,/confermati nel CV/);
 });
 test("CV choices, requirement evidence, and responsibilities remain available",()=>{
  const html=renderJobWorkspace(facts);
@@ -120,4 +120,12 @@ test("historical dossier preserves a saved letter without enabling new preparati
  assert.match(html,/id="letterCopy"/);
  assert.match(html,/id="letterWord"/);
  assert.match(html,/Annuncio chiuso/);
+});
+
+test("Only confirmed evidence counts towards the requirement summary; OCR is explicitly provisional",()=>{
+ const html=renderJobWorkspace({...facts,relevant:[...facts.relevant,{text:"English C1",match:{state:"found",evidence:"English C1"}}]});
+ assert.match(html,/1 di 3 confermati nel CV/);
+ assert.match(html,/Indicato nel CV · da confermare/);
+ assert.match(html,/Presente nel CV/);
+ assert.doesNotMatch(html,/2 di 3 confermati/);
 });

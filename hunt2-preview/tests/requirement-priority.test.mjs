@@ -44,7 +44,7 @@ test("An Excel advanced claim in the selected CV is displayed locally, even if o
  const match=compareKeyRequirement(req,{type:"detected",proof:"Excel (avanzato)",suggested_cv_id:null},
    {profile_verified_from_user_history:true,tools:["Excel"],draft_profile:{tools:["Excel (avanzato)"]}});
  assert.equal(match.state,"detected");
- assert.equal(match.label,"Indicato nel CV");
+ assert.equal(match.label,"Indicato nel CV · da confermare");
  assert.equal(match.evidence,"Excel (avanzato)");
 });
 test("Missing professional experience is described as missing from this CV, not as a personal deficit",()=>{
@@ -56,4 +56,10 @@ test("Missing professional experience is described as missing from this CV, not 
  assert.equal(match.label,"Non indicato nel CV");
  assert.match(match.evidence,/Non risultano esperienze professionali specifiche/);
  assert.doesNotMatch(match.evidence,/0\.33|non possiedi|non sei capace/i);
+});
+
+test("Foreign language checks remain visible and keep the specific evidence",()=>{
+ const result=prioritizeRequirements(["Tedesco fluente"]);
+ assert.equal(result[0].category,"languages");
+ assert.equal(compareKeyRequirement(result[0],{type:"missing",proof:"Tedesco non indicato nel CV selezionato"},{}).evidence,"Tedesco non indicato nel CV selezionato");
 });

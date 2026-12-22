@@ -2,10 +2,10 @@
  * Source facts and candidate evidence arrive separately. No personality scoring. */
 const esc=v=>String(v??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 const qualityLabel={
- found:"Presente nel CV",detected:"Indicato nel CV",partial:"Presente in parte",
+ found:"Presente nel CV",detected:"Indicato nel CV · da confermare",partial:"Presente in parte",
  alternate:"Solo in un altro CV",missing:"Non indicato nel CV"
 };
-const stateIcon={found:"✓",detected:"✓",partial:"·",alternate:"↗",missing:"—"};
+const stateIcon={found:"✓",detected:"·",partial:"·",alternate:"↗",missing:"—"};
 function safeSource(u){
  try{const link=new URL(String(u));return ["http:","https:"].includes(link.protocol)?link.href:""}
  catch{return ""}
@@ -106,7 +106,7 @@ export function renderJobWorkspace(data={}){
  // list opens in place only when there is more to read.
  const PREVIEW=4;
  const dutyList=duties.filter(Boolean);
- const inCv=relevant.filter(r=>["found","detected"].includes(r.match?.state)).length;
+ const inCv=relevant.filter(r=>r.match?.state==="found").length;
  const more=(id,label,count)=>count>PREVIEW?
   '<button class="hwBriefMore" type="button" data-hunt-explore="'+id+'" aria-controls="huntExplore-'+id+'" aria-expanded="false">'+label+' ('+count+') <span aria-hidden="true">↓</span></button>':"";
  const pane=(id,body)=>
@@ -122,7 +122,7 @@ export function renderJobWorkspace(data={}){
    '<p class="hwEmpty">L’annuncio non descrive le attività in modo sufficiente: controllale sull’annuncio originale.</p>')+
   more("tasks","Tutte le attività",dutyList.length)+'</section>';
  const reqCol='<section class="hwBriefCol" aria-labelledby="hwBriefReqs"><header><span class="hwBriefKicker">'+
-  (relevant.length&&chosen?esc(inCv+" di "+relevant.length+" già nel tuo CV"):"Nell’annuncio")+'</span><h3 id="hwBriefReqs">Cosa ti chiedono</h3></header>'+
+  (relevant.length&&chosen?esc(inCv+" di "+relevant.length+" confermati nel CV"):"Nell’annuncio")+'</span><h3 id="hwBriefReqs">Cosa ti chiedono</h3></header>'+
   (relevant.length?'<div class="hwRequirementList">'+relevant.slice(0,PREVIEW).map(r=>req(r,true)).join("")+'</div>':
    '<p class="hwEmpty">L’annuncio non elenca requisiti sufficienti per un confronto documentato.</p>')+
   more("criteria","Tutti i requisiti",relevant.length)+'</section>';

@@ -9,7 +9,7 @@ const qualifications=[
  {key:"excel",re:/excel|powerpoint|spreadsheet|fogli di calcolo/i,score:92},
  {key:"planning",re:/\bplanning\b|pianificazion|forecast|allocation|allocazion|supply.?chain|\botb\b|demand planning|sourcing/i,score:80},
  {key:"analytics",re:/analisi dei dati|data analysis|reporting|\bkpi\b|analitich|numerich|commercial insights|interpretare dati|analytical/i,score:72},
- {key:"languages",re:/inglese|francese|english|french|\bc1\b|\bb2\b/i,score:82},
+ {key:"languages",re:/\b(?:inglese|francese|english|french|tedesco|german|italiano|italian|spagnolo|spanish|cinese|chinese|mandarin|giapponese|japanese|arabo|arabic|portoghese|portuguese|[abc][12])\b/i,score:82},
  {key:"product",re:/merchandis|assortiment|buying|product knowledge|conoscenza prodotto|costing/i,score:76}
 ];
 function category(t){return qualifications.find(x=>x.re.test(t))||null}
@@ -58,8 +58,8 @@ export function compareKeyRequirement(requirement,check,profile){
      ". Una base pertinente, distinta dall’esperienza professionale."};
  }
  if(type==="found")return {state:"found",label:"Presente nel CV",evidence:raw};
- if(type==="detected")return {state:"detected",label:"Indicato nel CV",evidence:raw};
+ if(type==="detected")return {state:"detected",label:"Indicato nel CV · da confermare",evidence:raw};
  if(type==="alternate")return {state:"alternate",label:"Solo in un altro CV",evidence:raw};
  if(type==="partial")return {state:"partial",label:"Presente in parte",evidence:raw};
- return {state:"missing",label:"Non indicato nel CV",evidence:"Il requisito non risulta dalle informazioni presenti in questa versione del curriculum."};
+ return {state:"missing",label:"Non indicato nel CV",evidence:raw||"Il requisito non risulta dalle informazioni presenti in questa versione del curriculum."};
 }
