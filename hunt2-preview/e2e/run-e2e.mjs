@@ -475,6 +475,92 @@ async function privateViewRace(browser,base){
  await context.close();
 }
 
+async function recoveryJourney(browser,base){
+ console.log("\nRecupero password (solo dati finti, nessuna email)");
+ const guest=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ await prepare(guest);
+ const page=await guest.newPage(),errors=[];
+ page.on("pageerror",e=>errors.push(e.message));
+ await step(page,"Recupero: richiesta riservata e redirect locale",async()=>{
+  await page.goto(base);await page.waitForSelector("#authForm");
+  await page.fill("#email","giulia.prova@example.test");await page.click("#forgotPasswordBtn");
+  if(await page.inputValue("#recoveryEmail")!=="giulia.prova@example.test")throw new Error("Email non riportata");
+  await page.click('#recoveryRequest [type=submit]');
+  await page.waitForFunction(()=>document.querySelector("#recoveryRequestNotice")?.textContent.includes("Se l’indirizzo"));
+  const known=await page.textContent("#recoveryRequestNotice");
+  await page.fill("#recoveryEmail","unknown@example.test");await page.click('#recoveryRequest [type=submit]');
+  await page.waitForFunction(()=>document.querySelector("#recoveryRequestNotice")?.textContent.includes("Se l’indirizzo"));
+  if(known!==await page.textContent("#recoveryRequestNotice"))throw new Error("La risposta rivela l'esistenza dell'account");
+  const logs=await page.evaluate(()=>globalThis.__HUNT_FAKE_LOG__||[]);
+  if(logs.filter(l=>l==="auth reset_request").length!==2||logs.some(l=>l!=="auth reset_request"))throw new Error("Richieste di recupero non isolate");
+  await healthy(page,errors,"Recupero richiesta");
+ });
+ await guest.close();
+ const recovered=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ await prepare(recovered);await recovered.addInitScript(()=>{globalThis.__HUNT_FAKE_RECOVERY__=true});
+ const reset=await recovered.newPage(),resetErrors=[];
+ reset.on("pageerror",e=>resetErrors.push(e.message));
+ await step(reset,"Recupero: sessione valida, conferma e nuovo accesso",async()=>{
+  await reset.goto(base+"#type=recovery");await reset.waitForSelector("#recoveryUpdate");
+  if(await reset.$(".shell"))throw new Error("Area privata aperta durante recupero");
+  await reset.fill("#newPassword","synthetic-new-123");await reset.fill("#confirmPassword","synthetic-no-123");
+  await reset.click('#recoveryUpdate [type=submit]');
+  await reset.waitForFunction(()=>document.querySelector("#recoveryUpdateNotice")?.textContent.includes("non coincidono"));
+  if((await reset.evaluate(()=>globalThis.__HUNT_FAKE_LOG__||[])).length)throw new Error("Operazione prima della conferma");
+  await reset.fill("#confirmPassword","synthetic-new-123");
+  await reset.click('#recoveryUpdate [type=submit]');
+  await reset.waitForSelector("#authForm");
+  if(!/Password aggiornata/.test(await reset.textContent(".authWrap .msg")))throw new Error("Manca conferma cambio");
+  const state=await reset.evaluate(()=>({logs:globalThis.__HUNT_FAKE_LOG__,session:localStorage.getItem("__hunt_fake_session"),pending:sessionStorage.getItem("hunt_recovery_pending")}));
+  if(JSON.stringify(state.logs)!==JSON.stringify(["auth update_password"])||state.session||state.pending)throw new Error("Scrittura imprevista o sessione non chiusa");
+  await reset.fill("#email","giulia.prova@example.test");await reset.fill("#password","prova-e2e-123");await reset.click("#loginBtn");
+  await reset.waitForSelector(".authWrap .msg.bad");
+  await reset.fill("#email","giulia.prova@example.test");await reset.fill("#password","synthetic-new-123");await reset.click("#loginBtn");
+  await reset.waitForSelector(".shell");
+  await healthy(reset,resetErrors,"Accesso dopo recupero");
+ });
+ await recovered.close();
+ const interrupted=await browser.newContext();await prepare(interrupted);
+ await interrupted.addInitScript(()=>{globalThis.__HUNT_FAKE_RECOVERY__=true});
+ const unfinished=await interrupted.newPage();
+ await step(unfinished,"Recupero: ricarica dopo il link valido richiede un nuovo link",async()=>{
+  await unfinished.goto(base+"#type=recovery");await unfinished.waitForSelector("#recoveryUpdate");
+  await unfinished.reload();await unfinished.waitForSelector("#recoveryExit");
+  if(await unfinished.$("#recoveryUpdate,.shell")||(await unfinished.evaluate(()=>globalThis.__HUNT_FAKE_LOG__||[])).length)throw new Error("Un recupero interrotto ha aperto dati privati");
+  await unfinished.click("#recoveryExit");await unfinished.waitForSelector("#authForm");
+ });
+ await interrupted.close();
+ const forged=await browser.newContext();await prepare(forged);
+ await forged.addInitScript(()=>{
+  if(!sessionStorage.getItem("seed-session-once")){
+   localStorage.setItem("__hunt_fake_session",JSON.stringify({access_token:"fake",user:{id:"11111111-1111-4111-8111-111111111111",email:"giulia.prova@example.test"}}));
+   sessionStorage.setItem("seed-session-once","1");
+  }
+ });
+ const invalid=await forged.newPage();
+ await step(invalid,"Recupero: link contraffatto e ricarica non aprono l'area privata",async()=>{
+  await invalid.goto(base+"#type=recovery");
+  await invalid.waitForSelector("#recoveryExit",{timeout:10000});
+  if(await invalid.$("#recoveryUpdate,.shell,#authForm")||(await invalid.evaluate(()=>globalThis.__HUNT_FAKE_LOG__||[])).length)throw new Error("Link non verificato ha aperto dati privati");
+  await invalid.reload();await invalid.waitForSelector("#recoveryExit");
+  if(await invalid.$("#recoveryUpdate,.shell")||(await invalid.evaluate(()=>globalThis.__HUNT_FAKE_LOG__||[])).length)throw new Error("Ricarica ha aperto dati privati");
+  await invalid.click("#recoveryExit");await invalid.waitForSelector("#authForm");
+  if(await invalid.evaluate(()=>!!localStorage.getItem("__hunt_fake_session")))throw new Error("Sessione non chiusa");
+ });
+ await forged.close();
+ const expired=await browser.newContext();await prepare(expired);
+ const expiredPage=await expired.newPage();
+ await step(expiredPage,"Recupero: link scaduto, errore neutro e nessuna scrittura",async()=>{
+  await expiredPage.goto(base+"#error=access_denied&error_code=otp_expired&error_description=not-for-display");
+  await expiredPage.waitForSelector("#recoveryExit");
+  const body=await expiredPage.textContent("body");
+  if(body.includes("not-for-display")||await expiredPage.$("#recoveryUpdate,.shell")||(await expiredPage.evaluate(()=>globalThis.__HUNT_FAKE_LOG__||[])).length)throw new Error("Errore esposto o operazione non consentita");
+  await expiredPage.click("#recoveryExit");await expiredPage.waitForSelector("#authForm");
+  if(new URL(expiredPage.url()).hash)throw new Error("Frammento di recupero rimasto nel link");
+ });
+ await expired.close();
+}
+
 let prepare=async()=>{};
 async function main(){
  // Validate before loading Playwright, touching the output directory or opening a browser.
@@ -497,6 +583,7 @@ async function main(){
     await context.route(/\/radar\/jobs\.json/,route=>route.fulfill({contentType:"application/json",body:radar}));
     await context.addInitScript(s=>{globalThis.__HUNT_FAKE_SEED__=s},seed);
    };
+   prepare=fakeWith(seedData());await recoveryJourney(browser,base);
    prepare=fakeWith(seedData({moreRelocations:true}));
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true});
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,label:"Iscritta con CV (telefono, dati finti)",expectJobs:true});
