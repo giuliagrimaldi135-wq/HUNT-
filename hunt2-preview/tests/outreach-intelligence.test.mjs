@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder,analyzeOutreachCv,renderOutreachCvInsight,safeLink,emailAddress} from "../outreach-intelligence.js";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder,renderOutreachHistory,renderOutreachHistoryFolder,analyzeOutreachCv,renderOutreachCvInsight,safeLink,emailAddress} from "../outreach-intelligence.js";
 const sample={
  key:"label-x",brand:"Label X",score:95,area:"Retail Merchandising",
  why_now:"Il brand ha annunciato un nuovo negozio a Milano.",
@@ -514,4 +514,16 @@ test("outreach never claims a credential was awarded on the basis of an ongoing 
   assert.match(draft.body,/Fashion Management/);
   assert.doesNotMatch(draft.body,/ho conseguito|ho concluso|undefined/i);
  }
+});
+
+test("historical spontaneous draft is readable without a current source or invented contact",()=>{
+ const record={outreach_key:"gone",brand_name:"Old <Maison>",status:"applied",subject:"Old subject",email_body:"<Saved text>",updated_at:"2026-10-12T10:00:00Z"};
+ const list=renderOutreachHistory([record]);
+ assert.match(list,/Storico di bozze e candidature/);
+ assert.match(list,/Old &lt;Maison&gt;/);assert.match(list,/data-outreach-open="gone"/);
+ const detail=renderOutreachHistoryFolder(record);
+ assert.match(detail,/&lt;Saved text&gt;/);assert.match(detail,/readonly/);
+ assert.match(detail,/data-outreach-history-copy/);
+ assert.doesNotMatch(detail,/data-outreach-mailto|data-outreach-regenerate|data-outreach-save/);
+ assert.doesNotMatch(detail,/<Saved text>/);
 });

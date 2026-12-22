@@ -20,7 +20,9 @@ test("Changing selected CV immediately changes email without an extra click",()=
 test("Drafts are private per user and persist which CV produced the letter",()=>{
  assert.match(app,/from\("user_outreach_drafts"\).*select\("outreach_key,brand_name,subject,email_body,status,updated_at,cv_id"\).*eq\("user_id",currentUser.id\)/);
  assert.match(app,/from\("user_cvs"\).*eq\("user_id",currentUser.id\)/);
- assert.match(app,/if\(!isCurrent\(\)\)return;\s*const payload=\{user_id:owner,outreach_key:lead.key,brand_name:lead.brand,cv_id:cv\?\.value\|\|null/);
+ assert.match(app,/const payload=\{user_id:owner,outreach_key:lead.key,brand_name:lead.brand,cv_id:letterCvId/);
+ assert.match(app,/persistOutreachDraft\(privateAccountClient\(owner,assertCurrent\),payload,expected\)/);
+ assert.match(app,/letterCvId=id\|\|null/);
  assert.match(app,/draft\?\.cv_id&&cvs.some\(c=>c.id===draft.cv_id\)/);
 });
 test("Per-user personalization and source-backed press appear in folder",()=>{
