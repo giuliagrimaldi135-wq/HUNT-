@@ -31,3 +31,9 @@ test("chosen municipalities are omitted in both lists and appear again after rem
  assert.ok(ticinoSuggestions(["Lugano"],[]).includes("Manno"));
  assert.deepEqual(ticinoSuggestions(["Manno"]),[]);
 });
+
+test("Lugano e Ticino is a separately searchable explicit choice",()=>{
+ assert.ok(findCitySuggestions("Lugano e Ticino").includes("Lugano e Ticino"));
+ assert.deepEqual(addChosenCity(["Lugano"],"Lugano e Ticino"),["Lugano","Lugano e Ticino"]);
+ assert.ok(LOCATION_SUGGESTIONS.includes("Lugano"));
+});
