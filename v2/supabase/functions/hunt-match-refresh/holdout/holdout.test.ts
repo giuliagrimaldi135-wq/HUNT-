@@ -31,3 +31,28 @@ Deno.test("distinct validation: all 14 cases pass after the documented possessiv
  assertEquals(r.results.filter((x:any)=>x.failures.length).map((x:any)=>({id:x.id,failures:x.failures})),[]);
  assertEquals(r.criticalFailed,0);
 });
+
+Deno.test("frozen week-one challenge: explicit monthly experience and current frontend date limit",async()=>{
+ const r=await run("week1-challenge-cases.json");
+ assertEquals(r.users,6);assertEquals(r.cvVersions,6);assertEquals(r.labelledPairs,8);
+ // W06 was annotated against the 15-day UI rule. The matcher intentionally
+ // keeps the 20-day internal catalog window; do not silently relabel the case
+ // or change collection/retention. Verify the actual preview guard separately.
+ assertEquals(r.results.filter((x:any)=>x.failures.length).map((x:any)=>({id:x.id,failures:x.failures})),[{id:"W06",failures:["unexpected_recommendation"]}]);
+ const app=await Deno.readTextFile(new URL("../../../../../hunt2-preview/app.js",import.meta.url));
+ const days=Number(app.match(/const MAX_OFFER_AGE_DAYS=(\d+);/)?.[1]);
+ assertEquals(days,15);
+ assert(app.includes("isActionablePreviewJob(job,cutoff.getTime())"));
+ const {isActionablePreviewJob}=await import("../../../../../hunt2-preview/job-actionability.mjs");
+ const now=Date.parse("2026-12-22T12:00:00Z");
+ const cutoff=new Date(now);cutoff.setDate(cutoff.getDate()-days);cutoff.setHours(0,0,0,0);
+ const oldJob={state:"active_verified",published_at:new Date(now-16*86400000).toISOString(),last_verified_at:new Date(now-3600000).toISOString(),canonical_title:"Inventory Allocation Assistant"};
+ assertEquals(isActionablePreviewJob(oldJob,cutoff.getTime(),now),false);
+ assertEquals(r.passed,7);
+});
+Deno.test("distinct monthly-duration validation: all six frozen scenarios pass",async()=>{
+ const r=await run("week1-duration-validation-cases.json");
+ assertEquals(r.users,4);assertEquals(r.cvVersions,4);assertEquals(r.labelledPairs,6);
+ assertEquals(r.results.filter((x:any)=>x.failures.length).map((x:any)=>({id:x.id,failures:x.failures})),[]);
+ assertEquals(r.criticalFailed,0);
+});
