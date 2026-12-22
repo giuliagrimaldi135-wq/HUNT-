@@ -768,6 +768,20 @@ def real_value(value, limit):
     return "" if txt.lower() in PLACEHOLDERS else txt
 
 
+def workday_locality(value):
+    """Workday sites write the place as a path, "EMEA > CHE > Stabio > Stabio -
+    VF Campus VF1" (area, ISO country code, city, site): keep the city. In the
+    United States and Canada the third part is the state, so the city is the
+    site name before " - " ("Paramus 259 - TBL" -> "Paramus, New Jersey")."""
+    parts = [p.strip() for p in html.unescape(value or "").split(">") if p.strip()]
+    if len(parts) < 3 or not re.fullmatch(r"[A-Z]{3}", parts[1]):
+        return value
+    if parts[1] in ("USA", "CAN") and len(parts) >= 4:
+        site = re.sub(r"\s+[A-Z]?\d+[A-Z]?$", "", parts[3].split(" - ")[0]).strip()
+        return f"{site}, {parts[2]}" if site else parts[2]
+    return parts[2]
+
+
 def posting_entry(board, url, posting):
     title = clean(html.unescape(str(posting.get("title") or "")), 165)
     location = posting.get("jobLocation")
@@ -779,6 +793,7 @@ def posting_entry(board, url, posting):
     region, locality = (real_value(address.get(k), n) for k, n in (("addressRegion", 40), ("addressLocality", 80)))
     region = "" if region and re.fullmatch(r"\d+", region) else region
     locality = "" if locality and re.fullmatch(r"\d+", locality) else locality
+    locality = workday_locality(locality)
     city = ", ".join(v for v in (locality, region) if v)
     country = address.get("addressCountry")
     if isinstance(country, dict):
