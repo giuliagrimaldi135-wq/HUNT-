@@ -39,9 +39,9 @@ function query(table){
   single(){st.single="one";return proxy},
   then(ok,ko){return Promise.resolve().then(()=>{
    const result=run();
-   // Only the explicit synthetic QA scenario can suspend a completed SELECT.
+   // Only the explicit synthetic QA scenario can suspend a completed request.
    const hold=globalThis.__HUNT_FAKE_HOLD__;
-   if(st.op==="select"&&hold?.table===table&&!hold.started){
+   if(hold?.table===table&&st.op===(hold.op||"select")&&!hold.started){
     hold.started=true;
     return new Promise(resolve=>{hold.release=()=>{hold.done=true;resolve(result)}});
    }
