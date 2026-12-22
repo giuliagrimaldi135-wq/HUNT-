@@ -45,3 +45,30 @@ test("muted sectors are excluded from job notifications", () => {
 test("Italian and English city aliases are used for notifications", () => {
   assert.deepEqual(new Set(cityWords(["Milano", "Roma"])), new Set(["milano", "milan", "roma", "rome"]));
 });
+
+test("Lugano and explicit Lugano e Ticino have different notification scopes", () => {
+  const brands = [{
+    key:"north-face-stabio", brand:"The North Face", cities:["Stabio"],
+    signals:[{date:"2026-12-22",description:"New office opening"}]
+  }];
+  const prefs = {jobs:false,news:false,applications:false};
+  const strict = planNotifications({now, brands, cities:["Lugano"], prefs});
+  const expanded = planNotifications({now, brands, cities:["Lugano e Ticino"], prefs});
+  assert.equal(strict.length,0);
+  assert.equal(expanded.length,1);
+  assert.equal(expanded[0].kind,"brands");
+});
+
+test("news place match uses whole words, not substrings", () => {
+  const news = [{id:1,title:"A new showroom opens in Romano",published_at:"2026-12-22T10:00:00Z"}];
+  const result = planNotifications({now,news,cities:["Roma"],prefs:{jobs:false,brands:false,applications:false}});
+  assert.equal(result.length,1);
+  assert.equal(result[0].title,"Fashion News di oggi");
+});
+
+test("Ticino-area headlines qualify as local only on explicit opt-in", () => {
+  const news = [{id:1,title:"Stabio boutique opening",published_at:"2026-12-22T10:00:00Z"}];
+  const prefs={jobs:false,brands:false,applications:false};
+  assert.equal(planNotifications({now,news,cities:["Lugano"],prefs})[0].title,"Fashion News di oggi");
+  assert.equal(planNotifications({now,news,cities:["Lugano e Ticino"],prefs})[0].title,"Fashion News dalle tue città");
+});
