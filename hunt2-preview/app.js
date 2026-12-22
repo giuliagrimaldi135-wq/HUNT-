@@ -28,6 +28,19 @@ import {thankYouMessage,followUpAfterApplication,followUpAfterInterview,mailtoLi
 
 const SUPABASE_URL="https://dfiokxjfgqoboxckcuut.supabase.co";
 const SUPABASE_KEY="sb_publishable_9F3UoJWHMYSKSGqTibcZDg_VMRCGsI_";
+// Capture the callback before the SDK consumes its URL fragment. A URL alone
+// never authorizes a password change; only PASSWORD_RECOVERY with a session does.
+const recoveryStorageKey="hunt_recovery_pending";
+const callbackHash=new URLSearchParams(location.hash.slice(1));
+const callbackQuery=new URLSearchParams(location.search);
+const hasRecoveryLink=[callbackHash,callbackQuery].some(p=>p.get("type")==="recovery");
+const hasAuthLinkError=[callbackHash,callbackQuery].some(p=>p.has("error_code")||p.has("error_description"));
+let interruptedRecovery=false;
+try{interruptedRecovery=sessionStorage.getItem(recoveryStorageKey)==="1"}catch{}
+let recoveryPhase=hasAuthLinkError||interruptedRecovery?"invalid":hasRecoveryLink?"waiting":"idle";
+let recoveryOwner=null,recoveryBusy=false,recoveryChanged=false;
+function markRecovery(active){try{if(active)sessionStorage.setItem(recoveryStorageKey,"1");else sessionStorage.removeItem(recoveryStorageKey)}catch{}}
+if(recoveryPhase!=="idle")markRecovery(true);
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
 const app=document.getElementById("app");
 let currentUser=null;
@@ -141,6 +154,7 @@ const radarScopes=[
 const esc=(s="")=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function authView(message="",bad=false){
+ if(recoveryPhase!=="idle")return;
  invalidatePrivateViews();
  app.innerHTML=`<section class="authWrap"><div class="auth">
    <div class="logo">HUNT<span>.</span></div>
@@ -152,11 +166,118 @@ function authView(message="",bad=false){
      <label><div class="eyebrow">Password</div><input class="input" id="password" type="password" minlength="8" required autocomplete="current-password"></label>
      ${message?`<div class="msg ${bad?"bad":"good"}">${esc(message)}</div>`:""}
      <div class="actions"><button class="btn primary" id="loginBtn" type="button">Accedi</button><button class="btn" id="signupBtn" type="button">Crea account</button></div>
+     <button class="btn" id="forgotPasswordBtn" type="button">Password dimenticata?</button>
    </form>
    <p class="muted" style="font-size:12px;margin-top:14px">HUNT · versione beta. I tuoi CV sono privati: li vedi solo tu.</p>
  </div></section>`;
  document.getElementById("loginBtn").onclick=login;
  document.getElementById("signupBtn").onclick=signup;
+ document.getElementById("forgotPasswordBtn").onclick=()=>requestRecoveryView(document.getElementById("email").value.trim());
+ document.getElementById("authForm").onsubmit=e=>{e.preventDefault();login()};
+}
+
+function recoveryCard(title,description,content){
+ invalidatePrivateViews();
+ app.innerHTML=`<section class="authWrap"><div class="auth">
+ <div class="logo">HUNT<span>.</span></div><h1>${title}</h1>
+ <p class="lead">${description}</p>${content}</div></section>`;
+}
+const resetRequestNotice="Se l’indirizzo è associato a un account, riceverai un link per impostare una nuova password. Controlla anche lo spam; se non arriva, attendi qualche minuto e riprova.";
+function requestRecoveryView(email=""){
+ if(recoveryPhase!=="idle")return;
+ recoveryCard("Recupera la password.","Inserisci l’indirizzo email con cui ti sei iscritta o iscritto.",`
+ <form id="recoveryRequest" class="card stack authCard">
+ <label><div class="eyebrow">Email</div><input class="input" id="recoveryEmail" type="email" required autocomplete="email" value="${esc(email)}"></label>
+ <div id="recoveryRequestNotice" role="status" aria-live="polite"></div>
+ <div class="actions"><button class="btn primary" type="submit">Invia link</button><button class="btn" id="backToLogin" type="button">Torna all’accesso</button></div>
+ </form>`);
+ const form=document.getElementById("recoveryRequest"),submit=form.querySelector("[type=submit]");
+ document.getElementById("backToLogin").onclick=()=>authView();
+ form.onsubmit=async e=>{
+  e.preventDefault();if(submit.disabled||!form.reportValidity())return;
+  submit.disabled=true;
+  const notice=form.querySelector("#recoveryRequestNotice");
+  notice.textContent="Invio richiesta…";
+  try{
+   await supabase.auth.resetPasswordForEmail(form.querySelector("#recoveryEmail").value.trim(),{redirectTo:location.origin+location.pathname});
+  }catch{}
+  // Identical notice for existing, unknown or temporarily unavailable accounts.
+  if(form.isConnected){notice.textContent=resetRequestNotice;submit.disabled=false}
+ };
+}
+function recoveryUnavailable(message="Il link non è valido, è scaduto o non può essere utilizzato in questa sessione. Richiedine uno nuovo dalla pagina di accesso."){
+ recoveryPhase="invalid";recoveryOwner=null;recoveryBusy=false;
+ recoveryCard("Recupero password.",message,`<div class="card stack authCard"><button class="btn primary" id="recoveryExit" type="button">Torna all’accesso (esci dalla sessione)</button></div>`);
+ document.getElementById("recoveryExit").onclick=finishRecovery;
+}
+function renderRecoveryUpdate(){
+ recoveryCard("Imposta una nuova password.","Scegli una password di almeno 8 caratteri.",`
+ <form id="recoveryUpdate" class="card stack authCard">
+ <label><div class="eyebrow">Nuova password</div><input class="input" id="newPassword" type="password" minlength="8" required autocomplete="new-password"></label>
+ <label><div class="eyebrow">Conferma password</div><input class="input" id="confirmPassword" type="password" minlength="8" required autocomplete="new-password"></label>
+ <div id="recoveryUpdateNotice" role="status" aria-live="polite"></div>
+ <div class="actions"><button class="btn primary" type="submit">Salva nuova password</button><button class="btn" id="recoveryExit" type="button">Annulla ed esci</button></div>
+ </form>`);
+ const form=document.getElementById("recoveryUpdate"),submit=form.querySelector("[type=submit]"),exit=form.querySelector("#recoveryExit");
+ exit.onclick=finishRecovery;
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(recoveryPhase!=="ready"||recoveryBusy||!recoveryOwner||!form.reportValidity())return;
+  const password=form.querySelector("#newPassword").value,notice=form.querySelector("#recoveryUpdateNotice");
+  if(password!==form.querySelector("#confirmPassword").value){notice.textContent="Le password non coincidono.";return}
+  const owner=recoveryOwner;
+  recoveryBusy=true;submit.disabled=exit.disabled=true;
+  notice.textContent="Salvataggio…";
+  try{
+   const {data,error}=await supabase.auth.getSession();
+   if(recoveryPhase!=="ready"||owner!==recoveryOwner||!form.isConnected)return;
+   if(error||data?.session?.user?.id!==owner){recoveryUnavailable();return}
+   const updated=await supabase.auth.updateUser({password});
+   if(recoveryPhase!=="ready"||owner!==recoveryOwner||!form.isConnected)return;
+   if(updated.error||updated.data?.user?.id!==owner){notice.textContent="Password non aggiornata. Prova una password diversa o richiedi un nuovo link.";return}
+   recoveryChanged=true;
+   form.reset();
+   recoveryBusy=false;
+   await finishRecovery();
+  }catch{
+   if(form.isConnected)notice.textContent="Password non aggiornata. Riprova o richiedi un nuovo link.";
+  }finally{
+   if(form.isConnected&&recoveryPhase==="ready"){recoveryBusy=false;submit.disabled=exit.disabled=false}
+  }
+ };
+}
+function cleanRecoveryUrl(){
+ // Do not retain tokens/errors in a link or accept a redirect supplied by it.
+ const url=new URL(location.href);
+ url.hash="";
+ for(const key of ["type","code","access_token","refresh_token","expires_in","expires_at","token_type","error","error_code","error_description"])url.searchParams.delete(key);
+ history.replaceState(null,"",url.pathname+url.search);
+}
+async function finishRecovery(){
+ if(recoveryBusy||recoveryPhase==="idle"||recoveryPhase==="finishing")return;
+ recoveryPhase="finishing";recoveryBusy=true;
+ recoveryCard("Recupero password.","Chiusura della sessione…",'<div role="status">Attendi un momento.</div>');
+ try{
+  const {error}=await supabase.auth.signOut({scope:"local"});
+  if(error){
+   const check=await supabase.auth.getSession();
+   if(check.error||check.data?.session)throw error;
+  }
+  clearPrivateViewState();currentUser=null;recoveryOwner=null;
+  cleanRecoveryUrl();markRecovery(false);
+  const changed=recoveryChanged;
+  recoveryChanged=false;recoveryPhase="idle";recoveryBusy=false;
+  authView(changed?"Password aggiornata. Accedi con la nuova password.":"Ora puoi accedere o richiedere un nuovo link.");
+ }catch{
+  recoveryUnavailable(recoveryChanged?"Password aggiornata, ma non è stato possibile chiudere la sessione. Riprova a uscire.":"Non è stato possibile chiudere la sessione. Riprova a uscire.");
+ }
+}
+function beginRecovery(session){
+ if(recoveryPhase==="finishing"||recoveryChanged)return;
+ clearPrivateViewState();currentUser=null;publicMode=false;markRecovery(true);
+ if(!session?.user?.id){recoveryUnavailable();return}
+ recoveryOwner=session.user.id;recoveryBusy=false;recoveryPhase="ready";
+ renderRecoveryUpdate();
 }
 
 async function login(){
@@ -204,9 +325,11 @@ async function getPersonalization(){
 }
 
 async function bootstrap(){
+ if(recoveryPhase!=="idle")return;
  let isCurrent=()=>true;
  try{
   const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(recoveryPhase!=="idle")return;
   if(sessionError)throw sessionError;
   if(currentUser?.id!==session?.user?.id)clearPrivateViewState();
   currentUser=session?.user||null;
@@ -2430,8 +2553,19 @@ window.addEventListener("popstate",(event)=>{
  renderOpportunities();
 });
 supabase.auth.onAuthStateChange((event,session)=>{
+ // No awaited Auth calls inside the callback (SDK lock). Other events cannot
+ // open the private area until the recovery session has been closed.
+ if(event==="PASSWORD_RECOVERY"){beginRecovery(session);return}
+ if(recoveryPhase!=="idle"){
+  if(recoveryPhase==="ready"&&(event==="SIGNED_OUT"||(session?.user&&session.user.id!==recoveryOwner)))recoveryUnavailable();
+  return;
+ }
  if(event==="SIGNED_OUT"&&currentUser){clearPrivateViewState();currentUser=null;authView();return}
  if(session?.user&&session.user.id!==currentUser?.id){clearPrivateViewState();currentUser=session.user;publicMode=false;setTimeout(bootstrap,0)}
 });
-if(new URLSearchParams(window.location.search).get("view")==="public")renderPublicOpportunities();
+if(recoveryPhase==="waiting"){
+ recoveryCard("Recupero password.","Verifichiamo il link ricevuto per email.",'<div role="status">Verifica in corso…</div>');
+ setTimeout(()=>{if(recoveryPhase==="waiting")recoveryUnavailable()},5000);
+}else if(recoveryPhase==="invalid")recoveryUnavailable();
+else if(new URLSearchParams(window.location.search).get("view")==="public")renderPublicOpportunities();
 else bootstrap();

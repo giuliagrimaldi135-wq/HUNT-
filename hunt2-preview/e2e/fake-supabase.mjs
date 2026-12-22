@@ -97,7 +97,27 @@ export function createClient(){
  return {
   auth:{
    async getSession(){return {data:{session:session()},error:null}},
-   onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}},
+   onAuthStateChange(callback){
+    // Only tests explicitly marked as a successful server-side recovery get
+    // this event. A type=recovery fragment alone is not proof.
+    if(globalThis.__HUNT_FAKE_RECOVERY__===true&&new URLSearchParams(location.hash.slice(1)).get("type")==="recovery"){
+     const u=(load().auth_users||[])[0];
+     if(u){const s=start({id:u.id,email:u.email});history.replaceState(null,"",location.pathname+location.search);setTimeout(()=>callback("PASSWORD_RECOVERY",s),100)}
+    }
+    return {data:{subscription:{unsubscribe(){}}}};
+   },
+   async resetPasswordForEmail(email,{redirectTo}){
+    if(redirectTo!==location.origin+location.pathname){log("auth","unexpected_redirect");return {error:{message:"unexpected redirect"}}}
+    log("auth","reset_request");
+    return {error:(load().auth_users||[]).some(u=>u.email===email)?null:{message:"User not found"}};
+   },
+   async updateUser({password}){
+    log("auth","update_password");
+    const s=session(),db=load(),u=(db.auth_users||[]).find(x=>x.id===s?.user?.id);
+    if(!u)return {data:{},error:{message:"Session missing"}};
+    u.password=password;save(db);
+    return {data:{user:s.user},error:null};
+   },
    async signInWithPassword({email,password}){
     const user=(load().auth_users||[]).find(u=>u.email===email&&u.password===password);
     if(!user)return {data:{},error:{message:"Invalid login credentials",status:400}};
