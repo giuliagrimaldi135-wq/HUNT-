@@ -1,0 +1,13 @@
+{
+ "generated_at": "2026-12-22T22:00:00Z",
+ "sources": {
+  "sitemap_jsonld:Moncler Group": {
+   "brand": "Moncler Group",
+   "last_ok_at": "2026-12-17T10:25:39Z",
+   "failing_since": "2026-12-19T18:42:03Z",
+   "error": "URLError: timed out",
+   "jobs": 25
+  }
+ },
+ "alerts": []
+}
