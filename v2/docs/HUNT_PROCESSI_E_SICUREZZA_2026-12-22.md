@@ -67,7 +67,7 @@ Autorizzata dall'utente il 22/12/2026. Controlli prima della revoca: nel reposit
 
 Modifica: migrazione `20261223100000_hunt_egress_alert_private.sql`, che toglie `EXECUTE` a `public`, `anon` e `authenticated` e lo lascia a `service_role`. Il corpo della funzione non cambia. Nel workflow del monitor è stato tolto il ripiego con la chiave pubblica; restano 3 tentativi sullo stesso accesso OIDC per gli errori temporanei, e con 401, 403 o 404 la segnalazione non viene toccata.
 
-Verifiche dopo la revoca: permessi `{postgres, service_role}`; una chiamata con la chiave pubblica riceve HTTP 401 «permission denied for function hunt_egress_alert»; il giro manuale del monitor 51185057895 (22:20 UTC) è riuscito con l'identità GitHub e i log Supabase mostrano `hunt-egress-status` 200 e `hunt_egress_alert` 200 con la chiave di servizio; gli avvisi di sicurezza di Supabase non segnalano più la funzione. Test: `egress_alert_private_test.sql` (SQL), 9 test del workflow del monitor.
+Verifiche dopo la revoca: permessi `{postgres, service_role}`; una chiamata con la chiave pubblica riceve HTTP 401 «permission denied for function hunt_egress_alert»; il giro manuale del monitor 51185057895 (22:20 UTC) è riuscito con l'identità GitHub e i log Supabase mostrano `hunt-egress-status` 200 e `hunt_egress_alert` 200 con la chiave di servizio; gli avvisi di sicurezza di Supabase non segnalano più la funzione. Test: `egress_alert_private_test.sql` (SQL), 9 test del workflow del monitor. Dopo l'unione (PR #290) il giro manuale 51185927253 del nuovo workflow è riuscito al primo tentativo con l'identità GitHub.
 
 ### Proposte per le altre criticità (non applicate)
 
