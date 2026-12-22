@@ -41,3 +41,22 @@ test("undated pages are not falsely labelled 'new since last visit'", () => {
 });
 
 test.todo("Lugano area: include explicitly configured nearby Ticino municipalities consistently across feed, matcher and push notifications");
+
+test("Lugano alone never widens the search silently", () => {
+  assert.deepEqual(cityTerms(["Lugano"]), ["lugano"]);
+  assert.deepEqual(newsForYou([{title:"New boutique opens in Stabio"}], {cities:["Lugano"]}), []);
+});
+
+test("explicit Lugano e Ticino area includes local business news and excludes Zurich", () => {
+  const news = [
+    {title:"New showroom opens in Stabio"},
+    {title:"New boutique opens in Mendrisio"},
+    {title:"New store opens in Zurich"},
+  ];
+  assert.deepEqual(newsForYou(news, { cities:["Lugano e Ticino"] }).map((n)=>n.title), news.slice(0,2).map((n)=>n.title));
+});
+
+test("expanded area respects each exact municipality name", () => {
+  const expected = ["lugano", "stabio", "mendrisio", "bioggio", "coldrerio", "manno", "cadempino"];
+  assert.deepEqual(cityTerms(["Lugano e Ticino"]), expected);
+});
