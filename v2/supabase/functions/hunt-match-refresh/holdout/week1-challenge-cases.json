@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "fixture": "hunt-match-week1-challenge-20261222",
+  "asOf": "2026-12-22T12:00:00Z",
+  "disclaimer": "Fully synthetic and distinct from earlier fixtures. Labels frozen before evaluating either implementation; no personal CV or real vacancy. Required months are converted to years for the product decision, not a title inference. 15-day freshness limit and onsite/hybrid city constraints are product rules.",
+  "users": [
+    {
+      "id": "W01",
+      "family": "Buying",
+      "city": "Milano",
+      "level": "junior",
+      "years": 0.75,
+      "contracts": [
+        "fixed_term",
+        "permanent",
+        "internship"
+      ],
+      "evidence": [
+        "Prepared purchase orders and weekly supplier tracking, supported purchasing budgets and product assortment"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "W02",
+      "family": "Merchandising",
+      "city": "Firenze",
+      "level": "junior",
+      "years": 1.5,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Prepared weekly assortment planning reports and tracked sell-through and stock allocation"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "W03",
+      "family": "CRM & Clienteling",
+      "city": "Paris",
+      "level": "entry_level",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Prepared CRM campaign segmentation and customer engagement reporting"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Français C2",
+        "English C1"
+      ]
+    },
+    {
+      "id": "W04",
+      "family": "Planning & Allocation",
+      "city": "Lyon",
+      "level": "junior",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Stock allocation, inventory forecasts and weekly retail sales reports"
+      ],
+      "tools": [
+        "Excel",
+        "Power BI"
+      ],
+      "languages": [
+        "Français C2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "W05",
+      "family": "PR, Communications & Events",
+      "city": "Roma",
+      "level": "junior",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Prepared media reports, press releases and event calendars"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "W06",
+      "family": "Product Management & Development",
+      "city": "Porto",
+      "level": "mid_level",
+      "years": 3,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Coordinated prototype samples and technical product specifications, tracked sample approvals and materials"
+      ],
+      "tools": [
+        "Illustrator",
+        "Excel"
+      ],
+      "languages": [
+        "Português C2",
+        "English B2"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "W01",
+      "user": "W01",
+      "title": "Assistant Buyer",
+      "role_family": "Buying",
+      "seniority": "junior",
+      "description": "Support product assortment proposals, purchase orders and buying budget reports. Minimum of 24 months of professional purchasing experience is mandatory. Work with the buying team to maintain supplier and order tracking records in Excel.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "24 mesi obbligatori equivalgono a 2 anni, contro soli 9 mesi documentati."
+      }
+    },
+    {
+      "id": "W02",
+      "user": "W01",
+      "title": "Junior Buyer",
+      "role_family": "Buying",
+      "seniority": "junior",
+      "description": "Prepare purchasing reports, monitor supplier orders and assist seasonal product assortment planning. At least six months of relevant experience is desirable but not mandatory. Maintain the weekly purchasing tracker in Excel.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Esperienza del candidato coerente; mesi solo desiderabili, non vincolo obbligatorio."
+      }
+    },
+    {
+      "id": "W03",
+      "user": "W02",
+      "title": "Merchandising Coordinator",
+      "role_family": "Merchandising",
+      "seniority": "junior",
+      "description": "Coordinate assortment planning, analyze product sell-through and maintain stock and range reporting. Candidates must have a minimum of two years of professional merchandising experience. Review seasonal reports with the merchandising team.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Due anni minimi, espressi in lettere, superano 1,5 anni confermati."
+      }
+    },
+    {
+      "id": "W04",
+      "user": "W02",
+      "title": "Merchandising Assistant",
+      "role_family": "Merchandising",
+      "seniority": "junior",
+      "description": "Support merchandising and assortment planning. A three-year undergraduate degree or equivalent is preferred. A minimum of 12 months of relevant professional experience is required. Prepare weekly product performance and stock reports in Excel.",
+      "expected": {
+        "expect": "recommend",
+        "why": "12 mesi soddisfatti, durata del corso di laurea non è esperienza lavorativa."
+      }
+    },
+    {
+      "id": "W05",
+      "user": "W03",
+      "title": "CRM Assistant",
+      "role_family": "CRM & Clienteling",
+      "seniority": "entry_level",
+      "description": "Support customer relationship management, CRM segmentation and campaign reporting. Knowledge of Portuguese is not a requirement; Japanese proficiency is mandatory. Maintain campaign performance dashboards and coordinate client engagement reporting.",
+      "expected": {
+        "expect": "guarded",
+        "languages": [
+          "japanese"
+        ],
+        "gap": "giapponese",
+        "forbidGap": "portoghese",
+        "critical": true,
+        "why": "Una lingua esplicitamente non richiesta, l'altra obbligatoria e non documentata."
+      }
+    },
+    {
+      "id": "W06",
+      "user": "W04",
+      "title": "Inventory Allocation Assistant",
+      "role_family": "Planning & Allocation",
+      "seniority": "junior",
+      "age": 16,
+      "description": "Assist inventory allocation and demand forecasts. Prepare weekly sales and stock reports with Excel and Power BI and coordinate stock exception updates. Monitor product availability and support the allocation team.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Offerta oltre il limite di 15 giorni, anche se verificata recentemente."
+      }
+    },
+    {
+      "id": "W07",
+      "user": "W05",
+      "title": "PR Assistant",
+      "role_family": "PR, Communications & Events",
+      "seniority": "junior",
+      "city": "Madrid",
+      "remote_mode": "hybrid",
+      "description": "Support press releases, media monitoring and event coordination. Hybrid work, with mandatory attendance at the Madrid office three days each week. Prepare press coverage reports and maintain event calendars.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Ibrido con presenza obbligatoria a Madrid; profilo cerca Roma, nessun trasferimento."
+      }
+    },
+    {
+      "id": "W08",
+      "user": "W06",
+      "title": "Product Development Coordinator",
+      "role_family": "Product Management & Development",
+      "seniority": "mid_level",
+      "description": "Coordinate prototype samples, technical product specifications and materials approvals. At least 24 months of relevant product development experience is required. Maintain sample approval registers and coordinate timelines with the development team.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Tre anni confermati superano il minimo di 24 mesi; attività coerenti."
+      }
+    }
+  ]
+}

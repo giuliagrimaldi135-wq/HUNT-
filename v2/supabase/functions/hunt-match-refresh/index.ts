@@ -15,7 +15,7 @@ const DAY=86400000;
 const MODEL_VERSION="cv-evidence-v3";
 // Bump whenever scoring/eligibility logic below changes: it forces a FULL
 // evaluation of every user and vacancy on the next run.
-const ENGINE_VERSION="match-engine-2026-12-21.5|"+MODEL_VERSION;
+const ENGINE_VERSION="match-engine-2026-12-22.6|"+MODEL_VERSION;
 
 async function sha256Hex(v:string){
   const b=await crypto.subtle.digest("SHA-256",enc.encode(v));
@@ -458,7 +458,7 @@ Deno.serve(meterUsage("hunt-match-refresh",async(req)=>{
         // while stating that country/legal/geographic limits require verification.
         score+=5;reasons.push("Modalità di lavoro indicata come remota; verifica eventuali limiti geografici.");
       }
-      if(minYears!==null&&capacity!==null&&minYears>capacity)gaps.push("La vacancy richiede almeno "+minYears+" anni di esperienza, da verificare rispetto al CV");
+      if(minYears!==null&&capacity!==null&&minYears>capacity)gaps.push("La vacancy richiede almeno "+(Number.isInteger(minYears)?minYears+(minYears===1?" anno":" anni"):Math.round(minYears*12)+" mesi")+" di esperienza, da verificare rispetto al CV");
       if(minYears!==null&&capacity===null&&minYears>0)gaps.push("Il CV non documenta un numero di anni verificabile rispetto al requisito richiesto");
       if(specialist.length&&Object.keys(cv||{}).length===0)gaps.push("La vacancy richiede competenze specialistiche che HUNT verificherà sul CV prima di consigliarla con alta confidenza")
       score=Math.max(0,Math.min(100,score));

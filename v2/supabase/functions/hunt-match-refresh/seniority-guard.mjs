@@ -32,6 +32,14 @@ const unit="(?:years?|ann[oi]|ans?|anos?|jahr(?:e|en)?)";
 const wordBeforeUnit=new RegExp("\\b(?:"+numberWords+")\\b(?=\\s*(?:(?:-|to|a|bis)\\s*(?:\\d{1,2}|"+numberWords+")\\s*)?"+unit+"\\b)","g");
 const rangeBeforeUnit=new RegExp("\\b(\\d{1,2})\\s*(?:to|a|bis)\\s*(\\d{1,2})(?=\\s*"+unit+"\\b)","g");
 const ANY_YEAR_UNIT=new RegExp("\\b"+unit+"\\b");
+// Months are an explicit duration only when the phrase refers to prior
+// experience, not a contract, internship duration, notice period or degree.
+const monthsUnit="(?:months?|mes[ei]|meses|mois|monat(?:e|en)?)";
+const monthWords={...WORD_YEARS,eleven:11,twelve:12,eighteen:18,undici:11,dodici:12,onze:11,douze:12,once:11,doce:12};
+const monthWordNames=Object.keys(monthWords).join("|");
+const wordBeforeMonth=new RegExp("\\b(?:"+monthWordNames+")\\b(?=\\s*(?:(?:-|to|a|bis)\\s*(?:\\d{1,3}|"+monthWordNames+")\\s*)?"+monthsUnit+"\\b)","g");
+const rangeBeforeMonth=new RegExp("\\b(\\d{1,3})\\s*(?:to|a|bis)\\s*(\\d{1,3})(?=\\s*"+monthsUnit+"\\b)","g");
+const ANY_MONTH_UNIT=new RegExp("\\b"+monthsUnit+"\\b");
 const YEAR_PATTERNS = [
   /\b(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?(?:['’])?\s+(?:of\s+)?(?:(?:relevant|professional|previous|proven|work|hands-on|practical|solid|buying|merchandising|retail|sales|planning|fashion|industry)\s+)*experience\b/g,
   // An explicit number of years OF role-specific experience is meaningful
@@ -47,15 +55,29 @@ const YEAR_PATTERNS = [
   /\b(?:at least|minimum(?: of)?|min)\s+(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*years?\s+in\s+(?:a |an |the )?(?:similar|comparable|relevant|related|professional)\s+(?:role|position|field)\b/g,
   /\b(?:experience|esperienza|experiencia|berufserfahrung)\s+(?:pregressa\s+|maturata\s+|professionale\s+)?(?:di\s+|de\s+|d['’]\s*)?(?:at least\s+|minimum\s+|almeno\s+|minimo\s+|mindestens\s+)?(\d{1,2})\s*(?:-\s*\d{1,2}\s*)?\+?\s*(?:years?|ann[oi]|ans?|anos?|jahr(?:e|en)?)\b/g
 ];
+const MONTH_PATTERNS = [
+  /\b(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?\+?\s*months?(?:['’])?\s+(?:of\s+)?(?:(?!(?:and|or|without|no|not|education|degree|study|studies|school|training|preferred|optional)\b)[a-z][a-z-]*\s+){0,5}experience\b/g,
+  /\b(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?\+?\s*mesi?\s+(?:di\s+)?(?:esperienza|maturat[ia]\s+nel ruolo)\b/g,
+  /\b(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?\+?\s*mois\s+(?:d['’]\s*)?experience\b/g,
+  /\bexperience\s+(?:(?:confirmee|professionnelle|significative|pertinente)\s+)?(?:de\s+)?\(?\s*(\d{1,3})\s*(?:(?:-|a)\s*\d{1,3}\s*)?\+?\s*mois\b/g,
+  /\b(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?\+?\s*mes(?:es)?\s+de\s+experiencia\b/g,
+  /\b(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?\+?\s*monat(?:e|en)?\s+berufserfahrung\b/g,
+  /\b(?:at least|minimum(?: of)?|min)\s+(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?\+?\s*months?\s+in\s+(?:a |an |the )?(?:similar|comparable|relevant|related|professional)\s+(?:role|position|field)\b/g,
+  /\b(?:experience|esperienza|experiencia|berufserfahrung)\s+(?:pregressa\s+|maturata\s+|professionale\s+)?(?:di\s+|de\s+|d['’]\s*)?(?:at least\s+|minimum\s+|almeno\s+|minimo\s+|mindestens\s+)?(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?\+?\s*(?:months?|mesi|mes(?:es)?|mois|monat(?:e|en)?)\b/g
+];
 export function extractRequiredYears(description){
   const normalized=normalize(description);
-  if(!ANY_YEAR_UNIT.test(normalized))return null;
-  const t = normalized.replace(/[–—]/g,"-").replace(/&(?:#xa0|#160|nbsp);/g," ")
-    .replace(wordBeforeUnit,word=>String(WORD_YEARS[word]))
-    .replace(rangeBeforeUnit,"$1-$2");
+  const hasYears=ANY_YEAR_UNIT.test(normalized),hasMonths=ANY_MONTH_UNIT.test(normalized);
+  if(!hasYears&&!hasMonths)return null;
+  let t = normalized.replace(/[–—]/g,"-").replace(/&(?:#xa0|#160|nbsp);/g," ");
+  if(hasYears)t=t.replace(wordBeforeUnit,word=>String(WORD_YEARS[word])).replace(rangeBeforeUnit,"$1-$2");
+  if(hasMonths)t=t.replace(wordBeforeMonth,word=>String(monthWords[word])).replace(rangeBeforeMonth,"$1-$2");
   let highest = null;
+  const groups=[];
+  if(hasYears)groups.push([YEAR_PATTERNS,1]);
+  if(hasMonths)groups.push([MONTH_PATTERNS,12]);
   for(const clause of t.split(/[\n;.!?•]+/)){
-    for(const pattern of YEAR_PATTERNS){
+    for(const [patterns,divisor] of groups)for(const pattern of patterns){
       for(const match of clause.matchAll(pattern)){
         // Optional wording applies to its own nearby qualification. It must not
         // discard a separate explicit requirement elsewhere in the same paragraph.
@@ -64,7 +86,7 @@ export function extractRequiredYears(description){
         if(/\b(?:preferred|nice.to.have|desirable|preferibilmente|preferenziale|gradita|souhaite[e]?|deseable)\s*(?:qualifications?|experience)?\s*[:,-]?\s*$/.test(before))continue;
         if(/^\s*(?:(?:in|with|on|within|of|dans|en)\s+[\w -]{1,35}\s*)?(?:,?\s*(?:is|are|would be|considered|constitue)\s+)?(?:preferred|a plus|nice.to.have|desirable|an advantage|preferenziale|gradita|souhaite[e]?|un atout|deseable|von vorteil)\b/.test(after))continue;
         if(/\b(?:no|not)\s+(?:minimum|requirement(?: of)?|at least)\s*$/.test(before)||/^\s*(?:(?:is|are)\s+)?(?:not\s+(?:required|mandatory|necessary)|optional)\b/.test(after))continue;
-        const n = Number(match[1]);
+        const n = Number(match[1])/divisor;
         if(n <= 30) highest = highest === null ? n : Math.max(highest,n);
       }
     }

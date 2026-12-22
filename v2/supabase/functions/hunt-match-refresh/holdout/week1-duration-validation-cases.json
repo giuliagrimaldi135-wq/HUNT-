@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "fixture": "hunt-match-duration-validation-20261222",
+  "asOf": "2026-12-22T12:00:00Z",
+  "disclaimer": "New synthetic cases; labels frozen before evaluation of this fixture. Does not use any real CV or vacancy. The expected decisions derive from explicit product requirements; not from outputs of the matcher.",
+  "users": [
+    {
+      "id": "Z01",
+      "family": "Supply Chain & Logistics",
+      "city": "Hamburg",
+      "level": "junior",
+      "years": 0.75,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Coordinated freight shipments, recorded stock movements and reconciled warehouse inventory"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Deutsch C2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "Z02",
+      "family": "Product Management & Development",
+      "city": "Paris",
+      "level": "junior",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Maintained prototype sample records, technical specifications and coordinated fitting schedules"
+      ],
+      "tools": [
+        "Illustrator",
+        "Excel"
+      ],
+      "languages": [
+        "Français C2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "Z03",
+      "family": "Production & Sourcing",
+      "city": "Bologna",
+      "level": "entry_level",
+      "years": 0.5,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Coordinated garment manufacturing progress, material order and supplier follow-up"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ]
+    },
+    {
+      "id": "Z04",
+      "family": "HR & Talent",
+      "city": "Milano",
+      "level": "junior",
+      "years": 1,
+      "contracts": [
+        "fixed_term",
+        "permanent"
+      ],
+      "evidence": [
+        "Supported recruitment interviews, employee onboarding and HR reporting"
+      ],
+      "tools": [
+        "Excel"
+      ],
+      "languages": [
+        "Italiano C2",
+        "English B2"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "Z01",
+      "user": "Z01",
+      "title": "Logistics Coordinator Junior",
+      "role_family": "Supply Chain & Logistics",
+      "seniority": "junior",
+      "description": "Coordinate freight shipment tracking and warehouse inventory reports. Candidates must demonstrate at least 18 months' logistics experience. Assist the logistics team with documentation, stock reconciliations and transport status records.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "18 mesi obbligatori, soltanto 9 mesi documentati; forma possessiva inglese."
+      }
+    },
+    {
+      "id": "Z02",
+      "user": "Z01",
+      "title": "Junior Logistics Assistant",
+      "role_family": "Supply Chain & Logistics",
+      "seniority": "junior",
+      "description": "Support shipment tracking, inventory reconciliations and transport documentation using Excel. A minimum of 9 months of professional experience is required. Review freight status reports and maintain records of warehouse stock movements.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Nove mesi documentati soddisfano esattamente il minimo, area e città coerenti."
+      }
+    },
+    {
+      "id": "Z03",
+      "user": "Z02",
+      "title": "Product Development Assistant",
+      "role_family": "Product Management & Development",
+      "seniority": "junior",
+      "description": "Coordonner le développement des prototypes, les fiches techniques et le suivi des matières. Minimum 18 mois d’expérience professionnelle dans le développement produit exigés. Tenir à jour les tableaux de suivi des échantillons et des essayages.",
+      "expected": {
+        "expect": "exclude",
+        "critical": true,
+        "why": "Diciotto mesi richiesti esplicitamente in francese, profilo con 12 mesi."
+      }
+    },
+    {
+      "id": "Z04",
+      "user": "Z03",
+      "title": "Production Assistant",
+      "role_family": "Production & Sourcing",
+      "seniority": "assistant",
+      "description": "Supporto alla produzione di abbigliamento, monitoraggio dei materiali e degli ordini ai fornitori. 18 mesi di esperienza gradita, non obbligatoria. Redigere report di avanzamento produzione e aggiornare le informazioni dei fornitori.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Durata descritta come preferenziale, attività documentate e ruolo iniziale."
+      }
+    },
+    {
+      "id": "Z05",
+      "user": "Z04",
+      "title": "Talent Acquisition Assistant",
+      "role_family": "HR & Talent",
+      "seniority": "assistant",
+      "description": "Coordinate recruitment interviews, candidate trackers and employee onboarding. Applicants should have 12–18 months' recruitment experience. Prepare weekly HR activity reports and maintain the recruitment calendar.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Dodici mesi documentati soddisfano l'estremo inferiore dell'intervallo."
+      }
+    },
+    {
+      "id": "Z06",
+      "user": "Z04",
+      "title": "HR Assistant",
+      "role_family": "HR & Talent",
+      "seniority": "assistant",
+      "description": "Support employee onboarding, recruitment coordination and HR administration. The fixed-term contract lasts 24 months. No previous experience is required. Maintain employee training documentation and prepare weekly HR reports.",
+      "expected": {
+        "expect": "recommend",
+        "why": "Durata del contratto non è un requisito di esperienza."
+      }
+    }
+  ]
+}

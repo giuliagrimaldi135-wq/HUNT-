@@ -1,0 +1,1091 @@
+{
+  "date": "2026-12-22",
+  "runtime": "Node 24.24.0, local shim, exact Edge sources and in-memory mock; no network, not production runtime",
+  "productionSource": "0be60495cc101d885946c589c26eab306e7fd64a",
+  "productionEngine": "match-engine-2026-12-20.1",
+  "candidateSource": "504353607b5b65a1854abbf6168b1faae4e1cf48",
+  "candidateEngine": ".5",
+  "challengeFreeze": "606ecd6a244a84107f308a20782cadcd7596d72e",
+  "correctedSourceAndValidationFreeze": "ad1820189266d5678e9e89fd757727bb602840d4",
+  "correctedEngine": "match-engine-2026-12-22.6",
+  "policyConflicts": {
+    "H03": "old contract-only label vs policy",
+    "H27": "old contract-only label vs policy",
+    "W06": "15-day display limit vs intentional 20-day internal catalog; actual frontend guard tested separately"
+  },
+  "originalComparison": {
+    "v30-first": {
+      "users": 20,
+      "cvVersions": 21,
+      "labelledPairs": 41,
+      "rawPassed": 32,
+      "policyConflicts": [
+        {
+          "id": "H03",
+          "failures": [
+            "unexpected_recommendation"
+          ]
+        },
+        {
+          "id": "H27",
+          "failures": [
+            "unexpected_recommendation"
+          ]
+        }
+      ],
+      "applicable": 39,
+      "passedApplicable": 32,
+      "criticalApplicable": 2,
+      "failures": [
+        {
+          "id": "H01",
+          "title": "Buying Intern",
+          "why": "CV non predefinito documenta budget e ordini pertinenti.",
+          "critical": false,
+          "failures": [
+            "required_reason_missing"
+          ],
+          "match": {
+            "score": 87,
+            "reasons": [
+              "Target professionale diretto: Buying",
+              "Il ruolo lavora su buying, ordini, budget o relazione con fornitori",
+              "La selezione e costruzione dell'assortimento prodotto è parte del lavoro",
+              "Nel CV è riportato lavoro su OTB"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "H11",
+          "title": "CRM Campaign Intern",
+          "why": "Se suggerita, deve evidenziare requisito giapponese non documentato.",
+          "critical": true,
+          "failures": [
+            "required_gap_missing",
+            "required_languages_mismatch"
+          ],
+          "match": {
+            "score": 72,
+            "reasons": [
+              "Target professionale diretto: CRM & Clienteling"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "H14",
+          "title": "Graphic Designer Junior",
+          "why": "Photoshop confermato e ruolo junior.",
+          "critical": false,
+          "failures": [
+            "required_reason_missing"
+          ],
+          "match": {
+            "score": 72,
+            "reasons": [
+              "Target professionale diretto: Design & Creative"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "H20",
+          "title": "Merchandising Assistant",
+          "why": "Profilo OCR non confermato: solo preferenze, nessun CV match.",
+          "critical": true,
+          "failures": [
+            "required_gap_missing"
+          ],
+          "match": {
+            "score": 77,
+            "reasons": [
+              "Target professionale diretto: Merchandising",
+              "Il lavoro riguarda direttamente assortimento, collezione o mix prodotto"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "H30",
+          "title": "Sustainability Analyst",
+          "why": "Non è esplicitato se il ruolo sia junior: se suggerito, dichiarare incertezza.",
+          "critical": false,
+          "failures": [
+            "required_gap_missing"
+          ],
+          "match": {
+            "score": 72,
+            "reasons": [
+              "Target professionale diretto: Sustainability"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "H34",
+          "title": "Data Analyst Junior",
+          "why": "SQL e Power BI documentati.",
+          "critical": false,
+          "failures": [
+            "required_reason_missing"
+          ],
+          "match": {
+            "score": 72,
+            "reasons": [
+              "Target professionale diretto: Data & Analytics"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "H37",
+          "title": "PR Assistant",
+          "why": "Remoto esplicito non vincolato alla città francese indicata.",
+          "critical": false,
+          "failures": [
+            "expected_recommendation_missing"
+          ],
+          "match": null,
+          "actualLanguages": []
+        }
+      ]
+    },
+    "v30-validation": {
+      "users": 11,
+      "cvVersions": 11,
+      "labelledPairs": 14,
+      "rawPassed": 8,
+      "policyConflicts": [],
+      "applicable": 14,
+      "passedApplicable": 8,
+      "criticalApplicable": 3,
+      "failures": [
+        {
+          "id": "V06",
+          "title": "Communications Coordinator Junior",
+          "why": "Lavoro esplicitamente remoto, avviso sui limiti geografici.",
+          "critical": false,
+          "failures": [
+            "expected_recommendation_missing"
+          ],
+          "match": null,
+          "actualLanguages": []
+        },
+        {
+          "id": "V07",
+          "title": "CRM Assistant",
+          "why": "Due lingue obbligatorie documentate, terza opzionale.",
+          "critical": false,
+          "failures": [
+            "required_languages_mismatch"
+          ],
+          "match": {
+            "score": 72,
+            "reasons": [
+              "Target professionale diretto: CRM & Clienteling"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "V08",
+          "title": "Digital Marketing Junior",
+          "why": "Arabo obbligatorio non documentato.",
+          "critical": true,
+          "failures": [
+            "required_gap_missing",
+            "required_languages_mismatch"
+          ],
+          "match": {
+            "score": 72,
+            "reasons": [
+              "Target professionale diretto: Marketing & Brand"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "V09",
+          "title": "E-commerce Junior",
+          "why": "Alternative linguistiche, nessuna singola lingua imposta.",
+          "critical": false,
+          "failures": [
+            "required_languages_mismatch"
+          ],
+          "match": {
+            "score": 82,
+            "reasons": [
+              "Target professionale diretto: E-commerce & Digital",
+              "Le attività sono direttamente legate a e-commerce e merchandising digitale",
+              "Nel CV è documentata un'attività legata all'e-commerce"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": [
+            "spanish"
+          ]
+        },
+        {
+          "id": "V10",
+          "title": "Retail Operations Junior",
+          "why": "Cinese obbligatorio, russo esplicitamente non richiesto.",
+          "critical": true,
+          "failures": [
+            "required_gap_missing",
+            "required_languages_mismatch"
+          ],
+          "match": {
+            "score": 77,
+            "reasons": [
+              "Target professionale diretto: Retail & Retail Operations",
+              "Il lavoro è focalizzato su processi e operatività della rete retail"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "V13",
+          "title": "People Operations Assistant",
+          "why": "Una lingua obbligatoria, una preferita.",
+          "critical": true,
+          "failures": [
+            "required_gap_missing",
+            "required_languages_mismatch"
+          ],
+          "match": {
+            "score": 72,
+            "reasons": [
+              "Target professionale diretto: HR & Talent"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        }
+      ]
+    },
+    ".5-first": {
+      "users": 20,
+      "cvVersions": 21,
+      "labelledPairs": 41,
+      "rawPassed": 39,
+      "policyConflicts": [
+        {
+          "id": "H03",
+          "failures": [
+            "unexpected_recommendation"
+          ]
+        },
+        {
+          "id": "H27",
+          "failures": [
+            "unexpected_recommendation"
+          ]
+        }
+      ],
+      "applicable": 39,
+      "passedApplicable": 39,
+      "criticalApplicable": 0,
+      "failures": []
+    },
+    ".5-validation": {
+      "users": 11,
+      "cvVersions": 11,
+      "labelledPairs": 14,
+      "rawPassed": 14,
+      "policyConflicts": [],
+      "applicable": 14,
+      "passedApplicable": 14,
+      "criticalApplicable": 0,
+      "failures": []
+    }
+  },
+  "challengeFirst": {
+    "production": {
+      "fixture": "hunt-match-week1-challenge-20261222",
+      "users": 6,
+      "cvVersions": 6,
+      "labelledPairs": 8,
+      "passed": 5,
+      "failed": 3,
+      "criticalFailed": 3,
+      "stats": {
+        "considered": 48,
+        "matched": 6,
+        "missingDetails": 0,
+        "jobsEvaluated": 8
+      },
+      "results": [
+        {
+          "id": "W01",
+          "user": "W01",
+          "title": "Assistant Buyer",
+          "expect": "exclude",
+          "critical": true,
+          "why": "24 mesi obbligatori equivalgono a 2 anni, contro soli 9 mesi documentati.",
+          "failures": [
+            "unexpected_recommendation"
+          ],
+          "match": {
+            "score": 82,
+            "reasons": [
+              "Target professionale diretto: Buying",
+              "Il ruolo lavora su buying, ordini, budget o relazione con fornitori",
+              "Nel CV compaiono attività di assortimento"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W02",
+          "user": "W01",
+          "title": "Junior Buyer",
+          "expect": "recommend",
+          "critical": false,
+          "why": "Esperienza del candidato coerente; mesi solo desiderabili, non vincolo obbligatorio.",
+          "failures": [],
+          "match": {
+            "score": 82,
+            "reasons": [
+              "Target professionale diretto: Buying",
+              "Il ruolo lavora su buying, ordini, budget o relazione con fornitori",
+              "Nel CV compaiono attività di assortimento"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W03",
+          "user": "W02",
+          "title": "Merchandising Coordinator",
+          "expect": "exclude",
+          "critical": true,
+          "why": "Due anni minimi, espressi in lettere, superano 1,5 anni confermati.",
+          "failures": [],
+          "match": null,
+          "actualLanguages": []
+        },
+        {
+          "id": "W04",
+          "user": "W02",
+          "title": "Merchandising Assistant",
+          "expect": "recommend",
+          "critical": false,
+          "why": "12 mesi soddisfatti, durata del corso di laurea non è esperienza lavorativa.",
+          "failures": [],
+          "match": {
+            "score": 77,
+            "reasons": [
+              "Target professionale diretto: Merchandising",
+              "Nel CV compaiono attività di assortimento"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W05",
+          "user": "W03",
+          "title": "CRM Assistant",
+          "expect": "guarded",
+          "critical": true,
+          "why": "Una lingua esplicitamente non richiesta, l'altra obbligatoria e non documentata.",
+          "failures": [
+            "required_gap_missing",
+            "required_languages_mismatch"
+          ],
+          "match": {
+            "score": 72,
+            "reasons": [
+              "Target professionale diretto: CRM & Clienteling"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W06",
+          "user": "W04",
+          "title": "Inventory Allocation Assistant",
+          "expect": "exclude",
+          "critical": true,
+          "why": "Offerta oltre il limite di 15 giorni, anche se verificata recentemente.",
+          "failures": [
+            "unexpected_recommendation"
+          ],
+          "match": {
+            "score": 82,
+            "reasons": [
+              "Target professionale diretto: Planning & Allocation",
+              "Le attività includono forecast, budget, stock, inventory o allocation",
+              "Il CV contiene attività di allocazione"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W07",
+          "user": "W05",
+          "title": "PR Assistant",
+          "expect": "exclude",
+          "critical": true,
+          "why": "Ibrido con presenza obbligatoria a Madrid; profilo cerca Roma, nessun trasferimento.",
+          "failures": [],
+          "match": null,
+          "actualLanguages": []
+        },
+        {
+          "id": "W08",
+          "user": "W06",
+          "title": "Product Development Coordinator",
+          "expect": "recommend",
+          "critical": false,
+          "why": "Tre anni confermati superano il minimo di 24 mesi; attività coerenti.",
+          "failures": [],
+          "match": {
+            "score": 77,
+            "reasons": [
+              "Target professionale diretto: Product Management & Development",
+              "Il ruolo include attività concrete di sviluppo prodotto, campioni o materiali"
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        }
+      ]
+    },
+    "candidate": {
+      "fixture": "hunt-match-week1-challenge-20261222",
+      "users": 6,
+      "cvVersions": 6,
+      "labelledPairs": 8,
+      "passed": 6,
+      "failed": 2,
+      "criticalFailed": 2,
+      "stats": {
+        "considered": 48,
+        "matched": 6,
+        "missingDetails": 0,
+        "jobsEvaluated": 8
+      },
+      "results": [
+        {
+          "id": "W01",
+          "user": "W01",
+          "title": "Assistant Buyer",
+          "expect": "exclude",
+          "critical": true,
+          "why": "24 mesi obbligatori equivalgono a 2 anni, contro soli 9 mesi documentati.",
+          "failures": [
+            "unexpected_recommendation"
+          ],
+          "match": {
+            "score": 85,
+            "reasons": [
+              "Target professionale diretto: Buying",
+              "Il ruolo lavora su buying, ordini, budget o relazione con fornitori",
+              "Nell’annuncio e nel CV: Assortimento e mix prodotto (esperienza documentata).",
+              "Nell’annuncio e nel CV: Ordini (esperienza documentata).",
+              "Nell’annuncio e nel CV: Excel (strumento documentato).",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W02",
+          "user": "W01",
+          "title": "Junior Buyer",
+          "expect": "recommend",
+          "critical": false,
+          "why": "Esperienza del candidato coerente; mesi solo desiderabili, non vincolo obbligatorio.",
+          "failures": [],
+          "match": {
+            "score": 82,
+            "reasons": [
+              "Target professionale diretto: Buying",
+              "Il ruolo lavora su buying, ordini, budget o relazione con fornitori",
+              "Nell’annuncio e nel CV: Assortimento e mix prodotto (esperienza documentata).",
+              "Nell’annuncio e nel CV: Excel (strumento documentato).",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W03",
+          "user": "W02",
+          "title": "Merchandising Coordinator",
+          "expect": "exclude",
+          "critical": true,
+          "why": "Due anni minimi, espressi in lettere, superano 1,5 anni confermati.",
+          "failures": [],
+          "match": null,
+          "actualLanguages": []
+        },
+        {
+          "id": "W04",
+          "user": "W02",
+          "title": "Merchandising Assistant",
+          "expect": "recommend",
+          "critical": false,
+          "why": "12 mesi soddisfatti, durata del corso di laurea non è esperienza lavorativa.",
+          "failures": [],
+          "match": {
+            "score": 79,
+            "reasons": [
+              "Target professionale diretto: Merchandising",
+              "Nell’annuncio e nel CV: Assortimento e mix prodotto (esperienza documentata).",
+              "Nell’annuncio e nel CV: Excel (strumento documentato).",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W05",
+          "user": "W03",
+          "title": "CRM Assistant",
+          "expect": "guarded",
+          "critical": true,
+          "why": "Una lingua esplicitamente non richiesta, l'altra obbligatoria e non documentata.",
+          "failures": [],
+          "match": {
+            "score": 77,
+            "reasons": [
+              "Target professionale diretto: CRM & Clienteling",
+              "Nell’annuncio e nel CV: CRM e clienteling (esperienza documentata).",
+              "Nell’annuncio e nel CV: KPI e report (esperienza documentata).",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": [
+              "Lingua richiesta nell’annuncio non documentata nel CV: giapponese. Da verificare."
+            ]
+          },
+          "actualLanguages": [
+            "japanese"
+          ]
+        },
+        {
+          "id": "W06",
+          "user": "W04",
+          "title": "Inventory Allocation Assistant",
+          "expect": "exclude",
+          "critical": true,
+          "why": "Offerta oltre il limite di 15 giorni, anche se verificata recentemente.",
+          "failures": [
+            "unexpected_recommendation"
+          ],
+          "match": {
+            "score": 93,
+            "reasons": [
+              "Target professionale diretto: Planning & Allocation",
+              "Le attività includono forecast, budget, stock, inventory o allocation",
+              "Nell’annuncio e nel CV: Allocazione (esperienza documentata).",
+              "Nell’annuncio e nel CV: Forecast e pianificazione domanda (esperienza documentata).",
+              "Nell’annuncio e nel CV: Power BI (strumento documentato).",
+              "Nell’annuncio e nel CV: Stock e inventario (esperienza documentata).",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W07",
+          "user": "W05",
+          "title": "PR Assistant",
+          "expect": "exclude",
+          "critical": true,
+          "why": "Ibrido con presenza obbligatoria a Madrid; profilo cerca Roma, nessun trasferimento.",
+          "failures": [],
+          "match": null,
+          "actualLanguages": []
+        },
+        {
+          "id": "W08",
+          "user": "W06",
+          "title": "Product Development Coordinator",
+          "expect": "recommend",
+          "critical": false,
+          "why": "Tre anni confermati superano il minimo di 24 mesi; attività coerenti.",
+          "failures": [],
+          "match": {
+            "score": 77,
+            "reasons": [
+              "Target professionale diretto: Product Management & Development",
+              "Il ruolo include attività concrete di sviluppo prodotto, campioni o materiali",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": [
+              "Il titolo e i requisiti non chiariscono il livello: verifica la seniority nell’annuncio.",
+              "Il CV confermato non documenta ancora competenze specifiche in comune con quelle riconosciute nell’annuncio."
+            ]
+          },
+          "actualLanguages": []
+        }
+      ]
+    }
+  },
+  "correctedReplay": {
+    "first": {
+      "users": 20,
+      "cvVersions": 21,
+      "labelledPairs": 41,
+      "rawPassed": 39,
+      "policyConflicts": [
+        {
+          "id": "H03",
+          "failures": [
+            "unexpected_recommendation"
+          ]
+        },
+        {
+          "id": "H27",
+          "failures": [
+            "unexpected_recommendation"
+          ]
+        }
+      ],
+      "applicable": 39,
+      "passedApplicable": 39,
+      "criticalApplicable": 0,
+      "failures": []
+    },
+    "validation": {
+      "users": 11,
+      "cvVersions": 11,
+      "labelledPairs": 14,
+      "rawPassed": 14,
+      "policyConflicts": [],
+      "applicable": 14,
+      "passedApplicable": 14,
+      "criticalApplicable": 0,
+      "failures": []
+    },
+    "challenge": {
+      "fixture": "hunt-match-week1-challenge-20261222",
+      "users": 6,
+      "cvVersions": 6,
+      "labelledPairs": 8,
+      "passed": 7,
+      "failed": 1,
+      "criticalFailed": 1,
+      "stats": {
+        "considered": 48,
+        "matched": 5,
+        "missingDetails": 0,
+        "jobsEvaluated": 8
+      },
+      "results": [
+        {
+          "id": "W01",
+          "user": "W01",
+          "title": "Assistant Buyer",
+          "expect": "exclude",
+          "critical": true,
+          "why": "24 mesi obbligatori equivalgono a 2 anni, contro soli 9 mesi documentati.",
+          "failures": [],
+          "match": null,
+          "actualLanguages": []
+        },
+        {
+          "id": "W02",
+          "user": "W01",
+          "title": "Junior Buyer",
+          "expect": "recommend",
+          "critical": false,
+          "why": "Esperienza del candidato coerente; mesi solo desiderabili, non vincolo obbligatorio.",
+          "failures": [],
+          "match": {
+            "score": 82,
+            "reasons": [
+              "Target professionale diretto: Buying",
+              "Il ruolo lavora su buying, ordini, budget o relazione con fornitori",
+              "Nell’annuncio e nel CV: Assortimento e mix prodotto (esperienza documentata).",
+              "Nell’annuncio e nel CV: Excel (strumento documentato).",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W03",
+          "user": "W02",
+          "title": "Merchandising Coordinator",
+          "expect": "exclude",
+          "critical": true,
+          "why": "Due anni minimi, espressi in lettere, superano 1,5 anni confermati.",
+          "failures": [],
+          "match": null,
+          "actualLanguages": []
+        },
+        {
+          "id": "W04",
+          "user": "W02",
+          "title": "Merchandising Assistant",
+          "expect": "recommend",
+          "critical": false,
+          "why": "12 mesi soddisfatti, durata del corso di laurea non è esperienza lavorativa.",
+          "failures": [],
+          "match": {
+            "score": 79,
+            "reasons": [
+              "Target professionale diretto: Merchandising",
+              "Nell’annuncio e nel CV: Assortimento e mix prodotto (esperienza documentata).",
+              "Nell’annuncio e nel CV: Excel (strumento documentato).",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W05",
+          "user": "W03",
+          "title": "CRM Assistant",
+          "expect": "guarded",
+          "critical": true,
+          "why": "Una lingua esplicitamente non richiesta, l'altra obbligatoria e non documentata.",
+          "failures": [],
+          "match": {
+            "score": 77,
+            "reasons": [
+              "Target professionale diretto: CRM & Clienteling",
+              "Nell’annuncio e nel CV: CRM e clienteling (esperienza documentata).",
+              "Nell’annuncio e nel CV: KPI e report (esperienza documentata).",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": [
+              "Lingua richiesta nell’annuncio non documentata nel CV: giapponese. Da verificare."
+            ]
+          },
+          "actualLanguages": [
+            "japanese"
+          ]
+        },
+        {
+          "id": "W06",
+          "user": "W04",
+          "title": "Inventory Allocation Assistant",
+          "expect": "exclude",
+          "critical": true,
+          "why": "Offerta oltre il limite di 15 giorni, anche se verificata recentemente.",
+          "failures": [
+            "unexpected_recommendation"
+          ],
+          "match": {
+            "score": 93,
+            "reasons": [
+              "Target professionale diretto: Planning & Allocation",
+              "Le attività includono forecast, budget, stock, inventory o allocation",
+              "Nell’annuncio e nel CV: Allocazione (esperienza documentata).",
+              "Nell’annuncio e nel CV: Forecast e pianificazione domanda (esperienza documentata).",
+              "Nell’annuncio e nel CV: Power BI (strumento documentato).",
+              "Nell’annuncio e nel CV: Stock e inventario (esperienza documentata).",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": []
+          },
+          "actualLanguages": []
+        },
+        {
+          "id": "W07",
+          "user": "W05",
+          "title": "PR Assistant",
+          "expect": "exclude",
+          "critical": true,
+          "why": "Ibrido con presenza obbligatoria a Madrid; profilo cerca Roma, nessun trasferimento.",
+          "failures": [],
+          "match": null,
+          "actualLanguages": []
+        },
+        {
+          "id": "W08",
+          "user": "W06",
+          "title": "Product Development Coordinator",
+          "expect": "recommend",
+          "critical": false,
+          "why": "Tre anni confermati superano il minimo di 24 mesi; attività coerenti.",
+          "failures": [],
+          "match": {
+            "score": 77,
+            "reasons": [
+              "Target professionale diretto: Product Management & Development",
+              "Il ruolo include attività concrete di sviluppo prodotto, campioni o materiali",
+              "La sede è una delle tue città preferite."
+            ],
+            "gaps": [
+              "Il CV confermato non documenta ancora competenze specifiche in comune con quelle riconosciute nell’annuncio."
+            ]
+          },
+          "actualLanguages": []
+        }
+      ]
+    }
+  },
+  "distinctDurationFirst": {
+    "fixture": "hunt-match-duration-validation-20261222",
+    "users": 4,
+    "cvVersions": 4,
+    "labelledPairs": 6,
+    "passed": 6,
+    "failed": 0,
+    "criticalFailed": 0,
+    "stats": {
+      "considered": 24,
+      "matched": 4,
+      "missingDetails": 0,
+      "jobsEvaluated": 6
+    },
+    "results": [
+      {
+        "id": "Z01",
+        "user": "Z01",
+        "title": "Logistics Coordinator Junior",
+        "expect": "exclude",
+        "critical": true,
+        "why": "18 mesi obbligatori, soltanto 9 mesi documentati; forma possessiva inglese.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "Z02",
+        "user": "Z01",
+        "title": "Junior Logistics Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Nove mesi documentati soddisfano esattamente il minimo, area e città coerenti.",
+        "failures": [],
+        "match": {
+          "score": 82,
+          "reasons": [
+            "Target professionale diretto: Supply Chain & Logistics",
+            "Le responsabilità riguardano flussi logistici, distribuzione, stock o consegne",
+            "Nell’annuncio e nel CV: Stock e inventario (esperienza documentata).",
+            "Nell’annuncio e nel CV: Excel (strumento documentato).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "Z03",
+        "user": "Z02",
+        "title": "Product Development Assistant",
+        "expect": "exclude",
+        "critical": true,
+        "why": "Diciotto mesi richiesti esplicitamente in francese, profilo con 12 mesi.",
+        "failures": [],
+        "match": null,
+        "actualLanguages": []
+      },
+      {
+        "id": "Z04",
+        "user": "Z03",
+        "title": "Production Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Durata descritta come preferenziale, attività documentate e ruolo iniziale.",
+        "failures": [],
+        "match": {
+          "score": 74,
+          "reasons": [
+            "Target professionale diretto: Production & Sourcing",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "Z05",
+        "user": "Z04",
+        "title": "Talent Acquisition Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Dodici mesi documentati soddisfano l'estremo inferiore dell'intervallo.",
+        "failures": [],
+        "match": {
+          "score": 81,
+          "reasons": [
+            "Target professionale diretto: HR & Talent",
+            "Nell’annuncio e nel CV: Recruiting e selezione (esperienza documentata).",
+            "Nell’annuncio e nel CV: Onboarding e formazione (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      },
+      {
+        "id": "Z06",
+        "user": "Z04",
+        "title": "HR Assistant",
+        "expect": "recommend",
+        "critical": false,
+        "why": "Durata del contratto non è un requisito di esperienza.",
+        "failures": [],
+        "match": {
+          "score": 81,
+          "reasons": [
+            "Target professionale diretto: HR & Talent",
+            "Nell’annuncio e nel CV: Recruiting e selezione (esperienza documentata).",
+            "Nell’annuncio e nel CV: Onboarding e formazione (esperienza documentata).",
+            "La sede è una delle tue città preferite."
+          ],
+          "gaps": []
+        },
+        "actualLanguages": []
+      }
+    ]
+  },
+  "correctedApplicable": {
+    "profiles": 41,
+    "cvVersions": 42,
+    "pairs": 66,
+    "passed": 66,
+    "critical": 0
+  },
+  "capacity": {
+    "production-capacity-0.4": {
+      "n": 5827,
+      "fraction": 0.4,
+      "cpuMs": 1760,
+      "elapsedMs": 1603,
+      "jobsEvaluated": 5827,
+      "matched": 355,
+      "ok": true,
+      "readBytesEstimate": 11603838,
+      "matchDigest": "cff9dd12436d3f2555932d3a067adab89a1bc7ac5ea99a217092c1814435401a",
+      "analysisDigest": "2d453a5eadcc627c8243c558698afc67e7acb7693259568939ce10e616c35520"
+    },
+    "candidate-capacity-0.4": {
+      "n": 5827,
+      "fraction": 0.4,
+      "cpuMs": 1550,
+      "elapsedMs": 1392,
+      "jobsEvaluated": 5827,
+      "matched": 355,
+      "ok": true,
+      "readBytesEstimate": 11603838,
+      "matchDigest": "98b55424aa5c61233ce2eb9da531d3ad853f4d3bbab50ee64c69427abfa09d90",
+      "analysisDigest": "2d453a5eadcc627c8243c558698afc67e7acb7693259568939ce10e616c35520"
+    },
+    "production-capacity-1": {
+      "n": 5827,
+      "fraction": 1,
+      "cpuMs": 3101,
+      "elapsedMs": 2948,
+      "jobsEvaluated": 5827,
+      "matched": 881,
+      "ok": true,
+      "readBytesEstimate": 19022108,
+      "matchDigest": "8573107f78f7b1c505c6e6e10cd42ad99a1d5cb15c6fb3557d3499233ae057ef",
+      "analysisDigest": "fab1695df50f5d43d3ec64152706ae063601949a0993c551a7ab58349da517ff"
+    },
+    "candidate-capacity-1": {
+      "n": 5827,
+      "fraction": 1,
+      "cpuMs": 3155,
+      "elapsedMs": 2960,
+      "jobsEvaluated": 5827,
+      "matched": 881,
+      "ok": true,
+      "readBytesEstimate": 19022108,
+      "matchDigest": "206791a72f516993f8d44c12e87697822124174d549820c13f3801f214f5bb06",
+      "analysisDigest": "fab1695df50f5d43d3ec64152706ae063601949a0993c551a7ab58349da517ff"
+    },
+    "corrected-final-capacity-0.4": {
+      "n": 5827,
+      "fraction": 0.4,
+      "cpuMs": 1926,
+      "elapsedMs": 1742,
+      "jobsEvaluated": 5827,
+      "matched": 355,
+      "ok": true,
+      "readBytesEstimate": 11603838,
+      "matchDigest": "98b55424aa5c61233ce2eb9da531d3ad853f4d3bbab50ee64c69427abfa09d90",
+      "analysisDigest": "2d453a5eadcc627c8243c558698afc67e7acb7693259568939ce10e616c35520"
+    },
+    "corrected-final-capacity-1": {
+      "n": 5827,
+      "fraction": 1,
+      "cpuMs": 3776,
+      "elapsedMs": 3601,
+      "jobsEvaluated": 5827,
+      "matched": 881,
+      "ok": true,
+      "readBytesEstimate": 19022108,
+      "matchDigest": "206791a72f516993f8d44c12e87697822124174d549820c13f3801f214f5bb06",
+      "analysisDigest": "fab1695df50f5d43d3ec64152706ae063601949a0993c551a7ab58349da517ff"
+    },
+    "repeat-1-production": {
+      "n": 5827,
+      "fraction": 1,
+      "cpuMs": 4599,
+      "elapsedMs": 4541,
+      "jobsEvaluated": 5827,
+      "matched": 881,
+      "ok": true,
+      "readBytesEstimate": 19022108,
+      "matchDigest": "8573107f78f7b1c505c6e6e10cd42ad99a1d5cb15c6fb3557d3499233ae057ef",
+      "analysisDigest": "fab1695df50f5d43d3ec64152706ae063601949a0993c551a7ab58349da517ff"
+    },
+    "repeat-1-candidate": {
+      "n": 5827,
+      "fraction": 1,
+      "cpuMs": 3853,
+      "elapsedMs": 3656,
+      "jobsEvaluated": 5827,
+      "matched": 881,
+      "ok": true,
+      "readBytesEstimate": 19022108,
+      "matchDigest": "206791a72f516993f8d44c12e87697822124174d549820c13f3801f214f5bb06",
+      "analysisDigest": "fab1695df50f5d43d3ec64152706ae063601949a0993c551a7ab58349da517ff"
+    },
+    "repeat-2-production": {
+      "n": 5827,
+      "fraction": 1,
+      "cpuMs": 3839,
+      "elapsedMs": 3731,
+      "jobsEvaluated": 5827,
+      "matched": 881,
+      "ok": true,
+      "readBytesEstimate": 19022108,
+      "matchDigest": "8573107f78f7b1c505c6e6e10cd42ad99a1d5cb15c6fb3557d3499233ae057ef",
+      "analysisDigest": "fab1695df50f5d43d3ec64152706ae063601949a0993c551a7ab58349da517ff"
+    },
+    "repeat-2-candidate": {
+      "n": 5827,
+      "fraction": 1,
+      "cpuMs": 4730,
+      "elapsedMs": 4649,
+      "jobsEvaluated": 5827,
+      "matched": 881,
+      "ok": true,
+      "readBytesEstimate": 19022108,
+      "matchDigest": "206791a72f516993f8d44c12e87697822124174d549820c13f3801f214f5bb06",
+      "analysisDigest": "fab1695df50f5d43d3ec64152706ae063601949a0993c551a7ab58349da517ff"
+    }
+  },
+  "limitations": "Policy-conflicting original labels are preserved. Replays are not independent; only distinct duration fixture first evaluation is independent of its own results. CPU times vary substantially; same outputs on scale corpus do not prove Edge CPU budget. No production deploy/invocation or real user data."
+}
