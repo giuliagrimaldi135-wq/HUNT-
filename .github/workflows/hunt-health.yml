@@ -1,5 +1,9 @@
 name: HUNT Health
 # Independent watchdog: report persistent outages once, not on every radar run.
+# Since 23/12/2026 it watches what users get: the official app hunt2-preview on
+# GitHub Pages and the age of its radar data (jobs.json, hunt-public-radar.yml).
+# The v1 scanner (hunt-radar.yml) and the Vercel v2/web app are shown only as
+# information: neither is the approved HUNT.
 on:
   schedule:
     - cron: '13 */3 * * *'
@@ -25,70 +29,70 @@ jobs:
           script: |
             const {owner, repo} = context.repo;
             const incidentTitle = 'HUNT · radar o sito non aggiornati';
-            const appUrl = 'https://hunt-nine-nu.vercel.app/';
-            const previewUrl = 'https://giuliagrimaldi135-wq.github.io/HUNT-/hunt2-preview/';
-            const staleHours = 6;
-            let radarState = 'unknown', siteState = 'unknown', previewState = 'unknown';
-            let radarDetail = 'Non verificato';
-            try {
-              const runs = await github.rest.actions.listWorkflowRuns({
-                owner, repo, workflow_id: 'hunt-radar.yml', per_page: 30
-              });
-              const lastSuccess = runs.data.workflow_runs.find(run => run.conclusion === 'success');
-              const ageHours = lastSuccess ? (Date.now() - new Date(lastSuccess.created_at).getTime()) / 3600000 : Infinity;
-              radarState = lastSuccess && ageHours < staleHours ? 'ok' : 'unhealthy';
-              radarDetail = lastSuccess ? 'Ultima scansione riuscita ' + ageHours.toFixed(1) + ' ore fa' : 'Nessuna scansione riuscita recente';
-            } catch (e) {
-              core.warning('Impossibile leggere le esecuzioni del radar: ' + e.message);
-            }
-            try {
-              let responseOk = false;
+            const appUrl = 'https://giuliagrimaldi135-wq.github.io/HUNT-/hunt2-preview/';
+            const radarUrl = appUrl + 'radar/jobs.json';
+            const vercelUrl = 'https://hunt-nine-nu.vercel.app/';
+            const staleHours = 8;
+            const hoursSince = iso => (Date.now() - new Date(iso).getTime()) / 3600000;
+            async function get(url, timeout) {
               for (let attempt = 1; attempt <= 3; attempt++) {
                 try {
-                  const res = await fetch(appUrl, {signal: AbortSignal.timeout(15000)});
-                  if (res.ok) { responseOk = true; break; }
-                  core.info('Verifica sito: HTTP ' + res.status + ' tentativo ' + attempt);
+                  const res = await fetch(url, {signal: AbortSignal.timeout(timeout)});
+                  if (res.ok) return res;
+                  core.info(url + ': HTTP ' + res.status + ' tentativo ' + attempt);
                 } catch (e) {
-                  core.info('Sito non raggiungibile al tentativo ' + attempt + ': ' + e.message);
+                  core.info(url + ' non raggiungibile al tentativo ' + attempt + ': ' + e.message);
                 }
                 if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 2000));
               }
-              siteState = responseOk ? 'ok' : 'unhealthy';
-            } catch (e) {
-              core.warning('Impossibile completare la verifica del sito: ' + e.message);
+              return null;
             }
-            // The legacy GitHub Pages preview is diagnostic. The Vercel URL
-            // above is the ACTUAL primary product availability gate.
+            // 1. Official app (hunt2-preview on GitHub Pages): the availability gate.
+            let siteState = 'unknown';
+            try { siteState = (await get(appUrl, 15000)) ? 'ok' : 'unhealthy'; }
+            catch (e) { core.warning('Verifica dell\'app non completata: ' + e.message); }
+            // 2. Radar data the app reads: age of the published jobs.json.
+            let radarState = 'unknown', radarDetail = 'Non verificato';
             try {
-              const response = await fetch(previewUrl, {signal: AbortSignal.timeout(12000)});
-              previewState = response.ok ? 'ok' : 'unhealthy';
-              if (!response.ok) core.warning('Anteprima HUNT: HTTP ' + response.status);
+              const res = await get(radarUrl, 30000);
+              if (!res) {
+                radarState = 'unhealthy'; radarDetail = 'jobs.json non raggiungibile sul sito';
+              } else {
+                const data = await res.json();
+                const age = data && data.generated_at ? hoursSince(data.generated_at) : NaN;
+                if (!Number.isFinite(age)) { radarState = 'unhealthy'; radarDetail = 'jobs.json senza data di generazione'; }
+                else {
+                  radarState = age < staleHours ? 'ok' : 'unhealthy';
+                  radarDetail = 'Radar generato ' + age.toFixed(1) + ' ore fa, ' + (Array.isArray(data.jobs) ? data.jobs.length : 0) + ' offerte';
+                }
+              }
             } catch (e) {
-              previewState = 'unhealthy';
-              core.warning('Anteprima HUNT non raggiungibile: ' + e.message);
+              core.warning('Lettura del radar pubblicato non riuscita: ' + e.message);
             }
-            // A recovered workflow-level status alone is not enough: the scan step
-            // may have quarantined a source/API problem while recording one incident.
-            let scannerIncident = false;
+            // 3. Information only: last public radar run, v1 scanner, Vercel v2/web.
+            let radarRun = 'n/d', legacyScanner = 'n/d', vercelState = 'n/d';
             try {
-              const incidents = await github.paginate(github.rest.issues.listForRepo, {
-                owner, repo, state: 'open', per_page: 100
-              });
-              scannerIncident = incidents.some(item => !item.pull_request &&
-                item.title === 'HUNT · aggiornamento dati o notifiche bloccato');
-            } catch (e) {
-              core.warning('Could not inspect scanner incident status: ' + e.message);
-            }
-            if (scannerIncident) {
-              radarState = 'unhealthy';
-              radarDetail = 'Un incidente del radar è ancora aperto';
-            }
+              const runs = await github.rest.actions.listWorkflowRuns({owner, repo, workflow_id: 'hunt-public-radar.yml', per_page: 30});
+              const last = runs.data.workflow_runs.find(run => run.conclusion === 'success');
+              radarRun = last ? 'ultimo giro riuscito ' + hoursSince(last.created_at).toFixed(1) + ' ore fa' : 'nessun giro riuscito recente';
+            } catch (e) { core.info('Giri del radar pubblico non leggibili: ' + e.message); }
+            try {
+              const runs = await github.rest.actions.listWorkflowRuns({owner, repo, workflow_id: 'hunt-radar.yml', per_page: 30});
+              const last = runs.data.workflow_runs.find(run => run.conclusion === 'success');
+              legacyScanner = last ? 'ultimo giro riuscito ' + hoursSince(last.created_at).toFixed(1) + ' ore fa' : 'nessun giro riuscito recente';
+            } catch (e) { core.info('Giri dello scanner v1 non leggibili: ' + e.message); }
+            try {
+              const res = await fetch(vercelUrl, {signal: AbortSignal.timeout(12000)});
+              vercelState = res.ok ? 'ok' : 'HTTP ' + res.status;
+            } catch (e) { vercelState = 'non raggiungibile'; }
             await core.summary.addHeading('HUNT · Stato automatico')
               .addTable([
                 [{data: 'Servizio', header: true}, {data: 'Esito', header: true}, {data: 'Dettaglio', header: true}],
-                ['Radar', radarState, radarDetail],
-                ['App produzione Vercel', siteState, appUrl],
-                ['Anteprima GitHub Pages (diagnostica)', previewState, previewUrl]
+                ['App ufficiale hunt2-preview (GitHub Pages)', siteState, appUrl],
+                ['Radar pubblicato (jobs.json)', radarState, radarDetail],
+                ['Workflow hunt-public-radar.yml (informazione)', '', radarRun],
+                ['Scanner v1 hunt-radar.yml (informazione)', '', legacyScanner],
+                ['App v2/web su Vercel, non ufficiale (informazione)', vercelState, vercelUrl]
               ]).write();
             if (radarState === 'unknown' || siteState === 'unknown') {
               core.warning('Controllo incompleto: non modifico incidenti esistenti.');
@@ -96,28 +100,26 @@ jobs:
             }
             const unhealthy = radarState !== 'ok' || siteState !== 'ok';
             try {
-              const open = await github.paginate(github.rest.issues.listForRepo, {
-                owner, repo, state: 'open', per_page: 100
-              });
+              const open = await github.paginate(github.rest.issues.listForRepo, {owner, repo, state: 'open', per_page: 100});
               const incident = open.find(item => !item.pull_request && item.title === incidentTitle);
-              if (unhealthy && !incident && !(scannerIncident && siteState === 'ok')) {
+              if (unhealthy && !incident) {
                 const runUrl = context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + context.runId;
                 const body = [
                   'Il monitor automatico di HUNT ha rilevato una condizione persistente.',
                   '',
-                  '- Radar: ' + radarState + ' (' + radarDetail + ')',
-                  '- App produzione Vercel: ' + siteState + ' (' + appUrl + ')',
-                  '- Anteprima GitHub Pages (diagnostica): ' + previewState + ' (' + previewUrl + ')',
+                  '- App ufficiale hunt2-preview: ' + siteState + ' (' + appUrl + ')',
+                  '- Radar pubblicato: ' + radarState + ' (' + radarDetail + '; soglia ' + staleHours + ' ore)',
+                  '- Workflow del radar pubblico: ' + radarRun,
                   '- Controllo: ' + runUrl,
                   '',
                   'Per evitare notifiche ripetute questo incidente rimane aperto senza un nuovo commento ogni tre ore.',
-                  'Si chiude automaticamente quando entrambi i controlli tornano regolari.'
+                  'Si chiude automaticamente quando app e radar tornano regolari.'
                 ].join('\n');
                 await github.rest.issues.create({owner, repo, title: incidentTitle, body});
                 core.warning('Problema rilevato: aperto un singolo incidente operativo.');
               } else if (!unhealthy && incident) {
                 await github.rest.issues.update({owner, repo, issue_number: incident.number, state: 'closed'});
-                core.info('Radar e app di produzione Vercel sono tornati regolari; incidente chiuso.');
+                core.info('App ufficiale e radar pubblicato sono regolari; incidente chiuso.');
               } else if (unhealthy) {
                 core.warning('Problema ancora presente; non invio segnalazioni duplicate.');
               }
