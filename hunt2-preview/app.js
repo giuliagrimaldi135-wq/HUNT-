@@ -11,9 +11,9 @@ import {FEED_CV_COLUMNS,resolveFeedCv} from "./feed-cv-policy.mjs?v=20261221-1";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
 import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
-import {prepareCoverLetter} from "./cover-letter.mjs?v=20261221-dossier";
+import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-chronology";
 import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
-import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261221-direct";
+import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder} from "./outreach-intelligence.js?v=20261222-chronology";
 import {resolveDirectVacancies} from "./outreach-vacancies.mjs?v=20261221-1";
 import {addChosenCity,findCitySuggestions} from "./onboarding-locations.mjs?v=20261118-1";
 import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261221-1";
@@ -1122,8 +1122,8 @@ function bindLetter(row,cv){
    const [person,{data:career}]=await Promise.all([getProfile(),supabase.from("career_preferences").select("preferences").eq("user_id",currentUser.id).maybeSingle()]);
    const name=person?.display_name||"";
    // Recent company news (official signals and press) for the opening of the letter.
-   const news=[...(row.signals||[]).map(x=>({title:x.title,summary:x.summary,source:x.source_name||"",date:x.published_at})),
-     ...(row.brandMedia||[]).map(x=>({title:x.title,summary:x.summary,source:x.evidence?.original_publisher||x.world_news_sources?.publisher||"",date:x.published_at}))];
+   const news=[...(row.signals||[]).map(x=>({title:x.title,summary:x.summary,source:x.source_name||"",url:x.source_url,date:x.published_at})),
+     ...(row.brandMedia||[]).map(x=>({title:x.title,summary:x.summary,source:x.evidence?.original_publisher||x.world_news_sources?.publisher||"",url:x.url,date:x.published_at}))];
    // Languages declared in «Conosciamoci» count even when the CV does not list them.
    const cvWithLanguages=cv?{...cv,parsed_profile:withDeclaredLanguages(withCvGaps(cv.parsed_profile||{}),career||{})}:cv;
    const r=prepareCoverLetter({job:row.job,cv:cvWithLanguages,name,news,availability:availabilitySentence(career||{}),email:currentUser?.email||""});

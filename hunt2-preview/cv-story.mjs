@@ -4,6 +4,8 @@
 // a fixed Italian phrase when the CV is in English — so two different CVs give
 // two different texts. Gender-neutral wording (only "avere" past tenses).
 
+import {dateStatus,monthYearLabel} from "./letter-dates.mjs?v=20261222-1";
+
 const list = (v) => (Array.isArray(v) ? v : []);
 const clean = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 export const joinIt = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : a[0] || "");
@@ -125,16 +127,24 @@ export function projectSentence(project, also = false) {
 }
 
 // "Ho conseguito la laurea in … presso …"
-export function studySentence(profile) {
+export function studySentence(profile, now=Date.now()) {
   const edu = list(profile?.education).find((x) => x && (x.program || x.degree || x.school));
   if (!edu) return "";
   const course = clean(edu.program || edu.degree), school = clean(edu.school);
-  if (!course) return school ? "Ho studiato presso " + school : "";
-  const titled = /^(laurea|master|diploma|bachelor|corso|msc|ba)\b/i.test(course);
-  const art = /^(master|diploma|bachelor|corso|msc|ba)\b/i.test(course) ? "il " : "la ";
-  const where = /^(università|universita|politecnico|istituto|accademia|scuola|liceo|ied\b|domus)/i.test(school) ? withArticle(school) : school;
-  return (titled ? "Ho conseguito " + art + course.charAt(0).toLowerCase() + course.slice(1) : "Ho studiato " + course) + (school ? " presso " + where : "");
+  const where = /^(università|universita|politecnico|istituto|accademia|scuola|liceo|ied\\b|domus)/i.test(school) ? withArticle(school) : school;
+  const place = school ? " presso " + where : "";
+  const status=dateStatus(edu.end,now), label=monthYearLabel(edu.end);
+  const titled=/^(laurea|master|diploma|bachelor|corso|msc|ba)\b/i.test(course);
+  const titleArt=/^laurea\b/i.test(course)?"la ":"il ";
+  const subject=course?(titled?titleArt+course.charAt(0).toLowerCase()+course.slice(1):"il percorso in "+course):"il mio percorso di studi";
+  const neutralSubject=course?subject:"la formazione";
+  if(status==="ongoing")return "Sto frequentando "+subject+place;
+  if(status==="past")return "Ho seguito "+subject+place+", che ho concluso "+(cvPeriodIsYear(edu.end)?"nel ":"a ")+label;
+  if(status==="future"||status==="current_period")return "Il mio percorso di studi comprende "+neutralSubject+place+", con termine "+(status==="future"?"previsto ":"indicato ")+(cvPeriodIsYear(edu.end)?"nel ":"a ")+label;
+  // A named qualification or institution alone does not establish that it was awarded.
+  return "Il mio percorso di studi comprende "+neutralSubject+place;
 }
+const cvPeriodIsYear=value=>/^\\d{4}$/.test(clean(value));
 
 // Tools and languages written in the CV, optionally only those the vacancy asks for.
 const TOOL_RE = [["Excel", /excel/i], ["PowerPoint", /power\s?point/i], ["SAP", /\bsap\b/i], ["Power BI", /power\s?bi/i], ["Tableau", /tableau/i], ["Google Sheets", /google sheets/i], ["Photoshop", /photoshop/i], ["Illustrator", /illustrator/i]];

@@ -1,7 +1,7 @@
 /* Spontanee — evidence-first discovery and folder rendering. No social scraping. */
 import {latestMoment,whatItMeans,whyForYou,timingLever} from "./outreach-why.mjs?v=20261221-evidence";
 import {directVacancyUrl} from "./outreach-vacancies.mjs?v=20261221-1";
-import {TOPICS,bestRecords,experienceSentence,projectSentence,studySentence,skillsSentence,capital} from "./cv-story.mjs?v=20261211-1";
+import {TOPICS,bestRecords,experienceSentence,projectSentence,studySentence,skillsSentence,capital} from "./cv-story.mjs?v=20261222-1";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const safeLink=value=>{try{const u=new URL(String(value||""));return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
 export const emailAddress=value=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value||"").trim())?String(value).trim():"";

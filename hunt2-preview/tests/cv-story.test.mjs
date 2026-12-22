@@ -23,5 +23,15 @@ test("skills come only from the CV and, for a letter, only if the vacancy asks",
   assert.equal(skillsSentence(p, "Advanced Excel and English required").text, "uso Excel a livello avanzato e parlo inglese a livello C1");
   assert.equal(skillsSentence(p, "Nothing").count, 0);
   assert.equal(skillsSentence({}, "").text, "");
-  assert.equal(studySentence({ education: [{ program: "Master in Fashion Management", school: "Istituto Marangoni" }] }), "Ho conseguito il master in Fashion Management presso l’Istituto Marangoni");
+  assert.equal(studySentence({ education: [{ program: "Master in Fashion Management", school: "Istituto Marangoni" }] }), "Il mio percorso di studi comprende il master in Fashion Management presso l’Istituto Marangoni");
+});
+
+test("study sentence distinguishes ongoing, past and projected dates without granting a credential",()=>{
+ const now=Date.parse("2026-12-15T10:00:00Z");
+ const profile=end=>({education:[{program:"Master in Management",school:"Example College",end}]});
+ assert.match(studySentence(profile("present"),now),/^Sto frequentando il master/);
+ assert.match(studySentence(profile("2027-01"),now),/termine previsto a gennaio 2027/);
+ assert.match(studySentence(profile("2026-12"),now),/termine indicato a dicembre 2026/);
+ assert.match(studySentence(profile("2026-11"),now),/che ho concluso a novembre 2026/);
+ assert.doesNotMatch(studySentence(profile("2026-13"),now),/undefined|conseguito|concluso/);
 });
