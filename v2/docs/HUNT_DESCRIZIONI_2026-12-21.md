@@ -79,3 +79,7 @@ Verificato il 22/12: il primo file pubblicato ha 7 testi OTB (1.771–11.255 car
 2. Richemont: capire perché la pagina vista da Supabase non contiene un testo riconoscibile, senza aggirare la verifica anti-bot.
 3. Quando un utente nuovo sceglie città o aree diverse, il filtro si allarga da solo (le preferenze si leggono a ogni giro).
 4. Le offerte fuori dalle preferenze degli utenti restano senza descrizione finché qualcuno non le può ricevere.
+
+## Richemont tramite il radar (22/12/2026)
+
+Da Supabase careers.richemont.com restituisce spesso una pagina senza testo riconoscibile (`no_description`), mentre il radar su GitHub apre le stesse pagine e legge il JSON-LD. Dal 22/12 la bacheca Richemont ha `publish_descriptions: true`, come OTB. Prima del cambio: 241 offerte attive, 17 con testo.
