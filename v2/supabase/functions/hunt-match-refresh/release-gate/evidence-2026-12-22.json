@@ -1,0 +1,111 @@
+{
+  "phase": "preflight",
+  "observedAt": "2026-12-22T18:03:14.285Z",
+  "quality": {
+    "candidateCommit": "542855b505f9333ddbf5ae1b4d5a5b289cd8f584",
+    "ciHead": "3ec5c51faccf5b8e018ba32e7ab787cef6ce9fc6",
+    "ciFilesVerifiedAgainstManifest": true,
+    "ciSuccess": true,
+    "applicable": 66,
+    "passedApplicable": 66,
+    "criticalApplicable": 0,
+    "syntheticCvVersions": 42
+  },
+  "cron": {
+    "active": true,
+    "schedule": "43 */3 * * *"
+  },
+  "budget": {
+    "windowEnd": "2026-12-22T18:00:00Z",
+    "hours": 24,
+    "meteredBytes": 46277136,
+    "runs": 79,
+    "errorRuns": 0,
+    "emptyRuns": 0,
+    "quotaSuspended": false,
+    "quotaHttpStatus": 200,
+    "quotaCheckedAt": "2026-12-22T17:39:00.173Z",
+    "officialEgressReviewed": false,
+    "guardTrusted": false,
+    "guardSafeForTrial": false,
+    "guardReviewedAt": "2026-12-22T18:03:14.285Z"
+  },
+  "rollback": {
+    "source": "0be60495cc101d885946c589c26eab306e7fd64a",
+    "filesVerified": true,
+    "planReviewed": true
+  },
+  "coordinationReviewed": false,
+  "days": [],
+  "baselineRuns": [
+    {
+      "scheduledAt": "2026-12-22T12:43:00Z",
+      "dispatchAt": "2026-12-22T12:43:00.077Z",
+      "dispatchStatus": "succeeded",
+      "httpCorrelated": true,
+      "httpStatus": 200,
+      "timedOut": false,
+      "httpAt": "2026-12-22T12:43:00.129Z",
+      "edgeVersion": 30,
+      "edgeHttpStatus": 200,
+      "logsChecked": true,
+      "shutdownReason": null,
+      "body": {
+        "ok": true,
+        "mode": "incremental",
+        "modeReason": "unchanged_users",
+        "stateSaved": true
+      },
+      "telemetry": {
+        "bucket": "2026-12-22T12:00:00Z",
+        "runs": 1,
+        "errorRuns": 0,
+        "emptyRuns": 0,
+        "bytes": 3506212
+      },
+      "state": {
+        "engine": "match-engine-2026-12-20.1|eligibility-v2",
+        "updatedAt": "2026-12-22T12:43:05.476Z",
+        "fullAt": "2026-12-21T21:43:02.122Z",
+        "matchCount": 229
+      }
+    },
+    {
+      "scheduledAt": "2026-12-22T15:43:00Z",
+      "dispatchAt": "2026-12-22T15:43:00.118Z",
+      "dispatchStatus": "succeeded",
+      "httpCorrelated": true,
+      "httpStatus": 200,
+      "timedOut": false,
+      "httpAt": "2026-12-22T15:43:00.243Z",
+      "edgeVersion": 30,
+      "edgeHttpStatus": 200,
+      "logsChecked": true,
+      "shutdownReason": null,
+      "body": {
+        "ok": true,
+        "mode": "incremental",
+        "modeReason": "unchanged_users",
+        "stateSaved": true
+      },
+      "telemetry": {
+        "bucket": "2026-12-22T15:00:00Z",
+        "runs": 1,
+        "errorRuns": 0,
+        "emptyRuns": 0,
+        "bytes": 3772278
+      },
+      "state": {
+        "engine": "match-engine-2026-12-20.1|eligibility-v2",
+        "updatedAt": "2026-12-22T15:43:07.941Z",
+        "fullAt": "2026-12-21T21:43:02.122Z",
+        "matchCount": 228
+      }
+    }
+  ],
+  "notes": [
+    "Read-only snapshot as of 18:03 UTC, not an authorization. Cron run IDs 38169 and 38221, pg_net IDs 27059 and 27071, earlier state from §12; log checks in exact windows 12:43:00–12:43:30 and 15:43:00–15:43:30 UTC, no Shutdown event found there; no inference outside these windows.",
+    "observed_egress latest day/recorded_at null; minimal guard since 21/12, last reason no level fits projection; actual total egress unknown. Reserve 25 MB is planning margin, not runtime measurement.",
+    "CI 51125259433 completed success; all ten candidate source blobs matched pinned manifest at CI head and main. Claude coordination on this reserve and runtime gate pending."
+  ]
+}
