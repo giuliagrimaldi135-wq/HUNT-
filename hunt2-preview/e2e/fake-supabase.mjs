@@ -140,9 +140,16 @@ export function createClient(_url,_key,options={}){
    async signOut(){store.removeItem(SESSION_KEY);return {error:null}}
   },
   from:table=>query(table,scopedOwner),
-  rpc:async(name)=>{
+  rpc:async(name,args={})=>{
    const owner=await scopedOwner();
    log("rpc",name);
+   if(name==="hunt_vapid_public_key")return {data:"BAEC_-8",error:null};
+   if(name==="hunt_save_push_subscription"){
+    if(!owner)return {data:null,error:{message:"Unscoped notification activation"}};
+    const db=load();db.push_subscriptions=(db.push_subscriptions||[]).filter(r=>r.endpoint!==args.p_endpoint);
+    db.push_subscriptions.push({id:uuid(),user_id:owner,endpoint:args.p_endpoint});save(db);
+    log("push_register",owner);return {data:null,error:null};
+   }
    if(name==="hunt_delete_my_account"){
     if(!owner)return {data:null,error:{message:"Unscoped account deletion"}};
     log("delete_account",owner);

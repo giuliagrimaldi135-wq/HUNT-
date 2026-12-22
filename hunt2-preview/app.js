@@ -8,7 +8,7 @@ import { prioritizeRequirements, compareKeyRequirement } from "./requirement-pri
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-controllo";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261221-lang";
 import {FEED_CV_COLUMNS,resolveFeedCv} from "./feed-cv-policy.mjs?v=20261221-1";
-import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261222-owner";
+import {NOTIFICATION_KINDS,pushSupport,currentSubscription,subscriptionRegisteredFor,enablePush,disablePush,disconnectPushOnLogout,testNotification} from "./push-client.mjs?v=20261222-notification-owner";
 import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-chronology";
@@ -304,12 +304,40 @@ async function signup(){
  }catch(error){authView(serviceErrorMessage(error),true)}
 }
 
+// Supply a token only for the account that started the action. The SDK
+// must never silently use the new account's session for an old request.
+function pushAccountClient(owner,assertCurrent){
+ return createClient(SUPABASE_URL,SUPABASE_KEY,{accessToken:async()=>{
+  assertCurrent();
+  const {data,error}=await supabase.auth.getSession();
+  assertCurrent();
+  if(error||data?.session?.user?.id!==owner||!data.session.access_token)throw new Error("Sessione cambiata.");
+  return data.session.access_token;
+ }});
+}
+let logoutInProgress=false;
 async function logout(){
+ if(logoutInProgress||!currentUser)return;
+ logoutInProgress=true;
+ const owner=currentUser.id;
  clearPrivateViewState();
- currentUser=null;
+ const generation=privateViewGeneration;
+ const assertCurrent=()=>{if(currentUser?.id!==owner||privateViewGeneration!==generation)throw new Error("Sessione cambiata.")};
  app.innerHTML='<section class="loading" role="status">Uscita dall’account…</section>';
- try{const {error}=await supabase.auth.signOut();if(error)throw error;authView()}
- catch(error){authView("Uscita non completata. Riprova: "+serviceErrorMessage(error),true)}
+ let disconnected=false;
+ try{
+  try{disconnected=await disconnectPushOnLogout(pushAccountClient(owner,assertCurrent),owner,assertCurrent)}catch{}
+  assertCurrent();
+  const {data,error:sessionError}=await supabase.auth.getSession();
+  assertCurrent();
+  if(sessionError)throw sessionError;
+  if(data?.session?.user?.id!==owner){currentUser=null;authView();return}
+  currentUser=null;
+  const {error}=await supabase.auth.signOut();
+  if(error)throw error;
+  if(!currentUser)authView(disconnected?"":"Uscita completata. Non è stato possibile confermare lo spegnimento delle notifiche: disattivale nelle impostazioni del dispositivo.",!disconnected);
+ }catch(error){if(!currentUser||currentUser.id===owner)authView("Uscita non completata. Riprova: "+serviceErrorMessage(error),true)}
+ finally{logoutInProgress=false}
 }
 
 async function getProfile(){
@@ -2464,7 +2492,7 @@ async function renderProfile(fromJobId=null,notice=""){
  bindNav();
  document.getElementById("logoutBtn").onclick=logout;
  document.getElementById("editChoices").onclick=()=>onboardingView(p,pref.data||{});
- mountPushBox(pref.data||{}).catch(()=>{});
+ mountPushBox(pref.data||{},isCurrent,currentUser.id).catch(()=>{});
  mountLearnedBox().catch(()=>{});
  document.getElementById("editPreferences").onclick=async()=>{const preferences=await getPersonalization().catch(()=>null);if(isCurrent())personalizationView(p,preferences,true)};
  const owner=currentUser.id,delBox=document.getElementById("deleteConfirm"),delWord=document.getElementById("deleteWord"),delFinal=document.getElementById("deleteFinal"),delOpen=document.getElementById("deleteOpen"),delCancel=document.getElementById("deleteCancel");
@@ -2549,32 +2577,76 @@ async function mountLearnedBox(){
   :'<p>Ancora niente. Quando salvi un’offerta, ti candidi o ne ignori una dicendo perché, HUNT impara cosa ti interessa e mette prima le offerte simili.</p>');
 }
 
-async function mountPushBox(prefRow){
- const box=document.getElementById("pushBox");if(!box)return;
+async function mountPushBox(prefRow,isCurrent,owner,notice=""){
+ const box=document.getElementById("pushBox");if(!box||!isCurrent()||currentUser?.id!==owner)return;
+ const stamp={};box.huntPushMount=stamp;
+ const active=()=>isCurrent()&&currentUser?.id===owner&&box.isConnected&&box.huntPushMount===stamp;
+ const assertCurrent=()=>{if(!active())throw new Error("Sessione o schermata cambiata.")};
+ const scoped=pushAccountClient(owner,assertCurrent);
  const support=pushSupport();
  const chosen={...(prefRow.preferences?.notifications||{})};
- let sub=null;try{sub=await currentSubscription()}catch{}
+ let sub=null,registered=false,unknown=false;
+ try{
+  sub=await currentSubscription();assertCurrent();
+  registered=await subscriptionRegisteredFor(scoped,sub,owner,assertCurrent);
+ }catch{unknown=true}
+ if(!active())return;
  const kinds=NOTIFICATION_KINDS.map(([k,l,d])=>'<label class="pushKind"><input type="checkbox" data-push-kind="'+k+'"'+(chosen[k]!==false?" checked":"")+'><span><strong>'+esc(l)+'</strong><small>'+esc(d)+'</small></span></label>').join("");
  const status=support.state==="ios_home"?'<p class="pushHelp"><strong>Su iPhone serve un passaggio in più.</strong> Apri HUNT con Safari, tocca il pulsante Condividi (il quadrato con la freccia) e scegli «Aggiungi alla schermata Home». Poi apri HUNT dall’icona sulla Home e torna qui: comparirà «Attiva le notifiche».</p>'
   :support.state==="unsupported"?'<p class="pushHelp">Questo browser non riceve notifiche. Su Android usa Chrome; su iPhone aggiungi HUNT alla schermata Home.</p>'
   :support.state==="denied"?'<p class="pushHelp">Le notifiche sono bloccate per questo sito: riattivale dalle impostazioni del browser (icona del lucchetto accanto all’indirizzo), poi ricarica la pagina.</p>'
-  :sub?'<p class="pushOn">Notifiche attive su questo dispositivo.</p><div class="pushActions"><button type="button" class="agSecondary" id="pushTest">Invia una notifica di prova</button><button type="button" class="agLink" id="pushOff">Disattiva su questo dispositivo</button></div>'
+  :unknown?'<p class="pushHelp">Non è stato possibile verificare le notifiche su questo dispositivo.</p><div class="pushActions"><button type="button" class="agSecondary" id="pushRetry">Riprova</button></div>'
+  :registered?'<p class="pushOn">Notifiche attive per questo account su questo dispositivo.</p><div class="pushActions"><button type="button" class="agSecondary" id="pushTest">Invia una notifica di prova</button><button type="button" class="agLink" id="pushOff">Disattiva su questo dispositivo</button></div>'
+  :sub?'<p class="pushHelp">Il dispositivo non è associato a questo account. Se attivi le notifiche qui, saranno associate al tuo account attuale.</p><div class="pushActions"><button type="button" class="agPrimary" id="pushOn">Attiva per questo account</button><button type="button" class="agLink" id="pushOff">Disattiva su questo dispositivo</button></div>'
   :'<div class="pushActions"><button type="button" class="agPrimary" id="pushOn">Attiva le notifiche</button></div>';
  box.innerHTML='<div class="pushHead"><h2>Notifiche sul telefono</h2><p>Un avviso solo quando serve davvero: un colloquio domani, un sollecito da mandare, nuove offerte adatte a te, una notizia o un brand nelle tue città.</p></div>'+status+
-  '<div class="pushKinds">'+kinds+'</div><span class="pushMsg" id="pushMsg"></span>';
- const msg=t=>{const m=document.getElementById("pushMsg");if(m)m.textContent=t};
- const on=document.getElementById("pushOn");
- if(on)on.onclick=async()=>{on.disabled=true;msg("Attivazione…");try{await enablePush(supabase);await testNotification().catch(()=>{});await mountPushBox({...prefRow,preferences:{...(prefRow.preferences||{}),notifications:chosen}});msg("Fatto: riceverai le notifiche su questo dispositivo.")}catch(e){on.disabled=false;msg(e.message||String(e))}};
- const off=document.getElementById("pushOff");
- if(off)off.onclick=async()=>{off.disabled=true;try{await disablePush(supabase);await mountPushBox(prefRow);msg("Notifiche disattivate su questo dispositivo.")}catch(e){off.disabled=false;msg(e.message||String(e))}};
- const test=document.getElementById("pushTest");
- if(test)test.onclick=()=>testNotification().then(()=>msg("Notifica di prova inviata.")).catch(e=>msg(e.message||String(e)));
+  '<div class="pushKinds">'+kinds+'</div><span class="pushMsg" id="pushMsg" role="status"></span>';
+ const msg=t=>{if(active())box.querySelector("#pushMsg").textContent=t};
+ msg(notice);
+ let busy=false;
+ const setBusy=value=>{busy=value;if(active())box.querySelectorAll("button,input").forEach(el=>{el.disabled=value})};
+ const run=async(action,fail)=>{
+   if(!active()||busy)return;
+   setBusy(true);
+   try{await action()}catch{if(active())msg(fail)}
+   finally{if(active())setBusy(false)}
+ };
+ const on=box.querySelector("#pushOn");
+ if(on)on.onclick=()=>run(async()=>{
+   msg("Attivazione…");
+   await enablePush(scoped,assertCurrent);
+   await mountPushBox(prefRow,isCurrent,owner,"Registrazione completata. Puoi inviare una notifica di prova.");
+ },"Attivazione non completata. Controlla i permessi del dispositivo e riprova.");
+ const off=box.querySelector("#pushOff");
+ if(off)off.onclick=()=>run(async()=>{
+   await disablePush(scoped,assertCurrent,owner);
+   await mountPushBox(prefRow,isCurrent,owner,"Notifiche disattivate su questo dispositivo.");
+ },"Disattivazione non completata. Riprova.");
+ const retry=box.querySelector("#pushRetry");
+ if(retry)retry.onclick=()=>run(()=>mountPushBox(prefRow,isCurrent,owner),"Verifica non completata. Riprova.");
+ const test=box.querySelector("#pushTest");
+ if(test)test.onclick=()=>run(async()=>{
+   if(!await subscriptionRegisteredFor(scoped,await currentSubscription(),owner,assertCurrent))throw new Error("Dispositivo non associato.");
+   await testNotification(assertCurrent);
+   msg("Notifica di prova inviata.");
+ },"Notifica di prova non inviata. Ricarica il Profilo e riprova.");
  box.querySelectorAll("[data-push-kind]").forEach(c=>c.onchange=async()=>{
-   chosen[c.dataset.pushKind]=c.checked;
-   const preferences={...(prefRow.preferences||{}),notifications:{...chosen}};
-   const {error}=await supabase.from("career_preferences").update({preferences,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id);
-   if(error){msg("Non salvato: "+error.message);c.checked=!c.checked;chosen[c.dataset.pushKind]=c.checked;return}
-   prefRow.preferences=preferences;msg("Preferenze salvate.");
+   const kind=c.dataset.pushKind;
+   if(!active()||busy){c.checked=chosen[kind]!==false;return}
+   const next={...chosen,[kind]:c.checked};
+   await run(async()=>{
+    try{
+     const preferences={...(prefRow.preferences||{}),notifications:next};
+     const updatedAt=new Date().toISOString();
+     let req=scoped.from("career_preferences").update({preferences,updated_at:updatedAt}).eq("user_id",owner);
+     if(prefRow.updated_at)req=req.eq("updated_at",prefRow.updated_at);
+     const {data,error}=await req.select("user_id,updated_at").maybeSingle();
+     assertCurrent();
+     if(error||data?.user_id!==owner)throw new Error("Preferenze cambiate o non disponibili.");
+     Object.assign(chosen,next);prefRow.preferences=preferences;prefRow.updated_at=data.updated_at||updatedAt;
+     msg("Preferenze salvate.");
+    }catch(error){if(active())c.checked=chosen[kind]!==false;throw error}
+   },"Preferenze non salvate. Ricarica il Profilo e riprova.");
  });
 }
 
