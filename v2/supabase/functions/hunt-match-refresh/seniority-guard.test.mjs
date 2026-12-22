@@ -107,3 +107,26 @@ test("reused year patterns and fast guard preserve independent descriptions",()=
   assert.equal(extractRequiredYears("3 years of accounting experience preferred."),null);
  }
 });
+
+test("mandatory experience in months is converted to years without changing optional or unrelated durations",()=>{
+ for(const [text,years] of [
+  ["Minimum of 24 months of professional purchasing experience is mandatory.",2],
+  ["At least six months of relevant experience is desirable but not mandatory.",null],
+  ["A minimum of 12 months of relevant professional experience is required.",1],
+  ["18 months' experience required.",1.5],
+  ["Almeno 18 mesi di esperienza.",1.5],
+  ["Expérience de 18 mois.",1.5],
+  ["18 meses de experiencia.",1.5],
+  ["Mindestens 24 Monate Berufserfahrung.",2],
+  ["Six months internship; contract 12 months.",null],
+  ["12 months of university studies.",null],
+  ["6 to 12 months of practical experience.",0.5],
+  ["Six to twelve months of professional experience.",0.5],
+  ["18 months of accounting experience preferred.",null],
+  ["12 months of professional experience required; 3 years of experience preferred.",1],
+  ["12 months of experience is not required.",null],
+  ["At least 4 years of accounting experience.",4],
+  ["12 months of accounting experience required; 3 years of professional experience required.",3],
+ ])assert.equal(extractRequiredYears(text),years,text);
+ assert.equal(isEarlyCareerMismatch("junior",assessSeniority("Assistant Buyer","24 months of professional purchasing experience required")),true);
+});
