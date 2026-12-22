@@ -6,6 +6,7 @@
 // The same rules as the app (one source): sectors and kinds of work the person
 // chose to avoid in «Conosciamoci» never reach the phone either.
 import { avoidedSector, avoidedByTraits } from "../../../../hunt2-preview/member-preferences.mjs";
+import { localityTerms, placeInText, normalizePlace } from "../../../../hunt2-preview/locality.mjs";
 
 export const KINDS = ["applications", "jobs", "news", "brands"];
 const DAY = 86400000, HOUR = 3600000;
@@ -18,17 +19,8 @@ export function romeDay(ms) {
 const romeTime = (ms) => new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
 export const wants = (prefs = {}, kind) => prefs?.[kind] !== false;
 
-// City names as they appear in Italian and English headlines.
-const CITY_WORDS = { milano: ["milano", "milan"], roma: ["roma", "rome"], parigi: ["parigi", "paris"], londra: ["londra", "london"], lugano: ["lugano"], firenze: ["firenze", "florence"], venezia: ["venezia", "venice"], "new york": ["new york"], madrid: ["madrid"], amsterdam: ["amsterdam"], zurigo: ["zurigo", "zurich"] };
-export function cityWords(cities = []) {
-  const out = new Set();
-  for (const c of cities) {
-    const k = String(c || "").trim().toLowerCase();
-    if (!k) continue;
-    for (const w of CITY_WORDS[k] || [k]) out.add(w);
-  }
-  return [...out];
-}
+// Shared aliases, including an explicit opt-in Lugano/Ticino area.
+export const cityWords = localityTerms;
 
 function applicationNotices(apps, now) {
   const out = [];
@@ -73,7 +65,7 @@ export function planNotifications({ apps = [], matches = [], news = [], brands =
     const words = cityWords(cities);
     const recent = (news || []).filter((n) => n.title && now - Date.parse(n.published_at) <= 30 * HOUR && !sent.has("newsitem:" + n.id))
       .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
-    const local = recent.find((n) => words.some((w) => String(n.title).toLowerCase().includes(w)));
+    const local = recent.find((n) => placeInText(n.title, words));
     const pick = local || recent[0];
     if (pick) out.push({ key: "news:" + day, kind: "news", extraKeys: ["newsitem:" + pick.id], title: local ? "Fashion News dalle tue città" : "Fashion News di oggi", body: String(pick.title).slice(0, 140), view: "radar" });
   }
@@ -83,7 +75,7 @@ export function planNotifications({ apps = [], matches = [], news = [], brands =
     const words = cityWords(cities);
     for (const b of brands || []) {
       const last = Math.max(...(b.signals || []).map((s) => Date.parse(s.date)).filter(Number.isFinite), -Infinity);
-      const inCity = (b.cities || []).some((c) => words.includes(String(c).toLowerCase()) || cityWords([c]).some((w) => words.includes(w)));
+      const inCity = (b.cities || []).some((c) => words.includes(normalizePlace(c)) || cityWords([c]).some((w) => words.includes(w)));
       if (!inCity || !(now - last <= 4 * DAY) || sent.has("brand:" + b.key) || avoidedSector({}, b.brand, avoidSectors)) continue;
       const signal = (b.signals || []).find((s) => Date.parse(s.date) === last);
       out.push({ key: "brand:" + b.key, kind: "brands", title: "Un brand da contattare: " + b.brand, body: (signal?.description || "Un nuovo sviluppo commerciale") + " Apri HUNT per capire perché scrivergli.", view: "outreach" });
