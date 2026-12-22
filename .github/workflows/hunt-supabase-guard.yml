@@ -1,7 +1,8 @@
 name: HUNT Supabase Guard
-# Unattended check of the Supabase egress guard (PR B). Reads ONE small public
-# status record (public.hunt_egress_alert: codes and level only, no user data,
-# a few hundred bytes) four times a day. Opens a single GitHub issue when the
+# Unattended check of the Supabase egress guard (PR B). Reads ONE small status
+# record (codes and level only, no user data, a few hundred bytes) four times a
+# day through the Edge Function hunt-egress-status, which accepts only this
+# workflow's GitHub OIDC identity; public.hunt_egress_alert is not public. Opens a single GitHub issue when the
 # guard needs attention (GitHub e-mails the repository owner), updates it when
 # the codes change, and closes it when everything is back to normal.
 on:
@@ -25,9 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
-      # Public values, already shipped in hunt2-preview/app.js.
+      # Public value, already shipped in hunt2-preview/app.js.
       SUPABASE_URL: https://dfiokxjfgqoboxckcuut.supabase.co
-      SUPABASE_PUBLISHABLE_KEY: sb_publishable_9F3UoJWHMYSKSGqTibcZDg_VMRCGsI_
     steps:
       - name: Read guard status and keep one incident in sync
         uses: actions/github-script@v7
@@ -45,49 +45,41 @@ jobs:
               watchdog_not_running: 'Il watchdog non aggiorna lo stato da oltre 90 minuti (cron fermo o database non raggiungibile).',
               guard_not_started: 'La protezione è installata ma il watchdog non ha ancora registrato uno stato.'
             };
-            let result = null, httpStatus = 0, via = 'chiave pubblica (accesso precedente)';
-            // 1. Accesso dedicato: identità firmata da GitHub, nessuna chiave.
-            try {
-              const idToken = await core.getIDToken('hunt-egress-status');
-              // Identity fields of the signed token (never the token itself), for checking.
-              try {
-                const c = JSON.parse(Buffer.from(idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
-                const pick = ['aud', 'repository', 'repository_id', 'repository_owner_id', 'ref', 'workflow_ref', 'job_workflow_ref', 'event_name'];
-                core.info('Identità GitHub (solo campi, senza token): ' + JSON.stringify(Object.fromEntries(pick.filter(k => c[k] !== undefined).map(k => [k, c[k]]))));
-              } catch (e) { core.info('Campi del token non leggibili.'); }
-              const res = await fetch(process.env.SUPABASE_URL + '/functions/v1/hunt-egress-status', {
-                method: 'POST',
-                headers: {authorization: 'Bearer ' + idToken, 'content-type': 'application/json'},
-                body: '{}', signal: AbortSignal.timeout(20000)
-              });
-              if (res.status === 402) { result = {ok: false, alerts: ['supabase_restricted_402'], info: []}; via = 'identità GitHub (OIDC)'; }
-              else if (res.ok) { result = await res.json(); via = 'identità GitHub (OIDC)'; }
-              else core.info('Accesso dedicato non disponibile (HTTP ' + res.status + '): uso l\'accesso precedente.');
-            } catch (e) {
-              core.info('Accesso dedicato non riuscito: ' + e.message + '. Uso l\'accesso precedente.');
-            }
-            // 2. Accesso precedente, finché il permesso pubblico resta attivo.
+            let result = null, httpStatus = 0;
+            const via = 'identità GitHub (OIDC)';
+            // Unico accesso dal 23/12/2026: identità firmata da GitHub, nessuna chiave.
+            // Il vecchio accesso pubblico a public.hunt_egress_alert è stato revocato.
             for (let attempt = 1; attempt <= 3 && !result; attempt++) {
               try {
-                const res = await fetch(process.env.SUPABASE_URL + '/rest/v1/rpc/hunt_egress_alert', {
+                const idToken = await core.getIDToken('hunt-egress-status');
+                if (attempt === 1) {
+                  // Identity fields of the signed token (never the token itself), for checking.
+                  try {
+                    const c = JSON.parse(Buffer.from(idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+                    const pick = ['aud', 'repository', 'repository_id', 'repository_owner_id', 'ref', 'workflow_ref', 'job_workflow_ref', 'event_name'];
+                    core.info('Identità GitHub (solo campi, senza token): ' + JSON.stringify(Object.fromEntries(pick.filter(k => c[k] !== undefined).map(k => [k, c[k]]))));
+                  } catch (e) { core.info('Campi del token non leggibili.'); }
+                }
+                const res = await fetch(process.env.SUPABASE_URL + '/functions/v1/hunt-egress-status', {
                   method: 'POST',
-                  headers: {apikey: process.env.SUPABASE_PUBLISHABLE_KEY, 'content-type': 'application/json'},
-                  body: '{}', signal: AbortSignal.timeout(15000)
+                  headers: {authorization: 'Bearer ' + idToken, 'content-type': 'application/json'},
+                  body: '{}', signal: AbortSignal.timeout(20000)
                 });
                 httpStatus = res.status;
                 if (res.status === 402) result = {ok: false, alerts: ['supabase_restricted_402'], info: []};
                 else if (res.ok) result = await res.json();
-                else if (res.status === 404) break;
+                else if (res.status === 401 || res.status === 403 || res.status === 404) break;
+                else core.info('Tentativo ' + attempt + ': HTTP ' + res.status);
               } catch (e) {
                 core.info('Tentativo ' + attempt + ' non riuscito: ' + e.message);
               }
               if (!result && attempt < 3) await new Promise(r => setTimeout(r, 3000));
             }
             if (!result) {
-              // 404: guard migration not applied yet. Network/5xx: unknown.
+              // 401/403: identity refused. 404: function missing. Network/5xx: unknown.
               // Neither is proof of a problem, so the incident is not touched.
               core.warning(httpStatus === 404
-                ? 'Protezione consumi non ancora installata su Supabase (funzione assente).'
+                ? 'Funzione hunt-egress-status assente su Supabase.'
                 : 'Stato non verificabile (HTTP ' + httpStatus + '): nessuna modifica agli incidenti.');
               return;
             }
