@@ -1,436 +1,436 @@
 {
- "generated_at": "2026-12-22T21:48:56.575348Z",
+ "generated_at": "2026-12-22T22:03:03.148539Z",
  "sources": {
   "ats_ashby:ShortStory": {
    "brand": "Short Story",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 1
   },
   "ats_ashby:dweet": {
    "brand": "Dweet",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "ats_ashby:jigsaw": {
    "brand": "Jigsaw",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 1
   },
   "ats_ashby:polene-paris": {
    "brand": "Polène",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 16
   },
   "ats_greenhouse:aimeleondore": {
    "brand": "Aimé Leon Dore",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "ats_greenhouse:everlane": {
    "brand": "Everlane",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 2
   },
   "ats_greenhouse:glossier": {
    "brand": "Glossier",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 3
   },
   "ats_greenhouse:khaite": {
    "brand": "KHAITE",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 2
   },
   "ats_greenhouse:malbon": {
    "brand": "Malbon Golf",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 2
   },
   "ats_greenhouse:mejuri": {
    "brand": "Mejuri",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 10
   },
   "ats_greenhouse:onrunning": {
    "brand": "On Running",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "ats_greenhouse:quince": {
    "brand": "Quince",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 32
   },
   "ats_greenhouse:reformation": {
    "brand": "Reformation",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 27
   },
   "ats_greenhouse:renttherunway": {
    "brand": "Rent the Runway",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 4
   },
   "ats_greenhouse:smcp": {
    "brand": "SMCP (Sandro, Maje, Claudie Pierlot)",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 14
   },
   "ats_greenhouse:stockx": {
    "brand": "StockX",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 6
   },
   "ats_greenhouse:suitsupply": {
    "brand": "Suitsupply",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 9
   },
   "ats_greenhouse:tatcha": {
    "brand": "Tatcha",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 4
   },
   "ats_lever:farfetch": {
    "brand": "Farfetch",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 49
   },
   "ats_lever:mulberry": {
    "brand": "Mulberry",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 32
   },
   "ats_lever:veepee": {
    "brand": "Veepee",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
-   "jobs": 65
+   "jobs": 66
   },
   "ats_lever:vestiairecollective": {
    "brand": "Vestiaire Collective",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 14
   },
   "ats_smartrecruiters:AudemarsPiguet": {
    "brand": "Audemars Piguet",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 32
   },
   "ats_smartrecruiters:Frette": {
    "brand": "Frette",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 8
   },
   "ats_smartrecruiters:HMGroup": {
    "brand": "H&M Group",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 721
   },
   "ats_smartrecruiters:LVMH": {
    "brand": "LVMH",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "ats_smartrecruiters:LVMHPerfumesCosmetics": {
    "brand": "LVMH Perfumes & Cosmetics",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 7
   },
   "ats_smartrecruiters:MaxMaraFashionGroup": {
    "brand": "Max Mara Fashion Group",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 33
   },
   "ats_smartrecruiters:Primark": {
    "brand": "Primark",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 200
   },
   "ats_smartrecruiters:SMCP": {
    "brand": "SMCP (Sandro, Maje, Claudie Pierlot)",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 126
   },
   "ats_smartrecruiters:Sisley": {
    "brand": "Sisley Paris",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 13
   },
   "ats_workable:goldbergh": {
    "brand": "Goldbergh",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "ats_workable:guess-europe-sagl": {
    "brand": "Guess",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 19
   },
   "ats_workable:lovebonito": {
    "brand": "Love, Bonito",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 4
   },
   "ats_workable:manifattura-mario-colombo": {
    "brand": "Colmar",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "ats_workable:printfresh": {
    "brand": "Printfresh",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "ats_workable:wolfandbadger": {
    "brand": "Wolf & Badger",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 1
   },
   "curated_official_pages:Hermès": {
    "brand": "Hermès",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 11
   },
   "curated_web_search:Brunello Cucinelli": {
    "brand": "Brunello Cucinelli",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "curated_web_search:Chanel": {
    "brand": "Chanel",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 2
   },
   "curated_web_search:Golden Goose": {
    "brand": "Golden Goose",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "curated_web_search:LVMH (lvmh.com)": {
    "brand": "LVMH (lvmh.com)",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 11
   },
   "curated_web_search:VF Corporation": {
    "brand": "VF Corporation",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 4
   },
   "feed_public:https://career.filippa-k.com/jobs.rss": {
    "brand": "Filippa K",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 1
   },
   "feed_public:https://oneractive.teamtailor.com/jobs.rss": {
    "brand": "Oner Active",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 4
   },
   "feed_public:https://rixo.teamtailor.com/jobs.rss": {
    "brand": "Rixo",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 4
   },
   "feed_public:https://toteme.teamtailor.com/jobs.rss": {
    "brand": "Toteme",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 3
   },
   "feed_public:https://viviennewestwood.teamtailor.com/jobs.rss": {
    "brand": "Vivienne Westwood",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 1
   },
   "sitemap_jsonld:Ami Paris": {
    "brand": "Ami Paris",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 23
   },
   "sitemap_jsonld:Burberry": {
    "brand": "Burberry",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 59
   },
   "sitemap_jsonld:Canali": {
    "brand": "Canali",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 9
   },
   "sitemap_jsonld:DFS": {
    "brand": "DFS",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 3
   },
   "sitemap_jsonld:Dolce&Gabbana": {
    "brand": "Dolce&Gabbana",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 78
   },
   "sitemap_jsonld:EssilorLuxottica": {
    "brand": "EssilorLuxottica",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 73
   },
   "sitemap_jsonld:Fiorella Rubino": {
    "brand": "Fiorella Rubino",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 33
   },
   "sitemap_jsonld:Goyard": {
    "brand": "Goyard",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 19
   },
   "sitemap_jsonld:Hugo Boss": {
    "brand": "Hugo Boss",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 123
   },
   "sitemap_jsonld:Kering": {
    "brand": "Kering",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 231
   },
   "sitemap_jsonld:L'Oréal": {
    "brand": "L'Oréal",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 643
   },
   "sitemap_jsonld:Manolo Blahnik": {
    "brand": "Manolo Blahnik",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 3
   },
   "sitemap_jsonld:Messika": {
    "brand": "Messika",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "sitemap_jsonld:Missoma": {
    "brand": "Missoma",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 2
@@ -444,168 +444,168 @@
   },
   "sitemap_jsonld:Monica Vinader": {
    "brand": "Monica Vinader",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 10
   },
   "sitemap_jsonld:Mytheresa": {
    "brand": "Mytheresa",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 12
   },
   "sitemap_jsonld:Net-a-Porter": {
    "brand": "Net-a-Porter",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 10
   },
   "sitemap_jsonld:Nudie Jeans": {
    "brand": "Nudie Jeans",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 3
   },
   "sitemap_jsonld:OTB": {
    "brand": "OTB",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 98
   },
   "sitemap_jsonld:PVH": {
    "brand": "PVH",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 519
   },
   "sitemap_jsonld:Pandora": {
    "brand": "Pandora",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
-   "jobs": 986
+   "jobs": 1016
   },
   "sitemap_jsonld:Patek Philippe": {
    "brand": "Patek Philippe",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 16
   },
   "sitemap_jsonld:Prada Group": {
    "brand": "Prada Group",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 175
   },
   "sitemap_jsonld:Puig": {
    "brand": "Puig",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 136
   },
   "sitemap_jsonld:Rapha": {
    "brand": "Rapha",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 3
   },
   "sitemap_jsonld:Reiss": {
    "brand": "Reiss",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 20
   },
   "sitemap_jsonld:Represent": {
    "brand": "Represent",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 2
   },
   "sitemap_jsonld:Richemont": {
    "brand": "Richemont",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 252
   },
   "sitemap_jsonld:Rolex": {
    "brand": "Rolex",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 107
   },
   "sitemap_jsonld:SSENSE": {
    "brand": "SSENSE",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 4
   },
   "sitemap_jsonld:Sephora": {
    "brand": "Sephora",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 721
   },
   "sitemap_jsonld:The Kooples": {
    "brand": "The Kooples",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 7
   },
   "sitemap_jsonld:Tod's Group": {
    "brand": "Tod's Group",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 10
   },
   "sitemap_jsonld:Trussardi": {
    "brand": "Trussardi",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 0
   },
   "sitemap_jsonld:Valentino": {
    "brand": "Valentino",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 38
   },
   "sitemap_jsonld:Yoox Net-a-Porter": {
    "brand": "Yoox Net-a-Porter",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 35
   },
   "sitemap_jsonld:Zalando": {
    "brand": "Zalando",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 152
   },
   "sitemap_jsonld:Zegna": {
    "brand": "Zegna",
-   "last_ok_at": "2026-12-22T21:48:56.575348Z",
+   "last_ok_at": "2026-12-22T22:03:03.148539Z",
    "failing_since": null,
    "error": null,
    "jobs": 75
