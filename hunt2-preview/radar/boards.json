@@ -68,6 +68,11 @@
       "brand": "Wolf & Badger"
     },
     {
+      "family": "ats_workable",
+      "board": "guess-europe-sagl",
+      "brand": "Guess"
+    },
+    {
       "family": "ats_greenhouse",
       "board": "reformation",
       "brand": "Reformation"
