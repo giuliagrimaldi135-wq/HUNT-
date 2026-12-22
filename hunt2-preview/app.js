@@ -8,7 +8,7 @@ import { prioritizeRequirements, compareKeyRequirement } from "./requirement-pri
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261215-controllo";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261221-lang";
 import {FEED_CV_COLUMNS,resolveFeedCv} from "./feed-cv-policy.mjs?v=20261221-1";
-import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261212-2";
+import {NOTIFICATION_KINDS,pushSupport,currentSubscription,enablePush,disablePush,testNotification} from "./push-client.mjs?v=20261222-owner";
 import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-chronology";
@@ -2467,27 +2467,61 @@ async function renderProfile(fromJobId=null,notice=""){
  mountPushBox(pref.data||{}).catch(()=>{});
  mountLearnedBox().catch(()=>{});
  document.getElementById("editPreferences").onclick=async()=>{const preferences=await getPersonalization().catch(()=>null);if(isCurrent())personalizationView(p,preferences,true)};
- const delBox=document.getElementById("deleteConfirm"),delWord=document.getElementById("deleteWord"),delFinal=document.getElementById("deleteFinal");
- document.getElementById("deleteOpen").onclick=()=>{delBox.hidden=false;delWord.focus()};
- document.getElementById("deleteCancel").onclick=()=>{delBox.hidden=true;delWord.value="";delFinal.disabled=true};
- delWord.oninput=()=>{delFinal.disabled=delWord.value.trim().toUpperCase()!=="ELIMINA"};
+ const owner=currentUser.id,delBox=document.getElementById("deleteConfirm"),delWord=document.getElementById("deleteWord"),delFinal=document.getElementById("deleteFinal"),delOpen=document.getElementById("deleteOpen"),delCancel=document.getElementById("deleteCancel");
+ let deleting=false;
+ const deletionCurrent=()=>isCurrent()&&currentUser?.id===owner&&delFinal.isConnected;
+ const assertDeletionCurrent=()=>{if(!deletionCurrent())throw new Error("Sessione o schermata cambiata.")};
+ delOpen.onclick=()=>{if(!deletionCurrent()||deleting)return;delBox.hidden=false;delWord.focus()};
+ delCancel.onclick=()=>{if(!deletionCurrent()||deleting)return;delBox.hidden=true;delWord.value="";delFinal.disabled=true};
+ delWord.oninput=()=>{delFinal.disabled=deleting||delWord.value.trim().toUpperCase()!=="ELIMINA"};
  delFinal.onclick=async()=>{
+   if(!deletionCurrent()||deleting||delWord.value.trim().toUpperCase()!=="ELIMINA")return;
    const out=document.getElementById("deleteMsg");
-   delFinal.disabled=true;out.textContent="Eliminazione in corso…";
+   deleting=true;delFinal.disabled=delWord.disabled=delCancel.disabled=delOpen.disabled=true;
+   out.textContent="Eliminazione in corso… Non chiudere questa schermata.";
+   let removalAttempted=false,rpcSucceeded=false;
    try{
-     // 1. CV files (only the app, with this session, can remove them from Storage).
-     const {data:files,error:filesError}=await supabase.from("user_cvs").select("storage_path").eq("user_id",currentUser.id);
-     if(filesError)throw new Error("Non riesco a verificare tutti i CV da eliminare. Nessun dato è stato eliminato: "+filesError.message);
+     const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+     assertDeletionCurrent();
+     const session=sessionData?.session;
+     if(sessionError||session?.user?.id!==owner||!session.access_token)throw new Error("Sessione non verificata.");
+     // Every destructive request uses only the token of the member who
+     // confirmed the operation, never a later session of the shared client.
+     // The accessToken callback runs at request time and fails closed if the view changed.
+     const token=session.access_token;
+     const scoped=createClient(SUPABASE_URL,SUPABASE_KEY,{accessToken:async()=>{assertDeletionCurrent();return token}});
+     const {data:files,error:filesError}=await scoped.from("user_cvs").select("storage_path").eq("user_id",owner);
+     assertDeletionCurrent();
+     if(filesError)throw filesError;
      const paths=(files||[]).map(f=>f.storage_path).filter(Boolean);
-     if(paths.length){const {error:se}=await supabase.storage.from("cvs").remove(paths);if(se)throw se}
-     // 2. Remove this device's push endpoint. Do not silently leave a live subscription.
-     await disablePush(supabase);
-     const {error}=await supabase.rpc("hunt_delete_my_account");
+     if(paths.length){removalAttempted=true;const {error:se}=await scoped.storage.from("cvs").remove(paths);assertDeletionCurrent();if(se)throw se}
+     removalAttempted=true;
+     await disablePush(scoped,assertDeletionCurrent);
+     assertDeletionCurrent();
+     removalAttempted=true;
+     const {error}=await scoped.rpc("hunt_delete_my_account");
      if(error)throw error;
-     await supabase.auth.signOut().catch(()=>{});
+     rpcSucceeded=true;
+     // A successfully sent deletion cannot be cancelled. Never close or
+     // replace a different member's session if the response arrived late.
+     if(!deletionCurrent())return;
+     const check=await supabase.auth.getSession();
+     if(!deletionCurrent())return;
+     if(!check.error&&!check.data?.session){clearPrivateViewState();currentUser=null;authView("Il tuo account è stato eliminato. Puoi crearne uno nuovo quando vuoi.");return}
+     if(check.error||check.data?.session?.user?.id!==owner){
+       out.textContent="Account eliminato. Chiudi questa pagina e accedi di nuovo.";return;
+     }
+     const signedOut=await supabase.auth.signOut({scope:"local"});
+     // SIGNED_OUT may already have redrawn the login screen.
+     if(currentUser&&currentUser.id!==owner)return;
+     if(signedOut.error){if(deletionCurrent())out.textContent="Account eliminato, ma l’uscita non è riuscita. Chiudi questa pagina.";return}
      clearPrivateViewState();currentUser=null;
      authView("Il tuo account è stato eliminato. Puoi crearne uno nuovo quando vuoi.");
-   }catch(e){out.textContent="Non eliminato: "+(e.message||String(e));delFinal.disabled=false}
+   }catch{
+     if(!deletionCurrent())return;
+     out.textContent=rpcSucceeded?"Account eliminato, ma l’uscita non è stata completata. Chiudi questa pagina.":removalAttempted?"Eliminazione non completata. Alcuni CV o altre informazioni potrebbero essere già stati rimossi. Riprova per completare la procedura.":"Eliminazione non avviata. Riprova dopo aver verificato la sessione.";
+     if(!rpcSucceeded){deleting=false;delWord.disabled=delCancel.disabled=delOpen.disabled=false;delWord.value="";delFinal.disabled=true}
+   }
  };
  const backToJob=document.getElementById("profileBackToJob");
  if(backToJob&&fromJobId)backToJob.onclick=()=>openOpportunityFolder(fromJobId,false);
