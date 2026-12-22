@@ -36,6 +36,7 @@ on:
       - "v2/supabase/functions/**"
       - ".github/workflows/hunt-v2-tests.yml"
       - ".github/workflows/hunt-supabase-guard.yml"
+      - ".github/workflows/hunt-health.yml"
   workflow_dispatch:
 
 permissions:
@@ -100,6 +101,9 @@ jobs:
       - name: Unattended Supabase guard workflow opens, updates and closes one incident
         working-directory: .
         run: node --test scripts/test_supabase_guard_workflow.mjs
+      - name: HUNT Health watches the official app and the published radar
+        working-directory: .
+        run: node --test scripts/test_hunt_health_workflow.mjs
       - name: Every scheduled function carries the identical usage meter
         working-directory: v2/supabase/functions
         run: |
