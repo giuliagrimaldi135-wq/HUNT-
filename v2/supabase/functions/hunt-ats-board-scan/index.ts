@@ -205,7 +205,7 @@ Deno.serve(meterUsage("hunt-ats-board-scan",async(req)=>{
       let existingId=existingLink?.job_id||null;
       const location=item.location||null;
       const stamp=new Date().toISOString();
-      const role=family(item.title);
+      const role=roleFamily(item.title);
       // A board+requisition ID proves a specific official posting. Cross-source
       // lookups avoid creating a second job when a brand group shares a board.
       if(!existingId){
