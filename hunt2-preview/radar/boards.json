@@ -257,7 +257,7 @@
     },
     {
       "family": "sitemap_jsonld",
-      "brand": "OTB",
+      "brand": "OTB", "publish_descriptions": true,
       "sitemap_urls": [
         "https://careers.otb.net/sitemap.xml"
       ],

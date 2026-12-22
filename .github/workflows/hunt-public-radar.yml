@@ -89,6 +89,14 @@ jobs:
                   assert all(u.startswith('https://') for u in pages)
                   assert all(set(v) <= {'status','checked_at','date_posted'} for v in pages.values())
               print('Validated sitemap state for', len(state), 'source(s)')
+          d=Path('hunt2-preview/radar/descriptions.json')
+          if d.exists():
+              texts=json.loads(d.read_text())
+              assert isinstance(texts, dict)
+              assert all(u.startswith('https://') and isinstance(t, str) and 250 <= len(t) <= 12000 for u, t in texts.items())
+              published={j['url'] for j in p['jobs']}
+              assert set(texts) <= published, 'descriptions only for published jobs'
+              print('Validated', len(texts), 'official descriptions')
           PY
       - name: Publish only updated public vacancies
         id: publish
@@ -97,6 +105,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add hunt2-preview/radar/jobs.json
           if [ -f hunt2-preview/radar/sitemap-state.json ]; then git add hunt2-preview/radar/sitemap-state.json; fi
+          if [ -f hunt2-preview/radar/descriptions.json ]; then git add hunt2-preview/radar/descriptions.json; fi
           if git diff --cached --quiet; then
             echo 'No public data changes'
             exit 0
