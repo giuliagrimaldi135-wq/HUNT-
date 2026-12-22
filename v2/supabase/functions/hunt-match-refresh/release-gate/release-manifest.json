@@ -1,0 +1,22 @@
+{
+  "candidateCommit": "542855b505f9333ddbf5ae1b4d5a5b289cd8f584",
+  "candidateEngine": "match-engine-2026-12-22.6|cv-evidence-v3",
+  "rollbackCommit": "0be60495cc101d885946c589c26eab306e7fd64a",
+  "rollbackEngine": "match-engine-2026-12-20.1|eligibility-v2",
+  "rollbackVersion": 30,
+  "expectedSchedule": "43 */3 * * *",
+  "dailyTargetBytes": 60000000,
+  "fullPlanningReserveBytes": 25000000,
+  "files": {
+    "cv-evidence.mjs": "7b6d9d1c326579accbde724caeabd39f54469849",
+    "inactive-match-cleanup.mjs": "0dc005d1951e54f7237f325cab7b60242a7ba897",
+    "incremental-plan.mjs": "24b801bf34d61027deedc8f8d381127336f53e88",
+    "index.ts": "65cfc78654661921f3e3e43408695623de88a869",
+    "match-write-policy.mjs": "d3131ed9241426a8cb8f9c0a252dbdfe858fb88e",
+    "recommendation-guard.mjs": "3e82414c543a524a6a6fde788955c65538ca16f9",
+    "required-languages.mjs": "42e302963fb173a69398f5d3fdaee6f72a5a3fd1",
+    "role-specialization.mjs": "7826e92f79a676f52ff5ffcdec22a9db341842a8",
+    "seniority-guard.mjs": "34d4d32e92319365ac71983a5942e64d9ded2b06",
+    "usage-meter.mjs": "e578d9a840e2c90805c1840a6dbfcca293a7a51d"
+  }
+}
