@@ -25,7 +25,7 @@ const OUT=resolve(args.out||join(process.cwd(),"hunt-e2e-report"));
 if(!["fake","live"].includes(MODE)){console.error("Use --mode=fake or --mode=live");process.exit(2)}
 
 const DAY=86400000,iso=ms=>new Date(ms).toISOString(),now=Date.now();
-export function seedData({staleDb=false}={}){
+export function seedData({staleDb=false,moreRelocations=false}={}){
  const user="11111111-1111-4111-8111-111111111111";
  const company={id:"00000000-0000-4000-8000-0000000000c1",name:"Prada Group",slug:"prada-group",careers_url:"https://jobs.pradagroup.com/"};
  const description="The Merchandising Intern supports the Eyewear merchandising team in Milan. Responsibilities: analyse sell-out and stock data, prepare assortment proposals for each collection, update line sheets and coordinate with product development. Requirements: university degree in economics or fashion management, advanced Excel, fluent English and Italian, strong attention to detail.";
@@ -35,6 +35,7 @@ export function seedData({staleDb=false}={}){
  const jobs=[job("00000000-0000-4000-8000-0000000000a1","Eyewear Collection Merchandising Intern","Merchandising","Milano",1),
   job("00000000-0000-4000-8000-0000000000a2","Buying Intern - Womenswear","Buying","Milano",3),job("00000000-0000-4000-8000-0000000000a3","Merchandising Planning Intern","Merchandising","Milano",6),
   job("00000000-0000-4000-8000-0000000000a4","Retail Merchandising Intern","Merchandising","Paris",2)];
+ if(moreRelocations)for(let i=5;i<=11;i++)jobs.push(job("00000000-0000-4000-8000-0000000000a"+i.toString(16),"Merchandising Intern – Paris fixture "+i,"Merchandising","Paris",i%3+1));
  return {
   auth_users:[{id:user,email:"giulia.prova@example.test",password:"prova-e2e-123"}],
   profiles:[{user_id:user,first_name:"Giulia",last_name:"Prova",display_name:"Giulia Prova",seniority:"internship",onboarding_completed:true}],
@@ -45,7 +46,7 @@ export function seedData({staleDb=false}={}){
     experience:[{role:"Merchandising Intern",company:"Brand accessori",bullets:["Analisi sell-out settimanale","Aggiornamento line sheet"]}],education:[{degree:"Laurea in Economia e Management della Moda"}],tools:["Excel avanzato"],languages:["Italiano madrelingua","Inglese fluente"]}}],
   jobs,companies:[company],
   outreach_auto_signals:[{lead:{key:"fixture-prada",brand:"Prada Group",area:"Retail Merchandising",cities:["Milano"],source_url:"https://example.test/fixture-signal",signals:[{date:iso(now-DAY),type:"retail_expansion_announcement",description:"Notizia sintetica di prova",url:"https://example.test/fixture-signal"}]}}],
-  user_job_matches:jobs.map((j,i)=>({id:"00000000-0000-4000-8000-00000000009"+i,user_id:user,job_id:j.id,match_score:86-i*4,priority_score:90-i*5,reasons:["Area professionale scelta","Città scelta"],gaps:[],jobs:j})),
+  user_job_matches:jobs.map((j,i)=>({id:"00000000-0000-4000-8000-00000000009"+i.toString(16),user_id:user,job_id:j.id,match_score:i>=4?82:86-i*4,priority_score:i>=4?80:90-i*5,reasons:["Area professionale scelta","Città scelta"],gaps:[],jobs:j})),
   applications:[{id:"00000000-0000-4000-8000-0000000000b1",user_id:user,job_id:"00000000-0000-4000-8000-0000000000a3",company_id:"00000000-0000-4000-8000-0000000000c1",status:"applied",applied_at:iso(now-9*DAY),next_action_at:iso(now+3*DAY),notes:null,metadata:{next_action_kind:"follow_up"},created_at:iso(now-9*DAY),updated_at:iso(now-9*DAY)}],user_job_feedback:[],user_job_dossiers:[],repost_events:[],user_news_reads:[],user_outreach_drafts:[],
   company_signals:[{id:"00000000-0000-4000-8000-0000000000e1",company_id:"00000000-0000-4000-8000-0000000000c1",signal_type:"news",title:"Prada Group pubblica i risultati del trimestre",summary:"Comunicato ufficiale.",source_name:"Prada Group",source_url:"https://www.pradagroup.com/",published_at:iso(now-2*DAY),detected_at:iso(now-2*DAY),relevance_score:0.8,companies:{name:"Prada Group"}}],
   world_news_items:[{id:"00000000-0000-4000-8000-0000000000d1",theme:"industry",title:"Il lusso in Europa a fine 2026",summary:"Analisi di mercato.",url:"https://example.org/news/1",published_at:iso(now-DAY),detected_at:iso(now-DAY),relevance_score:0.7,evidence:{},world_news_sources:{publisher:"Testata di prova",region:"europe",language:"it"}}]
@@ -117,6 +118,11 @@ async function memberJourney(browser,base,{email,password,id,role,mobile,label,e
  const device=mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1366,height:900}};
  const context=await browser.newContext({...device,...(MODE==="live"?{serviceWorkers:"block",acceptDownloads:false}:{})});
  await prepare(context,{email,password,id,role});
+ // Seed a previous visit only on the fake browser, to check that local controls
+ // do not consume the novelty markers or advance the stored visit.
+ if(MODE==="fake")await context.addInitScript(({key,previous})=>{
+  if(!localStorage.getItem(key))localStorage.setItem(key,previous);
+ },{key:"hunt_last_opps_visit_11111111-1111-4111-8111-111111111111",previous:iso(now-4*DAY)});
  const page=await context.newPage();
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  console.log(`\n${label}`);
@@ -158,6 +164,38 @@ async function memberJourney(browser,base,{email,password,id,role,mobile,label,e
   const cvNotes=await page.$$eval(".accountRadar .cvFitNote",x=>x.map(n=>n.textContent));
   if(radar&&expectCvNotes&&cvNotes.length!==radar)throw new Error("le offerte del radar non sono confrontate con il CV");
   if(cvNotes.some(t=>/%/.test(t)))throw new Error("percentuale mostrata per un'offerta del radar");
+  if(MODE==="fake"){
+   const snapshot=()=>page.evaluate(()=>({
+    queries:(globalThis.__HUNT_FAKE_LOG__||[]).filter(x=>x.startsWith("query ")).length,
+    lastVisit:localStorage.getItem("hunt_last_opps_visit_11111111-1111-4111-8111-111111111111"),
+    novelty:document.querySelector(".noveltyStrip")?.textContent,
+    newBadges:document.querySelectorAll(".newBadge").length,
+    titles:[...document.querySelectorAll(".opportunityList .jobCard h3")].map(x=>x.textContent).sort(),
+    homeTitles:[...document.querySelectorAll(".opportunitiesPage > .opportunityList .jobCard h3")].map(x=>x.textContent),
+    relocation:document.querySelectorAll(".relocationSection .jobCard").length
+   }));
+   const before=await snapshot();
+   if(expectJobs&&(!before.newBadges||!before.novelty?.includes("dall’ultima visita")))throw new Error("Mancano le novità nel profilo sintetico");
+   for(const order of ["recent","priority"]){
+    await page.selectOption("#opportunitySort",order);
+    const after=await snapshot();
+    if(after.queries!==before.queries||after.lastVisit!==before.lastVisit||after.novelty!==before.novelty||after.newBadges!==before.newBadges)throw new Error("L'ordinamento ricarica dati o modifica le novità");
+    // A sort can change which relocation cards are inside the first six,
+    // but may not change their count or the number of visible offers.
+    if(after.titles.length!==before.titles.length||after.relocation!==before.relocation)throw new Error("L'ordinamento modifica la portata del feed");
+    if(await page.locator("#opportunitySort").inputValue()!==order)throw new Error("Ordinamento non applicato");
+    if(expectJobs&&order==="recent"&&after.homeTitles[0]!=="Eyewear Collection Merchandising Intern")throw new Error("Le offerte più recenti non sono in testa");
+    if(order==="priority"&&JSON.stringify(after.homeTitles)!==JSON.stringify(before.homeTitles))throw new Error("Non ripristina l’ordine per affinità");
+   }
+   if(expectJobs){
+    if(before.relocation!==6||!await page.$("#relocationMore"))throw new Error("Scenario sintetico: mancano le offerte da espandere");
+    await page.click("#relocationMore");
+    const expanded=await snapshot();
+    if(expanded.queries!==before.queries||expanded.lastVisit!==before.lastVisit||expanded.novelty!==before.novelty||expanded.relocation!==8||await page.$("#relocationMore"))throw new Error("Espansione trasferimenti ricarica dati o non mostra tutte le posizioni");
+    if(expanded.newBadges<before.newBadges)throw new Error("Espansione trasferimenti perde le novità");
+   }
+   await healthy(page,errors,"Ordinamento ed espansione Opportunità");
+  }
   return cards+" posizioni, di cui "+radar+" dal radar pubblico"+(cvNotes.length?" confrontate con il CV":"");
  });
  if(await page.$("[data-open-dossier]")){
@@ -332,7 +370,7 @@ async function main(){
     await context.route(/\/radar\/jobs\.json/,route=>route.fulfill({contentType:"application/json",body:radar}));
     await context.addInitScript(s=>{globalThis.__HUNT_FAKE_SEED__=s},seed);
    };
-   prepare=fakeWith(seedData());
+   prepare=fakeWith(seedData({moreRelocations:true}));
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:false,label:"Iscritta con CV (computer, dati finti)",expectJobs:true});
    await memberJourney(browser,base,{email:"giulia.prova@example.test",password:"prova-e2e-123",mobile:true,label:"Iscritta con CV (telefono, dati finti)",expectJobs:true});
    await newMemberJourney(browser,base);
