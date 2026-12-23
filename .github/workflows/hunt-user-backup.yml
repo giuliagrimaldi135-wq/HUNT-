@@ -1,0 +1,113 @@
+name: HUNT User Backup (encrypted)
+# Weekly encrypted copy of the user data (v2/docs/HUNT_BACKUP_RIPRISTINO_2026-12-23.md).
+# PREPARED 23/12/2026, NOT ACTIVE: no schedule yet, and mode "real" refuses to run
+# until the repository variable HUNT_BACKUP_ENABLED is "true" after the owner's
+# further verification. Mode "fixture" (default) uses synthetic data only.
+#
+# Rules: user data never leaves the runner in clear text; the log shows only
+# counts, sizes and hashes; no workflow artifact is ever uploaded (artifacts of a
+# public repository are downloadable); the encrypted copy goes to the releases of
+# a PRIVATE repository; the private key is never on GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "fixture (synthetic data, default) or real (only once activated)"
+        required: false
+        default: fixture
+        type: choice
+        options: [fixture, real]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hunt-user-backup
+  cancel-in-progress: false
+
+jobs:
+  fixture:
+    if: github.event.inputs.mode != 'real'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install age
+        run: sudo apt-get install -y age >/dev/null
+      - name: Tests on synthetic data
+        env:
+          HUNT_BACKUP_TEST_PG: postgresql://postgres:postgres@localhost:5432/postgres
+        run: cd v2/supabase/backup && python -m unittest -v test_hunt_backup.py
+      - name: End-to-end run on synthetic data with throwaway keys
+        env:
+          HUNT_BACKUP_TEST_PG: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d "$RUNNER_TEMP/hunt-e2e-XXXX"); chmod 700 "$work"
+          age-keygen -o "$work/main.key" 2>/dev/null; age-keygen -o "$work/emergency.key" 2>/dev/null
+          { age-keygen -y "$work/main.key"; age-keygen -y "$work/emergency.key"; } > "$work/recipients.txt"
+          plain=$(mktemp -d "$RUNNER_TEMP/hunt-plain-XXXX"); chmod 700 "$plain"
+          cp v2/supabase/backup/fixtures/data.json "$plain/"; cp -r v2/supabase/backup/fixtures/files "$plain/"
+          cd v2/supabase/backup
+          python hunt_backup.py pack --dir "$plain" --recipients "$work/recipients.txt" --out "$work/copy.age" | tee "$work/log.txt"
+          test ! -e "$plain"
+          python hunt_backup.py verify --file "$work/copy.age" --identity "$work/emergency.key" | tee -a "$work/log.txt"
+          python hunt_backup.py restore-test --file "$work/copy.age" --identity "$work/main.key" --pg-url "$HUNT_BACKUP_TEST_PG" | tee -a "$work/log.txt"
+          if grep -a -i -q "fixture-privato" "$work/copy.age" "$work/log.txt"; then echo "::error::dati in chiaro"; exit 1; fi
+          echo "Copia di prova: $(stat -c %s "$work/copy.age") byte, nessun dato in chiaro"
+          rm -rf "$work"
+
+  real:
+    if: github.event.inputs.mode == 'real'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Refuse until activated
+        if: vars.HUNT_BACKUP_ENABLED != 'true'
+        run: |
+          echo "::error::Backup reale non attivo: serve la verifica finale e la variabile HUNT_BACKUP_ENABLED=true."
+          exit 1
+      - uses: actions/checkout@v4
+      - name: Install age and the PostgreSQL client
+        run: sudo apt-get install -y age postgresql-client >/dev/null
+      - name: Export, encrypt and wipe (nothing in clear text leaves this step)
+        env:
+          HUNT_BACKUP_DB_URL: ${{ secrets.HUNT_BACKUP_DB_URL }}
+          HUNT_BACKUP_S3_ENDPOINT: ${{ vars.HUNT_BACKUP_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.HUNT_BACKUP_S3_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.HUNT_BACKUP_S3_SECRET }}
+          AWS_DEFAULT_REGION: ${{ vars.HUNT_BACKUP_S3_REGION }}
+          RECIPIENTS: ${{ vars.HUNT_BACKUP_AGE_RECIPIENTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          plain=$(mktemp -d "$RUNNER_TEMP/hunt-plain-XXXX")
+          trap 'rm -rf "$plain"' EXIT
+          printf '%s\n' "$RECIPIENTS" | tr ' ' '\n' > "$RUNNER_TEMP/recipients.txt"
+          cd v2/supabase/backup
+          python hunt_backup.py export-db --dir "$plain"
+          python hunt_backup.py fetch-files --dir "$plain"
+          python hunt_backup.py pack --dir "$plain" --recipients "$RUNNER_TEMP/recipients.txt" --out "$RUNNER_TEMP/hunt-user-backup-$(date -u +%Y%m%d).age"
+      - name: Store in the private repository and keep 13 weeks
+        env:
+          GH_TOKEN: ${{ secrets.HUNT_BACKUP_REPO_TOKEN }}
+          REPO: ${{ vars.HUNT_BACKUP_REPO }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO" --jq .private)" = true || { echo "::error::Il repository di destinazione non è privato"; exit 1; }
+          file=$(ls "$RUNNER_TEMP"/hunt-user-backup-*.age)
+          tag="backup-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" "$file" --repo "$REPO" --title "$tag" --notes "Copia cifrata dei dati utente HUNT (age)."
+          cutoff=$(date -u -d '91 days ago' +%s)
+          gh api "repos/$REPO/releases?per_page=100" --jq '.[] | "\(.tag_name) \(.created_at)"' | while read -r t c; do
+            if [ "$(date -u -d "$c" +%s)" -lt "$cutoff" ]; then gh release delete "$t" --repo "$REPO" --yes --cleanup-tag; fi
+          done
+          rm -f "$file"
