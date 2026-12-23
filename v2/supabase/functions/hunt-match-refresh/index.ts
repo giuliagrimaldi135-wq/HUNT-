@@ -8,6 +8,7 @@ import { supplierRiskNeedsExplicitInterest, fashionSourcingEvidence } from "./ro
 import {assessSeniority,isEarlyCareerMismatch} from "./seniority-guard.mjs";
 import {requiredLanguages} from "./required-languages.mjs";
 import {analysisNeedsWrite,matchNeedsWrite,existingRecommendationKey} from "./match-write-policy.mjs";
+import {locationHit} from "./location-match.mjs";
 import {LIGHT_JOB_COLUMNS,FULL_JOB_COLUMNS,fromCompactLight,lightJob,jobFingerprint,userFingerprint,duplicateCandidateIds,planEvaluation,nextState,priorityScore,canSkipRun} from "./incremental-plan.mjs";
 
 const enc=new TextEncoder();
@@ -86,18 +87,6 @@ function adjacency(primary:string[],family:string|null){
     "Wholesale & Commercial":["Buying","Merchandising","Retail & Retail Operations"]
   };
   return primary.some(p=>(map[p]||[]).includes(family));
-}
-function locationHit(city:string|null,arr:any[]){
-  if(!city)return false;
-  const normalize=(v:string)=>{
-    const n=v.toLowerCase().trim();
-    return n.replace(/milano\b/g,"milan").replace(/parigi\b/g,"paris")
-      .replace(/londra\b/g,"london").replace(/roma\b/g,"rome")
-      .replace(/ginevra\b/g,"geneva").replace(/zurigo\b/g,"zurich")
-      .replace(/bruxelles\b/g,"brussels").replace(/monaco di baviera/g,"munich");
-  };
-  const c=normalize(city);
-  return (arr||[]).some(x=>{const a=normalize(String(x));return a.length>2&&(c.includes(a)||a.includes(c))});
 }
 function roleEvidence(desc:string,title:string,family:string|null,personal:any){
   const t=(title+" "+desc).toLowerCase();
