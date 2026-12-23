@@ -33,7 +33,7 @@ test("every staged .7 source blob matches independently pinned hashes",()=>{
   const matcherDir=fileURLToPath(new URL("../",import.meta.url));
   for (const [filename, expected] of Object.entries(next.candidate_source_blobs)) {
     const bytes=readFileSync(resolve(matcherDir,filename));
-    const hash=createHash("sha1").update("blob "+bytes.length+"\\0").update(bytes).digest("hex");
+    const hash=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
     assert.equal(hash,expected,filename);
   }
   assert.notEqual(next.candidate_source_blobs["index.ts"],current.files["index.ts"]);
