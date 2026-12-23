@@ -20,5 +20,19 @@
     "Review FULL-recalculation cost reserve and rollback procedure",
     "Require explicit production authorization after clean preflight",
     "Observe first FULL and second scheduled run; retain seven-day stability gate"
-  ]
+  ],
+  "candidate_source_blobs": {
+    "index.ts": "31a85a9e62a3a1a6d5e8ff9f58e5c54ea18a63a5",
+    "location-match.mjs": "d877c03b9a534498f872ab673f588085f638abdc",
+    "../../../../hunt2-preview/locality.mjs": "91a52fb2e3c04fab91f56aa24a5d84952d989d04",
+    "cv-evidence.mjs": "7b6d9d1c326579accbde724caeabd39f54469849",
+    "inactive-match-cleanup.mjs": "0dc005d1951e54f7237f325cab7b60242a7ba897",
+    "incremental-plan.mjs": "24b801bf34d61027deedc8f8d381127336f53e88",
+    "match-write-policy.mjs": "d3131ed9241426a8cb8f9c0a252dbdfe858fb88e",
+    "recommendation-guard.mjs": "3e82414c543a524a6a6fde788955c65538ca16f9",
+    "required-languages.mjs": "42e302963fb173a69398f5d3fdaee6f72a5a3fd1",
+    "role-specialization.mjs": "7826e92f79a676f52ff5ffcdec22a9db341842a8",
+    "seniority-guard.mjs": "34d4d32e92319365ac71983a5942e64d9ded2b06",
+    "usage-meter.mjs": "e578d9a840e2c90805c1840a6dbfcca293a7a51d"
+  }
 }
