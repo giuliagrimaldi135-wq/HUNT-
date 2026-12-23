@@ -89,6 +89,9 @@ jobs:
       - name: Incremental matching equals full evaluation at every step
         working-directory: v2/supabase/functions/hunt-match-refresh
         run: deno test --allow-run --allow-env --allow-read equivalence/equivalence.test.ts holdout/holdout.test.ts holdout/capacity.test.ts
+      - name: Validate staged Ticino matcher candidate independently (not a release authorization)
+        working-directory: v2/supabase/functions/hunt-match-refresh
+        run: node --test location-match.test.mjs release-gate/next-candidate-ticino.test.mjs
       - name: Test pinned matcher release evidence and fail-closed gates (offline)
         working-directory: v2/supabase/functions/hunt-match-refresh
         run: node --test release-gate/release-evidence.test.mjs
