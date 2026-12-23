@@ -53,11 +53,11 @@ test("a session change during activation prevents subscription registration",asy
     assert.deepEqual(calls,["hunt_vapid_public_key"]);
   });
 });
-test("logout stops local delivery even if server cleanup fails; deletion targets only departing owner",async()=>{
+test("logout stops local delivery but reports failed server cleanup; deletion targets only departing owner",async()=>{
   await withFakePush(async({sub,local,removed})=>{
     const filters=[];
     const q={delete(){return this},eq(k,v){filters.push([k,v]);return this},then(ok,ko){return Promise.reject(Error("offline")).then(ok,ko)}};
-    assert.equal(await disconnectPushOnLogout({from(t){assert.equal(t,"push_subscriptions");return q}},"account-a"),true);
+    assert.equal(await disconnectPushOnLogout({from(t){assert.equal(t,"push_subscriptions");return q}},"account-a"),false);
     assert.equal(local(),false);assert.equal(removed(),1);
     assert.deepEqual(filters,[["endpoint",sub.endpoint],["user_id","account-a"]]);
   });

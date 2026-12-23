@@ -105,11 +105,16 @@ export async function disconnectPushOnLogout(supabase, owner, assertCurrent = ()
   try { disconnected = await unsubscribeLocally(sub, assertCurrent); } catch { assertCurrent(); }
   // Clean up the server association independently. A failed cleanup does not
   // re-enable a successfully unsubscribed endpoint.
+  let serverRemoved = false;
   try {
-    await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint).eq("user_id", owner);
+    const { error } = await supabase.from("push_subscriptions").delete()
+      .eq("endpoint", sub.endpoint).eq("user_id", owner);
     assertCurrent();
+    serverRemoved = !error;
   } catch { assertCurrent(); }
-  return disconnected;
+  // Supabase reports database errors in the returned {error} object rather
+  // than throwing. Do not claim a clean logout if server cleanup failed.
+  return disconnected && serverRemoved;
 }
 
 export async function testNotification(assertCurrent = () => {}) {
