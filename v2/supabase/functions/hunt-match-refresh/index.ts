@@ -16,7 +16,7 @@ const DAY=86400000;
 const MODEL_VERSION="cv-evidence-v3";
 // Bump whenever scoring/eligibility logic below changes: it forces a FULL
 // evaluation of every user and vacancy on the next run.
-const ENGINE_VERSION="match-engine-2026-12-22.6|"+MODEL_VERSION;
+const ENGINE_VERSION="match-engine-2026-12-23.7-ticino|"+MODEL_VERSION;
 
 async function sha256Hex(v:string){
   const b=await crypto.subtle.digest("SHA-256",enc.encode(v));
