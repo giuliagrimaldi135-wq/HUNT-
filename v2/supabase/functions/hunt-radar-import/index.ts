@@ -4,7 +4,7 @@
 // offers get the same matching, dossier and application flow.
 import {meterUsage} from "./usage-meter.mjs";
 import {createClient} from "npm:@supabase/supabase-js@2";
-import {RUNNER,MAX_NEW_PER_RUN,validateRadar,jobRow,resolveCompany,slugify,descriptionsPayload} from "./radar-import.mjs";
+import {RUNNER,MAX_NEW_PER_RUN,validateRadar,jobRow,resolveCompany,slugify,descriptionsPayload,readWithRetry} from "./radar-import.mjs";
 import {canonicalApplyUrl,IDENTITY_COLUMNS,pickExistingJob,groupByCanonical} from "./job-identity.mjs";
 
 const RADAR_URL="https://raw.githubusercontent.com/giuliagrimaldi135-wq/HUNT-/main/hunt2-preview/radar/jobs.json";
@@ -25,7 +25,7 @@ const chunks=<T,>(list:T[],size:number)=>{const out:T[][]=[];for(let i=0;i<list.
 async function readAll(build:(from:number,to:number)=>any,max=30000){
  const out:any[]=[];
  for(let from=0;from<max;from+=1000){
-  const {data,error}=await build(from,from+999);
+  const {data,error}=await readWithRetry(()=>build(from,from+999));
   if(error)throw Error("paged_read_failed: "+String(error.message||error.code||"").slice(0,80));
   out.push(...(data||[]));
   if((data||[]).length<1000)break;
@@ -66,7 +66,7 @@ Deno.serve(meterUsage("hunt-radar-import",async req=>{
   const existing=new Map<string,any>();
   // Small batches: each URL travels in the request line (long URLs, 414 otherwise).
   for(const part of chunks(urls,30)){
-   const {data,error}=await client.from("jobs").select(IDENTITY_COLUMNS).in("canonical_apply_url",part);
+   const {data,error}=await readWithRetry(()=>client.from("jobs").select(IDENTITY_COLUMNS).in("canonical_apply_url",part));
    if(error)throw Error("jobs_lookup_failed: "+String(error.message||error.code||"").slice(0,80));
    for(const [key,list] of groupByCanonical(data||[])){const pick=pickExistingJob(list);if(pick)existing.set(key,pick)}
   }

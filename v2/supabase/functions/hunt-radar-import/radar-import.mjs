@@ -130,3 +130,27 @@ export function descriptionsPayload(data, max = 2000) {
   }
   return out;
 }
+
+// A read that fails with a temporary gateway problem (Cloudflare HTML page instead
+// of JSON, 5xx, timeout, reset) is repeated at most twice, after 1 s and 3 s.
+// Reads change nothing, so repeating them is safe; one failure among ~200 lookups
+// no longer aborts the whole import (2026-12-23 02:52 UTC: "jobs_lookup_failed:
+// <!DOCTYPE html>", next import 6 hours later).
+export function transientReadError(error) {
+  if (!error) return false;
+  const text = String(error.message || error.details || error.hint || error.code || error);
+  if (/^\s*<(!doctype|html)/i.test(text)) return true;
+  if (/\b(5\d\d|timeout|timed out|ECONNRESET|fetch failed|network|connection (reset|closed)|upstream)\b/i.test(text)) return true;
+  const status = Number(error.status || error.statusCode || 0);
+  return status >= 500 && status < 600;
+}
+
+export async function readWithRetry(read, { delays = [1000, 3000], sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  let result = await read();
+  for (const ms of delays) {
+    if (!result?.error || !transientReadError(result.error)) break;
+    await sleep(ms);
+    result = await read();
+  }
+  return result;
+}
