@@ -110,3 +110,43 @@ test("when a brand has future and past signals, only the published one is used",
   assert.match(out[0].body,/Negozio inaugurato/);
   assert.doesNotMatch(out[0].body,/Notizia futura/);
 });
+
+test("interview near midnight is called dopodomani rather than domani",()=>{
+  const late=Date.parse("2026-12-22T22:30:00Z"); // 23:30 Europe/Rome on Dec 22
+  const apps=[{id:"interview-2",brand:"Valentino",role:"Buyer",
+    next_action_at:null,metadata:{step:"second_interview",step_at:"2026-12-24T02:00:00Z"}}];
+  const out=planNotifications({now:late,apps,prefs:{jobs:false,news:false,brands:false}});
+  assert.equal(out.length,1);
+  assert.match(out[0].title,/Secondo colloquio dopodomani alle 03:00/);
+});
+test("offer deadlines are labeled using Rome local date, including today and dopodomani",()=>{
+  const now=Date.parse("2026-12-22T22:30:00Z");
+  const offer=(date)=>({id:"offer-1",brand:"Fendi",next_action_at:date,metadata:{step:"offer",next_action_kind:"deadline"}});
+  const tomorrow=planNotifications({now,apps:[offer("2026-12-23T12:00:00Z")],prefs:{jobs:false,news:false,brands:false}});
+  assert.match(tomorrow[0].title,/entro domani/);
+  const twoDays=planNotifications({now,apps:[offer("2026-12-24T02:00:00Z")],prefs:{jobs:false,news:false,brands:false}});
+  assert.match(twoDays[0].title,/entro dopodomani/);
+  const todayNow=Date.parse("2026-12-22T08:30:00Z");
+  const today=planNotifications({now:todayNow,apps:[offer("2026-12-22T20:00:00Z")],prefs:{jobs:false,news:false,brands:false}});
+  assert.match(today[0].title,/entro oggi/);
+});
+test("imminent interviews are never hidden by three old follow-ups",()=>{
+ const now=Date.parse("2026-12-22T11:00:00Z");
+ const followups=Array.from({length:5},(_,i)=>({
+   id:"fu"+i,brand:"Brand"+i,next_action_at:"2026-12-21T11:00:00Z",
+   metadata:{step:"applied",next_action_kind:"follow_up"}
+ }));
+ const interview={id:"interview",brand:"Celine",next_action_at:null,
+   metadata:{step:"first_interview",step_at:"2026-12-23T09:00:00Z"}};
+ const out=planNotifications({now,apps:[...followups,interview],prefs:{jobs:false,news:false,brands:false}});
+ assert.equal(out.length,3);
+ assert.equal(out[0].key,"int:interview:2026-12-23T09:00:00Z");
+ assert.match(out[0].title,/Primo colloquio domani/);
+ assert.equal(out.filter(n=>n.key.startsWith("fu:")).length,2);
+});
+test("interviews due sooner appear first regardless of insertion order",()=>{
+ const now=Date.parse("2026-12-22T11:00:00Z");
+ const event=(id,date)=>({id,brand:"Test",metadata:{step:"assessment",step_at:date}});
+ const out=planNotifications({now,apps:[event("later","2026-12-23T09:00:00Z"),event("soon","2026-12-22T13:00:00Z")],prefs:{jobs:false,news:false,brands:false}});
+ assert.deepEqual(out.map(n=>n.key),["int:soon:2026-12-22T13:00:00Z","int:later:2026-12-23T09:00:00Z"]);
+});
