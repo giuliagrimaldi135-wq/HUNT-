@@ -6,6 +6,7 @@ import {meterUsage} from "./usage-meter.mjs";
 import {createClient} from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import {planNotifications} from "./notify-plan.mjs";
+import {applicationReminderQuery} from "./application-reminder-query.mjs";
 
 const APP_URL="https://giuliagrimaldi135-wq.github.io/HUNT-/hunt2-preview/";
 const BRANDS_URL="https://raw.githubusercontent.com/giuliagrimaldi135-wq/HUNT-/main/data/outreach_signals_public.json";
@@ -56,7 +57,7 @@ Deno.serve(meterUsage("hunt-push-notify",async req=>{
  for(const userId of users){
   const [{data:pref},{data:apps},{data:matches},{data:log},{data:personal}]=await Promise.all([
    client.from("career_preferences").select("preferred_locations,relocation_locations,preferences").eq("user_id",userId).maybeSingle(),
-   client.from("applications").select("id,status,applied_at,next_action_at,metadata,jobs(canonical_title,companies(name))").eq("user_id",userId).not("next_action_at","is",null).limit(50),
+   applicationReminderQuery(client,userId),
    client.from("user_job_matches").select("job_id,match_score,priority_score,jobs(canonical_title,companies(name))").eq("user_id",userId).gte("match_score",70).order("priority_score",{ascending:false}).limit(25),
    client.from("notification_log").select("key").eq("user_id",userId).gte("sent_at",new Date(now-60*86400000).toISOString()).limit(2000),
    client.from("user_personalization").select("avoid_role_traits").eq("user_id",userId).maybeSingle()
