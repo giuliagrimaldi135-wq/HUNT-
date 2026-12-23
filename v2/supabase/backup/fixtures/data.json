@@ -1,0 +1,100 @@
+{
+ "format": 1,
+ "generated_at": "2026-12-23T00:00:00Z",
+ "tables": {
+  "profiles": [
+   {
+    "user_id": "00000000-0000-4000-8000-000000000001",
+    "display_name": "FIXTURE-PRIVATO Anna Prova",
+    "first_name": "Anna",
+    "last_name": "Prova",
+    "current_title": "Stagista",
+    "skills": [
+     "Excel"
+    ],
+    "onboarding_completed": true
+   },
+   {
+    "user_id": "00000000-0000-4000-8000-000000000002",
+    "display_name": "FIXTURE-PRIVATO Bruno Esempio",
+    "first_name": "Bruno",
+    "last_name": "Esempio",
+    "onboarding_completed": false
+   }
+  ],
+  "user_cvs": [
+   {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "user_id": "00000000-0000-4000-8000-000000000001",
+    "name": "CV prova",
+    "storage_path": "00000000-0000-4000-8000-000000000001/cv-fixture.pdf",
+    "parsed_profile": {
+     "summary": "FIXTURE-PRIVATO profilo"
+    },
+    "is_default": true,
+    "active": true
+   }
+  ],
+  "career_preferences": [
+   {
+    "user_id": "00000000-0000-4000-8000-000000000001",
+    "preferred_locations": [
+     "Milano"
+    ],
+    "relocation_locations": [
+     "Lugano e Ticino"
+    ]
+   }
+  ],
+  "user_personalization": [
+   {
+    "user_id": "00000000-0000-4000-8000-000000000001",
+    "career_goal": "FIXTURE-PRIVATO obiettivo"
+   }
+  ],
+  "applications": [
+   {
+    "id": "20000000-0000-4000-8000-000000000001",
+    "user_id": "00000000-0000-4000-8000-000000000001",
+    "job_id": "30000000-0000-4000-8000-000000000001",
+    "status": "applied",
+    "notes": "FIXTURE-PRIVATO nota"
+   }
+  ],
+  "user_job_feedback": [
+   {
+    "id": 1,
+    "user_id": "00000000-0000-4000-8000-000000000001",
+    "job_id": "30000000-0000-4000-8000-000000000001",
+    "feedback_type": "save",
+    "details": {}
+   }
+  ],
+  "user_job_dossiers": [],
+  "push_subscriptions": []
+ },
+ "auth_users": [
+  {
+   "id": "00000000-0000-4000-8000-000000000001",
+   "email": "fixture-privato-anna@example.invalid",
+   "created_at": "2026-12-01T00:00:00Z",
+   "encrypted_password": "$2a$10$FIXTUREPRIVATOHASHxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "email": "fixture-privato-bruno@example.invalid",
+   "created_at": "2026-12-02T00:00:00Z"
+  }
+ ],
+ "storage_objects": [
+  {
+   "bucket_id": "cvs",
+   "name": "00000000-0000-4000-8000-000000000001/cv-fixture.pdf",
+   "owner_id": "00000000-0000-4000-8000-000000000001",
+   "metadata": {
+    "size": 64,
+    "mimetype": "application/pdf"
+   }
+  }
+ ]
+}

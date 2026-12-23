@@ -38,3 +38,32 @@ Cosa serve dall'utente, perché è un cambio di accesso e riguarda dati personal
 4. Reinserire i dati degli utenti dalla copia decifrata, poi i file CV nello spazio `cvs` con lo stesso percorso (`<id utente>/...`).
 5. Ripubblicare le Edge Functions dai commit registrati nel §12 e riattivare i livelli del controllo dei consumi.
 6. Registrare ogni passo nel §12.
+
+### Implementazione (23/12/2026, autorizzata dall'utente: solo codice, test su dati fittizi e prova di ripristino)
+
+Nessuna modifica alla produzione, nessun backup reale. Componenti:
+
+- `v2/supabase/migrations/20261223130000_hunt_user_backup_export.sql` (**non applicata**): funzione `hunt_ops.backup_user_export()` (SECURITY DEFINER, `search_path` vuoto) che restituisce un solo documento JSON con tutte le righe delle 8 tabelle degli utenti, gli account Auth senza token temporanei (conferma, recupero, cambio email e telefono, riautenticazione) e l'elenco dei file dello spazio `cvs`. La può eseguire solo il ruolo `hunt_backup_reader`, creato senza accesso (`NOLOGIN`), che non può leggere nessuna tabella direttamente. Tolta l'esecuzione a `public`, `anon`, `authenticated` e `service_role`. Test `v2/supabase/tests/user_backup_export_test.sql`.
+- `v2/supabase/backup/hunt_backup.py`: esportazione, download dei CV, archivio con manifesto (SHA-256 di ogni file), cifratura con `age` per una o più chiavi pubbliche, verifica e prova di ripristino. Nel log finiscono solo conteggi, dimensioni e hash. I file in chiaro stanno in una cartella temporanea con permessi 700 e vengono sovrascritti e cancellati dopo la cifratura. La prova di ripristino rifiuta gli indirizzi Supabase e cancella lo schema di prova alla fine.
+- `v2/supabase/backup/fixtures/`: due utenti inventati e un CV finto, con il marcatore `FIXTURE-PRIVATO`.
+- `v2/supabase/backup/test_hunt_backup.py` (9 test): cartella privata e cancellata; nessun marcatore nel file cifrato né nel log; verifica con la chiave principale e con quella di emergenza; chiave sbagliata rifiutata; file alterato rifiutato; solo chiavi `age1…`; ripristino mai verso la produzione; ripristino in un PostgreSQL di prova con conteggi uguali e schema rimosso; nome dello schema controllato. Aggiunti al job SQL della CI.
+- `.github/workflows/hunt-user-backup.yml`: solo avvio manuale, nessuna pianificazione. La modalità `fixture`, predefinita, esegue i test e un giro completo con chiavi usa e getta. La modalità `real` si ferma subito se la variabile `HUNT_BACKUP_ENABLED` non è `true`. Quando sarà attiva, salva la copia cifrata nelle release di un repository **privato**, dopo aver controllato via API che lo sia, e cancella le release più vecchie di 91 giorni (13 settimane). Nessun artifact.
+
+### Chiave di cifratura: procedura per Giulia
+
+1. Sul proprio computer, mai su GitHub né in chat, generare due chiavi con `age-keygen -o hunt-backup-principale.key` e `age-keygen -o hunt-backup-emergenza.key`.
+2. Conservare la chiave principale nel gestore di password. Stampare la chiave di emergenza su carta, o salvarla su una chiavetta, e tenerla in un luogo diverso.
+3. Comunicare solo le due chiavi pubbliche, le righe `age1…` mostrate da `age-keygen -y <file>`. Vanno nella variabile del repository `HUNT_BACKUP_AGE_RECIPIENTS`. Una chiave pubblica non permette di leggere le copie.
+4. Per leggere una copia: `age --decrypt -i hunt-backup-principale.key copia.age > copia.tar`, oppure con la chiave di emergenza. Se una delle due va persa, si genera una coppia nuova e da quel momento le copie nuove usano la chiave nuova.
+
+### Passi per l'attivazione (tutti da autorizzare, nessuno fatto)
+
+1. Applicare la migrazione dell'esportazione.
+2. Dare l'accesso a `hunt_backup_reader` con una password generata e salvata solo come segreto `HUNT_BACKUP_DB_URL` (connessione tramite pooler).
+3. Creare una chiave S3 di Storage per scaricare i CV e salvarla come segreti `HUNT_BACKUP_S3_KEY_ID` e `HUNT_BACKUP_S3_SECRET`. Limite noto: le chiavi S3 di Supabase valgono per tutti gli spazi, e lo script le usa solo in lettura.
+4. Creare il repository privato delle copie e un token con permessi di scrittura solo su quel repository (`HUNT_BACKUP_REPO_TOKEN`, `HUNT_BACKUP_REPO`).
+5. Registrare le chiavi pubbliche. Fare un primo giro reale manuale, misurare il consumo effettivo, eseguire la prova di ripristino sulla copia reale da un computer di Giulia, poi aggiungere la pianificazione settimanale.
+
+### Costi stimati (misure in sola lettura del 23/12/2026, nessuna esportazione)
+
+Le righe degli utenti occupano circa 22 KB, i file CV 1,9 MB. Ogni copia settimanale leggerebbe circa 2 MB da Supabase: circa 8,5 MB al mese, lo 0,17% della quota mensile di 5 GB. Il repository privato terrebbe 13 copie da circa 2 MB. Nessun costo su GitHub né su Supabase. Il consumo effettivo va misurato al primo giro reale.

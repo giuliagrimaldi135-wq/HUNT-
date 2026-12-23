@@ -37,6 +37,8 @@ on:
       - ".github/workflows/hunt-v2-tests.yml"
       - ".github/workflows/hunt-supabase-guard.yml"
       - ".github/workflows/hunt-health.yml"
+      - ".github/workflows/hunt-user-backup.yml"
+      - "v2/supabase/backup/**"
   workflow_dispatch:
 
 permissions:
@@ -244,3 +246,9 @@ jobs:
         run: v2/supabase/tests/run_sql_tests.sh
       - name: Simulate the duplicate-URL merge (proposed SQL, synthetic cases)
         run: v2/supabase/tests/job_url_merge/run.sh
+      - name: Encrypted user backup on synthetic data (pack, verify, restore into scratch Postgres)
+        env:
+          HUNT_BACKUP_TEST_PG: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          sudo apt-get install -y age >/dev/null
+          cd v2/supabase/backup && python -m unittest -v test_hunt_backup.py
