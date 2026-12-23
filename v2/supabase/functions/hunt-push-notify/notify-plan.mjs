@@ -33,19 +33,21 @@ function applicationNotices(apps, now) {
     if (m.step === "outcome") continue;
     if (INTERVIEW.has(m.step) && Number.isFinite(stepAt) && stepAt > now && stepAt - now <= 30 * HOUR) {
       const when = relativeDay(now,stepAt);
-      out.push({ key: "int:" + a.id + ":" + m.step_at, kind: "applications", title: (STEP_LABEL[m.step] || "Colloquio") + " " + when + " alle " + romeTime(stepAt),
+      out.push({ key: "int:" + a.id + ":" + m.step_at, kind: "applications", urgency: 0, dueAt: stepAt, title: (STEP_LABEL[m.step] || "Colloquio") + " " + when + " alle " + romeTime(stepAt),
         body: who + ". Rileggi il dossier e prepara due domande da fare tu.", view: "applications" });
     } else if (INTERVIEW.has(m.step) && Number.isFinite(stepAt) && stepAt <= now && now - stepAt <= 2 * DAY && !m.thanked) {
-      out.push({ key: "ty:" + a.id + ":" + m.step_at, kind: "applications", title: "Manda il ringraziamento",
+      out.push({ key: "ty:" + a.id + ":" + m.step_at, kind: "applications", urgency: 2, dueAt: stepAt, title: "Manda il ringraziamento",
         body: "Dopo il colloquio per " + who + ": il messaggio è già pronto in Candidature.", view: "applications" });
     } else if (m.step === "offer" && m.next_action_kind === "deadline" && Number.isFinite(next) && next > now && next - now <= 30 * HOUR) {
-      out.push({ key: "offer:" + a.id + ":" + a.next_action_at, kind: "applications", title: "Rispondi all’offerta entro " + relativeDay(now,next), body: who + ".", view: "applications" });
+      out.push({ key: "offer:" + a.id + ":" + a.next_action_at, kind: "applications", urgency: 1, dueAt: next, title: "Rispondi all’offerta entro " + relativeDay(now,next), body: who + ".", view: "applications" });
     } else if (m.next_action_kind === "follow_up" && Number.isFinite(next) && next <= now && (!m.step || m.step === "applied")) {
-      out.push({ key: "fu:" + a.id + ":" + a.next_action_at, kind: "applications", title: "È il momento del sollecito",
+      out.push({ key: "fu:" + a.id + ":" + a.next_action_at, kind: "applications", urgency: 3, dueAt: next, title: "È il momento del sollecito",
         body: "Nessuna risposta da " + (a.brand || "l’azienda") + ": in Candidature trovi il messaggio già scritto.", view: "applications" });
     }
   }
-  return out;
+  // Keep imminent interviews ahead of overdue follow-ups even when DB rows are ordered by application creation date.
+  return out.sort((a,b) => a.urgency-b.urgency || (a.urgency === 0 || a.urgency === 1 ? a.dueAt-b.dueAt : b.dueAt-a.dueAt))
+    .map(({urgency,dueAt,...notice}) => notice);
 }
 
 export function planNotifications({ apps = [], matches = [], news = [], brands = [], prefs = {}, cities = [], avoidSectors = [], avoidTraits = [], sent = new Set(), now = Date.now(), max = 3 } = {}) {
