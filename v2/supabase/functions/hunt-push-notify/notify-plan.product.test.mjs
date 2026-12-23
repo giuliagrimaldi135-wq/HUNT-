@@ -72,3 +72,41 @@ test("Ticino-area headlines qualify as local only on explicit opt-in", () => {
   assert.equal(planNotifications({now,news,cities:["Lugano"],prefs})[0].title,"Fashion News di oggi");
   assert.equal(planNotifications({now,news,cities:["Lugano e Ticino"],prefs})[0].title,"Fashion News dalle tue città");
 });
+
+test("future-dated news never displaces a genuinely published local headline", () => {
+  const news = [
+    {id:"tomorrow",title:"New boutique opens in Milan tomorrow",published_at:"2026-12-24T11:00:00Z"},
+    {id:"current",title:"New boutique opens in Milan",published_at:"2026-12-22T10:00:00Z"}
+  ];
+  const out = planNotifications({now,news,cities:["Milano"],prefs:{jobs:false,brands:false,applications:false}});
+  assert.equal(out.length,1);
+  assert.deepEqual(out[0].extraKeys,["newsitem:current"]);
+});
+test("malformed or distant future news must not trigger notifications",()=>{
+  const news = [
+    {id:"bad",title:"Fashion new store",published_at:"unknown"},
+    {id:"future",title:"Fashion new store in Rome",published_at:"2026-12-23T12:00:00Z"},
+  ];
+  assert.deepEqual(planNotifications({now,news,cities:["Roma"],prefs:{jobs:false,brands:false,applications:false}}),[]);
+});
+test("future-dated brand signals do not create premature notifications",()=>{
+  const brands = [{
+    key:"test-rome",brand:"Test House",cities:["Roma"],
+    signals:[{date:"2026-12-23",description:"Un futuro negozio"}]
+  }];
+  const prefs={jobs:false,news:false,applications:false};
+  assert.deepEqual(planNotifications({now,brands,cities:["Roma"],prefs}),[]);
+});
+test("when a brand has future and past signals, only the published one is used",()=>{
+  const brands = [{
+    key:"test-rome",brand:"Test House",cities:["Roma"],
+    signals:[
+      {date:"2026-12-23",description:"Notizia futura"},
+      {date:"2026-12-21",description:"Negozio inaugurato"}
+    ]
+  }];
+  const out=planNotifications({now,brands,cities:["Roma"],prefs:{jobs:false,news:false,applications:false}});
+  assert.equal(out.length,1);
+  assert.match(out[0].body,/Negozio inaugurato/);
+  assert.doesNotMatch(out[0].body,/Notizia futura/);
+});

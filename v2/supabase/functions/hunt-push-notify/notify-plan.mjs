@@ -9,7 +9,7 @@ import { avoidedSector, avoidedByTraits } from "../../../../hunt2-preview/member
 import { localityTerms, placeInText, normalizePlace } from "../../../../hunt2-preview/locality.mjs";
 
 export const KINDS = ["applications", "jobs", "news", "brands"];
-const DAY = 86400000, HOUR = 3600000;
+const DAY = 86400000, HOUR = 3600000, CLOCK_SKEW = 5 * 60000;
 const INTERVIEW = new Set(["first_interview", "second_interview", "assessment", "final_interview"]);
 const STEP_LABEL = { first_interview: "Primo colloquio", second_interview: "Secondo colloquio", assessment: "Prova pratica", final_interview: "Colloquio finale" };
 
@@ -63,7 +63,10 @@ export function planNotifications({ apps = [], matches = [], news = [], brands =
   // Fashion News: once a day, a fresh headline about the person's cities if there is one.
   if (wants(prefs, "news") && !sent.has("news:" + day)) {
     const words = cityWords(cities);
-    const recent = (news || []).filter((n) => n.title && now - Date.parse(n.published_at) <= 30 * HOUR && !sent.has("newsitem:" + n.id))
+    const recent = (news || []).filter((n) => {
+      const age = now - Date.parse(n.published_at);
+      return n.title && Number.isFinite(age) && age >= -CLOCK_SKEW && age <= 30 * HOUR && !sent.has("newsitem:" + n.id);
+    })
       .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
     const local = recent.find((n) => placeInText(n.title, words));
     const pick = local || recent[0];
@@ -74,7 +77,8 @@ export function planNotifications({ apps = [], matches = [], news = [], brands =
   if (wants(prefs, "brands")) {
     const words = cityWords(cities);
     for (const b of brands || []) {
-      const last = Math.max(...(b.signals || []).map((s) => Date.parse(s.date)).filter(Number.isFinite), -Infinity);
+      const last = Math.max(...(b.signals || []).map((s) => Date.parse(s.date))
+        .filter((at) => Number.isFinite(at) && at <= now), -Infinity);
       const inCity = (b.cities || []).some((c) => words.includes(normalizePlace(c)) || cityWords([c]).some((w) => words.includes(w)));
       if (!inCity || !(now - last <= 4 * DAY) || sent.has("brand:" + b.key) || avoidedSector({}, b.brand, avoidSectors)) continue;
       const signal = (b.signals || []).find((s) => Date.parse(s.date) === last);
