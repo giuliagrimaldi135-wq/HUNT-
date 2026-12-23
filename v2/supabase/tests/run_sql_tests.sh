@@ -33,4 +33,9 @@ q -f v2/supabase/tests/telemetry_cadence_test.sql
 q -f v2/supabase/migrations/20261223100000_hunt_egress_alert_private.sql
 q -f v2/supabase/migrations/20261223100000_hunt_egress_alert_private.sql   # idempotent
 q -f v2/supabase/tests/egress_alert_private_test.sql
+# 2026-12-23: user data export for the encrypted backup (prepared, not applied in production).
+q -f v2/supabase/tests/stub_user_tables.sql
+q -f v2/supabase/migrations/20261223130000_hunt_user_backup_export.sql
+q -f v2/supabase/migrations/20261223130000_hunt_user_backup_export.sql   # idempotent
+q -f v2/supabase/tests/user_backup_export_test.sql
 echo "All HUNT SQL tests passed"
