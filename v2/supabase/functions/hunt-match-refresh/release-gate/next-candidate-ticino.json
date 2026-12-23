@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "label": "Ticino matcher candidate — staging metadata only",
+  "status": "STAGED_NOT_APPROVED",
+  "candidate_engine": "match-engine-2026-12-23.7-ticino|cv-evidence-v3",
+  "parent_candidate_engine": "match-engine-2026-12-22.6|cv-evidence-v3",
+  "parent_candidate_manifest": "release-manifest.json",
+  "feature": "Expand exact opted-in Lugano e Ticino location to seven municipalities",
+  "staging_branch": "chatgpt/matcher-ticino-v7-candidate-20261223",
+  "source_pr": 299,
+  "permitted_effect": "No change for existing preferences; only exact area opt-in",
+  "production_deploy_authorized": false,
+  "automatic_full_recalculation_authorized": false,
+  "merge_authorized": false,
+  "release_requirements": [
+    "Close or formally supersede the frozen .6 candidate without bypassing its hash gate",
+    "Review source diffs, source identity and engine fingerprint and create separately pinned release evidence",
+    "Re-run matcher equivalence tests and realistic synthetic profile evaluation",
+    "Verify two latest scheduled stable baseline runs, budget and official Supabase egress",
+    "Review FULL-recalculation cost reserve and rollback procedure",
+    "Require explicit production authorization after clean preflight",
+    "Observe first FULL and second scheduled run; retain seven-day stability gate"
+  ]
+}
