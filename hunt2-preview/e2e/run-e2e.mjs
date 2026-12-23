@@ -522,9 +522,13 @@ async function pushJourney(browser,base){
  await step(page,"Notifiche: associazione esplicita, preferenze isolate e logout",async()=>{
   await page.goto(base);
   await login("giulia.prova@example.test","prova-e2e-123");
+  if(!await page.locator("#configurePush").isVisible())throw Error("Manca l’accesso visibile alle notifiche nella testata del Profilo");
+  await page.click("#configurePush");
   if(await page.locator("#pushTest").count())throw Error("Non verificata: notifica di prova visibile per altro account");
   if(!await page.locator("#pushOn").textContent().then(t=>t.includes("questo account")))throw Error("Manca richiesta di associazione esplicita");
   await page.click("#pushOn");await page.waitForSelector("#pushTest");
+  await page.click("#pushTest");
+  await page.waitForFunction(()=>document.querySelector("#pushMsg")?.textContent.includes("Prova locale mostrata"));
   const row=await page.evaluate(()=>JSON.parse(localStorage.getItem("__hunt_fake_db")).push_subscriptions[0]);
   if(row.user_id!==a)throw Error("Registrazione associata all'account errato");
   await page.evaluate(()=>{globalThis.__HUNT_FAKE_HOLD__={table:"career_preferences",op:"update"}});

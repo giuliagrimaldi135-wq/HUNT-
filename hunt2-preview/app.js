@@ -8,7 +8,7 @@ import { prioritizeRequirements, compareKeyRequirement } from "./requirement-pri
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261222-evidence-guard";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261221-lang";
 import {FEED_CV_COLUMNS,resolveFeedCv} from "./feed-cv-policy.mjs?v=20261221-1";
-import {NOTIFICATION_KINDS,pushSupport,currentSubscription,subscriptionRegisteredFor,enablePush,disablePush,disconnectPushOnLogout,testNotification} from "./push-client.mjs?v=20261222-notification-owner";
+import {NOTIFICATION_KINDS,pushSupport,currentSubscription,subscriptionRegisteredFor,enablePush,disablePush,disconnectPushOnLogout,testNotification} from "./push-client.mjs?v=20261223-notification-setup";
 import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-source-check";
@@ -2590,6 +2590,7 @@ async function renderProfile(fromJobId=null,notice=""){
       <p>Gestisci le tue versioni del CV e controlla le informazioni utilizzate da HUNT per le candidature.</p></div>
     <div class="profileHeaderActions">
       ${fromJobId?`<button class="profileBackToJob" id="profileBackToJob">← Torna alla posizione</button>`:""}
+      <button class="profileEditChoices" type="button" id="configurePush" aria-controls="pushBox">Configura notifiche</button>
       <button class="profileSignout" id="logoutBtn">Esci</button>
     </div>
   </header>
@@ -2615,6 +2616,7 @@ async function renderProfile(fromJobId=null,notice=""){
  </div>`);
  bindNav();
  document.getElementById("logoutBtn").onclick=logout;
+ document.getElementById("configurePush").onclick=()=>document.getElementById("pushBox")?.scrollIntoView({behavior:"smooth",block:"center"});
  document.getElementById("editChoices").onclick=()=>onboardingView(p,pref.data||{});
  mountPushBox(pref.data||{},isCurrent,currentUser.id).catch(()=>{});
  mountLearnedBox().catch(()=>{});
@@ -2720,9 +2722,9 @@ async function mountPushBox(prefRow,isCurrent,owner,notice=""){
   :support.state==="unsupported"?'<p class="pushHelp">Questo browser non riceve notifiche. Su Android usa Chrome; su iPhone aggiungi HUNT alla schermata Home.</p>'
   :support.state==="denied"?'<p class="pushHelp">Le notifiche sono bloccate per questo sito: riattivale dalle impostazioni del browser (icona del lucchetto accanto all’indirizzo), poi ricarica la pagina.</p>'
   :unknown?'<p class="pushHelp">Non è stato possibile verificare le notifiche su questo dispositivo.</p><div class="pushActions"><button type="button" class="agSecondary" id="pushRetry">Riprova</button></div>'
-  :registered?'<p class="pushOn">Notifiche attive per questo account su questo dispositivo.</p><div class="pushActions"><button type="button" class="agSecondary" id="pushTest">Invia una notifica di prova</button><button type="button" class="agLink" id="pushOff">Disattiva su questo dispositivo</button></div>'
+   :registered?'<p class="pushOn">Notifiche attive per questo account su questo dispositivo.</p><div class="pushActions"><button type="button" class="agSecondary" id="pushTest">Mostra una notifica di prova sul telefono</button><button type="button" class="agLink" id="pushOff">Disattiva su questo dispositivo</button></div>'
   :sub?'<p class="pushHelp">Il dispositivo non è associato a questo account. Se attivi le notifiche qui, saranno associate al tuo account attuale.</p><div class="pushActions"><button type="button" class="agPrimary" id="pushOn">Attiva per questo account</button><button type="button" class="agLink" id="pushOff">Disattiva su questo dispositivo</button></div>'
-  :'<div class="pushActions"><button type="button" class="agPrimary" id="pushOn">Attiva le notifiche</button></div>';
+  :'<p class="pushHelp">Non hai ancora attivato gli avvisi su questo dispositivo. È una scelta facoltativa: HUNT chiederà il permesso solo dopo che tocchi il pulsante.</p><div class="pushActions"><button type="button" class="agPrimary" id="pushOn">Attiva le notifiche</button></div>';
  box.innerHTML='<div class="pushHead"><h2>Notifiche sul telefono</h2><p>Un avviso solo quando serve davvero: un colloquio domani, un sollecito da mandare, nuove offerte adatte a te, una notizia o un brand nelle tue città.</p></div>'+status+
   '<div class="pushKinds">'+kinds+'</div><span class="pushMsg" id="pushMsg" role="status"></span>';
  const msg=t=>{if(active())box.querySelector("#pushMsg").textContent=t};
@@ -2732,7 +2734,12 @@ async function mountPushBox(prefRow,isCurrent,owner,notice=""){
  const run=async(action,fail)=>{
    if(!active()||busy)return;
    setBusy(true);
-   try{await action()}catch{if(active())msg(fail)}
+   try{await action()}catch(error){if(active()){
+     // Surface only the explicit, safe troubleshooting messages from push-client.
+     const detail=String(error?.message||"");
+     const helpful=/^(Hai bloccato le notifiche|Notifiche non autorizzate|Le notifiche si stanno ancora attivando|Non è stato possibile associare|Non è stato possibile verificare l’associazione)/.test(detail);
+     msg(helpful?detail:fail);
+   }}
    finally{if(active())setBusy(false)}
  };
  const on=box.querySelector("#pushOn");
@@ -2752,7 +2759,7 @@ async function mountPushBox(prefRow,isCurrent,owner,notice=""){
  if(test)test.onclick=()=>run(async()=>{
    if(!await subscriptionRegisteredFor(scoped,await currentSubscription(),owner,assertCurrent))throw new Error("Dispositivo non associato.");
    await testNotification(assertCurrent);
-   msg("Notifica di prova inviata.");
+   msg("Prova locale mostrata sul dispositivo. Questo non verifica l’invio automatico dal server.");
  },"Notifica di prova non inviata. Ricarica il Profilo e riprova.");
  box.querySelectorAll("[data-push-kind]").forEach(c=>c.onchange=async()=>{
    const kind=c.dataset.pushKind;

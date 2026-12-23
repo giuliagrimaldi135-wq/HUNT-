@@ -117,7 +117,7 @@ jobs:
           done
       - name: Test original HUNT luxury onboarding, no-CV junior opportunity eligibility and user-targeted outreach
         working-directory: hunt2-preview
-        run: node --test onboarding-locations.test.mjs preview-preference-policy.test.mjs service-health.test.mjs personal-feed.product.test.mjs
+        run: node --test onboarding-locations.test.mjs preview-preference-policy.test.mjs service-health.test.mjs personal-feed.product.test.mjs push-client.test.mjs
       - name: Test independent public radar eligibility and no-CV safety
         working-directory: hunt2-preview/radar
         run: node --test radar-policy.test.mjs personal-radar-policy.test.mjs radar-dedup.test.mjs
