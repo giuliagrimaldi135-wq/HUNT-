@@ -27,7 +27,11 @@ test("subscription lookup always verifies current user's ownership",async()=>{
   assert.equal(assertions,2);
 });
 test("a local browser subscription is not proof of account registration",async()=>{
-  const db={from(){return{select(){return{eq(){return this},maybeSingle:async()=>({data:null,error:null})}}}}}};
+  const request = {
+    eq(){ return this; },
+    maybeSingle: async()=>({data:null,error:null})
+  };
+  const db = { from(){ return { select(){ return request; } }; } };
   assert.equal(await subscriptionRegisteredFor(db,{endpoint:"https://push.example/device"},"owner-123"),false);
   assert.equal(await subscriptionRegisteredFor(db,null,"owner-123"),false);
 });
