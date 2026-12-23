@@ -80,3 +80,32 @@ test("official texts from the radar: https only, 250-12000 characters, bounded",
   assert.deepEqual(descriptionsPayload([ok]), {});
   assert.equal(Object.keys(descriptionsPayload({ "https://a/1": ok, "https://a/2": ok, "https://a/3": ok }, 2)).length, 2);
 });
+
+import { transientReadError, readWithRetry } from "./radar-import.mjs";
+
+test("gateway HTML pages, 5xx and timeouts are temporary; data errors are not", () => {
+  assert.equal(transientReadError({ message: "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\"" }), true);
+  assert.equal(transientReadError({ message: "upstream connect error", status: 503 }), true);
+  assert.equal(transientReadError({ message: "TypeError: fetch failed" }), true);
+  assert.equal(transientReadError({ message: "canceling statement due to statement timeout", code: "57014" }), true);
+  assert.equal(transientReadError({ message: "column jobs.foo does not exist", code: "42703" }), false);
+  assert.equal(transientReadError({ message: "permission denied for table jobs", code: "42501" }), false);
+  assert.equal(transientReadError(null), false);
+});
+
+test("a temporary failure is read again, at most twice, then the result is returned", async () => {
+  const waits = [];
+  const sleep = async (ms) => { waits.push(ms); };
+  let calls = 0;
+  const ok = await readWithRetry(async () => (++calls === 1 ? { error: { message: "<!DOCTYPE html>" } } : { data: [1], error: null }), { sleep });
+  assert.deepEqual(ok, { data: [1], error: null });
+  assert.equal(calls, 2); assert.deepEqual(waits, [1000]);
+
+  calls = 0; waits.length = 0;
+  const failed = await readWithRetry(async () => { calls++; return { error: { message: "fetch failed" } }; }, { sleep });
+  assert.equal(calls, 3); assert.deepEqual(waits, [1000, 3000]); assert.ok(failed.error);
+
+  calls = 0; waits.length = 0;
+  await readWithRetry(async () => { calls++; return { error: { message: "column x does not exist", code: "42703" } }; }, { sleep });
+  assert.equal(calls, 1); assert.deepEqual(waits, []);
+});
