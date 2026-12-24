@@ -1,31 +1,5 @@
 [
   {
-    "key": "82836462ea50741f70a3",
-    "brand": "Valentino",
-    "title": "EUROPE WHOLESALE INTERN",
-    "location": "Milano",
-    "score": 100,
-    "reasons": [
-      "Ruolo coerente dal titolo",
-      "Seniority junior/intern",
-      "Località target coerente",
-      "Competenze: excel, retail",
-      "Priorità Milano"
-    ],
-    "role_family": "Wholesale",
-    "decision": "strong",
-    "fit_explanation": "Ruolo coerente con il profilo di Giulia.",
-    "recommended_cv": "merch_buying",
-    "url": "https://jobs.valentino.com/job/Milano-EUROPE-WHOLESALE-INTERN/1458975433/",
-    "source_name": "Valentino careers",
-    "provider": "career_page",
-    "published_at": null,
-    "years_required": null,
-    "junior_fit": true,
-    "first_seen_at": "2026-12-23T09:51:48.258591+00:00",
-    "last_seen_at": "2026-12-23T21:47:53.869210+00:00"
-  },
-  {
     "key": "b88c23e54935002a4c30",
     "brand": "Valentino",
     "title": "Demand Planning Intern",
@@ -48,7 +22,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-23T09:51:48.258591+00:00",
-    "last_seen_at": "2026-12-23T21:47:53.869210+00:00"
+    "last_seen_at": "2026-12-24T01:59:23.009754+00:00"
   },
   {
     "key": "4db0a7c1aa00bd21fd59",
@@ -74,7 +48,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-23T21:47:53.869210+00:00",
-    "last_seen_at": "2026-12-23T21:47:53.869210+00:00"
+    "last_seen_at": "2026-12-24T01:59:23.009754+00:00"
   },
   {
     "key": "1884389d318fec95aa3b",
@@ -100,7 +74,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-23T16:55:05.015655+00:00",
-    "last_seen_at": "2026-12-23T21:47:53.869210+00:00"
+    "last_seen_at": "2026-12-24T01:59:23.009754+00:00"
   },
   {
     "key": "127bf968dbdde0c2daae",
@@ -126,7 +100,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-16T02:49:04.281501+00:00",
-    "last_seen_at": "2026-12-23T21:47:53.869210+00:00"
+    "last_seen_at": "2026-12-24T01:59:23.009754+00:00"
   },
   {
     "key": "836d849be1ad380437c2",
@@ -152,7 +126,7 @@
     "years_required": null,
     "junior_fit": true,
     "first_seen_at": "2026-12-16T02:49:04.281501+00:00",
-    "last_seen_at": "2026-12-23T21:47:53.869210+00:00"
+    "last_seen_at": "2026-12-24T01:59:23.009754+00:00"
   },
   {
     "key": "08d63d33f802ed61c465",
@@ -177,6 +151,6 @@
     "years_required": null,
     "junior_fit": false,
     "first_seen_at": "2026-12-23T16:55:05.015655+00:00",
-    "last_seen_at": "2026-12-23T21:47:53.869210+00:00"
+    "last_seen_at": "2026-12-24T01:59:23.009754+00:00"
   }
 ]

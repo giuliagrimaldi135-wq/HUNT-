@@ -1,5 +1,18 @@
 [
   {
+    "key": "fc403d361376d4fcc0c6",
+    "brand": "Brunello Cucinelli",
+    "headline": "Brunello Cucinelli e Mytheresa a Verbier: un pranzo sulla neve - Luxury Prêt-à-Porter",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-24T02:02:09.621144+00:00",
+    "published_at": "2026-12-23T17:03:41+00:00",
+    "source": "Luxury Prêt-à-Porter",
+    "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQcTdxOTd5NkliSDdPMUFLdVd0N1VESXdEU0JGSmRvRHFKMVBLSTFYdE5HVHBBd2RoX1ZLWjFzSUl2MHFFa1JyZDFrenZLZDM4c2F3YVlFaFd0c29QZ0dGcFdfUUNNOGhJRGRJbkdVSkRZMlZ6VkhyUllqTjVHS011SWlfcDFRbm45OGcyaDFYUWY?oc=5"
+  },
+  {
     "key": "85ea1fd7e1b67d5576c9",
     "brand": "Ferragamo",
     "headline": "Ferragamo: Maximilian Davis tra anni Quaranta e Ottanta - Fashion Times",
@@ -24,6 +37,19 @@
     "published_at": "2026-12-21T11:01:51+00:00",
     "source": "Fashion Times",
     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNcTBtaTJncTQtREhWNE5JaEpEUHhpZHE5cE8yZ2VUTjNmMzhPTU1oQmxhbkRoLTRhSWYwNXFPdVpYRW5lLWxlS1U0eGxsZkJRTVJxaVJtRC1jbV9lSE5EenFVRzVIQXBCaHNjZHBRbGRIRm1XZktLdjljV2xYeTEwOVV2dVBFQkNGYnNKM0EzQjNlR2xTd0N1elJnZHYtZEdwZ1Nn?oc=5"
+  },
+  {
+    "key": "b9803ac98685ed59351d",
+    "brand": "Pinko",
+    "headline": "Allegrini e PINKO: così un’industria cosmetica diventa il volto di un profumo fashion - Touchpoint News",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-24T02:02:09.621144+00:00",
+    "published_at": "2026-12-21T09:38:21+00:00",
+    "source": "Touchpoint News",
+    "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQcEJIZ3Y4aHRhS2h3aXhObmdDeXFsQ3NTNW1NNHA2cWFXUU83QUJEdWNMSEFDRHlzLUNPWlNhc2JNdFAwT3NiSVY0ekpsSjhFTmF2QWdDZWMzSTBabklLWmZMeGQzQ1FuS0JrTmQyMDd4ZnpTN2FQQ2ZHWDBJekFDcmkyeHFFNXlhbTZWWkhRTGhCLTJoR0doZnNfQnVRZFRUOXRKMFdNY0ZtLXBRLVk2VjBtRmUwWldTSGZydGhkUVk?oc=5"
   },
   {
     "key": "530e9cf6f3008b76931b",
@@ -1740,6 +1766,19 @@
     "published_at": "2026-11-13T08:00:00+00:00",
     "source": "The Wom",
     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQUHBiWXVqeElJTk96MlozQjNwV05uNHJTelNzUjd0Sm44S0JnUWhsZklMMDBkQ3FhOFZWOHZfY0ZLSl8tTDZ3SlduTUpsbGVOcnk0SllVUmhRVl9GUG9DZGRHdWVvcXl1Y0N2YTZ6LTRHSUZUajVHdnNsaEFnbkVWdzI3VHJ3bDJjcDVpaEtKMFE?oc=5"
+  },
+  {
+    "key": "1515a586df8d222c3064",
+    "brand": "Gucci",
+    "headline": "GucciCore la moda di Gucci prende vita a New York - ELLE",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-24T02:02:09.621144+00:00",
+    "published_at": "2026-11-13T08:00:00+00:00",
+    "source": "ELLE",
+    "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPOVlHUjk4X2FfY2E1b2ZxUlVTcnIzM3VKUDJFMzRMSzlFenhNS3g3Y0U4WFZKWkswbUFtRktPNFl2RXVPenZEeFI2aWpoMHNoTGtDWTJQWmwyZzhUR3ZHb243dHVXNnVRVEtyNTNpRWp4SzdWQXprNWxIUEZndG10a1ZsVzlwd0l0elAzaUpZUlBWWDBMNmpxXw?oc=5"
   },
   {
     "key": "ea7cd1d4a553bdc569dc",
