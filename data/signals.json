@@ -286,6 +286,19 @@
     "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1lZFRteHRhaE9DTVhhZjUyeFlfaXNabEwzM2k5N2wtcUZRLUhLQkc5a2MybFloOTFUX0tRWjJjTldjSElBZ1ZVLTBtajdVd01LTzgtekdKZFhMbkljNzR3Nm1mSHJHWERZYlVUOWpNMUY?oc=5"
   },
   {
+    "key": "77023dd9e8b84ac1eaf0",
+    "brand": "Stone Island",
+    "headline": "Stone Island - The Alphabet of Fashion 2026 - nss magazine",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-25T20:37:03.223939+00:00",
+    "published_at": "2026-12-15T12:17:00+00:00",
+    "source": "nss magazine",
+    "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1fMGVwY1NzTGMyZ2tlMHZFX21IWVVNZjZ3QjNMQVdKdWVnRzYzU2lKUXJtYVU0c25LQ0JrWUNEUXFiNDNJYTlHMndFeDVyUmRLVVZaRkgtMGtiYlBzRXdDeTAyclc1R0V3NjVjRktWMkE?oc=5"
+  },
+  {
     "key": "831d6538c6466d8d8f0a",
     "brand": "Plan C",
     "headline": "Il flagship store di Plan C a Milano è un salotto dove moda, design e arte si incontrano fra mostre e oggetti - ELLE Decor",
@@ -297,6 +310,19 @@
     "published_at": "2026-12-15T11:08:37+00:00",
     "source": "ELLE Decor",
     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPdXl0N29YR1N2WHQ5bmZoc2xjVmNpanF2amVuamdRU3A5Nm1VTFg0bHIwck83WjhGREEtaDRyeVFnVVNhZTFZTmlrYXVZd3hhSWY2V0xUSm9mb0dzb3UxN2UwZi1lWkllUUhhb1pIZUZLNjh2MkIwOUxuREVjcS1Cbw?oc=5"
+  },
+  {
+    "key": "fd710489693b63d17cb8",
+    "brand": "Bottega Veneta",
+    "headline": "Bottega Veneta x Pinault Collection: la partnership a Venezia - nss magazine",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-25T20:37:03.223939+00:00",
+    "published_at": "2026-12-15T08:00:00+00:00",
+    "source": "nss magazine",
+    "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPRkN3ckRvNE41d3BpajRwUnMyT0x0Yl9ZYnNISjJtWFpLVHFWaUx1ZzJQR3FIeWJCT3dZRTBsc3YzSHdmZy0zVVRrZDduSXV2UU5Ydzl1bTZ5V25GOGNOZmdfRWxEZFl1SUpINTJRQWhnSDJTZXBiX3FwZnlIUnNuQkdsSVdxQQ?oc=5"
   },
   {
     "key": "890ab4205fe17991f00f",
@@ -1961,18 +1987,5 @@
     "published_at": "2026-11-11T08:00:00+00:00",
     "source": "Fashion Press – Moda e Bellezza",
     "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5tdEpPMDlMNVI5RkQ0bnctNjJKZmU4ZFJrUThENGNCRzhCVW14U2xHclZjcWdqVWU2bmtfQ29ydzY1YmRtU3NEeGc4NDJjY1cxZXFkek1IcHhNZnVfV1VVSk9wSmt5cnZSRVcwSkVZcUdrdUczd3fSAXtBVV95cUxNNk5kNUFVOTE0UXVfSF9WS21uNC1yUThYRkgyVkdQWmo5a09IZktSVVh0Tmp6dXpkY2dvcE94c2ZpWDdQRnlhU2d5NGFFMnk0WW1vMl9kVTZURTZTQVdWbno5dTAzZHdPNXlzYkllMk1mNGU5eUhEQ0o4UHM?oc=5"
-  },
-  {
-    "key": "aaa40eff5fe1c3df2b8a",
-    "brand": "Tod's",
-    "headline": "Tod’s: Matteo Tamburini lascia la direzione creativa - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-11T11:38:35.634298+00:00",
-    "published_at": "2026-11-10T18:20:30+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNeExkd3pKaG5HVE5PdVl2cUNDNGdrUVo1RzB2Q1ZLbm1UY0cwV3RZWUZyQVI3Zlh2cjF6N2s3bW9ESTlSYzEwalJmTURrUXBaQnBnY05sZXgzX3lVR1poOGF3cldmVHJNZkc3UWc3amRNS2UyRER4TW0yaUNkTzVaZEJ6SXotQVN0aW4ydDFHMHp5RUJFSzZ5bkpobmVuSnpo?oc=5"
   }
 ]
