@@ -61,3 +61,18 @@ class VfBoard(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MessikaBoardTest(unittest.TestCase):
+    """Messika moved to the web-search method after the Cloudflare challenge (25/12/2026)."""
+
+    def test_messika_is_web_search_and_keeps_its_curated_job(self):
+        cfg = json.loads((Path(refresh.__file__).parent / "boards.json").read_text(encoding="utf-8"))
+        board = next(b for b in cfg["boards"] if b.get("brand") == "Messika")
+        self.assertEqual(board["family"], "curated_web_search")
+        entries, keep, _ = refresh.search_listing_entries(board, current=refresh.dt.datetime(2026, 12, 26, tzinfo=refresh.dt.timezone.utc))
+        self.assertTrue(any("JR100040" in e["url"] for e in entries))
+        self.assertTrue(re.compile(board["job_url_regex"]).search(
+            "https://messika.wd116.myworkdayjobs.com/Careers/job/Paris/X_JR1"))
+        self.assertFalse(re.compile(board["job_url_regex"]).search(
+            "https://messika.wd116.myworkdayjobs.com/Careers/siteMap.xml"))
