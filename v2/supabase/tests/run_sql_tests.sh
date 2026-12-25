@@ -29,6 +29,11 @@ q -f v2/supabase/migrations/20261222100000_hunt_telemetry_cadence.sql
 q -f v2/supabase/migrations/20261222100000_hunt_telemetry_cadence.sql   # idempotent
 q -f v2/supabase/migrations/20261222110000_hunt_telemetry_coverage.sql
 q -f v2/supabase/tests/telemetry_cadence_test.sql
+# 2026-12-25: max age follows the longest pause between two dispatches.
+q -f v2/supabase/migrations/20261225100000_hunt_telemetry_longest_gap.sql
+q -f v2/supabase/migrations/20261225100000_hunt_telemetry_longest_gap.sql   # idempotent
+q -f v2/supabase/tests/telemetry_cadence_test.sql
+q -f v2/supabase/tests/telemetry_longest_gap_test.sql
 # 2026-12-23: the egress monitor status is no longer public.
 q -f v2/supabase/migrations/20261223100000_hunt_egress_alert_private.sql
 q -f v2/supabase/migrations/20261223100000_hunt_egress_alert_private.sql   # idempotent
