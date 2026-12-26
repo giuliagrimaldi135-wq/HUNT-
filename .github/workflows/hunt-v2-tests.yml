@@ -66,7 +66,7 @@ jobs:
         run: python -m unittest discover -s scripts -p test_hunt_vercel_ignore.py -v
       - name: Test freshness, official-job deduplication and CV evidence
         working-directory: v2/supabase/functions/hunt-match-refresh
-        run: node --test recommendation-guard.test.mjs cv-evidence.test.mjs match-write-policy.test.mjs
+        run: node --test recommendation-guard.test.mjs cv-evidence.test.mjs match-write-policy.test.mjs location-match.test.mjs
       - name: Test explicit senior-title protection for entry career profiles
         working-directory: v2/supabase/functions/hunt-match-refresh
         run: node --test seniority-guard.test.mjs
@@ -91,6 +91,9 @@ jobs:
       - name: Incremental matching equals full evaluation at every step
         working-directory: v2/supabase/functions/hunt-match-refresh
         run: deno test --allow-run --allow-env --allow-read equivalence/equivalence.test.ts holdout/holdout.test.ts holdout/capacity.test.ts
+      - name: Validate staged Ticino matcher candidate independently (not a release authorization)
+        working-directory: v2/supabase/functions/hunt-match-refresh
+        run: node --test location-match.test.mjs release-gate/next-candidate-ticino.test.mjs
       - name: Test pinned matcher release evidence and fail-closed gates (offline)
         working-directory: v2/supabase/functions/hunt-match-refresh
         run: node --test release-gate/release-evidence.test.mjs
