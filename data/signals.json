@@ -1,5 +1,18 @@
 [
   {
+    "key": "e75bc7800b0537228f33",
+    "brand": "Valentino",
+    "headline": "Valentino impazziva per i suoi carlini, Karl Lagerfeld adorava Choupette: le storie degli animali più famosi della moda - Harper's BAZAAR",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-26T13:42:04.654250+00:00",
+    "published_at": "2026-12-26T09:40:11+00:00",
+    "source": "Harper's BAZAAR",
+    "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNS042enJrNWNDNXItZ1FERWhwblByR3lBaUdPVk1RNEgyYXl4bmFXeWJaUmY2c21GNkxtWG5wRGNkaGlwc0FGVU9RTzlBZWRVU09GeUhSazc1YlFWVGRSU09pQkludVNDMEp1OWlhUUNXYjdEb3ZZTEpydVBaWU1ZcUdHWkl1U2ZUNUNQaA?oc=5"
+  },
+  {
     "key": "fc403d361376d4fcc0c6",
     "brand": "Brunello Cucinelli",
     "headline": "Brunello Cucinelli e Mytheresa a Verbier: un pranzo sulla neve - Luxury Prêt-à-Porter",
@@ -1948,57 +1961,5 @@
     "published_at": "2026-11-11T22:10:13+00:00",
     "source": "ascoltitv.it",
     "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBQWlFPQmNPcmYxdVpfTXdjcEtGOGNtZlR0NzcwQ29QV0I2c1JTeE9ZOEg3dUpGdF9FYXlIbjFSQkdEYURnQlNKWmZuVFdoYTItd2M1UGp3?oc=5"
-  },
-  {
-    "key": "9f949987d78503315835",
-    "brand": "Pinko",
-    "headline": "Pinko va controcorrente e lancia la campagna \"Black Friday? No, Thanks\" - My Luxury",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-11T18:19:01.542868+00:00",
-    "published_at": "2026-11-11T10:00:00+00:00",
-    "source": "My Luxury",
-    "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQaXhjamVPOUYxSTlNQS1Iek1KeEZBZ0JRRkVtVi02Ml9FY3FmZUJxVTRiZlh3X3JiVUdOZjdBX29nZVdFcUxlbXNIWDdQTHcyUklDZWZhZlpMZ2E5d01RSWJ4eDZOT2djZHFuaDhEaVhLRHc1MWF5S0pLV0huMl8xSm9LYWtZTFJ0Y24yY2V3VWJENVVLREVUMV9mTUVsLVRUUW15SkY2WlhoVWhH?oc=5"
-  },
-  {
-    "key": "34df5cb9a28c341294c5",
-    "brand": "Max Mara",
-    "headline": "Max Mara ha un nuovo brand: si chiama M-M For Mondays and More - Amica.it",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-14T21:57:25.814851+00:00",
-    "published_at": "2026-11-11T08:30:03+00:00",
-    "source": "Amica.it",
-    "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQSjlpc1JzaDZ1d3lkOVZ4YnJ6TGRDeG40ZkpLYThPWUxlQ2Q2TkdSWVJEcEtWWmZubDZPMUlfOEpwQlA4UDRZeHNjTTBOOVo1NnBkRFlqa0pERVdZb2hDcjZkMllqTWNoR3NSaHpiWWpuYW56R3lETFdWMjVsNl9MVnY5UHk2UGJWS1hqODln?oc=5"
-  },
-  {
-    "key": "7b7139825e0ae40d17f4",
-    "brand": "Fendi",
-    "headline": "FENDI: Lusso Romano e Stile Classico nella Holiday Collection - Tatler Asia",
-    "signal_type": "industry_news",
-    "score": 78,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-14T21:57:25.814851+00:00",
-    "published_at": "2026-11-11T08:00:00+00:00",
-    "source": "Tatler Asia",
-    "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9Xbm5tZmo0QXlUb09jcklUUDhxX2I1dDgzMTlKOHJieUVYWWFVeEoxSmVjTmNBN0JzOGg5U1pPcG5aRVVmbGROVlhoMDlvNFRwU2dLazAweHhJR2NFTU5jTU92aktBSHBDZWhXenNfNVN4bzdxam1z?oc=5"
-  },
-  {
-    "key": "d0b22d1aeba9ae00b6e3",
-    "brand": "Celine",
-    "headline": "Celine Printemps 27 Campaign - Fashion Press – Moda e Bellezza",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-12-05T23:26:32.204686+00:00",
-    "published_at": "2026-11-11T08:00:00+00:00",
-    "source": "Fashion Press – Moda e Bellezza",
-    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5tdEpPMDlMNVI5RkQ0bnctNjJKZmU4ZFJrUThENGNCRzhCVW14U2xHclZjcWdqVWU2bmtfQ29ydzY1YmRtU3NEeGc4NDJjY1cxZXFkek1IcHhNZnVfV1VVSk9wSmt5cnZSRVcwSkVZcUdrdUczd3fSAXtBVV95cUxNNk5kNUFVOTE0UXVfSF9WS21uNC1yUThYRkgyVkdQWmo5a09IZktSVVh0Tmp6dXpkY2dvcE94c2ZpWDdQRnlhU2d5NGFFMnk0WW1vMl9kVTZURTZTQVdWbno5dTAzZHdPNXlzYkllMk1mNGU5eUhEQ0o4UHM?oc=5"
   }
 ]
