@@ -1,5 +1,18 @@
 [
   {
+    "key": "199603d957cf20344bb1",
+    "brand": "Louis Vuitton",
+    "headline": "Behind the Power: Louis Vuitton e MUVE raccontano il potere e la fragilità a Venezia - Fashion Times",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-27T19:16:35.603218+00:00",
+    "published_at": "2026-12-27T14:29:08+00:00",
+    "source": "Fashion Times",
+    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOcEliMk1LbzNGWnFMeDNPR1NGb3dsUENIT0laUk1qRTV2ekNqQ3Y2dzZaTlRfX1UycHlzVXVCNE5CZzM0TVMybzNGTWNTRnl6MzJpSTBzZHlhS2YwUmlmSk94WDZ6VkNxSjcwT1NKeGNpNEg0UkdlZWp1OWY0OEhlTS1taEE3TjBxOXNDU2V6eFRyOXBxTHRBc2dyUm9QenNLQ3F6OUlaa3lTYnVUaEwtNDd1LW5VcVpCZ1VIeA?oc=5"
+  },
+  {
     "key": "e75bc7800b0537228f33",
     "brand": "Valentino",
     "headline": "Valentino impazziva per i suoi carlini, Karl Lagerfeld adorava Choupette: le storie degli animali più famosi della moda - Harper's BAZAAR",
@@ -115,6 +128,19 @@
     "published_at": "2026-12-18T10:56:12+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOU0QzNnNBaDQxMGwwLVdEc3Y3TFN1NlpnTmJPQUhzSVFqTlFWVUFMbHhSaWQ0eHpURUZZQWFvOUNhcFpwQ1JweTNlNVhEVW9oUmNlSlk0WjRLYnhhb29QWHJxaWk5eVZmV2toWkNwY2R4a093TmVqR3VPVzZsR3AtRjllVXBsNU0wR1VVeC11enAwT0pVYWpseWllYnUxNUJyRmJaY3hqZkduSlRnRGY1bHRqR3gwWEI4MWdZbVhB?oc=5"
+  },
+  {
+    "key": "0fb9a77176a8c8f2d7d1",
+    "brand": "N°21",
+    "headline": "Milano Fashion Week 2026: calendario, eventi e sfilate della moda donna - nss magazine",
+    "signal_type": "industry_news",
+    "score": 78,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-27T19:16:35.603218+00:00",
+    "published_at": "2026-12-18T08:00:00+00:00",
+    "source": "nss magazine",
+    "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQcHZrOFdMOXJHOExfakRwV3FLMHNFRXRHemJpa3dmajMxU0UtX1d1c1JyRFhWWW9oTGY1N05icVg5UkdjUWpJTXpNVWNwYkZDcF82UlN2eklST1dkUjdPTEpPVHdmVGNzZGtfOXVsYWM2UFhGRkFoS3NSTHYxSEdGcGFwYS1sdTdKVXp3TWNpbmQzckRUNUE?oc=5"
   },
   {
     "key": "b89ce0160bfead7910a1",
@@ -1857,31 +1883,5 @@
     "published_at": "2026-11-13T08:00:00+00:00",
     "source": "ELLE",
     "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPOVlHUjk4X2FfY2E1b2ZxUlVTcnIzM3VKUDJFMzRMSzlFenhNS3g3Y0U4WFZKWkswbUFtRktPNFl2RXVPenZEeFI2aWpoMHNoTGtDWTJQWmwyZzhUR3ZHb243dHVXNnVRVEtyNTNpRWp4SzdWQXprNWxIUEZndG10a1ZsVzlwd0l0elAzaUpZUlBWWDBMNmpxXw?oc=5"
-  },
-  {
-    "key": "ea7cd1d4a553bdc569dc",
-    "brand": "Burberry",
-    "headline": "Burberry supera le attese nel trimestre e cresce in Cina - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-12T21:52:24.283067+00:00",
-    "published_at": "2026-11-12T17:11:59+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNX0hZVFl6Q3ZVWmxSRnYyMWp4M1lsVjNudUlUWDhkbzcybUI0UEFOR2hUTTdUZ1E1eFJoX0d6eG9TYk9Dd1FJU3k2MWM4eVFfc01TQno2Y1JuUmp2QXMwRTVPWTg4S3FENUxsMW5rRnBmOHFJVEVpdkV1ay01TkxyVmhZX3hSVlpDRldGZ1ZnODVLWThRLWoxdEYwSnlZNjhDT1FTWVlCdw?oc=5"
-  },
-  {
-    "key": "bdeb3c978fc1e42d7468",
-    "brand": "Sportmax",
-    "headline": "Sportmax - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-13T05:34:32.044478+00:00",
-    "published_at": "2026-11-12T15:52:20+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1CdlZ0aFFuSGxqM2d0WWhob09uQ09ubllOX01ubkVRN3JKYVlzNDFZWTkzcXYwSDFQc2VQRlMxNkVnMHVIWmU3UGxkVktJQUdIaWktT3ZDM2tfWlZ1bHVBWC12NWJNZTFac21fdTJnWS1vUUZWaVVobg?oc=5"
   }
 ]
