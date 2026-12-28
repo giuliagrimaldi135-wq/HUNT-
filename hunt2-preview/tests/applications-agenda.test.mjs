@@ -107,3 +107,22 @@ test("explicit action date takes precedence; completed or closed interviews neve
  const bad={...app,next_action_at:"not-a-date",metadata:{...app.metadata,step_at:"also-not-a-date"}};
  assert.equal(nextAgendaAction(bad),null);
 });
+
+test("manual applications reject impossible, malformed and future dates without changing data",async()=>{
+  const {manualApplication}=await import("../applications-agenda.mjs");
+  const now="2026-12-28T15:00:00Z";
+  const base={brand:"Valentino",role:"Merchandising Intern"};
+  for(const appliedDay of ["2026-02-30","2026-13-01","2026-12-32","not-a-day","2026-12-29","2027-01-01"]){
+    const result=manualApplication({...base,appliedDay},now);
+    assert.ok(result.error,appliedDay+" must fail");
+    assert.equal(result.row,undefined);
+  }
+  const leap=manualApplication({...base,appliedDay:"2024-02-29"},now);
+  assert.equal(leap.error,undefined);
+  assert.equal(new Date(leap.row.applied_at).getFullYear(),2024);
+  const today=manualApplication({...base,appliedDay:"2026-12-28"},now);
+  assert.equal(today.error,undefined);
+  assert.equal(today.row.status,"applied");
+  const noDate=manualApplication(base,now);
+  assert.equal(noDate.row.applied_at,now);
+});
