@@ -67,3 +67,16 @@ test("«Cosa è successo?» offers the right ready answers at each step", async 
   assert.ok(Date.parse(m.row.next_action_at) > Date.parse(m.row.applied_at));
   assert.ok(manualApplication({ brand: "", role: "x" }).error);
 });
+
+test("calendar exports escape separators, backslashes and embedded newlines", () => {
+  const result=icsFor({
+    title:"Colloquio; Milano, Sales \\ Buying",
+    at:"2026-12-28T10:00:00.000Z",
+    description:"Prima riga; dettagli,\nSeconda riga",
+    url:"https://example.org/?next=a;b"
+  },"2026-12-27T12:00:00Z");
+  assert.ok(result.includes("SUMMARY:Colloquio\\; Milano\\, Sales \\\\ Buying"));
+  assert.ok(result.includes("DESCRIPTION:Prima riga\\; dettagli\\,\\nSeconda riga"));
+  assert.ok(result.includes("URL:https://example.org/?next=a\\;b"));
+  assert.equal((result.match(/\r\nBEGIN:VEVENT\r\n/g)||[]).length,1);
+});

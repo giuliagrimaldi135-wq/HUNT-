@@ -14,9 +14,14 @@ export const INTERVIEW_LABEL = {
   final_interview: "colloquio finale",
 };
 
-export function thankYouMessage({ role, company, interviewAt, step = "first_interview", contact = "", name = "" }) {
+export function thankYouMessage({ role, company, interviewAt, step = "first_interview", contact = "", name = "" }, now = Date.now()) {
   const what = INTERVIEW_LABEL[step] || "colloquio";
-  const when = interviewAt ? " " + (Date.now() - Date.parse(interviewAt) < 36 * 3600000 ? "oggi" : "il " + short(interviewAt)) : "";
+  const interviewMs = Date.parse(interviewAt || "");
+  // A 36-hour rolling window incorrectly calls yesterday (or a future interview)
+  // "oggi". Compare actual local calendar days and never infer a date if invalid.
+  const isToday = Number.isFinite(interviewMs) && interviewMs <= now &&
+    new Date(interviewMs).toDateString() === new Date(now).toDateString();
+  const when = Number.isFinite(interviewMs) ? " " + (isToday ? "oggi" : "il " + short(interviewAt)) : "";
   return {
     subject: "Grazie per il " + what + " — " + role,
     body: [

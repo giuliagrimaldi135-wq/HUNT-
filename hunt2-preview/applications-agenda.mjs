@@ -150,7 +150,7 @@ export const dayKey = localKey;
 // Phone/computer calendar file for one step (RFC 5545, 30-minute slot).
 export function icsFor({ title, at, description = "", url = "" }, nowIso = new Date().toISOString()) {
   const stamp = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const escape = (v) => String(v || "").replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  const escape = (v) => String(v || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
   const end = new Date(Date.parse(at) + 30 * 60000).toISOString();
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HUNT//Agenda candidature//IT", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
