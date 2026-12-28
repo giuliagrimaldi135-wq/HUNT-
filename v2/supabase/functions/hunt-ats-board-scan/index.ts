@@ -22,6 +22,7 @@ function cleanHTML(s:unknown){
  return trim(String(s??"").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;/gi,"'"),16000)
 }
 import {roleFamily} from "./ats-role-family.mjs";
+import {canonicalApplyUrl,IDENTITY_COLUMNS,pickExistingJob} from "./job-identity.mjs";
 // Source ingestion is global and must NEVER inherit a specific candidate's role filters.
 // CV, seniority, geography and unwanted-role exclusions belong to hunt-match-refresh.
 function eligible(title:string){
@@ -224,6 +225,18 @@ Deno.serve(meterUsage("hunt-ats-board-scan",async(req)=>{
           .select("job_id").eq("listing_url",item.url).order("last_seen_at",{ascending:false}).limit(1);
         if(sharedError)throw Error(sharedError.message);
         existingId=sharedLink?.[0]?.job_id||null;
+      }
+      // Same official posting already written by another scanner (e.g. the radar
+      // with jobs.smartrecruiters.com/<board>/<id> while this scan sees
+      // /<board>/<id>-<title>?oga=true): same normalized URL, no second job.
+      if(!existingId){
+        const key=canonicalApplyUrl(item.apply||item.url);
+        if(key){
+          const {data:sameURL,error:canonicalError}=await db.from("jobs")
+            .select(IDENTITY_COLUMNS).eq("canonical_apply_url",key).limit(10);
+          if(canonicalError)throw Error(canonicalError.message);
+          existingId=pickExistingJob(sameURL||[])?.id||null;
+        }
       }
       // Legacy/custom scanners may have created the canonical job before
       // recording a job_sources row. Exact official apply URLs are a safe

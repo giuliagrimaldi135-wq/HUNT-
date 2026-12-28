@@ -8,7 +8,7 @@ do $$ begin
 end $$;
 create schema if not exists auth;
 create table auth.users(id uuid primary key);
-create table public.companies(id uuid primary key, name text);
+create table public.companies(id uuid primary key, name text, slug text);
 create table public.sources(id uuid primary key, name text);
 create table public.user_cvs(id uuid primary key, user_id uuid);
 create table public.jobs(

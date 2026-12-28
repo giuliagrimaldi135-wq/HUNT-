@@ -2,7 +2,10 @@
 \set ON_ERROR_STOP 1
 create temp table snap(d jsonb);
 \copy snap from pstdin with (format csv, quote e'\x01', delimiter e'\x02')
-insert into public.companies select distinct (x->>'company_id')::uuid, null from snap, jsonb_array_elements(d->'jobs') x;
+-- aziende con nome e slug se presenti nella copia (servono alle coppie dichiarate), altrimenti solo l'id
+insert into public.companies(id, name, slug) select (x->>'id')::uuid, x->>'name', x->>'slug' from snap, jsonb_array_elements(coalesce(d->'companies','[]')) x;
+insert into public.companies(id) select distinct (x->>'company_id')::uuid from snap, jsonb_array_elements(d->'jobs') x
+  where not exists (select 1 from public.companies c where c.id = (x->>'company_id')::uuid);
 insert into public.sources select distinct (x->>'source_id')::uuid, null from snap, jsonb_array_elements(d->'job_sources') x;
 insert into auth.users select distinct u from (
   select (x->>'user_id')::uuid u from snap, jsonb_array_elements(coalesce(d->'matches','[]')) x
