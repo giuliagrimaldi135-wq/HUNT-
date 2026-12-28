@@ -44,3 +44,17 @@ test("diary of an application and the one thing to do now", async () => {
   assert.match(nowStep(thanked, Date.parse("2026-12-11T12:00:00Z")).text, /^Aspetta l’esito\. Se non ti scrivono/);
   assert.equal(nowStep({ status: "applied", applied_at: "2026-11-20T09:00:00Z" }, Date.parse("2026-12-11")).kind, "follow_up_application");
 });
+
+test("thank-you text uses actual local calendar day, not a rolling 36-hour window", () => {
+  const now=Date.parse("2026-12-28T09:00:00Z");
+  const base={role:"Merchandising Intern",company:"Prada",step:"first_interview"};
+  const today=thankYouMessage({...base,interviewAt:"2026-12-28T08:00:00Z"},now);
+  assert.match(today.body,/dedicato oggi durante/);
+  const yesterday=thankYouMessage({...base,interviewAt:"2026-12-27T18:00:00Z"},now);
+  assert.match(yesterday.body,/dedicato il /);
+  assert.doesNotMatch(yesterday.body,/dedicato oggi/);
+  const future=thankYouMessage({...base,interviewAt:"2026-12-28T12:00:00Z"},now);
+  assert.doesNotMatch(future.body,/dedicato oggi/);
+  const missing=thankYouMessage({...base,interviewAt:"nonsensical"},now);
+  assert.doesNotMatch(missing.body,/Invalid Date|oggi/);
+});
