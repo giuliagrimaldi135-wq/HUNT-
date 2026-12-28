@@ -58,3 +58,24 @@ test("thank-you text uses actual local calendar day, not a rolling 36-hour windo
   const missing=thankYouMessage({...base,interviewAt:"nonsensical"},now);
   assert.doesNotMatch(missing.body,/Invalid Date|oggi/);
 });
+
+test("a follow-up already sent is not suggested again until next reminder", () => {
+  const now=Date.parse("2026-12-28T12:00:00Z");
+  const sentAt="2026-12-28T09:00:00Z";
+  const nextAt="2027-01-04T09:00:00Z";
+  const applied={status:"applied",applied_at:"2026-12-01T09:00:00Z",
+    next_action_at:nextAt,metadata:{history:[{at:sentAt,sent:"follow_up_application"}]}};
+  assert.equal(suggestedMessage(applied,now),null);
+  assert.equal(suggestedMessage(applied,Date.parse("2027-01-04T08:59:00Z")),null);
+  assert.equal(suggestedMessage(applied,Date.parse(nextAt)),"follow_up_application");
+  const interview={status:"interview",next_action_at:nextAt,
+    metadata:{step:"first_interview",step_at:"2026-12-15T09:00:00Z",thanked:true,
+      history:[{at:sentAt,sent:"follow_up_interview"}]}};
+  assert.equal(suggestedMessage(interview,now),null);
+  assert.equal(suggestedMessage(interview,Date.parse(nextAt)),"follow_up_interview");
+  const legacy={...interview,next_action_at:null};
+  assert.equal(suggestedMessage(legacy,now),null);
+  assert.equal(suggestedMessage(legacy,now+7*86400000),"follow_up_interview");
+  const justInterviewed={status:"interview",metadata:{step:"first_interview",step_at:"2026-12-28T09:00:00Z"}};
+  assert.equal(suggestedMessage(justInterviewed,now),"thank_you");
+});

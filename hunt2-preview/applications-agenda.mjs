@@ -52,16 +52,27 @@ export function statusForStep(step, outcome = "") {
 export function visibleInAgenda(app) {
   return app?.status !== "preparing" || app?.metadata?.user_selected === true;
 }
-// What to suggest now: thank-you right after an interview, follow-ups later.
+// Suggest a message only when due. A sent follow-up must not reappear
+// immediately on refresh: the UI schedules its next reminder seven days later.
 export function suggestedMessage(app, now = Date.now()) {
   const step = stepOf(app), DAYms = 86400000;
   const at = Date.parse(app?.metadata?.step_at || app?.next_action_at || "");
+  const history = Array.isArray(app?.metadata?.history) ? app.metadata.history : [];
+  const recentFollowUp = history.filter(h =>
+    (h.sent === "follow_up_interview" || h.sent === "follow_up_application") &&
+    Number.isFinite(Date.parse(h.at || "")) && Date.parse(h.at) <= now
+  ).reduce((latest, h) => Math.max(latest, Date.parse(h.at)), -Infinity);
+  const next = Date.parse(app?.next_action_at || "");
+  const followUpReady = !Number.isFinite(recentFollowUp) ||
+    (Number.isFinite(next) && next > recentFollowUp
+      ? now >= next
+      : now - recentFollowUp >= 7 * DAYms);
   if (isInterviewStep(step) && Number.isFinite(at) && at <= now) {
     const age = (now - at) / DAYms;
     if (age <= 2 && !app?.metadata?.thanked) return "thank_you";
-    if (age >= 6) return "follow_up_interview";
+    if (age >= 6 && followUpReady) return "follow_up_interview";
   }
-  if (step === "applied" && app?.applied_at && (now - Date.parse(app.applied_at)) / DAYms >= FOLLOW_UP_DAYS) return "follow_up_application";
+  if (step === "applied" && app?.applied_at && (now - Date.parse(app.applied_at)) / DAYms >= FOLLOW_UP_DAYS && followUpReady) return "follow_up_application";
   return null;
 }
 
