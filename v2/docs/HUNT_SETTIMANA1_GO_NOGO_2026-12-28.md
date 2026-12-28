@@ -12,7 +12,7 @@ Preparato da Claude il 28/12/2026, aggiornato alle 14:30 UTC dopo le due modific
 | Un giro mancato viene ancora segnalato | Concluso | Prova in transazione annullata (sotto). |
 | Import del Radar v6 | Concluso | Primo giro con la versione 6 alle 08:52 UTC: riuscito, 1,71 MB (i tre giri precedenti fra 1,78 e 1,79 MB), 319 offerte chiuse perché uscite dal radar pubblico. Il giro delle 14:52 non era ancora avvenuto al momento del controllo. |
 | Offerte vecchie chiuse con prova | Concluso | 20 chiuse, 9 già chiuse dall'import v6 (sotto). Offerte con verifica più vecchia di 7 giorni: da 271 a 203. |
-| Doppioni ATS | Aperto | 42 annunci SmartRecruiters doppi: correzione pronta e provata in locale (PR #346), da autorizzare (sotto). |
+| Doppioni ATS | Concluso | 42 annunci SmartRecruiters doppi uniti il 28/12 su autorizzazione dell'utente (migrazione `20261229100000`, fusione `918b8e3f-56c4-4794-a9c4-c29b2852c8bc`, `hunt-ats-board-scan` v16). Piano di fusione 0. Primo giro della scansione e dell'import ancora da verificare (sotto). |
 | Uncached Egress reale | Aperto | `days_recorded = 0`. Supabase mostra il valore solo nella pagina Usage del pannello. |
 | Fonti degradate | Aperto | Moncler non risponde dal 17/12 (#285). Pandora, Puma, AllSaints e Aeffe non sono raggiungibili da questo ambiente, quindi le loro offerte vecchie restano senza verifica. Il 26-27/12 GitHub ha lanciato pochi giri programmati: radar riavviato a mano 5 volte. |
 
@@ -98,7 +98,14 @@ Produzione, letture del 28/12:
 - dalla colonna dipende solo il suo indice;
 - PostgreSQL 17.11.
 
-Procedura proposta, da autorizzare:
+**Eseguito il 28/12/2026** su autorizzazione dell'utente:
+- migrazione applicata con il file identico a quello della PR #346 (sha256 `b0adce7d…9835`);
+- subito dopo: piano 42 (Frette <- Frette 8, Max Mara Fashion Group <- Max Mara 34, la riga che resta è sempre quella del radar), doppioni tra aziende diverse 0, colonna ricalcolata su tutte le righe, indice presente;
+- fusione `918b8e3f-56c4-4794-a9c4-c29b2852c8bc`: 42 copie chiuse con `merged_into`, 42 offerte rimaste attive, aziende invariate, 42 collegamenti alla sorgente spostati, nessuna candidatura, dossier o abbinamento da spostare, nessun riferimento rimasto sulle copie chiuse; piano tornato a 0, nessun allarme, cron invariati;
+- `hunt-ats-board-scan` pubblicata come versione 16, dal commit `597ce069`;
+- da verificare: il giro della scansione delle 18:07 UTC e l'import del Radar delle 20:52 UTC.
+
+Procedura seguita:
 1. applicare la migrazione;
 2. controllare che il piano dia 42 righe e che `job_url_cross_company_duplicates()` sia vuoto;
 3. eseguire `hunt_ops.merge_duplicate_job_urls(true)` e salvare il `run_id`;
