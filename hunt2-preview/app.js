@@ -24,7 +24,7 @@ import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
 import {resolveOpportunityRadar} from "./opportunity-radar-fallback.mjs?v=20261222-1";
 import {newSinceLastVisit,lastVisitText} from "./personal-feed.mjs?v=20261217-1";
 import {fetchWorldNewsSnapshot,selectWorldNews,saveWorldNewsRead,newsReadKey} from "./world-news-session.mjs?v=20261221-2";
-import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,monthGrid,dayKey,icsFor,STEPS,STEP_LABEL,stepOf,statusForStep,isInterviewStep,visibleInAgenda,suggestedMessage,timelineOf,nowStep,quickChoices,manualApplication} from "./applications-agenda.mjs?v=20261228-ics-escape";
+import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,nextAgendaAction,monthGrid,dayKey,icsFor,STEPS,STEP_LABEL,stepOf,statusForStep,isInterviewStep,visibleInAgenda,suggestedMessage,timelineOf,nowStep,quickChoices,manualApplication} from "./applications-agenda.mjs?v=20261228-step-date";
 import {thankYouMessage,followUpAfterApplication,followUpAfterInterview,mailtoLink} from "./agenda-messages.mjs?v=20261228-thanks-date";
 
 const SUPABASE_URL="https://dfiokxjfgqoboxckcuut.supabase.co";
@@ -2045,7 +2045,7 @@ async function renderApplications(){
    if(step==="offer")return "Hai ricevuto un’offerta"+(at?": rispondi entro "+longDay(at)+".":". Segna qui la tua decisione quando la prendi.");
    if(isInterviewStep(step)){
      if(at&&Date.parse(at)>now)return STEP_LABEL[step]+" "+longDay(at)+". Rileggi il dossier e l’annuncio prima dell’incontro.";
-     return STEP_LABEL[step]+(at?" fatto "+(Date.now()-Date.parse(at)<36*3600000?"oggi":"il "+shortDay(at)):"")+". Com’è andata? Segna il prossimo passo.";
+     return STEP_LABEL[step]+(at?" fatto "+(new Date(at).toDateString()===new Date(now).toDateString()?"oggi":"il "+shortDay(at)):"")+". Com’è andata? Segna il prossimo passo.";
    }
    const follow=a.next_action_at&&Date.parse(a.next_action_at)>now?" Se non ricevi risposta, il sollecito è previsto per "+shortDay(a.next_action_at)+".":"";
    return sent+follow;
@@ -2140,8 +2140,9 @@ async function renderApplications(){
  document.querySelectorAll("[data-ag-ics]").forEach(b=>b.onclick=()=>{
    if(!active(b))return;
    const a=byAppId.get(b.dataset.agIcs);if(!a)return;
-   const j=byId.get(a.job_id),kind=a.metadata?.next_action_kind||"other";
-   const ics=icsFor({title:(ACTION_LABEL[kind]||"Promemoria")+": "+title(a),at:a.next_action_at,description:kind==="follow_up"?"Sollecito gentile sulla candidatura inviata.":"Promemoria dalla tua agenda HUNT.",url:j?.primary_apply_url||""});
+   const j=byId.get(a.job_id),next=nextAgendaAction(a);if(!next)return;
+   const kind=next.kind;
+   const ics=icsFor({title:(ACTION_LABEL[kind]||"Promemoria")+": "+title(a),at:next.at,description:kind==="follow_up"?"Sollecito gentile sulla candidatura inviata.":"Promemoria dalla tua agenda HUNT.",url:j?.primary_apply_url||""});
    const blob=new Blob([ics],{type:"text/calendar"});
    const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="hunt-"+kind+".ics";document.body.appendChild(link);link.click();link.remove();
    setTimeout(()=>URL.revokeObjectURL(link.href),2000);
@@ -2149,7 +2150,8 @@ async function renderApplications(){
  document.querySelectorAll("[data-ag-done]").forEach(b=>b.onclick=async()=>{
    if(!active(b)||pending)return;
    const a=byAppId.get(b.dataset.agDone);if(!a)return;
-   const kind=a.metadata?.next_action_kind||"other",nowIso=new Date().toISOString();
+   const next=nextAgendaAction(a);if(!next)return;
+   const kind=next.kind,nowIso=new Date().toISOString();
    const history=[...(a.metadata?.history||[]),{at:nowIso,done:kind}];
    if(await write(b,()=>supabase.from("applications").update({next_action_at:null,metadata:{...(a.metadata||{}),next_action_kind:null,history},updated_at:nowIso}).eq("id",a.id).eq("user_id",owner)))reload();
  });

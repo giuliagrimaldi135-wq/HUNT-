@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { stageOf, suggestedFollowUp, appliedPayload, agendaItems, calendarEvents, monthGrid, icsFor } from "../applications-agenda.mjs";
+import { stageOf, suggestedFollowUp, appliedPayload, agendaItems, calendarEvents, nextAgendaAction, monthGrid, icsFor } from "../applications-agenda.mjs";
 
 test("stages and the 12-day follow-up", () => {
   assert.equal(stageOf({ status: "rejected" }), "closed");
@@ -79,4 +79,31 @@ test("calendar exports escape separators, backslashes and embedded newlines", ()
   assert.ok(result.includes("DESCRIPTION:Prima riga\\; dettagli\\,\\nSeconda riga"));
   assert.ok(result.includes("URL:https://example.org/?next=a\\;b"));
   assert.equal((result.match(/\r\nBEGIN:VEVENT\r\n/g)||[]).length,1);
+});
+
+test("interview with only metadata.step_at appears in agenda and month calendar",()=>{
+ const app={id:"int-only",status:"interview",applied_at:"2026-12-10T10:00:00Z",next_action_at:null,metadata:{step:"second_interview",step_at:"2026-12-30T14:00:00Z"}};
+ const items=agendaItems([app],Date.parse("2026-12-28T09:00:00Z"));
+ assert.equal(items.length,1);
+ assert.equal(items[0].at,app.metadata.step_at);
+ assert.equal(items[0].kind,"interview");
+ const dates=calendarEvents([app]);
+ assert.deepEqual(dates.map(x=>x.kind),["sent","interview"]);
+ assert.equal(nextAgendaAction(app)?.at,app.metadata.step_at);
+ const events=monthGrid(2026,11,dates).flat().find(x=>x.key==="2026-12-30").events;
+ assert.equal(events.length,1);
+ assert.equal(events[0].kind,"interview");
+});
+test("explicit action date takes precedence; completed or closed interviews never resurface",()=>{
+ const step="2026-12-30T14:00:00Z";
+ const app={id:"int",status:"interview",next_action_at:"2027-01-06T10:00:00Z",metadata:{step:"first_interview",step_at:step,next_action_kind:"follow_up"}};
+ assert.equal(nextAgendaAction(app)?.kind,"follow_up");
+ assert.equal(nextAgendaAction(app)?.at,app.next_action_at);
+ const done={...app,next_action_at:null,metadata:{...app.metadata,history:[{at:"2026-12-30T15:00:00Z",done:"interview"}]}};
+ assert.equal(nextAgendaAction(done),null);
+ assert.equal(agendaItems([done]).length,0);
+ assert.equal(calendarEvents([done]).length,0);
+ assert.equal(nextAgendaAction({...app,status:"closed"}),null);
+ const bad={...app,next_action_at:"not-a-date",metadata:{...app.metadata,step_at:"also-not-a-date"}};
+ assert.equal(nextAgendaAction(bad),null);
 });

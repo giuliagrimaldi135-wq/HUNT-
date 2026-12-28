@@ -93,29 +93,43 @@ export function appliedPayload(nowIso = new Date().toISOString(), existingMeta =
   };
 }
 
+// Read the next real action. Older application records sometimes keep their
+// interview date only in metadata.step_at (without next_action_at). Never
+// re-introduce an action explicitly marked done by the person.
+export function nextAgendaAction(app = {}) {
+  if (stageOf(app) === "closed") return null;
+  const saved = app.next_action_at;
+  if (valid(saved)) return {at:saved,kind:app.metadata?.next_action_kind || (isInterviewStep(stepOf(app)) ? "interview" : "other")};
+  if (isInterviewStep(stepOf(app)) && valid(app.metadata?.step_at)) {
+    const markedDone=(app.metadata?.history || []).some(h=>h.done==="interview" && Date.parse(h.at || "") >= Date.parse(app.metadata.step_at));
+    if (!markedDone) return {at:app.metadata.step_at,kind:"interview"};
+  }
+  return null;
+}
+
 // One agenda item per application with a dated next step.
 export function agendaItems(apps = [], now = Date.now()) {
   const out = [];
   for (const app of apps || []) {
-    if (!valid(app.next_action_at) || stageOf(app) === "closed") continue;
-    const at = Date.parse(app.next_action_at);
+    const next=nextAgendaAction(app);
+    if (!next) continue;
+    const at=Date.parse(next.at);
     out.push({
-      app,
-      at: app.next_action_at,
-      kind: app.metadata?.next_action_kind || "other",
-      overdue: at < now - DAY / 24,
-      soon: at >= now && at - now <= 7 * DAY,
+      app,at:next.at,kind:next.kind,
+      overdue:at < now - DAY / 24,
+      soon:at >= now && at - now <= 7 * DAY,
     });
   }
-  return out.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return out.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
 }
 
-// Every dated moment: sending, next step, and past history.
+// Every dated moment: sending and the next step.
 export function calendarEvents(apps = []) {
   const out = [];
   for (const app of apps || []) {
-    if (valid(app.applied_at)) out.push({ app, at: app.applied_at, kind: "sent" });
-    if (valid(app.next_action_at) && stageOf(app) !== "closed") out.push({ app, at: app.next_action_at, kind: app.metadata?.next_action_kind || "other" });
+    if (valid(app.applied_at)) out.push({app,at:app.applied_at,kind:"sent"});
+    const next=nextAgendaAction(app);
+    if (next) out.push({app,at:next.at,kind:next.kind});
   }
   return out;
 }
