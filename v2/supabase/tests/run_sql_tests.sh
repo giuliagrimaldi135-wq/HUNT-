@@ -34,6 +34,12 @@ q -f v2/supabase/migrations/20261225100000_hunt_telemetry_longest_gap.sql
 q -f v2/supabase/migrations/20261225100000_hunt_telemetry_longest_gap.sql   # idempotent
 q -f v2/supabase/tests/telemetry_cadence_test.sql
 q -f v2/supabase/tests/telemetry_longest_gap_test.sql
+# 2026-12-28: measures and dispatches share the same hour-aligned 48-hour window.
+q -f v2/supabase/migrations/20261228100000_hunt_telemetry_hour_window.sql
+q -f v2/supabase/migrations/20261228100000_hunt_telemetry_hour_window.sql   # idempotent
+q -f v2/supabase/tests/telemetry_cadence_test.sql
+q -f v2/supabase/tests/telemetry_longest_gap_test.sql
+q -f v2/supabase/tests/telemetry_hour_window_test.sql
 # 2026-12-23: the egress monitor status is no longer public.
 q -f v2/supabase/migrations/20261223100000_hunt_egress_alert_private.sql
 q -f v2/supabase/migrations/20261223100000_hunt_egress_alert_private.sql   # idempotent
