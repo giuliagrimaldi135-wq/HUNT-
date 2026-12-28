@@ -24,8 +24,8 @@ import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
 import {resolveOpportunityRadar} from "./opportunity-radar-fallback.mjs?v=20261222-1";
 import {newSinceLastVisit,lastVisitText} from "./personal-feed.mjs?v=20261217-1";
 import {fetchWorldNewsSnapshot,selectWorldNews,saveWorldNewsRead,newsReadKey} from "./world-news-session.mjs?v=20261221-2";
-import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,monthGrid,dayKey,icsFor,STEPS,STEP_LABEL,stepOf,statusForStep,isInterviewStep,visibleInAgenda,suggestedMessage,timelineOf,nowStep,quickChoices,manualApplication} from "./applications-agenda.mjs?v=20261212-1";
-import {thankYouMessage,followUpAfterApplication,followUpAfterInterview,mailtoLink} from "./agenda-messages.mjs?v=20261211-1";
+import {STAGES,STAGE_LABEL,ACTIONS,ACTION_LABEL,stageOf,suggestedFollowUp,appliedPayload,agendaItems,calendarEvents,monthGrid,dayKey,icsFor,STEPS,STEP_LABEL,stepOf,statusForStep,isInterviewStep,visibleInAgenda,suggestedMessage,timelineOf,nowStep,quickChoices,manualApplication} from "./applications-agenda.mjs?v=20261228-ics-escape";
+import {thankYouMessage,followUpAfterApplication,followUpAfterInterview,mailtoLink} from "./agenda-messages.mjs?v=20261228-thanks-date";
 
 const SUPABASE_URL="https://dfiokxjfgqoboxckcuut.supabase.co";
 const SUPABASE_KEY="sb_publishable_9F3UoJWHMYSKSGqTibcZDg_VMRCGsI_";
