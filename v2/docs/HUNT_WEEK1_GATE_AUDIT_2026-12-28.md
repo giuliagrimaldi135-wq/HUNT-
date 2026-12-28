@@ -40,3 +40,29 @@ Letture aggregate in sola lettura del progetto Supabase `dfiokxjfgqoboxckcuut` t
 ## Decisione
 
 **NO-GO temporaneo per chiusura della settimana 1 e lancio commerciale**: 6/7 giorni misurati sotto il limite delle funzioni, ma il settimo è incompleto; mancano la misura ufficiale egress e gli ultimi controlli di affidabilità. Non è un fallimento totale del progetto: si sono verificate condizioni positive significative, documentate qui. Nessuna variazione alla produzione, ai cron, al matcher o ai segreti eseguita da questo audit.
+
+## Aggiornamento indipendente ChatGPT — 28 dicembre 2026, 14:30 UTC
+
+Nuova verifica aggregata **read-only**, successiva alle correzioni Claude #333/#339 e alla distribuzione v6 dell'import. Conserviamo i valori dell'audit originario sopra come **istantanea storica**, non come dati attuali.
+
+| Giorno UTC | Misura funzioni in MiB | Ore misurate | Errori |
+| --- | ---: | ---: | ---: |
+| 22/12 | 41,07 | 24/24 | 0 |
+| 23/12 | 50,80 | 24/24 | 1 (`hunt-radar-import`, 02 UTC, correzione v6 successiva) |
+| 24/12 | 52,83 | 24/24 | 0 |
+| 25/12 | 53,07 | 24/24 | 0 |
+| 26/12 | 52,69 | 24/24 | 0 |
+| 27/12 | 51,65 | 24/24 | 0 |
+| 28/12 | **34,04** | **15/24** | 0 |
+
+- In produzione `hunt_ops.scan_control` alle **14:09 UTC**: `alert.ok=true`, `alerts=[]`, livello `minimal`. Correzione della telemetria dichiarata provata da Claude su orari con precedenti falsi allarmi; la verifica con cron in tempo reale delle **06:00–07:30 UTC del 29/12** non è ancora avvenuta.
+- `hunt_ops.quota_control`: `suspended=false`, HTTP 200, controllo 14:09 UTC.
+- `hunt_ops.observed_egress`: ancora **0 righe in totale**, quindi **nessuna verifica diretta** del valore ufficiale `Uncached Egress` della pagina Usage. La stima del ciclo non sostituisce quel dato.
+- Snapshot qualità **14:28 UTC**: 6.339 offerte attive DB, 897 fresche/azionabili, 203 oltre 7 giorni senza verifica, 28 fonti degradate, 33 duplicati ATS condivisi attivi. Il controllo più approfondito di Claude conta **42 coppie SmartRecruiters** per numero posizione: sono un criterio diverso dal conteggio aggregato 33 e non va trattato come contraddizione automaticamente.
+- Il 28/12 rimane **parziale per definizione** fino alla chiusura UTC, indipendentemente dall'ottimo andamento delle prime 15 ore.
+
+### Decisione disponibile adesso
+
+**GO provvisorio per la traiettoria dei consumi misurati**, perché 6/6 giorni completi rispettano il target; **NON ancora GO definitivo per chiudere la settimana e aumentare lo scanning**. Restano: 24/24 ore 28/12, campione ufficiale Uncached Egress, prova al prossimo controllo del monitor reale e validazione della migrazione dei 42 gruppi ATS prima di qualunque applicazione. Il rilascio commerciale e l'attivazione dei backup sono *un gate distinto*, non conseguiti da questo audit.
+
+Nessuna scrittura database, cambio cron, deploy Edge o modifica a dati utenti in questo aggiornamento.
