@@ -15,9 +15,9 @@ test("identifying parameters and path case are kept", () => {
   assert.notEqual(canonicalApplyUrl("https://x.com/Job/A"), canonicalApplyUrl("https://x.com/job/a"));
   assert.equal(canonicalApplyUrl("https://x.com/j/1/"), canonicalApplyUrl("https://X.com/j/1?utm_source=a"));
 });
-test("the three scanner copies are identical", () => {
+test("the scanner copies are identical", () => {
   const a = readFileSync(new URL("job-identity.mjs", here), "utf8");
-  for (const dir of ["hunt-source-discovery", "hunt-successfactors-public"])
+  for (const dir of ["hunt-source-discovery", "hunt-successfactors-public", "hunt-ats-board-scan"])
     assert.equal(readFileSync(new URL(`../${dir}/job-identity.mjs`, here), "utf8"), a, dir);
 });
 test("writes go to the live row, never to a merged duplicate", () => {
@@ -32,4 +32,15 @@ test("writes go to the live row, never to a merged duplicate", () => {
   assert.equal(ownedByRadar(radar), true);
   assert.equal(ownedByRadar(other), false);
   assert.deepEqual([...groupByCanonical([{ canonical_apply_url: "k", id: 1 }, { canonical_apply_url: "k", id: 2 }]).get("k")].map(r => r.id), [1, 2]);
+});
+
+test("SmartRecruiters: radar and board-scan forms of one posting share the key", () => {
+  const radar = "https://jobs.smartrecruiters.com/MaxMaraFashionGroup/744000168782629";
+  const board = "https://jobs.smartrecruiters.com/MaxMaraFashionGroup/744000168782629-accounting-specialist?oga=true";
+  assert.equal(canonicalApplyUrl(board), canonicalApplyUrl(radar));
+  assert.notEqual(canonicalApplyUrl("https://jobs.smartrecruiters.com/MaxMaraFashionGroup/744000168782630"), canonicalApplyUrl(radar));
+  assert.notEqual(canonicalApplyUrl("https://jobs.smartrecruiters.com/OtherBoard/744000168782629"), canonicalApplyUrl(radar));
+  // the board scan then writes on the radar row instead of inserting a second job
+  const rows = [{ id: "r", state: "active_verified", discovered_by: "hunt-radar-import-v1", canonical_apply_url: canonicalApplyUrl(radar) }];
+  assert.equal(pickExistingJob(rows).id, "r");
 });

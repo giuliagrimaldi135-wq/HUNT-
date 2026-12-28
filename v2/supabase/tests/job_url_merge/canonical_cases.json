@@ -20,5 +20,14 @@
  ["https://careers.otb.net/job/Aventura-Sales-Associate-Aventura-%28PT-and-FT%29-FL/801584502/", "https://careers.otb.net/job/Aventura-Sales-Associate-Aventura-%28PT-and-FT%29-FL/801584502"],
  ["https://ex.com:8443/A/", "https://ex.com:8443/A"],
  ["mailto:jobs@ex.com", "mailto:jobs@ex.com"],
- ["not a url", "not a url"]
+ ["not a url", "not a url"],
+ ["https://jobs.smartrecruiters.com/MaxMaraFashionGroup/744000168782629-accounting-specialist?oga=true", "https://jobs.smartrecruiters.com/MaxMaraFashionGroup/744000168782629"],
+ ["https://jobs.smartrecruiters.com/MaxMaraFashionGroup/744000168782629", "https://jobs.smartrecruiters.com/MaxMaraFashionGroup/744000168782629"],
+ ["HTTPS://JOBS.SmartRecruiters.com/Frette/3743990017378036-accounts-payable-coordinator-/?oga=true#x", "https://jobs.smartrecruiters.com/Frette/3743990017378036"],
+ ["http://jobs.smartrecruiters.com/HMGroup/744000166998169", "https://jobs.smartrecruiters.com/HMGroup/744000166998169"],
+ ["https://jobs.smartrecruiters.com/HMGroup/744000166998169/apply", "https://jobs.smartrecruiters.com/HMGroup/744000166998169/apply"],
+ ["https://jobs.smartrecruiters.com/HMGroup", "https://jobs.smartrecruiters.com/HMGroup"],
+ ["https://jobs.smartrecruiters.com/HMGroup/abc-123?x=1", "https://jobs.smartrecruiters.com/HMGroup/abc-123?x=1"],
+ ["https://careers.smartrecruiters.com/Frette/3743990017378036-x?oga=true", "https://careers.smartrecruiters.com/Frette/3743990017378036-x?oga=true"],
+ ["https://ex.com/MaxMara/744000168782629-accounting?oga=true", "https://ex.com/MaxMara/744000168782629-accounting?oga=true"]
 ]
