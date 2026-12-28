@@ -34,12 +34,14 @@ export const STEP_LABEL = Object.fromEntries(STEPS);
 const INTERVIEWS = new Set(["first_interview", "second_interview", "assessment", "final_interview"]);
 export const isInterviewStep = (step) => INTERVIEWS.has(step);
 export function stepOf(app) {
+  const s = String(app?.status || "");
+  // The persisted selection outcome is authoritative. Older records may retain
+  // metadata.step="interview" after the status has already been closed.
+  if (s === "rejected" || s === "closed") return "outcome";
   const m = app?.metadata?.step;
   if (STEP_LABEL[m]) return m;
-  const s = String(app?.status || "");
   if (s === "interview") return "first_interview";
   if (s === "offer") return "offer";
-  if (s === "rejected" || s === "closed") return "outcome";
   return "applied";
 }
 export function statusForStep(step, outcome = "") {
