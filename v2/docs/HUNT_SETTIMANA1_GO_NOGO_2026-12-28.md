@@ -12,7 +12,7 @@ Preparato da Claude il 28/12/2026, aggiornato alle 14:30 UTC dopo le due modific
 | Un giro mancato viene ancora segnalato | Concluso | Prova in transazione annullata (sotto). |
 | Import del Radar v6 | Concluso | Primo giro con la versione 6 alle 08:52 UTC: riuscito, 1,71 MB (i tre giri precedenti fra 1,78 e 1,79 MB), 319 offerte chiuse perché uscite dal radar pubblico. Il giro delle 14:52 non era ancora avvenuto al momento del controllo. |
 | Offerte vecchie chiuse con prova | Concluso | 20 chiuse, 9 già chiuse dall'import v6 (sotto). Offerte con verifica più vecchia di 7 giorni: da 271 a 203. |
-| Doppioni ATS | Aperto | 42 annunci SmartRecruiters doppi, causa trovata, correzione da autorizzare (sotto). |
+| Doppioni ATS | Aperto | 42 annunci SmartRecruiters doppi: correzione pronta e provata in locale (PR #346), da autorizzare (sotto). |
 | Uncached Egress reale | Aperto | `days_recorded = 0`. Supabase mostra il valore solo nella pagina Usage del pannello. |
 | Fonti degradate | Aperto | Moncler non risponde dal 17/12 (#285). Pandora, Puma, AllSaints e Aeffe non sono raggiungibili da questo ambiente, quindi le loro offerte vecchie restano senza verifica. Il 26-27/12 GitHub ha lanciato pochi giri programmati: radar riavviato a mano 5 volte. |
 
@@ -64,18 +64,56 @@ Nessuna riga cancellata. Candidature, dossier e abbinamenti degli utenti non son
 
 ## Doppioni ATS: 42 annunci SmartRecruiters registrati due volte
 
-Causa: lo stesso annuncio entra una volta come `jobs.smartrecruiters.com/<azienda>/<numero>` e una volta come `jobs.smartrecruiters.com/<azienda>/<numero>-<titolo>?oga=true`. La normalizzazione degli indirizzi (`public.hunt_canonical_apply_url`) non toglie la parte con il titolo, quindi `job_url_merge_plan()` vede due indirizzi diversi e restituisce 0.
+Causa (verificata il 28/12). Il radar scrive `jobs.smartrecruiters.com/<bacheca>/<numero>`, mentre `hunt-ats-board-scan` scrive `/<bacheca>/<numero>-<titolo>?oga=true`. La normalizzazione del 21/12 lasciava titolo e `?oga=true`, quindi `job_url_merge_plan()` restituiva 0.
+- 34 coppie Max Mara: la riga del radar è sotto "Max Mara Fashion Group", quella della scansione sotto "Max Mara". Le due aziende leggono la stessa bacheca ufficiale `MaxMaraFashionGroup`.
+- 8 coppie Frette, sotto la stessa azienda.
 
-- 34 gruppi sono Max Mara: le due copie stanno sotto due aziende diverse, "Max Mara" e "Max Mara Fashion Group".
-- 8 gruppi sono Frette, sotto la stessa azienda.
-- Per numero di posizione non ci sono altri doppioni: 0 gruppi con lo stesso `requisition_id` e 0 indirizzi uguali.
+Correzione preparata nella PR #346 (unita nel codice, **non applicata in produzione**):
+- **Migrazione `20261229100000_hunt_smartrecruiters_identity.sql`:**
+  - normalizza i link SmartRecruiters a `/<bacheca>/<numero>`;
+  - ricalcola la colonna salvata `canonical_apply_url` ricreandola insieme al suo indice, senza far scattare i trigger di riga;
+  - limita il piano di fusione alla stessa azienda o alle coppie dichiarate in `hunt_ops.job_company_merge_aliases`. È dichiarata solo Max Mara -> Max Mara Fashion Group, cercata per slug;
+  - aggiunge `hunt_ops.job_url_cross_company_duplicates()`, che mostra i doppioni lasciati separati.
 
-**Proposta, da autorizzare** (è una migrazione):
-1. Normalizzare gli indirizzi SmartRecruiters a `/<azienda>/<numero>`.
-2. Unire le 42 coppie con lo stesso metodo della fusione del 21/12: la copia più verificata resta attiva, l'altra va in `closed_verified` con `merged_into`.
-3. Scegliere quale delle due aziende Max Mara tenere.
+  Le aziende non vengono unite. Ogni offerta che resta tiene la propria azienda: per Max Mara è la riga del radar, "Max Mara Fashion Group".
+- **Fusione:** resta manuale (`hunt_ops.merge_duplicate_job_urls(true)`), con il registro e il ritorno indietro del 21/12. Candidature, dossier, abbinamenti, feedback, collegamenti alle sorgenti, osservazioni e ripubblicazioni passano alla riga che resta. Quando la stessa persona è collegata a entrambe le righe, la copia rimane sul doppione e viene salvata intera nel registro.
+- **`hunt-ats-board-scan`:** prima di creare un'offerta cerca il link normalizzato, così il doppione non ricompare. La regola JavaScript è identica in quattro funzioni e un test lo verifica.
 
-Rischio: ricalcolare l'indirizzo normalizzato di tutte le offerte SmartRecruiters può urtare il vincolo di unicità proprio su queste coppie. Va fatto in un'unica migrazione: prima la fusione, poi la nuova regola. Va provato prima sul database locale.
+Simulazione locale (PostgreSQL 16, `v2/supabase/tests/job_url_merge/run.sh`, eseguita anche nella CI):
+- con la regola del 21/12 il piano è vuoto;
+- dopo la migrazione cambia solo `canonical_apply_url`: metadata, date, stato e `updated_at` restano identici e le tabelle collegate non si muovono. La seconda esecuzione non riscrive niente;
+- il piano trova Max Mara (coppia dichiarata) e Frette (stessa azienda). Un annuncio uguale sotto due aziende non dichiarate resta separato e viene segnalato;
+- la fusione non cancella righe e sposta candidature, dossier e link;
+- import successivi:
+  - la scansione ritrova il suo link sulla riga che resta;
+  - il radar riscrive la propria riga senza doppioni;
+  - uno scanner che prova a riattivare un doppione viene fermato dalla guardia;
+  - una nuova riga con il titolo nell'indirizzo viene vista subito dal piano;
+- il ritorno indietro rende le 8 tabelle identiche a prima (impronta md5), e ripeterlo non fa niente;
+- su una copia delle 84 righe reali, con identificativi delle persone anonimi e conservata solo in locale, il piano trova 42 coppie. Fusione e ritorno indietro superano tutte le verifiche.
+
+Produzione, letture del 28/12:
+- la regola nuova cambierebbe il link normalizzato di 705 righe SmartRecruiters su 2.886;
+- tra le righe attive troverebbe esattamente 42 gruppi di 2;
+- dalla colonna dipende solo il suo indice;
+- PostgreSQL 17.11.
+
+Procedura proposta, da autorizzare:
+1. applicare la migrazione;
+2. controllare che il piano dia 42 righe e che `job_url_cross_company_duplicates()` sia vuoto;
+3. eseguire `hunt_ops.merge_duplicate_job_urls(true)` e salvare il `run_id`;
+4. pubblicare `hunt-ats-board-scan` dal commit `597ce069`;
+5. dopo il giro successivo della scansione e dell'import, controllare che il piano sia 0.
+
+Rischi:
+- per qualche secondo la tabella `jobs` è bloccata mentre viene riscritta (13.125 righe);
+- fra il passo 1 e il passo 4 una nuova offerta SmartRecruiters può ancora entrare doppia, ma il piano la vede;
+- il ritorno indietro va fatto in quest'ordine:
+  1. `hunt_ops.rollback_job_url_merge(<run_id>)`;
+  2. riapplicare la funzione e il piano di `20261221120000`;
+  3. ricreare la colonna.
+
+**H&M Chambourcy (744000168475664), solo documentato.** Il 28/12 alle 14:43 UTC l'API pubblica ufficiale SmartRecruiters (`api.smartrecruiters.com/v1/companies/HMGroup/postings/744000168475664`) risponde `active=false`. L'annuncio è "Vendeurs (f/h) - CDI 25h - Chambourcy", REF135547S, pubblicato il 22/12. Cercando "Chambourcy" non c'è nessun annuncio attivo con lo stesso nome. In HUNT è la riga `dd6d1320-80e4-4df2-9cc3-1344ded88a50` del radar: attiva, verificata l'ultima volta il 23/12, senza candidature né abbinamenti. Il radar pubblico la mostra ancora perché tiene gli annunci fino a 7 giorni dopo l'ultima verifica. Dovrebbe toglierla da solo dopo il 30/12 alle 12:38 UTC, e l'import la chiuderebbe al giro successivo. Non modificata.
 
 ## Proposta di decisione
 
