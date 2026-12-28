@@ -2102,7 +2102,7 @@ async function renderApplications(){
   '<li><b>1</b><div><strong>Ti candidi</strong><span>Su un’offerta premi «Già candidata», oppure aggiungi qui una candidatura fatta altrove.</span></div></li>'+
   '<li><b>2</b><div><strong>Segni cosa succede</strong><span>Su ogni candidatura rispondi a «Cosa è successo?»: colloquio, risposta, offerta.</span></div></li>'+
   '<li><b>3</b><div><strong>HUNT ti ricorda i passi</strong><span>Le date restano qui; sollecito dopo 12 giorni e messaggi di ringraziamento già scritti.</span></div></li></ol>';
- const todayIso=new Date().toISOString().slice(0,10);
+ const todayIso=dayKey(new Date()); // HTML date inputs follow the user's local day, not UTC.
  const addForm='<div class="agAdd"><button type="button" class="agPrimary" id="agAddOpen">+ Aggiungi una candidatura</button>'+
   '<div class="agPanel agAddPanel" id="agAddPanel" hidden><h4>Una candidatura fatta fuori da HUNT</h4><div class="agFields">'+
   '<label><span>Brand</span><input type="text" id="agAddBrand" placeholder="Es. Valentino"></label>'+
