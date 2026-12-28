@@ -79,3 +79,21 @@ test("a follow-up already sent is not suggested again until next reminder", () =
   const justInterviewed={status:"interview",metadata:{step:"first_interview",step_at:"2026-12-28T09:00:00Z"}};
   assert.equal(suggestedMessage(justInterviewed,now),"thank_you");
 });
+
+test("persisted closed and rejected statuses win over stale interview metadata", async () => {
+  const {quickChoices,nowStep,agendaItems,calendarEvents,nextAgendaAction}=await import("../applications-agenda.mjs");
+  const now=Date.parse("2026-12-28T12:00:00Z");
+  for (const status of ["closed","rejected"]) {
+    const app={id:status,status,applied_at:"2026-12-01T09:00:00Z",next_action_at:"2026-12-29T09:00:00Z",
+      metadata:{step:"second_interview",step_at:"2026-12-15T09:00:00Z",next_action_kind:"interview"}};
+    assert.equal(stepOf(app),"outcome");
+    assert.equal(suggestedMessage(app,now),null);
+    assert.deepEqual(quickChoices(app,now),[]);
+    assert.equal(nowStep(app,now).action,null);
+    assert.equal(nextAgendaAction(app),null);
+    assert.deepEqual(agendaItems([app],now),[]);
+    assert.deepEqual(calendarEvents([app]).map(e=>e.kind),["sent"]);
+  }
+  assert.equal(stepOf({status:"interview",metadata:{step:"second_interview"}}),"second_interview");
+  assert.equal(stepOf({status:"offer",metadata:{step:"offer"}}),"offer");
+});
