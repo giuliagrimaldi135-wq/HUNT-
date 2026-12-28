@@ -255,7 +255,22 @@ export function quickChoices(app = {}, now = Date.now()) {
 export function manualApplication({ brand = "", role = "", city = "", appliedDay = "" } = {}, nowIso = new Date().toISOString()) {
   const b = String(brand).trim(), r = String(role).trim();
   if (!b || !r) return { error: "Scrivi il brand e il ruolo." };
-  const sent = /^\d{4}-\d{2}-\d{2}$/.test(appliedDay) ? new Date(appliedDay + "T09:00:00").toISOString() : nowIso;
+  let sent = nowIso;
+  if (appliedDay) {
+    // The HTML date input normally restricts future dates, but the saved data
+    // must also be protected from invalid dates and programmatic submissions.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(appliedDay)) return { error: "Inserisci una data di invio valida." };
+    const local = new Date(appliedDay + "T09:00:00");
+    const localDay = Number.isFinite(local.getTime())
+      ? local.getFullYear() + "-" + String(local.getMonth() + 1).padStart(2, "0") + "-" + String(local.getDate()).padStart(2, "0")
+      : "";
+    if (localDay !== appliedDay) return { error: "La data di invio non esiste." };
+    const today = new Date(nowIso);
+    if (!Number.isFinite(today.getTime())) return { error: "Data corrente non disponibile. Riprova." };
+    const todayKey = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+    if (appliedDay > todayKey) return { error: "La data di invio non può essere nel futuro." };
+    sent = local.toISOString();
+  }
   const base = appliedPayload(sent, { user_selected: true, manual: true, brand: b, role: r, city: String(city).trim(), step: "applied" });
   return { row: { ...base, job_id: null } };
 }
