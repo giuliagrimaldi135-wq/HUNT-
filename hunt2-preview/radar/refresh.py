@@ -679,6 +679,51 @@ def page_description(text, posting=None):
     return None
 
 
+# Places where the users' searches are (boards.json "description_priority_places",
+# 29/12/2026): for jobs there the official text is published for every board,
+# not only for boards with publish_descriptions. Names only, no personal data.
+DESCRIPTION_PLACES = ()
+
+
+def wants_description(board, entry):
+    """True when the official text of this job goes into descriptions.json."""
+    if board.get("publish_descriptions"):
+        return True
+    city = str((entry or {}).get("city") or "").lower()
+    return bool(city) and any(re.search(r"(?<![a-z])" + re.escape(p) + r"(?![a-z])", city)
+                              for p in DESCRIPTION_PLACES)
+
+
+def vetted_description(raw):
+    """Official text kept only when it reads like a vacancy (as page_description)."""
+    value = description_text(raw)
+    if len(value) >= DESCRIPTION_MIN and len(value.split()) >= 45:
+        return value
+    return None
+
+
+def ats_item_description(family, item):
+    """Vacancy text the public ATS list already returns (no extra request):
+    Greenhouse content=true, Lever mode=json, Workable details=true, Ashby."""
+    if not isinstance(item, dict):
+        return None
+    if family == "ats_greenhouse":
+        parts = [html.unescape(str(item.get("content") or ""))]
+    elif family == "ats_lever":
+        parts = [str(item.get("descriptionPlain") or item.get("description") or "")]
+        for block in item.get("lists") or []:
+            if isinstance(block, dict):
+                parts.append("<h3>" + str(block.get("text") or "") + "</h3>" + str(block.get("content") or ""))
+        parts.append(str(item.get("additionalPlain") or item.get("additional") or ""))
+    elif family == "ats_workable":
+        parts = [str(item.get(k) or "") for k in ("description", "requirements", "benefits")]
+    elif family == "ats_ashby":
+        parts = [str(item.get("descriptionHtml") or item.get("descriptionPlain") or "")]
+    else:
+        return None
+    return vetted_description("<p>" + "</p><p>".join(p for p in parts if p.strip()) + "</p>")
+
+
 def load_descriptions():
     try:
         data = json.loads((HERE / DESCRIPTIONS_FILE).read_text(encoding="utf-8"))
@@ -926,7 +971,7 @@ def scan_sitemap_board(board, state, current, listed_out=None):
                 continue
             state[url] = {"status": "ok", "checked_at": stamp}
             entries.append(entry)
-            if board.get("publish_descriptions"):
+            if wants_description(board, entry):
                 text = page_description(page, posting)
                 if text:
                     COLLECTED_DESCRIPTIONS[entry["url"]] = text
@@ -1163,6 +1208,10 @@ def parse_jobs(board, payload):
             brand = title_brand(board, title)
             if brand:
                 row["brand"] = brand
+            if wants_description(board, row):
+                text = ats_item_description(family, item)
+                if text:
+                    COLLECTED_DESCRIPTIONS[url] = text
             output.append(row)
         except (TypeError, KeyError, AttributeError):
             continue
@@ -1286,6 +1335,8 @@ def save_health(health):
 def refresh():
     file = HERE / "jobs.json"
     configs = json.loads((HERE / "boards.json").read_text(encoding="utf-8"))
+    global DESCRIPTION_PLACES
+    DESCRIPTION_PLACES = tuple(str(p).lower() for p in configs.get("description_priority_places") or ())
     old = json.loads(file.read_text(encoding="utf-8"))
     current = now()
     by_url = {public_url(j.get("url")):j for j in old.get("jobs",[])
