@@ -22,11 +22,14 @@ const intent=job=>{
  return null;
 };
 export function scoreCvForJob(cv,job){
- const p=cv?.parsed_profile||{},draft=p.draft_profile||{};
+ const p=cv?.parsed_profile||{};
  const verified=p.profile_confirmed_by_user===true||p.profile_verified_from_user_history===true;
- const exp=Array.isArray(p.experience)&&p.experience.length?p.experience:draft.experience||[];
- const projects=Array.isArray(p.projects)&&p.projects.length?p.projects:draft.projects||[];
- const tools=Array.isArray(p.tools)&&p.tools.length?p.tools:draft.tools||[];
+ // Draft OCR fields are not qualifications. Even if another CV section has
+ // been confirmed, never borrow evidence from draft_profile for the fit score.
+ if (!verified) return {score:0,verified:false,related:0,reason:"Verifica i dati estratti dal CV"};
+ const exp=Array.isArray(p.experience)?p.experience:[];
+ const projects=Array.isArray(p.projects)?p.projects:[];
+ const tools=Array.isArray(p.tools)?p.tools:[];
  const text=[
   ...exp.flatMap(x=>[x.role,x.company,...(Array.isArray(x.evidence)?x.evidence:[])]),
   ...projects.flatMap(x=>[x.name,...(Array.isArray(x.evidence)?x.evidence:[])]),
