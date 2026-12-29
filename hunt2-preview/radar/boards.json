@@ -1000,6 +1000,12 @@
     },
     {
       "family": "curated_web_search",
+      "brand": "Moncler Group",
+      "job_url_regex": "^https://jobs\\.monclergroup\\.com/(?:[a-z0-9-]+/)?jobs/\\d+$",
+      "note": "Sito carriere ufficiale di Moncler e Stone Island. La sitemap (sitemap_jsonld) non risponde dal 17/12/2026 ai server di GitHub (timeout, #285): finché non torna, offerte ufficiali trovate con la ricerca web, scritte in curated.json con 'last_seen'; escono dopo 7 giorni se non ritrovate."
+    },
+    {
+      "family": "curated_web_search",
       "brand": "Messika",
       "job_url_regex": "^https://messika\\.wd116\\.myworkdayjobs\\.com/(?:[a-z]{2}-[A-Z]{2}/)?Careers/job/[^?#]+$",
       "note": "Workday ufficiale di Messika (Parigi). Dal 21/12/2026 letto con la sitemap pubblica; il 25/12/2026 il giro del radar su GitHub ha ricevuto una verifica anti-bot di Cloudflare: HUNT non la aggira. Stesso metodo di VF Corporation: offerte ufficiali trovate con la ricerca web, scritte in curated.json con 'last_seen'; escono dopo 7 giorni se non ritrovate."
