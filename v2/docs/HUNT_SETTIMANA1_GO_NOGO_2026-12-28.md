@@ -132,3 +132,12 @@ Dedotta dalle evidenze. La decisione è dell'utente.
   2. almeno un valore reale di Uncached Egress dalla pagina Usage;
   3. la fusione dei 42 doppioni SmartRecruiters.
 - Gli scanner restano al livello attuale e i backup reali restano spenti.
+
+## Chiusura formale della settimana 1 (29/12/2026)
+
+- **Consumi:** 7 giorni su 7 sotto la soglia interna di 60 MiB di traffico misurato delle funzioni (22-28/12, fra 41,1 e 53,1 MiB).
+- **Egress ufficiale** letto dall'utente nel pannello Supabase: **0,722 GB** per il ciclo dall'08/12, cioè il 14 % dei 5 GB del piano Free. Alla stessa data la stima del monitor era 1,54 GB: è prudente di circa 2 volte. Il valore non è scritto in `hunt_ops.observed_egress`. Quella tabella accetta solo valori giornalieri, e un totale di ciclo registrato come un solo giorno alzerebbe di circa 12 volte il fattore di calibrazione (`egress_calibration`). Serve una piccola modifica per salvare il totale del ciclo, da proporre all'utente.
+- **Telemetria del 29/12, mattina:** nessuna issue `telemetry_untrusted` aperta dal monitor. I controlli delle 02:28 e delle 07:37 UTC sono riusciti senza allarmi. L'ultima issue del monitor, #349, riguardava il radar fermo e si è chiusa alle 06:58. Il ricalcolo nel database agli orari 06:00-07:20 è ancora da fare: la lettura SQL è scaduta senza approvazione.
+- **Doppioni:** i 42 doppioni SmartRecruiters sono uniti e verificati dopo la fusione.
+
+Esito: settimana 1 chiusa per consumi, stabilità e doppioni. Resta da completare la prova della telemetria nel database.
