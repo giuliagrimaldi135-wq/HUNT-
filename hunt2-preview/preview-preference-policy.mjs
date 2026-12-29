@@ -25,7 +25,7 @@ export function minYearsAsked(text=""){
 }
 export function safeWithoutCvJob(job,primaryRoles=[],userSeniority="entry_level"){
  if(!job||!Array.isArray(primaryRoles)||!primaryRoles.includes(job.role_family))return false;
- if(requiresSeniorExperience(job.canonical_title,job.seniority,job.description))return false;
+ if(requiresSeniorExperience(job.canonical_title,job.seniority,job.description)||minYearsAsked(job.description)>=2)return false;
  const years=Number(job.metadata?.hard_requirements?.min_years_experience);
  if(job.metadata?.hard_requirements?.min_years_experience!==null &&
     job.metadata?.hard_requirements?.min_years_experience!==undefined &&
