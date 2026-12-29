@@ -1,7 +1,22 @@
 {
   "version": 2,
   "description": "Public official ATS boards, official public career feeds and official sitemaps with JSON-LD job pages only; no account tokens, Supabase keys, private user data, search endpoints, bot-challenge bypass.",
-  "description_priority_places": ["milano", "milan", "roma", "rome", "firenze", "florence", "lugano", "napoli", "naples", "london", "londra", "paris", "parigi", "new york"],
+  "description_priority_places": [
+    "milano",
+    "milan",
+    "roma",
+    "rome",
+    "firenze",
+    "florence",
+    "lugano",
+    "napoli",
+    "naples",
+    "london",
+    "londra",
+    "paris",
+    "parigi",
+    "new york"
+  ],
   "boards": [
     {
       "family": "ats_greenhouse",
