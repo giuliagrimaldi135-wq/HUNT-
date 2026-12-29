@@ -35,15 +35,16 @@ test("a bounded lookup suggests only recent exact-brand, area and city listings;
   job("senior",{canonical_title:"Head of Merchandising",seniority:"entry_level"}),job("unknown",{canonical_title:"Merchandiser",seniority:"entry_level",level_source:"unknown"}),
   job("years",{min_years_experience:3}),job("old",{published_at:at(20)}),job("unverified",{last_verified_at:at(8)}),
   job("likely",{state:"active_likely"}),job("quarantined",{quality_quarantine:true}),job("no-title",{canonical_title:""}),
-  job("applied"),job("hidden"),job("duplicate-hidden",{primary_apply_url:"https://careers.example.com/hidden"}),job("future",{published_at:at(-0.2)}),job("unsafe",{primary_apply_url:"javascript:alert(1)"})
+  job("applied"),job("followed"),job("already-closed"),job("merged",{merged_into:"canonical-job-id"}),job("hidden"),job("duplicate-hidden",{primary_apply_url:"https://careers.example.com/hidden"}),job("future",{published_at:at(-0.2)}),job("unsafe",{primary_apply_url:"javascript:alert(1)"})
  ];
- const c=clientWith({companies:[company,{id:"c2",name:"Label Two Group",slug:"label-two"},{id:"c3",name:"Alias",slug:"alias"},{id:"c4",name:"Alias",slug:"alias"}],jobs:rows,applications:[{job_id:"applied",user_id:"u",status:"applied"},{job_id:"valid",user_id:"another",status:"applied"}],user_job_feedback:[{job_id:"hidden",user_id:"u",feedback_type:"hide"},{job_id:"relocation",user_id:"another",feedback_type:"hide"}]});
+ const c=clientWith({companies:[company,{id:"c2",name:"Label Two Group",slug:"label-two"},{id:"c3",name:"Alias",slug:"alias"},{id:"c4",name:"Alias",slug:"alias"}],jobs:rows,applications:[{job_id:"applied",user_id:"u",status:"applied"},{job_id:"followed",user_id:"u",status:"follow_up"},{job_id:"already-closed",user_id:"u",status:"closed"},{job_id:"valid",user_id:"another",status:"applied"}],user_job_feedback:[{job_id:"hidden",user_id:"u",feedback_type:"hide"},{job_id:"relocation",user_id:"another",feedback_type:"hide"}]});
  const result=await resolveDirectVacancies(c,leads,prefs,"entry_level","u",now);
  assert.deepEqual(result.one.jobs.map(j=>j.id),["valid","relocation"]);
  assert.equal(result.two.status,"unlinked");
  assert.equal(result.alias.status,"unlinked");
  assert.deepEqual(c.calls.map(x=>x.table),["companies","jobs","user_job_feedback","applications"]);
  assert.equal(c.calls[1].columns,DIRECT_VACANCY_COLUMNS);
+ assert.match(DIRECT_VACANCY_COLUMNS,/\bmerged_into\b/);
  assert.equal(c.calls[1].limit,120);
  assert.doesNotMatch(c.calls[1].columns,/\bdescription\b|(?:^|,)metadata(?:,|$)/);
  for(const read of c.calls.slice(2))assert.ok(read.filters.some(([op,f,v])=>op==="eq"&&f==="user_id"&&v==="u"));
