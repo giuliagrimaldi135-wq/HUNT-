@@ -23,3 +23,13 @@ test("new offers come first among equally good ones", async () => {
   assert.equal(freshnessBoost({ published_at: "2026-11-20T00:00:00Z" }, now), -1);
   assert.equal(freshnessBoost({}, now), 0);
 });
+
+test("future publication dates cannot receive a newly posted boost", async () => {
+  const {freshnessBoost}=await import("../rank-fit.mjs");
+  const now=Date.parse("2026-12-29T01:00:00Z");
+  assert.equal(freshnessBoost({published_at:"2026-12-29T01:00:01Z"},now),0);
+  assert.equal(freshnessBoost({published_at:"2027-01-10T09:00:00Z"},now),0);
+  assert.equal(freshnessBoost({published_at:"2026-12-29T01:00:00Z"},now),2);
+  assert.equal(freshnessBoost({published_at:"invalid"},now),0);
+  assert.equal(freshnessBoost({published_at:"2026-12-28T12:00:00Z"},NaN),0);
+});
