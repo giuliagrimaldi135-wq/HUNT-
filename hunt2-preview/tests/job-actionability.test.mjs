@@ -44,3 +44,14 @@ test("fresh verified or likely jobs can be prepared, even if historical publicat
  assert.equal(isActionablePreviewJob(historical,cutoff,now),false);
  assert.equal(dossierAvailability(historical,now).canPrepare,true);
 });
+
+test("merged SmartRecruiters duplicates cannot show as a fresh opportunity or prepare a new dossier",()=>{
+ const duplicate={...valid,merged_into:"canonical-job-123"};
+ assert.equal(isActionablePreviewJob(duplicate,cutoff,now),false);
+ const availability=dossierAvailability(duplicate,now);
+ assert.equal(availability.kind,"closed");
+ assert.equal(availability.label,"Annuncio unificato");
+ assert.equal(availability.canPrepare,false);
+ assert.match(availability.message,/bozze salvate/);
+ assert.equal(dossierAvailability({...duplicate,merged_into:null},now).canPrepare,true);
+});

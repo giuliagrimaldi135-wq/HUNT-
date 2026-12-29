@@ -12,7 +12,7 @@ import {NOTIFICATION_KINDS,pushSupport,currentSubscription,subscriptionRegistere
 import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-source-check";
-import {isActionablePreviewJob,dossierAvailability} from "./job-actionability.mjs?v=20261222-dossier-availability";
+import {isActionablePreviewJob,dossierAvailability} from "./job-actionability.mjs?v=20261229-merged-guard";
 import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLeads,chooseOutreachCv,describeOutreachCv,composeOutreachEmail,renderOutreachCards,renderOutreachFolder,renderOutreachHistory,renderOutreachHistoryFolder} from "./outreach-intelligence.js?v=20261222-history";
 import {isSavedOutreachRecord,savedOutreachHistory,persistOutreachDraft} from "./outreach-draft-state.mjs?v=20261222-history";
 import {resolveDirectVacancies} from "./outreach-vacancies.mjs?v=20261221-1";
