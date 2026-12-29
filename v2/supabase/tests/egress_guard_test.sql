@@ -218,8 +218,32 @@ select pg_temp.check((select a->'alerts' from a9bad) ? 'meter_silent', 'silent m
 select pg_temp.check((select a->'alerts' from a9bad) ? 'telemetry_untrusted', 'untrusted telemetry after 24h alerted');
 update hunt_ops.scan_control set current_level = 'paused';
 select pg_temp.check(hunt_ops.compute_alert((select t from tclock))->'alerts' ? 'budget_pause', 'budget pause alerted');
+-- Cycle usage (issue #354): fixed dates, not the date the tests run on. With
+-- "now + 10 days" the simulated clock fell on 8/1/2027, the first day of a
+-- billing cycle (anchor day 8), and the usage recorded for the day before
+-- belonged to the previous cycle, so no alert was due. The rule is unchanged:
+-- 70 % of the cycle quota, counting only days of the current cycle.
+delete from hunt_ops.observed_egress;
+insert into hunt_ops.observed_egress(day, uncached_egress_bytes, source)
+  values (date '2030-03-14', 4000000000, 'test: high cycle usage, mid-cycle');
+select pg_temp.check(hunt_ops.compute_alert(timestamptz '2030-03-15 12:00+00')->'alerts' ? 'cycle_usage_high', 'cycle usage >= 70 % alerted');
+delete from hunt_ops.observed_egress;
+insert into hunt_ops.observed_egress(day, uncached_egress_bytes, source)
+  values (date '2030-03-14', 3400000000, 'test: below 70 %');
+select pg_temp.check(not (hunt_ops.compute_alert(timestamptz '2030-03-15 12:00+00')->'alerts' ? 'cycle_usage_high'), '68 % of the quota is not alerted');
+-- First day of a cycle: the previous cycle's usage does not count, the current cycle's does.
+delete from hunt_ops.observed_egress;
+insert into hunt_ops.observed_egress(day, uncached_egress_bytes, source)
+  values (date '2030-03-07', 4000000000, 'test: previous cycle');
+select pg_temp.check(not (hunt_ops.compute_alert(timestamptz '2030-03-08 12:00+00')->'alerts' ? 'cycle_usage_high'), 'previous cycle usage not counted on the anchor day');
+insert into hunt_ops.observed_egress(day, uncached_egress_bytes, source)
+  values (date '2030-03-08', 4000000000, 'test: first day of the cycle');
+select pg_temp.check(hunt_ops.compute_alert(timestamptz '2030-03-09 12:00+00')->'alerts' ? 'cycle_usage_high', 'usage from the first cycle day alerted the next day');
+-- The same check on the clock of the other tests, on a day that is not the anchor day.
+delete from hunt_ops.observed_egress;
 insert into hunt_ops.observed_egress(day, uncached_egress_bytes, source)
   values (((select t from tclock) at time zone 'UTC')::date - 1, 4000000000, 'test: high cycle usage');
-select pg_temp.check(hunt_ops.compute_alert((select t from tclock))->'alerts' ? 'cycle_usage_high', 'cycle usage >= 70 % alerted');
+select pg_temp.check(extract(day from ((select t from tclock) at time zone 'UTC')) = (select cycle_anchor_day from hunt_ops.budget_config)
+  or hunt_ops.compute_alert((select t from tclock))->'alerts' ? 'cycle_usage_high', 'cycle usage >= 70 % alerted on the test clock');
 
 select 'egress guard SQL tests passed' as result;
