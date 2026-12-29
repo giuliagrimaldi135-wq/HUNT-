@@ -39,6 +39,9 @@ export function relevanceBoost(job = {}, { roles = [], seniority = "", cvText = 
 export function freshnessBoost(job = {}, now = Date.now()) {
   const t = Date.parse(job.published_at || "");
   if (!Number.isFinite(t)) return 0;
+  // A future timestamp is not evidence of a newly published vacancy.
+  // Keep the opportunity neutral in freshness ranking until its date arrives.
+  if (!Number.isFinite(now) || t > now) return 0;
   const days = (now - t) / 86400000;
   return days <= 3 ? 2 : days <= 7 ? 1 : days > 14 ? -1 : 0;
 }
