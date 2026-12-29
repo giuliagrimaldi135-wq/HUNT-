@@ -66,3 +66,27 @@ Nuova verifica aggregata **read-only**, successiva alle correzioni Claude #333/#
 **GO provvisorio per la traiettoria dei consumi misurati**, perché 6/6 giorni completi rispettano il target; **NON ancora GO definitivo per chiudere la settimana e aumentare lo scanning**. Restano: 24/24 ore 28/12, campione ufficiale Uncached Egress, prova al prossimo controllo del monitor reale e validazione della migrazione dei 42 gruppi ATS prima di qualunque applicazione. Il rilascio commerciale e l'attivazione dei backup sono *un gate distinto*, non conseguiti da questo audit.
 
 Nessuna scrittura database, cambio cron, deploy Edge o modifica a dati utenti in questo aggiornamento.
+
+## Chiusura del periodo UTC — rilevazione del 29/12/2026 alle 01:02 UTC
+
+L'ultima giornata, **28/12**, è conclusa e ora possiede 24 ore misurate:
+
+| Giorno UTC | MiB attribuiti alle funzioni | Ore | Errori |
+| --- | ---: | ---: | ---: |
+| 22/12 | 41,07 | 24 | 0 |
+| 23/12 | 50,80 | 24 | 1 (`hunt-radar-import` prima della release v6) |
+| 24/12 | 52,83 | 24 | 0 |
+| 25/12 | 53,07 | 24 | 0 |
+| 26/12 | 52,69 | 24 | 0 |
+| 27/12 | 51,65 | 24 | 0 |
+| 28/12 | **49,38** | **24** | **0** |
+
+**Gate misurazione funzione: SUPERATO, 7/7 giorni sotto 60 MiB.** Non confondere con l'indicatore di fatturazione Supabase `Uncached Egress`.
+
+Il controllo Supabase delle 00:39 UTC del 29/12 riporta `scan_control.current_level=minimal`, `alert.ok=true`, `alerts=[]`, `quota_control.suspended=false` e ultimo probe HTTP 200. La tabella `hunt_ops.observed_egress` resta vuota (0 campioni), perciò nessuna verifica diretta dei byte ufficiali Uncached Egress è disponibile.
+
+Lo snapshot qualità delle 00:28 UTC riporta **0 duplicati ATS condivisi attivi**, **6.300 offerte attive** e **249 offerte oltre sette giorni senza verifica** (dato dinamico diverso dai 203 del pomeriggio precedente). La verifica dettagliata Claude del 29/12 00:58 UTC conferma sette giri riusciti del `hunt-ats-board-scan` v16, nessun nuovo SmartRecruiters doppio, zero righe nel piano di fusione, 42 vecchie copie ancora chiuse e 42 originali attivi, import Radar regolari senza chiusura di massa (1.113 offerte SmartRecruiters ancora attive nel radar).
+
+**Decisione circoscritta:** GO tecnico sui gate dei consumi misurati, scanner in regime corrente e duplicati SmartRecruiters. **Non ancora via libera all'aumento della frequenza, al lancio commerciale o ai backup reali**. Il controllo di affidabilità nella finestra reale del **29/12 06:00–07:30 UTC** e una misura ufficiale `Uncached Egress` dal pannello Usage restano aperti; non considerarli automaticamente superati.
+
+Questa è solo documentazione verificata in sola lettura, senza mutazioni del database o dei cron.
