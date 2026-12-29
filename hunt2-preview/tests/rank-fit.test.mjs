@@ -23,3 +23,12 @@ test("new offers come first among equally good ones", async () => {
   assert.equal(freshnessBoost({ published_at: "2026-11-20T00:00:00Z" }, now), -1);
   assert.equal(freshnessBoost({}, now), 0);
 });
+
+test("future publication dates never gain a newness advantage",async()=>{
+ const now=Date.parse("2026-12-29T01:00:00Z");
+ const {freshnessBoost}=await import("../rank-fit.mjs");
+ assert.equal(freshnessBoost({published_at:"2026-12-29T01:01:00Z"},now),0);
+ assert.equal(freshnessBoost({published_at:"2027-01-03T00:00:00Z"},now),0);
+ assert.equal(freshnessBoost({published_at:"2026-12-29T00:00:00Z"},now),2);
+ assert.equal(freshnessBoost({published_at:"invalid"},now),0);
+});

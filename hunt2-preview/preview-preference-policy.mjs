@@ -5,6 +5,9 @@
 export function requiresSeniorExperience(title="",level="",description=""){
  const t=String(title).toLowerCase();
  const intern=/\b(internship|intern|stage|stagiaire|stagista|tirocinio|tirocinante|graduate trainee|trainee|apprendist\w*|praktikum|praktikant(?:in)?|practicas|beca)\b/i.test(t);
+ // A title explicitly marked Senior is never early-career, even when an
+ // upstream feed also says internship (e.g. an erroneous 'Senior Intern').
+ if(/\b(?:senior|sr\.?)\b/i.test(t))return true;
  if(/\b(senior|sr\.?|principal|director|direttore|head of|chief|vice president|vp|lead|leader|manager|responsabile|owner|expert|esperto|supervisor|business partner|people partner|hr partner|talent partner|staff engineer|architect|controller|consultant|coordinatore|coordinator)\b/i.test(t)&&!intern)return true;
  if(!intern&&/\b(?:hr|human resources|talent acquisition|people)\b.{0,45}\bpartner\b/.test(t))return true;
  if(["manager","senior_manager","head_director","mid_level"].includes(String(level)))return true;
@@ -22,7 +25,7 @@ export function minYearsAsked(text=""){
 }
 export function safeWithoutCvJob(job,primaryRoles=[],userSeniority="entry_level"){
  if(!job||!Array.isArray(primaryRoles)||!primaryRoles.includes(job.role_family))return false;
- if(requiresSeniorExperience(job.canonical_title,job.seniority))return false;
+ if(requiresSeniorExperience(job.canonical_title,job.seniority,job.description)||minYearsAsked(job.description)>=2)return false;
  const years=Number(job.metadata?.hard_requirements?.min_years_experience);
  if(job.metadata?.hard_requirements?.min_years_experience!==null &&
     job.metadata?.hard_requirements?.min_years_experience!==undefined &&
