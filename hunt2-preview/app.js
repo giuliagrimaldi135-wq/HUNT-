@@ -9,7 +9,7 @@ import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261222-ev
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261221-lang";
 import {FEED_CV_COLUMNS,resolveFeedCv} from "./feed-cv-policy.mjs?v=20261221-1";
 import {NOTIFICATION_KINDS,pushSupport,currentSubscription,subscriptionRegisteredFor,enablePush,disablePush,disconnectPushOnLogout,testNotification} from "./push-client.mjs?v=20261223-logout-cleanup";
-import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261217-1";
+import {relevanceBoost,cvTextOf,freshnessBoost} from "./rank-fit.mjs?v=20261229-future-date";
 import {learnFromFeedback,learnedBoost,learnedSummary,REASONS} from "./user-learning.mjs?v=20261215-1";
 import {prepareCoverLetter} from "./cover-letter.mjs?v=20261222-source-check";
 import {isActionablePreviewJob,dossierAvailability} from "./job-actionability.mjs?v=20261222-dossier-availability";
@@ -17,7 +17,7 @@ import {buildOutreachLeads,rankOutreachByPlaces,attachBrandNews,enrichOutreachLe
 import {isSavedOutreachRecord,savedOutreachHistory,persistOutreachDraft} from "./outreach-draft-state.mjs?v=20261222-history";
 import {resolveDirectVacancies} from "./outreach-vacancies.mjs?v=20261221-1";
 import {addChosenCity,findCitySuggestions,ticinoSuggestions} from "./onboarding-locations.mjs?v=20261223-ticino-area";
-import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261221-1";
+import {safeWithoutCvJob,safePreliminaryJob,evidenceRankBoost,requiresSeniorExperience,filterOutreachForMember,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261229-seniority";
 import {serviceErrorMessage,radarFreshness} from "./service-health.mjs?v=20261119-1";
 import {PUBLIC_JOBS_URL,PUBLIC_FAMILIES,publicFreshness,readPublicPrefs,writePublicPrefs,profileFromForm,publicReady,publicRecommendations,publicCardHtml} from "./public-opportunities.mjs?v=20261211-2";
 import {rankRadarWithCvs} from "./radar-cv-match.mjs?v=20261211-1";
