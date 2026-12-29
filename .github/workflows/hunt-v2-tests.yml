@@ -106,6 +106,9 @@ jobs:
       - name: HUNT Health watches the official app and the published radar
         working-directory: .
         run: node --test scripts/test_hunt_health_workflow.mjs
+      - name: Radar refreshes on its cron or at the end of other workflows, only when older than 4 hours
+        working-directory: .
+        run: node --test scripts/test_radar_triggers_workflow.mjs
       - name: Every scheduled function carries the identical usage meter
         working-directory: v2/supabase/functions
         run: |

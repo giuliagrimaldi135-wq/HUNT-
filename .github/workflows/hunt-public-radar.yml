@@ -4,8 +4,17 @@ on:
     - cron: "17 */6 * * *"
     # Backup attempts: from 1/12 GitHub skipped many scheduled runs (one run a day
     # instead of four). These extra attempts only refresh when the published data
-    # is older than 5.5 hours (see the "freshness" job), so sources are not hit more often.
+    # is older than 4 hours (see the "freshness" job), so sources are not hit more often.
     - cron: "47 * * * *"  # hourly attempt (4/12: overnight runs were still skipped for 6+ hours)
+  # 29/12/2026: from 22/12 GitHub started only 51 of about 213 scheduled runs
+  # (24 %) and the published radar stayed older than 6 hours 21 times (up to
+  # 15 hours). The end of these other workflows is a second clock: each one only
+  # starts the same freshness check below, so no source is read unless the
+  # published radar is old enough.
+  workflow_run:
+    workflows: ["HUNT 2.0 Core Tests", "HUNT Supabase Guard", "HUNT Health",
+                "HUNT Radar Discovery (official boards)", "Deploy HUNT"]
+    types: [completed]
   workflow_dispatch:
   push:
     branches: [main]
@@ -42,11 +51,15 @@ jobs:
           python3 - <<'PY'
           import json, os, datetime as dt
           due = True
-          if os.environ["EVENT"] == "schedule":
+          # Automatic starts (cron and the end of other workflows) refresh only an
+          # old radar: at most about 4 refreshes a day, the cadence of the main
+          # cron (every 6 hours). A manual start or a change to the radar code
+          # always refreshes.
+          if os.environ["EVENT"] in ("schedule", "workflow_run"):
               try:
                   raw = json.load(open("hunt2-preview/radar/jobs.json"))["generated_at"]
                   age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
-                  due = age > dt.timedelta(hours=5, minutes=30)
+                  due = age > dt.timedelta(hours=4)
                   print(f"Published radar is {age} old -> refresh: {due}")
               except Exception as exc:
                   print("Cannot read the published radar date, refreshing:", exc)
