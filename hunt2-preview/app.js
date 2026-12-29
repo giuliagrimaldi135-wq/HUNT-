@@ -3,7 +3,7 @@ import { checkRequirements, assessDossier, applicationInsight, newsTeaser } from
 import { interpretCvText, withCvGaps } from "./cv-interpreter.js?v=20261215-4";
 import { findSimilarOpportunities } from "./opportunity-similarity.js?v=20261109-70";
 import { chooseRelevantCv } from "./cv-ranking.js?v=20261221-dossier";
-import {letterSourceNotice,saveLetterMetadata,letterVacancyChanged,letterCvChanged} from "./dossier-letter-state.mjs?v=20261222-source-check";
+import {letterSourceNotice,saveLetterMetadata,letterVacancyChanged,letterCvChanged} from "./dossier-letter-state.mjs?v=20261229-inactive-cv";
 import { prioritizeRequirements, compareKeyRequirement } from "./requirement-priority.js?v=20261222-evidence-guard";
 import {renderJobWorkspace,letterSection} from "./job-workspace.js?v=20261222-evidence-guard";
 import {CONTRACT_OPTIONS,SECTOR_OPTIONS,ROLE_AVOID_OPTIONS,parseBrands,brandMatches,allowedByPreferences,internshipFirst,orderScore,missingLanguages,withDeclaredLanguages,cvLanguages,cvStudyStatus,avoidedSector,availabilitySentence,startMonths} from "./member-preferences.mjs?v=20261221-lang";
