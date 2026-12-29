@@ -21,6 +21,7 @@ export function letterSourceNotice(from={},cv,job){
  const sourceCv=priorCvId(from);
  if(!sourceCv)return "Questa lettera è salvata, ma il CV usato per scriverla non è identificabile. Verificala prima dell’invio.";
  if(!cv||sourceCv!==cv.id)return "Questa lettera è stata scritta con un altro CV. Il testo salvato non cambia: seleziona il CV originale oppure genera una nuova versione prima dell’invio.";
+ if(cv.active===false)return "Il CV usato per scrivere questa lettera è stato disattivato. Verifica il testo e scegli un CV attivo prima dell’invio.";
  if(from.letter_cv_updated_at&&cv.updated_at&&from.letter_cv_updated_at!==cv.updated_at)return "Il CV è stato aggiornato dopo la stesura della lettera. Verifica il testo o genera una nuova versione.";
  const legacy=String(from.letter_job_fingerprint||"").startsWith("v1-");
  const currentFingerprint=legacy?fingerprint(vacancyFields(job||{}),"v1"):letterJobFingerprint(job||{});

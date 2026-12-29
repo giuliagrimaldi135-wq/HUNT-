@@ -27,3 +27,25 @@ test("a rich unconfirmed draft cannot outrank any confirmed CV",()=>{
  const verified={id:"verified",parsed_profile:{profile_confirmed_by_user:true,experience:[{evidence:["Administrative support"]}]}};
  assert.equal(chooseRelevantCv([draft,verified],{canonical_title:"Merchandising",role_family:"Merchandising",description:"Stock allocation and sales analysis"},"draft").id,"verified");
 });
+
+test("unverified OCR keywords never earn an evidence-fit score or proof",()=>{
+ const draft={id:"ocr",is_default:true,parsed_profile:{draft_profile:{experience:[{role:"Merchandising Intern",evidence:["Assortment buying planning analysis"]}],tools:["Excel avanzato"]}}};
+ const score=scoreCvForJob(draft,{canonical_title:"Merchandising Intern",role_family:"Merchandising"});
+ assert.equal(score.verified,false);
+ assert.equal(score.related,0);
+ assert.equal(score.score,0);
+ assert.match(score.reason,/Verifica/);
+});
+test("a confirmed profile does not inherit unrelated draft experience",()=>{
+ const cv={id:"mixed",is_default:false,parsed_profile:{profile_confirmed_by_user:true,experience:[{role:"Administration",evidence:["Filing invoices"]}],draft_profile:{experience:[{role:"Merchandising",evidence:["Merchandising assortment planning"]}],tools:["Excel avanzato"]}}};
+ const score=scoreCvForJob(cv,{canonical_title:"Merchandising Intern",role_family:"Merchandising"});
+ assert.equal(score.verified,true);
+ assert.equal(score.related,0);
+ assert.equal(score.reason,"Nessuna prova specifica individuata");
+});
+test("confirmed CV evidence remains eligible for a positive specialist score",()=>{
+ const score=scoreCvForJob(second,{canonical_title:"Merchandising Intern",role_family:"Merchandising"});
+ assert.equal(score.verified,true);
+ assert.equal(score.related,1);
+ assert.ok(score.score>=75);
+});
