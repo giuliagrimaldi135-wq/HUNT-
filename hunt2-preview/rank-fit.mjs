@@ -38,7 +38,9 @@ export function relevanceBoost(job = {}, { roles = [], seniority = "", cvText = 
 // over 14 −1.
 export function freshnessBoost(job = {}, now = Date.now()) {
   const t = Date.parse(job.published_at || "");
-  if (!Number.isFinite(t)) return 0;
+  // A posting date in the future is not evidence of freshness. Never reward
+  // a feed clock error or scheduled future posting as a newly published job.
+  if (!Number.isFinite(t) || !Number.isFinite(now) || t > now) return 0;
   const days = (now - t) / 86400000;
   return days <= 3 ? 2 : days <= 7 ? 1 : days > 14 ? -1 : 0;
 }
