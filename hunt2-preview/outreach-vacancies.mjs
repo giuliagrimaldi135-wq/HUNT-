@@ -1,13 +1,13 @@
 // Bounded, read-only lookup of official Radar listings for brands shown in
 // Brand da contattare. A result is NOT a CV match and absence is not exhaustive.
-import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261116-1810";
+import {isActionablePreviewJob} from "./job-actionability.mjs?v=20261229-merged-guard";
 import {requiresSeniorExperience,safePreliminaryJob,isStoreFloorRole,wantsStoreFloor} from "./preview-preference-policy.mjs?v=20261221-1";
 import {allowedByPreferences} from "./member-preferences.mjs?v=20261221-feed";
 
 const DAY=86400000, MAX_ROWS=120, MAX_PER_BRAND=3;
 const EARLY=new Set(["internship","trainee","entry_level","assistant","junior"]);
-const COMPLETED=new Set(["applied","interview","offer","accepted","rejected","withdrawn","declined"]);
-export const DIRECT_VACANCY_COLUMNS="id,company_id,canonical_title,role_family,seniority,city,last_verified_at,published_at,first_seen_at,primary_apply_url,state,quality_quarantine:metadata->quality_quarantine,level_source:metadata->>level_source,min_years_experience:metadata->hard_requirements->min_years_experience";
+const COMPLETED=new Set(["applied","follow_up","interview","offer","accepted","rejected","closed","withdrawn","declined"]);
+export const DIRECT_VACANCY_COLUMNS="id,company_id,merged_into,canonical_title,role_family,seniority,city,last_verified_at,published_at,first_seen_at,primary_apply_url,state,quality_quarantine:metadata->quality_quarantine,level_source:metadata->>level_source,min_years_experience:metadata->hard_requirements->min_years_experience";
 const fold=v=>String(v||"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().trim();
 const nameKey=v=>fold(v).replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const slugsFor=v=>{
