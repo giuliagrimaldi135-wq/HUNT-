@@ -49,3 +49,50 @@ test("a manual start or a change to the radar code always refreshes", () => {
 test("the main cron still runs every 6 hours", () => {
   assert.match(yml, /cron: "17 \*\/6 \* \* \*"/);
 });
+
+test("only the refresh job is queued, so freshness-only runs cannot replace a forced refresh", () => {
+  const top = yml.split("\njobs:")[0];
+  assert.ok(!/^concurrency:/m.test(top), "no workflow-level concurrency group");
+  const refresh = yml.slice(yml.indexOf("  refresh-public-ats:"));
+  assert.match(refresh.slice(0, 400), /concurrency:\s*\n\s*group: hunt-public-radar\s*\n\s*cancel-in-progress: false/);
+  const freshness = yml.slice(yml.indexOf("  freshness:"), yml.indexOf("  refresh-public-ats:"));
+  assert.ok(!freshness.includes("concurrency"), "the freshness check is never queued");
+});
+
+function blockAfter(marker) {
+  const at = lines.findIndex(l => l.includes(marker));
+  const s = lines.findIndex((l, i) => i > at && l.trim() === "python3 - <<'PY'") + 1;
+  const e = lines.findIndex((l, i) => i >= s && l.trim() === "PY");
+  const ind = lines[s].match(/^\s*/)[0].length;
+  return lines.slice(s, e).map(l => l.slice(ind)).join("\n");
+}
+
+function recheck(event, ageHours) {
+  const dir = mkdtempSync(join(tmpdir(), "radar-"));
+  const out = join(dir, "out");
+  writeFileSync(out, "");
+  execFileSync("mkdir", ["-p", join(dir, "hunt2-preview/radar")]);
+  writeFileSync(join(dir, "hunt2-preview/radar/jobs.json"),
+    JSON.stringify({generated_at: new Date(Date.now() - ageHours * 3600000).toISOString(), jobs: []}));
+  execFileSync("python3", ["-c", blockAfter("Check again that an automatic refresh is still due")],
+    {cwd: dir, env: {...process.env, EVENT: event, GITHUB_OUTPUT: out}});
+  return readFileSync(out, "utf8").trim();
+}
+
+test("a queued automatic run does not read the sources again after a fresh refresh", () => {
+  assert.equal(recheck("workflow_run", 0.4), "go=false");
+  assert.equal(recheck("schedule", 0.4), "go=false");
+  assert.equal(recheck("workflow_run", 4.5), "go=true");
+  assert.equal(recheck("push", 0.4), "go=true");
+  assert.equal(recheck("workflow_dispatch", 0.4), "go=true");
+});
+
+test("every step that reads, publishes or starts the monitor depends on the second check", () => {
+  const job = yml.slice(yml.indexOf("  refresh-public-ats:"));
+  for (const name of ["Fetch limited public official ATS feeds", "Validate safe public JSON", "Publish only updated public vacancies",
+                      "Open or close the alert for sources that stopped", "Start the Supabase consumption monitor"]) {
+    const at = job.indexOf(`- name: ${name}`);
+    assert.ok(at > 0, name);
+    assert.match(job.slice(at, at + 250), /steps\.recheck\.outputs\.go == 'true'/, name);
+  }
+});
