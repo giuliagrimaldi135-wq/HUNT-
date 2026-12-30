@@ -1131,6 +1131,41 @@ def smartrecruiters_public_url(board, item):
     return f"https://jobs.smartrecruiters.com/{ident}/{posting}"
 
 
+def apply_group_sites(jobs, rules):
+    """Group career sites list the jobs of several brands (30/12/2026:
+    career.luxexperience.com carried Mytheresa and Net-a-Porter jobs, all
+    labelled Yoox Net-a-Porter). For each rule in boards.json "group_sites":
+    the brand comes from the job link only when the link names it, and a job
+    whose requisition number is already listed by the brand's own site is
+    dropped as a duplicate. Other jobs are returned unchanged."""
+    out = list(jobs)
+    for rule in rules or []:
+        host = str(rule.get("host") or "").lower()
+        req = re.compile(rule["requisition"])
+        def number(url):
+            m = req.search(url or "")
+            return m.group(1) if m else None
+        own_hosts = {str(h).lower() for h in rule.get("own_sites") or []}
+        own = {number(j.get("url")) for j in out
+               if re.sub(r"^https?://([^/]+).*", r"\1", str(j.get("url") or "")).lower() in own_hosts}
+        own.discard(None)
+        kept = []
+        for job in out:
+            url = str(job.get("url") or "")
+            if re.sub(r"^https?://([^/]+).*", r"\1", url).lower() != host:
+                kept.append(job)
+                continue
+            if number(url) in own:
+                continue  # same requisition on the brand's own site
+            for pattern, brand in rule.get("url_brands") or []:
+                if re.search(pattern, url, re.I):
+                    job = dict(job, brand=brand)
+                    break
+            kept.append(job)
+        out = kept
+    return out
+
+
 def title_brand(board, title):
     """A group's board can carry another brand's jobs: Guess Europe also posts
     for rag & bone ("Rag&Bone - CDI 35H Conseiller(e) de vente", Paris).
@@ -1471,6 +1506,7 @@ def refresh():
         if level != "unspecified":
             job["level"] = level
         jobs.append(job)
+    jobs = apply_group_sites(jobs, configs.get("group_sites"))
     jobs.sort(key=lambda j:j.get("published_at") or j.get("first_seen_at") or "",reverse=True)
     if len(jobs) > MAX_JOBS * 0.9:
         print(f"RADAR LIMIT: {len(jobs)} jobs before the cut, limit {MAX_JOBS}", file=sys.stderr)
