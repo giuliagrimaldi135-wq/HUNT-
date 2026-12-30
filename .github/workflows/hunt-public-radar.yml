@@ -28,9 +28,11 @@ permissions:
   actions: write  # Start the site deployment after publishing new data (see last step).
   issues: write  # One self-closing issue when a big source stops answering (source-health.json).
 
-concurrency:
-  group: hunt-public-radar
-  cancel-in-progress: false
+# The queue is on the job that reads the sources, not on the whole workflow
+# (30/12/2026): GitHub keeps one waiting run per group, so with a workflow-level
+# group the quick freshness-only runs started by other workflows replaced a
+# waiting forced refresh (the push of PR #367 at 07:40 was cancelled). Now only
+# runs that really refresh wait in the queue, and one refresh at a time runs.
 
 jobs:
   freshness:
@@ -69,6 +71,9 @@ jobs:
 
   refresh-public-ats:
     needs: freshness
+    concurrency:
+      group: hunt-public-radar
+      cancel-in-progress: false
     if: needs.freshness.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 50
@@ -78,14 +83,40 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      # A run that waited in the queue may find the radar refreshed by the run
+      # before it: automatic starts check the age again on the latest main, so
+      # the sources are not read twice in a row (30/12/2026).
+      - name: Check again that an automatic refresh is still due
+        id: recheck
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime as dt
+          go = True
+          if os.environ["EVENT"] in ("schedule", "workflow_run"):
+              try:
+                  raw = json.load(open("hunt2-preview/radar/jobs.json"))["generated_at"]
+                  age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+                  go = age > dt.timedelta(hours=4)
+                  print(f"Published radar is {age} old -> refresh now: {go}")
+              except Exception as exc:
+                  print("Cannot read the published radar date, refreshing:", exc)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"go={'true' if go else 'false'}\n")
+          PY
       - uses: actions/setup-python@v5
+        if: steps.recheck.outputs.go == 'true'
         with:
           python-version: "3.12"
       - name: Test public ATS parse and privacy policies
+        if: steps.recheck.outputs.go == 'true'
         run: python -m unittest discover -s hunt2-preview/radar -p "test_*.py" -v
       - name: Fetch limited public official ATS feeds directly (zero Supabase requests)
+        if: steps.recheck.outputs.go == 'true'
         run: python hunt2-preview/radar/refresh.py
       - name: Validate safe public JSON before publication
+        if: steps.recheck.outputs.go == 'true'
         run: |
           python - <<'PY'
           import json
@@ -121,6 +152,7 @@ jobs:
               print('Validated source health for', len(health['sources']), 'source(s)')
           PY
       - name: Publish only updated public vacancies
+        if: steps.recheck.outputs.go == 'true'
         id: publish
         run: |
           git config user.name 'github-actions[bot]'
@@ -151,7 +183,7 @@ jobs:
           echo "::error::Could not publish the refreshed public radar after 5 attempts"
           exit 1
       - name: Open or close the alert for sources that stopped
-        if: always() && hashFiles('hunt2-preview/radar/source-health.json') != ''
+        if: always() && steps.recheck.outputs.go == 'true' && hashFiles('hunt2-preview/radar/source-health.json') != ''
         uses: actions/github-script@v7
         with:
           script: |
@@ -196,7 +228,7 @@ jobs:
       # radar runs often and reliably, so it starts the monitor too. The monitor
       # checks only if no check succeeded in the last 3 hours (one tiny read).
       - name: Start the Supabase consumption monitor
-        if: always()
+        if: always() && steps.recheck.outputs.go == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run hunt-supabase-guard.yml --ref main --repo "$GITHUB_REPOSITORY" -f source=radar || echo "::warning::Monitor dei consumi non avviato"
