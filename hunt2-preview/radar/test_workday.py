@@ -76,3 +76,16 @@ class MessikaBoardTest(unittest.TestCase):
             "https://messika.wd116.myworkdayjobs.com/Careers/job/Paris/X_JR1"))
         self.assertFalse(re.compile(board["job_url_regex"]).search(
             "https://messika.wd116.myworkdayjobs.com/Careers/siteMap.xml"))
+
+
+class ManoloBlahnikBoardTest(unittest.TestCase):
+    """Cloudflare challenge on 30/12/2026: web-search method, never bypassed."""
+
+    def test_manolo_blahnik_is_web_search(self):
+        cfg = json.loads((Path(refresh.__file__).parent / "boards.json").read_text(encoding="utf-8"))
+        board = next(b for b in cfg["boards"] if b.get("brand") == "Manolo Blahnik")
+        self.assertEqual(board["family"], "curated_web_search")
+        self.assertNotIn("sitemap_urls", board)
+        pattern = re.compile(board["job_url_regex"])
+        self.assertTrue(pattern.search("https://careers.manoloblahnik.com/job/London-Sales-Associate/123/"))
+        self.assertFalse(pattern.search("https://careers.manoloblahnik.com/sitemap.xml"))
