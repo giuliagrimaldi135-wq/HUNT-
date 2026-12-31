@@ -52,6 +52,19 @@
     "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQZmdKeXBZYklXbm8zV2JBOW9WQTFZM3BaVk5HckMyRWdDM0NqbXRwRlN1b3JCaThVRzJtdVFJU1FjT2YtSVpxU3NIZ2Q2LWpHb1NRQ1Q5b3N2QW5lTEwyOG5ZdlpfUXIweHJTeG0tWnhQalo1cEFhVDhiektsYXVOVXlXS2FPN0w3ZHBqVnFaMFp4M2JoRmJ0MHBxeng5ZGUwSDZyclFRS1NobDdyV0dUSDZBSFBPY2ZVY1NUTnA2MHZZUmw3RTJPY05LdTBZeXh0Q25yMUx2OA?oc=5"
   },
   {
+    "key": "e63eac2a8e4c52ab83e6",
+    "brand": "Gucci",
+    "headline": "Lusso italiano: in 3 anni giù le valutazioni di Gucci, Armani e Valentino, ma altri big tengono - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-31T16:45:26.927706+00:00",
+    "published_at": "2026-12-23T17:57:11+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxQZmdKeXBZYklXbm8zV2JBOW9WQTFZM3BaVk5HckMyRWdDM0NqbXRwRlN1b3JCaThVRzJtdVFJU1FjT2YtSVpxU3NIZ2Q2LWpHb1NRQ1Q5b3N2QW5lTEwyOG5ZdlpfUXIweHJTeG0tWnhQalo1cEFhVDhiektsYXVOVXlXS2FPN0w3ZHBqVnFaMFp4M2JoRmJ0MHBxeng5ZGUwSDZyclFRS1NobDdyV0dUSDZBSFBPY2ZVY1NUTnA2MHZZUmw3RTJPY05LdTBZeXh0Q25yMUx2OA?oc=5"
+  },
+  {
     "key": "fc403d361376d4fcc0c6",
     "brand": "Brunello Cucinelli",
     "headline": "Brunello Cucinelli e Mytheresa a Verbier: un pranzo sulla neve - Luxury Prêt-à-Porter",
@@ -76,6 +89,19 @@
     "published_at": "2026-12-22T18:03:09+00:00",
     "source": "FashionNetwork Italia",
     "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQbThUd3ZIWVBtX05qTVpUNW9lSXNqME9pREduVWFZZGJWWV82bHY5MkJHejhJcmxqLVFoUldYamhNSWV4LWlsQ3poQjZFckxDR3RsV0ttR2JUNjdFZHNveENCbVhwNW1rQTFQZ0NMbGZYVWdhWXZKbVcwU2R3TW1nbGp3VWFzY0tQcGs0cVFIajRvb0VJZEp3ZGpFaF9QbGg3ang5cUt4TU9vekNZOU9xcXBHbUk?oc=5"
+  },
+  {
+    "key": "e7573bc64390ebeb04d4",
+    "brand": "Gucci",
+    "headline": "Luca De Meo e Gucci: la polemica sui dipendenti e la crisi del brand - nss magazine",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-31T16:45:26.927706+00:00",
+    "published_at": "2026-12-22T10:29:51+00:00",
+    "source": "nss magazine",
+    "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNMFBvbC1kcHV1NXJET0tFWkczWTVTUk92a3RNaFRXT3Nta2lsVDNYWU0zYndETXpwUXdyWHB6SE9LanJuUC1UZDZ6XzJtNElZNFpXZm9aRVk4WHRfUTRBNlBWRDQ2UWNGS1pfNFlhVUlPd3dhTTgwMXZqWmNWbHo1Wm1YcFR4T2RPNFRBWXJJUVhpV1U?oc=5"
   },
   {
     "key": "85ea1fd7e1b67d5576c9",
@@ -388,6 +414,19 @@
     "published_at": "2026-12-15T08:00:00+00:00",
     "source": "nss magazine",
     "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPRkN3ckRvNE41d3BpajRwUnMyT0x0Yl9ZYnNISjJtWFpLVHFWaUx1ZzJQR3FIeWJCT3dZRTBsc3YzSHdmZy0zVVRrZDduSXV2UU5Ydzl1bTZ5V25GOGNOZmdfRWxEZFl1SUpINTJRQWhnSDJTZXBiX3FwZnlIUnNuQkdsSVdxQQ?oc=5"
+  },
+  {
+    "key": "db057809775c9fcb8db4",
+    "brand": "Giorgio Armani",
+    "headline": "Giorgio Armani: la Fondazione dà l’ok al riassetto, il 15% del marchio valutato 800 milioni - FashionNetwork Italia",
+    "signal_type": "industry_news",
+    "score": 68,
+    "confidence": "public-signal correlation",
+    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
+    "detected_at": "2026-12-31T16:45:26.927706+00:00",
+    "published_at": "2026-12-15T08:00:00+00:00",
+    "source": "FashionNetwork Italia",
+    "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPUjUwRHZHNE9ENEQzRHY2bXVzR2tELWRjdlRta19iTFg3U0ctRWFiMXVnUmZjODdVUnhDMFpVTzdGRFJDOVdmZmt3cGpMamdHNVlEYi1weHFGdUFOQlA3YVlJU3Jxak1rZXVRdkN2bEZvc1JkUE14UldQOGw2V1ZzSXRwaUZyem5FZVhOME1PN3NBZDVoZmQ1NEFhOWNKa0RYYm5IX3QyWFp4eTI3RFJmUG1qcFR4Z1paZ0JRemMxdS1QTUEteENUQXpXc3REY2pCbHc?oc=5"
   },
   {
     "key": "890ab4205fe17991f00f",
@@ -1766,44 +1805,5 @@
     "published_at": "2026-11-16T17:28:03+00:00",
     "source": "FashionNetwork France",
     "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxORDhHdk5TVUt4OXRfVFczMko3Q0o4RGZmQzVzdzg0RDdxeE15cTdZRUZqVXEwMHV6X0tNNGxMZklKdlViYk5YWW56WUFEemdnUU5La1lIa0ZKNkJvQXNQQUlMSE9LbnNtc3ZSam83RGxRaUdiTmcyb3pNMVZnYzN2VVNNTjA5R3F0SEJSUzdIdWt3M0FucUJLYVQ3aWhMT09fQWJjS3c1cF81OWFxX2U1QklRakdSVTFwbk5vV1k1OVBQMm15Q3VDY3NwY3prYkkw?oc=5"
-  },
-  {
-    "key": "6bf978bbde3cc042bfd4",
-    "brand": "Gucci",
-    "headline": "Gucci sceglie Shanghai per la sfilata Cruise 2028 firmata Demna - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-16T18:32:48.357304+00:00",
-    "published_at": "2026-11-16T15:58:20+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOekJuWmEyN0pQS0RGWTBEeGsyUWZQS0lBWDhIc2lLV2JFV3cyMnJ3bnlPbFc1Wjl2OS13X2h4MklJcktjRDhVeE9GWE5QN3RBRDUxVVVaSTRQU0RsN2o2Qk83bmVORVo3dGVmM18wczdYaEtHaEltcEVJYmJRdVg3eXY5aVFGZDRwTENaaElMUHpWbjhyUWIwNXpKSmh5TDBxTFhFOVBYc2xyTU9fNUdtcA?oc=5"
-  },
-  {
-    "key": "607cb1ec105d82163224",
-    "brand": "Versace",
-    "headline": "Versace - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-16T23:29:17.760948+00:00",
-    "published_at": "2026-11-16T15:14:09+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5jTkFWMm05REptUHRZVE9yejUwcXNpYlpXUDZ0UGUxdll5b3ZHSGt3c2pLZjgtX2hPcFp3cXMzOEoxM1ZrTzdycDFReGpUWEgtM0VfMnVsaHkwRnpTT3YwR3lKb2dUd1VZT3dCbmRmZ3I5QXdpalhz?oc=5"
-  },
-  {
-    "key": "6289a143f600bd33f917",
-    "brand": "Dolce & Gabbana",
-    "headline": "Dolce & Gabbana firma una partnership triennale con Benaki Museum - FashionNetwork Italia",
-    "signal_type": "industry_news",
-    "score": 68,
-    "confidence": "public-signal correlation",
-    "reason": "Questa notizia aiuta a capire cosa sta facendo il brand adesso. È utile soprattutto per arrivare a un colloquio o a una candidatura con un riferimento concreto, non con motivazioni generiche.",
-    "detected_at": "2026-11-16T22:05:09.717382+00:00",
-    "published_at": "2026-11-16T12:23:10+00:00",
-    "source": "FashionNetwork Italia",
-    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPMGJWSDJ3WU43a1NqaEl2dGhOaTZhbFR5d0FNLXlMc0FaQjZWZjNtS2hOcm4xRlJpdG1CUFdiVXllNkt0NGFabHhsdnd5VEYyVXVEV09Sc25zejBPaTJzZ3dMSVloVGYxTk1zWW80b0pPNUZ5RXk4QnlyX2hZa3ppZFdSWHpjUG56X19hRUN5MWw2QktMUkxNMDBUNEYzNzl2RDNrWDk1SHpuNEprTmQ0Wg?oc=5"
   }
 ]
