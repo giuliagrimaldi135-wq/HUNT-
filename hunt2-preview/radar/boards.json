@@ -17,7 +17,34 @@
     "parigi",
     "new york"
   ],
-  "group_sites": [{"host": "career.luxexperience.com", "requisition": "-r-(\\d+)(?:-\\d+)?/?$", "own_sites": ["career.mytheresa.com", "career.net-a-porter.com"], "url_brands": [["-mytheresa-r-\\d+", "Mytheresa"], ["-net-a-porter-r-\\d+", "Net-a-Porter"], ["-mrporter-r-\\d+", "Mr Porter"], ["-yoox-r-\\d+", "YOOX"]]}],
+  "group_sites": [
+    {
+      "host": "career.luxexperience.com",
+      "requisition": "-r-(\\d+)(?:-\\d+)?/?$",
+      "own_sites": [
+        "career.mytheresa.com",
+        "career.net-a-porter.com"
+      ],
+      "url_brands": [
+        [
+          "-mytheresa-r-\\d+",
+          "Mytheresa"
+        ],
+        [
+          "-net-a-porter-r-\\d+",
+          "Net-a-Porter"
+        ],
+        [
+          "-mrporter-r-\\d+",
+          "Mr Porter"
+        ],
+        [
+          "-yoox-r-\\d+",
+          "YOOX"
+        ]
+      ]
+    }
+  ],
   "boards": [
     {
       "family": "ats_greenhouse",
